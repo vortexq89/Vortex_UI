@@ -196,7 +196,7 @@ ns.RegisterLocale("enUS", {
 
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "Unit Frames",
-    UNITFRAMES_DESC = "Player, target, focus, pet and boss frames: size, bars, texts, portraits, buffs and resources.",
+    UNITFRAMES_DESC = "Player, target, focus, pet and boss frames.",
     UF_TEXTURE = "Vortex bar texture",
     UF_TEXTURE_DESC = "Use the bar texture from General.",
     UF_CLASSCOLOR = "Class-coloured health",

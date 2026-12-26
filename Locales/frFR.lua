@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "Teinte toute l'icône en rouge quand la cible est hors de portée.",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "Cadres d'unité",
-    UNITFRAMES_DESC = "Cadres du joueur, de la cible, de la focalisation, du familier et des boss : taille, barres, textes, portraits, améliorations et ressources.",
+    UNITFRAMES_DESC = "Cadres du joueur, de la cible, de la focalisation, du familier et des boss.",
     UF_TEXTURE = "Texture des barres Vortex",
     UF_TEXTURE_DESC = "Utilise la texture des barres de l'onglet Général.",
     UF_CLASSCOLOR = "Vie aux couleurs de classe",

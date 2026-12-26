@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "目標超出距離時將整個圖示染成紅色。",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "單位框架",
-    UNITFRAMES_DESC = "玩家、目標、焦點、寵物和首領框架：大小、狀態列、文字、頭像、增益與資源。",
+    UNITFRAMES_DESC = "玩家、目標、焦點、寵物和首領框架。",
     UF_TEXTURE = "Vortex 狀態列材質",
     UF_TEXTURE_DESC = "使用「常規」中的狀態列材質。",
     UF_CLASSCOLOR = "生命值按職業著色",

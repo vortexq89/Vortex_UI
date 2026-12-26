@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "대상이 사거리 밖이면 아이콘 전체를 빨갛게 칠합니다.",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "개체 창",
-    UNITFRAMES_DESC = "플레이어, 대상, 주시 대상, 소환수, 우두머리 창: 크기, 바, 글자, 초상화, 강화 효과, 자원.",
+    UNITFRAMES_DESC = "플레이어, 대상, 주시 대상, 소환수, 우두머리 프레임.",
     UF_TEXTURE = "Vortex 바 텍스처",
     UF_TEXTURE_DESC = "일반 탭의 바 텍스처를 사용합니다.",
     UF_CLASSCOLOR = "직업 색상 생명력",

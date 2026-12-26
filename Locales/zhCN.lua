@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "目标超出距离时将整个图标染成红色。",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "单位框体",
-    UNITFRAMES_DESC = "玩家、目标、焦点、宠物和首领框体：大小、状态条、文字、头像、增益与资源。",
+    UNITFRAMES_DESC = "玩家、目标、焦点、宠物和首领框体。",
     UF_TEXTURE = "Vortex 状态条材质",
     UF_TEXTURE_DESC = "使用“常规”中的状态条材质。",
     UF_CLASSCOLOR = "生命值按职业着色",

@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "Tiñe todo el icono de rojo cuando el objetivo está fuera de alcance.",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "Marcos de unidad",
-    UNITFRAMES_DESC = "Marcos de jugador, objetivo, foco, mascota y jefe: tamaño, barras, textos, retratos, beneficios y recursos.",
+    UNITFRAMES_DESC = "Marcos de jugador, objetivo, foco, mascota y jefes.",
     UF_TEXTURE = "Textura de barras de Vortex",
     UF_TEXTURE_DESC = "Usa la textura de barras de General.",
     UF_CLASSCOLOR = "Salud con color de clase",

@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "Pinta o ícone inteiro de vermelho quando o alvo está fora de alcance.",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "Quadros de unidade",
-    UNITFRAMES_DESC = "Quadros de jogador, alvo, foco, ajudante e chefe: tamanho, barras, textos, retratos, bônus e recursos.",
+    UNITFRAMES_DESC = "Quadros de jogador, alvo, foco, ajudante e chefes.",
     UF_TEXTURE = "Textura de barras do Vortex",
     UF_TEXTURE_DESC = "Usa a textura de barras da aba Geral.",
     UF_CLASSCOLOR = "Vida na cor da classe",

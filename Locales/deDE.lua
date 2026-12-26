@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "Färbt das ganze Symbol rot, wenn das Ziel außer Reichweite ist.",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "Einheitenfenster",
-    UNITFRAMES_DESC = "Spieler-, Ziel-, Fokus-, Begleiter- und Bossfenster: Größe, Leisten, Texte, Porträts, Buffs und Ressourcen.",
+    UNITFRAMES_DESC = "Spieler, Ziel, Fokus, Begleiter und Bosse.",
     UF_TEXTURE = "Vortex-Leistentextur",
     UF_TEXTURE_DESC = "Verwendet die Leistentextur aus „Allgemein“.",
     UF_CLASSCOLOR = "Gesundheit in Klassenfarbe",

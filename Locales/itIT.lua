@@ -195,7 +195,7 @@ local T = {
     AB_RANGE_DESC = "Colora di rosso tutta l'icona quando il bersaglio è fuori portata.",
     ---------------------------------------------------------------- Unit frames
     UNITFRAMES = "Riquadri delle unità",
-    UNITFRAMES_DESC = "Riquadri di giocatore, bersaglio, focus, famiglio e boss: dimensione, barre, testi, ritratti, benefici e risorse.",
+    UNITFRAMES_DESC = "Riquadri di giocatore, bersaglio, focus, famiglio e boss.",
     UF_TEXTURE = "Texture delle barre Vortex",
     UF_TEXTURE_DESC = "Usa la texture delle barre della scheda Generale.",
     UF_CLASSCOLOR = "Salute col colore della classe",
