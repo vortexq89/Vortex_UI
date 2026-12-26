@@ -22,7 +22,7 @@
 ## IconTexture: Interface\AddOns\Vortex_UI\Media\Textures\Emblem64
 ## SavedVariables: VortexUIDB, VortexUIBugsDB, VortexUIDevDB, VortexUISimDB
 ## OptionalDeps: !BugGrabber, Details
-## X-License: MIT
+## X-License: All Rights Reserved
 ## X-Website: https://github.com/vortexq89/Vortex_UI
 ## X-Curse-Project-ID: 1242528
 ## X-Wago-ID: jK8XQjKy

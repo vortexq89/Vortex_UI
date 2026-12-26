@@ -31,7 +31,8 @@ One turn, in this order:
 4. **Build** in the module's own code path: previews call the builders that draw the real frames, never a mock.
 5. **Check the page end to end** with the page checklist.
 6. **Gates**, then commit, push, pull on the PC, install to retail and Forever.
-7. **Log** the turn (date, what changed, what needs an in-game look) and re-rank the backlog.
+7. **Setup**: does what is new belong in the first setup (`Config/Installer.lua`)? Say so in the log.
+8. **Log** the turn (date, what changed, what needs an in-game look) and re-rank the backlog.
 
 ## Page checklist (every page touched in a turn)
 
@@ -61,15 +62,21 @@ Vortex error goes before this list.
 1. **What the real game shows** goes first: the owner lets Claude use his PC (24 Dec), so every install is looked at in the game:
    login without an error, every settings page, Test frames, Layout mode, bags, character window, `/vortex report full`, `/vortex report`.
    Only Vortex's own windows are used; nobody plays the character or writes to anyone.
-2. **Gallery of looks** on vq8s.com/vortex-ui (T2-9): profiles and looks are shared as text and chat links since turn 66.
-3. **Studio for the action bars** (S6), and dragging parts whose rows are off. With it: a sample of their own for the Extra bars tab
+2. **CurseForge and Wago** (owner, 27 Dec: after the GitHub release): names, pictures and texts of both pages, uploads for Retail and Forever.
+   The licence there is All Rights Reserved.
+3. **The setup, with that step** (owner, 27 Dec): dedicated, professional and tailored to the player (class, role, screen, what they
+   play), not a list of switches. From then on every new feature is asked: does it belong in the setup?
+4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
+   only, never their code.
+5. **Gallery of looks** on vq8s.com/vortex-ui (T2-9): profiles and looks are shared as text and chat links since turn 66.
+6. **Studio for the action bars** (S6), and dragging parts whose rows are off. With it: a sample of their own for the Extra bars tab
    (the extra button, the vehicle exit, the ring: the tab shows none since 25 Dec, it showed bar 1), and a line under a bar that says
    when it hides (fade, mouseover, out of combat: quiet in the sample check until then).
-4. **Performance numbers** per release (T3-21): `/vortex dev perf` and the build times in `/vortex report full` (turn 80). Measured in the
+7. **Performance numbers** per release (T3-21): `/vortex dev perf` and the build times in `/vortex report full` (turn 80). Measured in the
    game on 25 Dec: 27 ms to make one frame's rows of aura icons (ten buttons to a row, each dressed at once: dress fewer, or cheaper),
    and 87 MB once every settings page was open (widgets are never given back: build a page's hidden tabs only when they are opened).
-5. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
-6. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
+8. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
+9. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
    Profiles; the game is at build 12.1.7.71586 (25 Dec) and the pinned snapshot at 71263: refresh it and run the id check.
 
 Not built because the game does it: potions, healthstone and trinkets in the Cooldown Manager (its spec-agnostic entries since 12.1).
@@ -163,3 +170,4 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   to move, two leftover "Ember" words, a setup preview of plain blocks. New: a grey row names the switch that frees it
   (`Page.WhyGrey` tries each switch and puts it back), a reminder for unspent talent points. The rules are in `WINDOW_DESIGN.md`,
   the test is "settings say what to do".
+  27 Dec, the owner on the licence: the code is all rights reserved too (`LICENSE`, every TOC). It said MIT until then.

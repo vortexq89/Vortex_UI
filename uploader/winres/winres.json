@@ -22,7 +22,7 @@
             "FileDescription": "Vortex Uploader - sends Vortex UI error reports to vq8s.com",
             "FileVersion": "1.2.0",
             "InternalName": "VortexUploader",
-            "LegalCopyright": "MIT (c) 2026 VortexQ8",
+            "LegalCopyright": "(c) 2026 VortexQ8. All rights reserved.",
             "OriginalFilename": "VortexUploader.exe",
             "ProductName": "Vortex UI",
             "ProductVersion": "1.2.0"

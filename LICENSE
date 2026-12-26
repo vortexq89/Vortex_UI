@@ -1,25 +1,21 @@
-MIT License
+Vortex UI
+Copyright (c) 2024-2026 VortexQ8. All rights reserved.
 
-Copyright (c) 2024-2026 VortexQ8
+You may download Vortex UI for free and use it in World of Warcraft, and change your own copy for yourself.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Without written permission from VortexQ8 you may not
+  - publish, share or sell Vortex UI or parts of it, changed or unchanged,
+  - use its code, artwork, name or logo in another addon or product,
+  - offer it for download anywhere else. Link to the official page instead: https://vq8s.com/vortex-ui
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+Plugins that work with Vortex UI through its public API are welcome and belong to their authors. The sample in
+docs/samples may be copied and changed for that.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Vortex UI is provided "as is", without warranty of any kind. The author is not liable for any claim, damage or other
+liability arising from it or its use.
 
-Fonts in Media/Fonts keep their own licences: the SIL Open Font License 1.1, the
+What others made keeps its own licence. Fonts in Media/Fonts keep their own licences: the SIL Open Font License 1.1, the
 Ubuntu Font Licence 1.0 (Ubuntu) or the Apache License 2.0 (Roboto, Roboto Condensed).
-The licence texts are in Media/Fonts/Licenses and the full list is in Media/Fonts/FONTS.md. Libraries in Libs/ keep their original licenses.
+The licence texts are in Media/Fonts/Licenses and the full list is in Media/Fonts/FONTS.md. Libraries in Libs/ keep
+their original licences, and so do the Phosphor icons (Media/Icons/LICENSE) and the quest facts from AllTheThings
+(Vortex_UI_Data/LICENSE-ATT.txt).

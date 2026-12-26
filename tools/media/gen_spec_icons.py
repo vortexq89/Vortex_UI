@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generates the masks, rings and overlays for Vortex's spec icon styles (UI/SpecIcon.lua). All shapes are
-original and procedurally drawn (MIT, Vortex's own); the icons themselves are the game's spec icons, drawn by the
+original and procedurally drawn (Vortex's own); the icons themselves are the game's spec icons, drawn by the
 client, so nothing third-party is shipped. Usage: python3 tools/media/gen_spec_icons.py   (repo root)"""
 import math
 import os

@@ -12,7 +12,7 @@
 ## IconTexture: Interface\AddOns\Vortex_UI\Media\Textures\Emblem64
 ## Dependencies: Vortex_UI
 ## LoadOnDemand: 1
-## X-License: MIT (code); quest facts from AllTheThings (MIT, see LICENSE-ATT.txt)
+## X-License: All Rights Reserved (code); quest facts from AllTheThings (MIT, see LICENSE-ATT.txt)
 ## X-Website: https://github.com/vortexq89/Vortex_UI
 
 Data.lua

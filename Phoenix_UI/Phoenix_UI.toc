@@ -13,4 +13,4 @@
 ## LoadOnDemand: 1
 ## SavedVariables: PhoenixUIDB, PhoenixUIBugsDB, PhoenixUIDevDB, PhoenixUISimDB, Phoenix_UIDB
 ## SavedVariablesPerCharacter: Phoenix_UIPerCharDB
-## X-License: MIT
+## X-License: All Rights Reserved

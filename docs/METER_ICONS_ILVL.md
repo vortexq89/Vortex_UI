@@ -29,9 +29,9 @@ client's spec icons (`specIconID`, drawn by the game, nothing redistributed) plu
 | 8 | Desaturated | greyscale, class tint on hover |
 | 9 | Class tint | desaturated + class-colour vertex tint |
 | 10 | Hexagon | Vortex hexagon mask |
-| 11 | Role glyph | Vortex-drawn tank / healer / damage glyphs (own SVG, MIT) in class colour |
+| 11 | Role glyph | Vortex-drawn tank / healer / damage glyphs (own SVG) in class colour |
 | 12 | Class glyph | the client's class atlas (`classicon-<class>`), game-drawn |
 | 13 | None | no icon |
 
-Masks and glyphs are drawn for Vortex (original, MIT, listed in CREDITS.md as Vortex's own). Picker: a select with
+Masks and glyphs are drawn for Vortex (original, listed in CREDITS.md as Vortex's own). Picker: a select with
 a live strip of 5 sample icons per style, in the Rows card.

@@ -5,7 +5,7 @@ a quest-pin option is on, so it costs nothing otherwise. It holds facts only —
 
 | File | What | Source |
 |---|---|---|
-| `Data.lua` | Tiny loader: picks the client (retail / WoW Forever), collects slices into `VortexUI_QuestData` | Vortex (MIT) |
+| `Data.lua` | Tiny loader: picks the client (retail / WoW Forever), collects slices into `VortexUI_QuestData` | Vortex |
 | `Manifest.lua` | Source commit, game builds and per-slice counts | generated |
 | `Quests_Midnight.lua` | Midnight (Quel'Thalas) quests, retail | generated |
 | `Quests_WarWithin.lua` | The War Within (Khaz Algar) quests, retail | generated |
@@ -33,4 +33,4 @@ turn-in map/x/y.
   HandyNotes/RareScanner data.
 
 Regenerate: `python3 tools/questdata/build_questdata.py --fetch` (see `docs/QUEST_DATA.md`).
-The code in this folder is MIT (`LICENSE`).
+The code in this folder is part of Vortex UI, all rights reserved (`LICENSE`).

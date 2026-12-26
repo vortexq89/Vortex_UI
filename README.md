@@ -94,4 +94,4 @@ Libraries: LibStub, CallbackHandler, LibSharedMedia, LibEditMode. Icons: [Phosph
 SIL Open Font License, the Ubuntu Font Licence or Apache 2.0. All of it is listed in [CREDITS.md](CREDITS.md) and
 [Media/Fonts/FONTS.md](Media/Fonts/FONTS.md).
 
-Code: [MIT](LICENSE) © 2024-2026 VortexQ8. Artwork, name and logo: [Media/LICENSE.md](Media/LICENSE.md).
+Vortex UI: © 2024-2026 VortexQ8, [all rights reserved](LICENSE). It is free to use. Artwork, name and logo: [Media/LICENSE.md](Media/LICENSE.md).
