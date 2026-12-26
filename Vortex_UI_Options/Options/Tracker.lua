@@ -135,6 +135,7 @@ ns:RegisterOptions("Tracker", {
     cvarRow(),
     { type = "button", label = "TRACKER_OPEN_CDM", desc = "TRACKER_OPEN_CDM_DESC", button = "BUGS_OPEN", icon = "tracker",
       keywords = "cooldown manager spells auras choose", func = function(m) m:OpenCooldownManager() end },
+    { type = "description", text = "TRACKER_NOTE" },
     { type = "header", label = "TRACKER_CUSTOM", icon = "items", hidden = notCustom },
     { type = "toggle", key = "viewers.@.enabled", label = "TRACKER_CUSTOM_ENABLE", desc = "TRACKER_CUSTOM_ENABLE_DESC",
       hidden = notCustom },
@@ -306,7 +307,6 @@ ns:RegisterOptions("Tracker", {
     { type = "select", key = "auraBars.grow", label = "TRACKER_AURABARS_GROW",
       values = { { value = "DOWN", label = "TRACKER_AURABARS_DOWN" }, { value = "UP", label = "TRACKER_AURABARS_UP" } },
       disabled = function(m) return not m.db.auraBars.enabled end },
-    { type = "description", text = "TRACKER_NOTE" },
     ------------------------------------------------------------ Visibility
     { type = "tab", label = "TAB_BEHAVIOUR", preview = false },
     { type = "header", label = "AB_VISIBILITY", icon = "opacity" },
