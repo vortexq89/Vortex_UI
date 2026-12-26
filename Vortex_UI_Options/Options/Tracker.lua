@@ -115,21 +115,6 @@ local function specRow(row, i)
         end })
 end
 
-local function toggleTest(m)
-    if not m:IsEnabled() then return end
-    if not m:ShowTest(not m.testShown) then ns.Config:SetStatus(ns.L.UF_TEST_COMBAT, "state.warning", "warning") end
-end
-
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(ns.L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
-
 -- Blizzard's Cooldown Manager switch belongs to Quality of Life; this row mirrors it and links there.
 local cdmGet, cdmSet = ns.Combat.CVarAccessors("cooldownViewerEnabled")
 local cdmLink = setmetatable({ key = "Quality" }, { __index = function(_, k)
@@ -150,10 +135,6 @@ ns:RegisterOptions("Tracker", {
     cvarRow(),
     { type = "button", label = "TRACKER_OPEN_CDM", desc = "TRACKER_OPEN_CDM_DESC", button = "BUGS_OPEN", icon = "tracker",
       keywords = "cooldown manager spells auras choose", func = function(m) m:OpenCooldownManager() end },
-    { type = "button", label = "TRACKER_TEST", desc = "TRACKER_TEST_DESC", button = "GF_TEST_BUTTON", icon = "test",
-      func = toggleTest, keywords = "test sample preview world" },
-    { type = "button", label = "UF_LAYOUT_MODE", desc = "TRACKER_LAYOUT_MODE_DESC", button = "AB_LAYOUT_MODE_BUTTON",
-      icon = "movers", combat = true, func = openLayout, keywords = "move drag unlock position" },
     { type = "header", label = "TRACKER_CUSTOM", icon = "items", hidden = notCustom },
     { type = "toggle", key = "viewers.@.enabled", label = "TRACKER_CUSTOM_ENABLE", desc = "TRACKER_CUSTOM_ENABLE_DESC",
       hidden = notCustom },
@@ -223,7 +204,7 @@ ns:RegisterOptions("Tracker", {
     { type = "toggle", gate = true, key = "viewers.@.style", label = "TRACKER_SKIN", desc = "TRACKER_SKIN_DESC", reload = true,
       keywords = "cooldown manager weakauras skin", hidden = isCustom },
     { type = "toggle", key = "viewers.@.square", label = "TRACKER_SQUARE", desc = "TRACKER_SQUARE_DESC", disabled = unstyled,
-      cog = { { type = "range", key = "viewers.@.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 } } },
+      cog = { { type = "range", key = "viewers.@.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true } } },
     Opt.With(Opt.Border("viewers.@.border"), { disabled = round }),
     { type = "toggle", key = "viewers.@.hideDebuffBorder", label = "TRACKER_DEBUFF_BORDER", desc = "TRACKER_DEBUFF_BORDER_DESC",
       disabled = unstyled, hidden = isCustom },
@@ -291,6 +272,8 @@ ns:RegisterOptions("Tracker", {
       disabled = remOff },
     { type = "toggle", key = "reminders.readyMana", label = "TRACKER_R_MANA", desc = "TRACKER_R_MANA_DESC", disabled = remOff,
       cog = { { type = "range", key = "reminders.manaPercent", label = "TRACKER_R_MANA_PCT", min = 10, max = 100, step = 5 } } },
+    { type = "toggle", key = "reminders.talents", label = "TRACKER_R_TALENTS", desc = "TRACKER_R_TALENTS_DESC", disabled = remOff,
+      keywords = "talent points unspent" },
     { type = "range", key = "reminders.size", label = "ICON_SIZE", min = 20, max = 64, step = 1, disabled = remOff },
     { type = "select", key = "reminders.sound", label = "TRACKER_R_SOUND", values = sounds, disabled = remOff },
     { type = "toggle", key = "reminders.groupBuffs", label = "TRACKER_R_GROUPBUFF", desc = "TRACKER_R_GROUPBUFF_DESC",

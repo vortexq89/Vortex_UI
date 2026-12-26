@@ -28,21 +28,6 @@ local FORMAT = { { value = "short", label = "AURAS_FMT_SHORT" }, { value = "cloc
     { value = "seconds", label = "AURAS_FMT_SECONDS" } }
 local TOOLTIP = { { value = "always", label = "UF_TIP_ALWAYS" }, { value = "ooc", label = "UF_TIP_OOC" } }
 
-local function toggleTest(m)
-    if not m:IsEnabled() then return end
-    if not m:ShowTest(not m.testShown) then ns.Config:SetStatus(ns.L.UF_TEST_COMBAT, "state.warning", "warning") end
-end
-
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(ns.L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
-
 local function px(row, extra)
     local d = row.disabled
     row.disabled = d and function(m, u) return blizzard(m) or d(m, u) end or blizzard
@@ -84,10 +69,6 @@ local schema = {
     { type = "header", label = "GENERAL", icon = "auras" },
     { type = "select", key = "mode", label = "AURAS_MODE", desc = "AURAS_MODE_DESC", values = MODE, reload = true,
       keywords = "buffs debuffs secure header blizzard edit mode" },
-    { type = "button", label = "AURAS_TEST", desc = "AURAS_TEST_DESC", button = "AURAS_TEST_BUTTON", icon = "test",
-      func = toggleTest, keywords = "test fake aura sample" },
-    { type = "button", label = "UF_LAYOUT_MODE", desc = "AURAS_LAYOUT_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
-      combat = true, func = openLayout, disabled = blizzard, keywords = "move drag unlock position" },
     { type = "header", label = "AURAS_GRID", icon = "grid" },
     { type = "toggle", gate = true, key = "headers.@.enabled", label = "AURAS_ENABLE", desc = "AURAS_ENABLE_DESC", reload = true,
       disabled = blizzard },
@@ -98,7 +79,7 @@ local schema = {
     hx({ type = "range", key = "headers.@.vSpacing", label = "AURAS_VSPACING", min = 0, max = 40, step = 1, combat = true }),
     hx({ type = "select", key = "headers.@.growth", label = "AURAS_GROWTH", values = GROW, combat = true }),
     hx({ type = "select", key = "headers.@.wrap", label = "AURAS_WRAP", values = WRAP, combat = true }),
-    hx({ type = "range", key = "headers.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, combat = true }),
+    hx({ type = "range", key = "headers.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true }),
     { type = "header", label = "AURAS_SORTING", icon = "items" },
     hx({ type = "select", key = "headers.@.sort", label = "AURAS_SORT", desc = "AURAS_SORT_DESC", values = SORT, combat = true,
       keywords = "sort order time name" }),
@@ -114,7 +95,7 @@ local schema = {
     { type = "header", label = "AURAS_STYLE", icon = "theme" },
     { type = "toggle", key = "style", label = "AURAS_SKIN", desc = "AURAS_SKIN_DESC", reload = true, hidden = vortex,
       keywords = "buffs debuffs" },
-    { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01,
+    { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true,
       disabled = flatOff },
     px({ type = "select", key = "shape", label = "AURAS_SHAPE", desc = "AURAS_SHAPE_DESC", values = SHAPE, combat = true }),
     Opt.With(Opt.Border("border"), { disabled = flatOff }),
@@ -133,7 +114,8 @@ local schema = {
     { type = "header", label = "AURAS_TIMER", icon = "clock" },
     px({ type = "select", key = "durationFormat", label = "AURAS_FORMAT", desc = "AURAS_FORMAT_DESC", values = FORMAT,
       keywords = "duration time format minutes seconds" }),
-    px({ type = "range", key = "precise", label = "AURAS_PRECISE", desc = "AURAS_PRECISE_DESC", min = 0, max = 30, step = 1 }),
+    px({ type = "range", key = "precise", label = "AURAS_PRECISE", desc = "AURAS_PRECISE_DESC", min = 0, max = 30, step = 1,
+      zero = "OFF" }),
     px({ type = "toggle", key = "colorByTime", label = "AURAS_COLOR_TIME", desc = "AURAS_COLOR_TIME_DESC" }),
     px({ type = "colors", keys = { "colors.expiring", "colors.soon", "colors.normal" },
       tokens = { "state.danger", "state.warning", "text.primary" }, label = "AURAS_TIME_COLORS",

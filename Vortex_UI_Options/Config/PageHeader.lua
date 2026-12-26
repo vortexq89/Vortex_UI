@@ -143,6 +143,18 @@ local function buildArt(h)
     h.flare:SetHeight(32)
 end
 
+-- Layout mode's name for what the page is about: the element picked in its chips, or the one frame of the module.
+local MOVERS = { ActionBars = "ab.", UnitFrames = "uf.", GroupFrames = "gf.", CastBars = "cb.", Auras = "auras.", Tracker = "cdm.",
+    CombatText = "fct.", Tooltip = "tooltip", Bags = "bags", DamageMeter = "dm.meter1", MythicPlus = "em.MythicPlusTimer",
+    Encounters = "em.EncounterBars", DataTexts = "em.DataTexts", SpellHistory = "em.SpellHistory", Quests = "quests.arrow",
+    Quality = "quality.flight", PvP = "pvp.shadowsight", Automation = "auto.gearBar" }
+function Page.MoverOf(page, m)
+    local name = MOVERS[m.key]
+    if not name or name:sub(-1) ~= "." then return name end
+    local unit = page.scope and page.scope.unit or ""
+    return name .. (m.key == "GroupFrames" and unit ~= "party" and "raid" or unit)
+end
+
 -- The buttons, from the right corner to the left. Returns the last of them (nil: a page without any).
 local function buildButtons(h, page, m)
     local last
@@ -157,9 +169,12 @@ local function buildButtons(h, page, m)
         h.toggle.onChange = function(_, v) ns:SetModuleEnabled(m.key, v) end
         h.toggleLabel = W.Text(h, "small", "text.secondary", "RIGHT")
         place(h.toggleLabel, 8)
-        h.move = W:IconButton(h, "movers", 30, L.LAYOUT_MODE, L.LAYOUT_MODE_DESC)
-        h.move.onClick = function() Config:OpenLayout() end
-        place(h.move, 16)
+    end
+    if MOVERS[m.key] then -- (no button on a page that has nothing to move)
+        h.move = W:Button(h, L.AB_LAYOUT_MODE_BUTTON, "secondary", "movers")
+        W.AttachTooltip(h.move, L.LAYOUT_MODE, L.LAYOUT_MODE_DESC)
+        h.move.onClick = function() Config:OpenLayout(Page.MoverOf(page, m)) end
+        place(h.move, 16, -54)
     end
     if hasDefaults(m) then
         h.reset = W:IconButton(h, "reset", 30, L.RESET_MODULE, L.RESET_MODULE_DESC)

@@ -157,6 +157,7 @@ ns:RegisterOptions("Minimap", {
     { type = "toggle", key = "zoomButtons", label = "MINIMAP_ZOOM_BUTTONS", desc = "MINIMAP_ZOOM_BUTTONS_DESC",
       keywords = "plus minus zoom" },
     { type = "range", key = "autoZoom", label = "MINIMAP_AUTO_ZOOM", desc = "MINIMAP_AUTO_ZOOM_DESC", min = 0, max = 60, step = 5,
+      zero = "OFF",
       keywords = "zoom out reset seconds" },
     { type = "header", label = "MINIMAP_BIN", icon = "bin" },
     { type = "toggle", key = "bin", label = "MINIMAP_BIN_ENABLE", desc = "MINIMAP_BIN_DESC", reload = true,

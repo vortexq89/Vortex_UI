@@ -232,12 +232,6 @@ local function buildHero(parent)
     h.state = W.Text(h, "body", "text.secondary")
     h.state:SetPoint("LEFT", h.lamp, "RIGHT", 9, 0); h.state:SetPoint("RIGHT", h.stage, "LEFT", 0, 0)
     h.state:SetWordWrap(false)
-    h.edit = W:Button(h, L.AB_LAYOUT_MODE_BUTTON, "primary", "editmode")
-    h.edit:SetPoint("BOTTOMLEFT", 24, 22)
-    h.edit.onClick = function() Config:OpenLayout() end
-    h.themes = W:Button(h, L.APPEARANCE, "secondary", "theme")
-    h.themes:SetPoint("LEFT", h.edit, "RIGHT", 8, 0)
-    h.themes.onClick = function() Config:ShowLooks() end
     Skin:Register(h, function(self)
         Skin:Panel(self, "raised", { border = "border.subtle", round = W.Metrics.radius.card, alpha = "section" })
         Skin:Text(self.hello, "title", "text.primary", 24)

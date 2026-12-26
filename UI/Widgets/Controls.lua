@@ -234,6 +234,7 @@ end
 ---------------------------------------------------------------- colour swatch group
 --[[ Two or more swatches side by side (e.g. health colour + background colour). Each swatch is a normal
     W:ColorSwatch; onChange(group, value, index). ]]
+local NAMED_W, NAMED_H = 165, 32
 function W:ColorPair(parent, count, hasAlpha, tokens)
     local g = CreateFrame("Frame", nil, parent)
     g:SetSize(count * 40 - 4, 24)
@@ -245,6 +246,27 @@ function W:ColorPair(parent, count, hasAlpha, tokens)
         sw.token = tokens and tokens[i]
         sw.onChange = function(_, v) if g.onChange then g.onChange(g, v, i) end end
         g.swatches[i] = sw
+    end
+    -- Each colour with its name beside it, in as many columns as fit; the group then has a height of its own.
+    function g:Name(labels)
+        self.natural = true
+        for i, sw in ipairs(self.swatches) do
+            sw.name = W.Text(sw, "small", "text.secondary", "LEFT")
+            sw.name:SetWordWrap(false)
+            sw.name:SetText(labels[i] or "")
+            Skin:Register(sw.name, function(t) Skin:Text(t, "small", "text.secondary") end)
+        end
+        function self:Arrange(width)
+            local cols = math.max(1, math.min(#self.swatches, math.floor(width / NAMED_W)))
+            local cell = math.floor(width / cols)
+            for i, sw in ipairs(self.swatches) do
+                sw:ClearAllPoints()
+                sw:SetPoint("TOPLEFT", (i - 1) % cols * cell, -math.floor((i - 1) / cols) * NAMED_H)
+                sw.name:SetPoint("LEFT", sw, "RIGHT", 8, 0)
+                sw.name:SetWidth(cell - 36 - 8 - 12)
+            end
+            self:SetHeight(math.ceil(#self.swatches / cols) * NAMED_H - (NAMED_H - 24))
+        end
     end
     function g:SetValue(values)
         for i, sw in ipairs(self.swatches) do sw:SetValue(values and values[i]) end

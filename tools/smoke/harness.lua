@@ -2981,11 +2981,10 @@ try("flavor", function()
     assert(tooltip.ids and plates.healthText and bags.upgrade, "filtering dropped options that Forever has")
     assert(not (enc.ENC_TAB_TIMELINE or enc.ENC_TAB_WARNINGS or enc["timeline.display"] or enc["warnings.display"]
         or enc.ENC_MASTER or enc["warnings.sounds.high"] or enc.ENC_SOUND_TEST), "timeline or warning options left")
-    assert(enc.ENC_TAB_TIMERS and enc["pull.seconds"] and enc["countdown.voice"] and enc.ENC_TAB_BIGWIGS,
+    assert(enc.ENC_TAB_TIMERS and enc["pull.seconds"] and enc["countdown.voice"] and enc.ENC_BIGWIGS,
         "Forever lost the pull, break or countdown options")
     assert(not home.week, "Home shows the Great Vault on Forever")
-    assert(ns.modules.Encounters.desc == "ENCOUNTERS_DESC_TIMERS" and ns.modules.NamePlates.desc == "NAMEPLATES_DESC_PLAIN",
-        "a module card still promises boss timers or Mythic+ forces")
+    assert(ns.modules.Encounters.desc == "ENCOUNTERS_DESC_TIMERS", "the Encounters card still promises boss timers")
     C:Search("keystone")
     for _, r in ipairs(C.results.rows) do
         assert(not (r:IsShown() and r.entry and r.entry.key == "MythicPlus"), "search reaches the hidden Mythic+ page")
@@ -6083,6 +6082,52 @@ try("vortex guild window", function()
     for _, n in ipairs(names) do rawset(env, n, saved[n]) end
 end)
 
+-- "Layout mode" stands only on pages that have something to move, and it picks that; a greyed row names the switch
+-- that frees it and leaves the settings as they were; a 0 that is no amount is a word; one hidden setting is shown.
+try("settings say what to do", function()
+    local C, L, Page, U = ns.Config, ns.L, ns.Config.Page, ns.Util
+    local movers = ns:GetModule("Movers")
+    local buttons = 0
+    for key, m in pairs(ns.modules) do
+        local page = m:IsEnabled() and ns.options[key] and C:Show(key)
+        if page then
+            local name = Page.MoverOf(page, m)
+            assert((page.header.move ~= nil) == (name ~= nil), key .. ": the Layout mode button")
+            if name then
+                buttons = buttons + 1
+                local late = { ["auto.gearBar"] = true, ["pvp.shadowsight"] = true, ["quality.flight"] = true, ["quests.arrow"] = true }
+                assert(movers:GetEntry(name) or late[name] or name:find("^dm%.") or name:find("^bags"), key .. ": nothing is called " .. name)
+            end
+        end
+    end
+    assert(buttons >= 14, "Layout mode buttons: " .. buttons)
+    local m = ns.modules.Automation
+    local was = m.db.gearBar
+    m.db.gearBar = false
+    local page = C:Show("Automation")
+    for i in ipairs(page.tabList) do page.tabs.onChange(page.tabs, i) end
+    local size, free
+    for _, r in ipairs(page.rows) do
+        if r.item.key == "gearBarSize" then size = r elseif r.item.key == "gearBar" then free = r end
+    end
+    assert(Page.WhyGrey(size) == L.TIP_TURN_ON:format(L.GEARBAR_SHOW), tostring(Page.WhyGrey(size)))
+    assert(m.db.gearBar == false and Page.WhyGrey(free) == nil, "asking why changed a setting")
+    m.db.gearBar = true
+    assert(Page.WhyGrey(size) == nil, "a free row says it is greyed out")
+    m.db.gearBar = was
+    -- every row of every page can answer, and nothing changes by asking
+    for key, mod in pairs(ns.modules) do
+        if mod:IsEnabled() and ns.options[key] then
+            local before, p = U.DeepCopy(mod.db), C:Show(key)
+            for _, r in ipairs(p.rows) do Page.WhyGrey(r) end
+            assert(U.Equal(before, mod.db), key .. ": asking why changed a setting")
+        end
+    end
+    local s = ns.Widgets:Slider(env.CreateFrame("Frame"), 0, 10, 1, nil, L.ZERO_ANY)
+    s:SetValue(0); assert(s.box:GetText() == L.ZERO_ANY, "0 is no word")
+    s:SetValue(3); assert(s.box:GetText() == "3", "3 is no number")
+end)
+
 try("settings quality pass", function()
     -- one tab vocabulary and order: Layout first, Appearance before Text, Behaviour last; no "Look" tabs
     local problems = {}
@@ -6094,7 +6139,8 @@ try("settings quality pass", function()
         local at = {}
         for i, label in ipairs(tabs) do at[label] = i end
         if at.TAB_BEHAVIOUR and at.TAB_BEHAVIOUR ~= #tabs then problems[#problems + 1] = key .. ": Behaviour not last" end
-        if at.TRACKER_TAB_LAYOUT and at.TRACKER_TAB_LAYOUT ~= 1 then problems[#problems + 1] = key .. ": Layout not first" end
+        -- (the data bar opens with what it shows)
+        if at.TRACKER_TAB_LAYOUT and at.TRACKER_TAB_LAYOUT ~= 1 and key ~= "DataTexts" then problems[#problems + 1] = key .. ": Layout not first" end
         if at.TAB_APPEARANCE and at.TAB_TEXT and at.TAB_APPEARANCE > at.TAB_TEXT then problems[#problems + 1] = key .. ": Text before Appearance" end
         for _, label in ipairs(tabs) do if tostring(label):find("_LOOK$") then problems[#problems + 1] = key .. ": " .. label end end
     end
@@ -7143,7 +7189,7 @@ try("global pages", function()
     local colors = C:Show("colors")
     local owners, keys = {}, {}
     for _, r in ipairs(colors.rows) do keys[r.item.key or r.item.label] = true; owners[r.item.module or "?"] = true end
-    assert(keys["theme.preset"] and keys.GEN_CLASS_COLORS_A and keys.GEN_DISPEL_COLORS and owners.General, "Colors lacks its rows")
+    assert(keys["theme.preset"] and keys.GEN_CLASS_COLORS and keys.GEN_DISPEL_COLORS and owners.General, "Colors lacks its rows")
     local fonts = C:Show("fonts")
     assert(fonts.rows[1] and fonts.rows[1].item.key == "theme.expressway", "Fonts does not lead with the global font")
     local tex = C:Show("textures")

@@ -103,20 +103,49 @@ local function addSubhead(page, m, card, item)
     addRow(card, head)
 end
 
+-- What a row is called: the short word where the heading over it, or a section that is about this one text, names the thing already.
+local function nameRow(card, row, entry, texts)
+    local item = entry.item
+    local own = item.textRow and texts == 1 and not entry.lone
+    local headed = card.group and (card.groupText == item or text(item.label) == text(card.group))
+    local short = (own or headed) and SHORT[item.type]
+    if short then row.label:SetText(L[short]) end
+    if item.type == "colors" and card.header:GetText() == text(item.label) then row:Untitled() end
+end
+
 local function addItem(page, m, card, entry, texts)
     local item = entry.item
     if item.type == "group" then return addSubhead(page, m, card, item) end
     local inline = Page.IsInline(item)
     if inline and item.textRow then
         if card.group and not card.groupText then card.groupText = item
-        elseif texts > 1 then addSubhead(page, m, card, item) end
+        elseif texts > 1 or entry.lone then addSubhead(page, m, card, item) end
     end
+    local subs = entry.subs or {}
     local row = item.type == "description" and Page.Note(card, page, m, item) or Page.Row(card, page, m, item)
-    local short = card.group and (card.groupText == item or text(item.label) == text(card.group)) and SHORT[item.type]
-    if short then row.label:SetText(L[short]) end
+    nameRow(card, row, entry, texts)
     if item.gate and item.type == "toggle" and #card.rows == 0 and card.hasHeader then card.gateRow = row end
+    -- (whether a text shows comes before what it looks like)
+    local shown = item.textRow and subs[1] and subs[1].item.label == "SHOW" and 1 or 0
+    if shown == 1 then addRow(card, Page.Row(card, page, m, subs[1].item), subs[1]) end
     addRow(card, row, entry)
-    for _, sub in ipairs(entry.subs or {}) do addRow(card, Page.Row(card, page, m, sub.item), sub) end
+    for i = shown + 1, #subs do addRow(card, Page.Row(card, page, m, subs[i].item), subs[i]) end
+end
+
+-- A single text among other settings goes to the end of its section under a heading of its own, so nothing after it reads as
+-- its part. A section that is all about one text (it starts with it, or with what it shows) needs neither.
+local function loneText(section)
+    local list = section.entries
+    if section.texts ~= 1 then return nil end
+    for i, entry in ipairs(list) do
+        if entry.item.type == "group" then return nil end
+        if entry.item.textRow then
+            for k = 1, i - 1 do
+                if list[k].item.type ~= "select" or not (list[k].item.keywords or ""):find("tags text", 1, true) then return i end
+            end
+            return nil
+        end
+    end
 end
 
 -- What the schema says about an item, before any row of it is there. An inline cog's rows follow its row on the page; they
@@ -149,12 +178,29 @@ local function scoped(item)
 end
 
 local function addTab(page, tab)
-    page.tabList[#page.tabList + 1] = { label = text(tab.label), noPreview = tab.preview == false, close = tab.close }
+    page.tabList[#page.tabList + 1] = { label = text(tab.label), noPreview = tab.preview == false, close = tab.close,
+        alone = tab.alone }
 end
 
 local function addScope(page, m, item)
     if page.plain then return Page.Scope(page, m, item) end
     page.tops[#page.tops + 1] = Page.Elements(page, m, item)
+end
+
+-- page.few: the fine-tuning rows of the tabs that have no more than two of them
+local FEW = 2
+local function findFew(page)
+    local of = {}
+    for _, entry in ipairs(page.items) do
+        if Config.IsAdvanced(entry.item) then
+            of[entry.tab] = of[entry.tab] or {}
+            table.insert(of[entry.tab], entry.item)
+        end
+    end
+    page.few = {}
+    for _, list in pairs(of) do
+        if #list <= FEW then for _, item in ipairs(list) do page.few[item] = true end end
+    end
 end
 
 local function addItems(page, m, schema)
@@ -178,6 +224,14 @@ local function addItems(page, m, schema)
             if tab then tab.scoped = tab.scoped or scoped(item) end
         end
     end
+    for _, s in ipairs(page.sections) do
+        local i = loneText(s)
+        if i then
+            s.entries[i].lone = true
+            table.insert(s.entries, table.remove(s.entries, i))
+        end
+    end
+    findFew(page)
     if #page.sections == 0 and #page.tops == 0 and not page.pinned then -- a module without settings says so
         local card = W:Card(page.scroll.child, nil)
         card.rows, card.tab = { Page.Note(card, page, m, { text = "NO_OPTIONS" }) }, 1
@@ -337,7 +391,8 @@ function Methods:Layout()
     -- header, element chips, preview, "this module is off"; the scroll starts under them
     local top = self.headerH
     local shared, tab = self:TabIsShared()
-    local chips = not (shared and (tab.noPreview or not self.pinned)) -- (nothing left to choose)
+    -- (nothing left to choose: no sample here, or a tab about something else than the elements)
+    local chips = not (shared and (tab.noPreview or tab.alone or not self.pinned))
     for _, t in ipairs(self.tops) do
         t:SetShown(chips)
         if chips then

@@ -7,7 +7,9 @@ local function snap(v, min, max, step)
     return ns.Util.Round(v, 4)
 end
 
-local function fmt(v, step, isPercent)
+-- zero: the word for 0 where it is not an amount ("Off", "Any", "Auto")
+local function fmt(v, step, isPercent, zero)
+    if zero and v == 0 then return zero end
     if isPercent then return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
     if step and step >= 1 then return ("%d"):format(v) end
     local text = ("%.2f"):format(v):gsub("0+$", "")
@@ -16,11 +18,11 @@ end
 
 -- Slider: a slim pill track, the accent up to a white knob with a soft shadow (an accent halo while it is hovered or
 -- dragged), and the value in a field that can be typed into.
-function W:Slider(parent, min, max, step, isPercent)
+function W:Slider(parent, min, max, step, isPercent, zero)
     local E = W.Metrics.slider
     local s = CreateFrame("Frame", nil, parent)
     s:SetSize(W.CONTROL_WIDTH, 26)
-    s.min, s.max, s.step, s.isPercent = min, max, step, isPercent
+    s.min, s.max, s.step, s.isPercent, s.zero = min, max, step, isPercent, zero
     s.value = min
 
     local bar = CreateFrame("Button", nil, s)
@@ -76,7 +78,8 @@ function W:Slider(parent, min, max, step, isPercent)
         self.glow:SetVertexColor(r, g, b, hot and 0.30 or 0)
         self.box:PaintField(self.boxHover or self.box:HasFocus())
         if not self.box:HasFocus() then
-            self.box:SetText(fmt(self.value, self.step, self.isPercent)); self.box:SetCursorPosition(0) -- the start, not the tail
+            self.box:SetText(fmt(self.value, self.step, self.isPercent, self.zero))
+            self.box:SetCursorPosition(0) -- the start, not the tail
         end
     end
 

@@ -103,20 +103,6 @@ local function mkOff(m) return not m.db.markers.show end
 local function mk(row) return Opt.With(row, { disabled = mkOff }) end
 local MK_WHERE = { { value = "group", label = "GF_MARK_IN_GROUP" }, { value = "raid", label = "GF_MARK_IN_RAID" },
     { value = "always", label = "MPLUS_KICKS_ALWAYS" } }
-local function toggleTest(m)
-    if not m:IsEnabled() then return end
-    if not m:ShowTest(not m.testShown) then ns.Config:SetStatus(ns.L.UF_TEST_COMBAT, "state.warning", "warning") end
-end
-
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(ns.L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
 
 -- Vortex-mode rows: greyed out while Blizzard draws the frames.
 local function px(row, extra)
@@ -136,7 +122,7 @@ local function smallRows(key, minW, minH)
         { type = "range", key = key .. ".height", label = "UF_HEIGHT", min = minH, max = 150, step = 1 },
         { type = "range", key = key .. ".spacing", label = "GF_SPACING", min = 0, max = 30, step = 1 },
         { type = "select", key = key .. ".growth", label = "GF_UNIT_GROWTH", values = GROWTH },
-        { type = "range", key = key .. ".scale", label = "SCALE", min = 0.5, max = 2, step = 0.05 } }
+        { type = "range", key = key .. ".scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true } }
     for _, row in ipairs(rows) do
         row.combat, row.disabled = true, function(m) return not m.db[key].enabled end
         px(row)
@@ -191,11 +177,7 @@ ns:RegisterOptions("GroupFrames", splice({
     { type = "header", label = "GENERAL", icon = "groupframes" },
     { type = "select", key = "mode", label = "GF_MODE", desc = "GF_MODE_DESC", values = MODE, reload = true,
       keywords = "own raid party frames blizzard compact fallback replace" },
-    px({ type = "button", label = "GF_TEST", desc = "GF_TEST_DESC", button = "GF_TEST_BUTTON", icon = "test", func = toggleTest,
-      keywords = "test fake raid party 5 20 40" }),
     px({ type = "select", key = "testSize", label = "GF_TEST_SIZE", values = TEST }),
-    px({ type = "button", label = "UF_LAYOUT_MODE", desc = "GF_LAYOUT_MODE_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
-      combat = true, func = openLayout, keywords = "move drag unlock position" }),
     ------------------------------------------------------------ Blizzard mode (the 2.0 skin)
     bz({ type = "header", label = "GF_STYLE", icon = "theme" }),
     bz({ type = "toggle", key = "texture", label = "GF_TEXTURE", desc = "GF_TEXTURE_DESC", keywords = "raid party" }),
@@ -210,7 +192,7 @@ ns:RegisterOptions("GroupFrames", splice({
     { type = "header", label = "UF_SIZE", icon = "layout" },
     px({ type = "range", key = P .. "width", label = "UF_WIDTH", min = 40, max = 300, step = 1, combat = true }),
     px({ type = "range", key = P .. "height", label = "UF_HEIGHT", min = 16, max = 150, step = 1, combat = true }),
-    px({ type = "range", key = P .. "scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, combat = true }),
+    px({ type = "range", key = P .. "scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true }),
     px({ type = "select", key = P .. "strata", label = "FRAME_STRATA", values = Opt.STRATA, combat = true }),
     { type = "header", label = "GF_GROWTH", icon = "grid" },
     px({ type = "select", key = P .. "growth", label = "GF_UNIT_GROWTH", values = GROWTH, combat = true }),
@@ -319,7 +301,8 @@ ns:RegisterOptions("GroupFrames", splice({
     { type = "header", label = "UF_TAG_NAME", icon = "user" },
     (function() local a, b = Opt.Shows(P .. "tags.name", "UF_SHOWS", "name", "GroupFrames") return px(a), px(b) end)(),
     text(P .. "name", "UF_NAME_FONT"),
-    px({ type = "range", key = P .. "nameLength", label = "UF_NAME_LENGTH", desc = "UF_NAME_LENGTH_DESC", min = 2, max = 30, step = 1 }),
+    px({ type = "range", key = P .. "nameLength", label = "UF_NAME_LENGTH", desc = "UF_NAME_LENGTH_DESC", min = 2, max = 30,
+      step = 1, zero = "OFF" }),
     px({ type = "select", key = P .. "nameColor", label = "UF_NAME_COLOR", values = NAME_COLOR }),
     { type = "header", label = "UF_TAG_HEALTH", icon = "heart" },
     (function() local a, b = Opt.Shows(P .. "tags.health", "UF_SHOWS", "health", "GroupFrames") return px(a), px(b) end)(),
@@ -376,7 +359,7 @@ ns:RegisterOptions("GroupFrames", splice({
     px({ type = "toggle", key = P .. "groupAuras.private.countdown", label = "GF_PRIVATE_SWIPE", disabled = privOff }),
     px({ type = "toggle", key = P .. "groupAuras.private.numbers", label = "GF_PRIVATE_NUMBERS", disabled = privOff }),
     { type = "header", label = "GF_AURA_LOOK", icon = "palette" },
-    px({ type = "range", key = P .. "auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 }),
+    px({ type = "range", key = P .. "auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true }),
     px({ type = "toggle", key = P .. "auras.swipe", label = "UF_SWIPE" }),
     px({ type = "toggle", key = P .. "auras.dispel", label = "UF_DISPEL", desc = "UF_DISPEL_DESC" }),
     px({ type = "toggle", key = P .. "auras.tooltips", label = "UF_AURA_TIPS", desc = "GF_AURA_TIPS_DESC", keywords = "mouseover" }),

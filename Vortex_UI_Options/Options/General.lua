@@ -42,7 +42,7 @@ local CHANNELS = {
 local presets = {}
 for _, p in ipairs(ns.Theme.presets) do presets[#presets + 1] = { value = p.key, label = p.label } end
 
--- Class colour overrides: two swatch rows; right-click a swatch to return to the game's colour.
+-- Class colour overrides; right-click a swatch to return to the game's colour.
 local function classColors(first, last)
     local keys, tokens, labels = {}, {}, {}
     for i = first, last do
@@ -91,8 +91,9 @@ local function owned(list)
 end
 ns.GlobalRows = {
     colors = owned({
-    { type = "header", label = "APPEARANCE", icon = "theme" },
-    { type = "select", key = "theme.preset", label = "THEME", desc = "THEME_DESC", values = presets, keywords = "color colour accent" },
+    { type = "header", label = "INST_ACCENT", icon = "theme" },
+    { type = "select", key = "theme.preset", label = "GEN_ACCENT", desc = "THEME_DESC", values = presets,
+      keywords = "theme color colour accent" },
     { type = "color", key = "theme.custom", label = "THEME_CUSTOM_COLOR",
       hidden = function(m) return m.db.theme.preset ~= "custom" end },
     { type = "toggle", key = "theme.liveEdge", label = "GEN_LIVE_EDGE", desc = "GEN_LIVE_EDGE_DESC",
@@ -100,12 +101,11 @@ ns.GlobalRows = {
     { type = "toggle", key = "theme.softColors", label = "GEN_SOFT_COLORS", desc = "GEN_SOFT_COLORS_DESC",
       keywords = "class colour color bright pastel muted readable contrast" },
     { type = "header", label = "GEN_CLASS_COLORS", icon = "palette", desc = "GEN_CLASS_COLORS_DESC" },
-    Opt.With(classColors(1, 7), { label = "GEN_CLASS_COLORS_A" }),
-    Opt.With(classColors(8, 13), { label = "GEN_CLASS_COLORS_B" }),
+    Opt.With(classColors(1, #ns.Theme.CLASSES), { label = "GEN_CLASS_COLORS" }),
     { type = "header", label = "GEN_POWER_COLORS", icon = "palette", desc = "GEN_POWER_COLORS_DESC" },
-    Opt.With(powerColors(1, 5), { label = "GEN_POWER_COLORS_A" }),
-    Opt.With(powerColors(6, 10), { label = "GEN_POWER_COLORS_B" }),
+    Opt.With(powerColors(1, 10), { label = "GEN_POWER_COLORS" }),
     Opt.With(powerColors(11, 16), { label = "GEN_POWER_COLORS_C" }),
+    { type = "header", label = "GEN_DISPEL_COLORS", icon = "palette", desc = "GEN_DISPEL_COLORS_DESC" },
     dispelColors(),
     }),
     font = owned({
@@ -171,7 +171,7 @@ local generalRows = {
       step = 0.01, percent = true, combat = true, keywords = "ui scale size",
       hidden = function(m) return m:ScaleMode() ~= "custom" end },
     -- the game's own: its UI scale setting (CVar, 64 % to 100 %)
-    { type = "range", label = "GEN_UI_SCALE", desc = "GEN_UI_SCALE_DESC", min = 0.64, max = 1, step = 0.01, combat = true,
+    { type = "range", label = "GEN_UI_SCALE", desc = "GEN_UI_SCALE_DESC", min = 0.64, max = 1, step = 0.01, percent = true, combat = true,
       get = scaleGet, set = scaleSet, keywords = "ui scale size resolution uiscale",
       hidden = function(m) return m:ScaleMode() ~= "game" end },
     { type = "select", label = "GEN_LAYOUT_SET", desc = "GEN_LAYOUT_SET_DESC", values = LAYOUT_SETS, combat = true,
@@ -183,6 +183,8 @@ local generalRows = {
     { type = "header", label = "GEN_GAME_LAYOUT", icon = "editmode", desc = "GEN_GAME_LAYOUT_DESC" },
     { type = "custom", label = "GEN_GAME_LAYOUT_NOW", height = 30, build = screenReadout, keywords = LAYOUT_WORDS,
       get = function() return ns.EditMode:ActiveLayout() end },
+    { type = "button", label = "ABOUT_EDIT_MODE", button = "ABOUT_OPEN", icon = "editmode", keywords = LAYOUT_WORDS, combat = true,
+      func = function() ns.EditMode:Open() end },
     { type = "button", label = "GEN_GAME_LAYOUT_USE", desc = "GEN_GAME_LAYOUT_USE_DESC", button = "GEN_GAME_LAYOUT_USE",
       icon = "editmode", variant = "primary", combat = true, keywords = LAYOUT_WORDS,
       hidden = function() return ns.EditMode:VortexLayoutActive() end, func = function() switchGameLayout(true) end },

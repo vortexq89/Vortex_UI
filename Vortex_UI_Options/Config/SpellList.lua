@@ -378,6 +378,7 @@ end
 local function build(row, m, page, item)
     local h = CreateFrame("Frame", nil, row)
     h:SetHeight((item.rows or 2) * (TILE + GAP))
+    h.natural = true -- the row grows to fit the tiles
     h.tiles = {}
     local function value() return tostring(ns.Config.GetRowValue(page, m, item) or "") end
     local function store(parts)

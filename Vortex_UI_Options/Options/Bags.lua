@@ -12,16 +12,6 @@ local function mirror(moduleKey, key, row)
         disabled = function() return not other:IsEnabled() end, link = { key = moduleKey, item = target } }, row)
 end
 
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
-
 local function vortexOff(m) return not m:UsesWindow() end
 local function windowsOff(m) return not (m:UsesWindow() or m.db.bankWindow) end
 local function categoriesOff(m) return not m:InCategories() end
@@ -128,8 +118,6 @@ ns:RegisterOptions("Bags", {
     { type = "toggle", key = "freeCount", label = "BAGS_FREE_COUNT", disabled = vortexOff },
     { type = "toggle", key = "bagBar", label = "BAGS_BAG_BAR", desc = "BAGS_BAG_BAR_DESC", disabled = vortexOff,
       keywords = "bag bar equipped bags containers highlight" },
-    { type = "button", label = "UF_LAYOUT_MODE", desc = "BAGS_MOVE_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
-      combat = true, func = openLayout, disabled = vortexOff, keywords = "move drag unlock position" },
     { type = "tab", label = "TAB_APPEARANCE" },
     { type = "header", label = "BAGS_SLOTS", icon = "border" },
     { type = "toggle", key = "skin", label = "BAGS_SKIN", desc = "BAGS_SKIN_DESC", keywords = "inventory backpack theme" },

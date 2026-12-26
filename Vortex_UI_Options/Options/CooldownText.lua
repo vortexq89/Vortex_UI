@@ -16,7 +16,7 @@ ns:RegisterOptions("CooldownText", {
     { type = "color", key = "color", label = "CD_COLOR", disabled = function(m) return m.db.byRemaining end },
     { type = "toggle", key = "scale", label = "CD_SCALE", desc = "CD_SCALE_DESC", keywords = "icon size scale" },
     { type = "header", label = "CD_TIMING", icon = "clock" },
-    { type = "range", key = "decimals", label = "CD_DECIMALS", desc = "CD_DECIMALS_DESC", min = 0, max = 10, step = 0.5 },
+    { type = "range", key = "decimals", label = "CD_DECIMALS", desc = "CD_DECIMALS_DESC", min = 0, max = 10, step = 0.5, zero = "OFF" },
     { type = "range", key = "minDuration", label = "CD_MIN", desc = "CD_MIN_DESC", min = 0, max = 10, step = 0.5 },
     { type = "toggle", key = "hideAuras", label = "CD_HIDE_AURAS", desc = "CD_HIDE_AURAS_DESC", keywords = "buff debuff aura" },
     { type = "header", label = "CD_REMAINING", icon = "palette" },

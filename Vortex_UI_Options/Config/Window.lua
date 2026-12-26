@@ -149,12 +149,15 @@ end
 
 -- One way into Layout mode for the window, the installer and the setup wizard. Vortex's movers when the module
 -- runs, Blizzard's Edit Mode otherwise; in combat it says so instead of closing windows and doing nothing.
-function Config:OpenLayout()
+-- mover: the box to select, if there is one of that name
+function Config:OpenLayout(mover)
     if InCombatLockdown() then ns:Print(L.MOVERS_COMBAT) return false end
     if _G.VortexUI_Config then _G.VortexUI_Config:Hide() end
     local movers = ns.modules.Movers
     if movers and movers:IsEnabled() and movers.SetUnlocked then
         movers:SetUnlocked(true)
+        local entry = mover and movers:GetEntry(mover)
+        if entry then movers:Select(entry) end
         if movers.IsUnlocked == nil or movers:IsUnlocked() then return true end
     end
     ns.EditMode:Open()

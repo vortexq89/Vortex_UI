@@ -151,21 +151,6 @@ local FAMILIES = {
 }
 if ns:Supports("arena") then FAMILIES[#FAMILIES + 1] = { label = "UF_ARENA", units = { "arena", "arenapet" } } end
 
-local function toggleTest(m)
-    if not m:IsEnabled() then return end
-    if not m:ShowTest(not m.testShown) then ns.Config:SetStatus(ns.L.UF_TEST_COMBAT, "state.warning", "warning") end
-end
-
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(ns.L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
-
 -- Vortex-mode rows: greyed out while Blizzard owns the frames.
 local function px(row, extra)
     local d = row.disabled
@@ -198,10 +183,6 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     { type = "header", label = "GENERAL", icon = "unitframes" },
     { type = "select", key = "mode", label = "UF_MODE", desc = "UF_MODE_DESC", values = MODE, reload = true,
       keywords = "own frames blizzard edit mode fallback replace" },
-    { type = "button", label = "UF_TEST", desc = "UF_TEST_DESC", button = "UF_TEST_BUTTON", icon = "test", func = toggleTest,
-      keywords = "test mode fake frames boss arena" },
-    px({ type = "button", label = "UF_LAYOUT_MODE", desc = "UF_LAYOUT_MODE_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
-      combat = true, func = openLayout, keywords = "move drag unlock position" }),
     bz({ type = "header", label = "UF_BLIZZARD_SKIN", icon = "skins" }),
     bz({ type = "toggle", key = "texture", label = "UF_TEXTURE", desc = "UF_TEXTURE_DESC" }),
     bz({ type = "toggle", key = "classColor", label = "UF_CLASSCOLOR", desc = "UF_CLASSCOLOR_DESC", keywords = "class colour health" }),
@@ -210,7 +191,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
       cog = { { type = "range", key = "range.alpha", label = "UF_RANGE_ALPHA", min = 0.1, max = 0.9, step = 0.05, percent = true } } }),
     bz({ type = "header", label = "UF_AURAS", icon = "auras" }),
     bz({ type = "toggle", gate = true, key = "auras.style", label = "UF_AURAS_STYLE", desc = "UF_AURAS_STYLE_DESC", reload = true,
-      cog = { { type = "range", key = "auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 } } }),
+      cog = { { type = "range", key = "auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true } } }),
     bz(Opt.With(Opt.Border("auras.border"), { disabled = legacyAuras })),
     bz(Opt.Text("auras.count", "UF_AURA_COUNT_FONT", { max = 20, row = { disabled = legacyAuras } })),
     { type = "header", label = "UF_SIZE", icon = "layout" },
@@ -219,7 +200,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
          reload = true }),
     px({ type = "range", key = "units.@.width", label = "UF_WIDTH", min = 60, max = 400, step = 1, combat = true }),
     px({ type = "range", key = "units.@.height", label = "UF_HEIGHT", min = 14, max = 120, step = 1, combat = true }),
-    px({ type = "range", key = "units.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, combat = true }),
+    px({ type = "range", key = "units.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true }),
     px({ type = "select", key = "units.@.strata", label = "FRAME_STRATA", values = Opt.STRATA, combat = true }),
     px({ type = "range", key = "units.@.spacing", label = "UF_SPACING", desc = "UF_SPACING_DESC",
       descWithout = { feature = "arena", desc = "UF_SPACING_DESC_PLAIN" }, min = 0, max = 120, step = 1,
@@ -325,7 +306,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     px({ type = "select", key = "units.@.powerBar.position", label = "UF_POWER_POSITION", values = POWER_POS, combat = true }),
     px({ type = "range", key = "units.@.powerBar.gap", label = "UF_POWER_GAP", min = 0, max = 8, step = 1, combat = true }),
     px({ type = "range", key = "units.@.powerBar.width", label = "UF_POWER_WIDTH", desc = "UF_POWER_WIDTH_DESC", min = 0, max = 400,
-      step = 1, combat = true, keywords = "power bar width detached narrow" }),
+      step = 1, zero = "ZERO_AUTO", combat = true, keywords = "power bar width detached narrow" }),
     px({ type = "select", key = "units.@.powerBar.direction", label = "UF_POWER_DIRECTION", desc = "UF_POWER_DIRECTION_DESC",
       values = POWER_DIR, keywords = "fill direction reverse centre" }),
     px({ type = "select", key = "units.@.powerBar.gradient", label = "UF_POWER_GRADIENT", values = POWER_GRADIENT }),
@@ -349,7 +330,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     px({ type = "range", key = "units.@.portraitSize", label = "UF_PORTRAIT_SIZE", desc = "UF_PORTRAIT_SIZE_DESC", min = 0.5,
       max = 2, step = 0.05, percent = true, combat = true,
       disabled = function(m, u) local x = m.db.units[u or "player"]; return x.portrait == "hide" or x.portraitPos == "overlay" end }),
-    px({ type = "range", key = "units.@.portraitZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 }),
+    px({ type = "range", key = "units.@.portraitZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true }),
     px({ type = "range", key = "units.@.portraitAlpha", label = "UF_PORTRAIT_ALPHA", min = 0.1, max = 1, step = 0.05, percent = true }),
     px(Opt.Border("units.@.portraitBorder", "UF_PORTRAIT_BORDER")),
     px({ type = "toggle", key = "units.@.portraitRing", label = "UF_PORTRAIT_RING", desc = "UF_PORTRAIT_RING_DESC",
@@ -362,7 +343,8 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     { type = "header", label = "UF_TAG_NAME", icon = "user" },
     (function() local a, b = Opt.Shows("units.@.tags.name", "UF_SHOWS", "name", "UnitFrames") return px(a), px(b) end)(),
     text("units.@.name", "UF_NAME_FONT"),
-    px({ type = "range", key = "units.@.nameLength", label = "UF_NAME_LENGTH", desc = "UF_NAME_LENGTH_DESC", min = 4, max = 40, step = 1 }),
+    px({ type = "range", key = "units.@.nameLength", label = "UF_NAME_LENGTH", desc = "UF_NAME_LENGTH_DESC", min = 4, max = 40,
+      step = 1, zero = "OFF" }),
     px({ type = "select", key = "units.@.nameColor", label = "UF_NAME_COLOR", values = NAME_COLOR }),
     { type = "header", label = "UF_TAG_HEALTH", icon = "heart" },
     (function() local a, b = Opt.Shows("units.@.tags.health", "UF_SHOWS", "health", "UnitFrames") return px(a), px(b) end)(),
@@ -393,7 +375,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     px({ type = "range", key = "units.@.auras.size", label = "ICON_SIZE", min = 10, max = 48, step = 1, disabled = auraOff,
       combat = true }),
     px({ type = "range", key = "units.@.auras.debuffSize", label = "UF_DEBUFF_SIZE", desc = "UF_DEBUFF_SIZE_DESC", min = 0, max = 48,
-        step = 1, disabled = auraOff, combat = true }),
+        step = 1, zero = "ZERO_AUTO", disabled = auraOff, combat = true }),
     px({ type = "range", key = "units.@.auras.buffX", label = "UF_BUFF_X", min = -100, max = 100, step = 1, disabled = auraOff,
         combat = true }),
     px({ type = "range", key = "units.@.auras.buffY", label = "UF_BUFF_Y", min = -100, max = 100, step = 1, disabled = auraOff,
@@ -413,7 +395,8 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     px({ type = "select", key = "units.@.auras.growth", label = "ICON_GROWTH", values = AURA_GROW, disabled = auraOff, combat = true }),
     px({ type = "toggle", key = "units.@.auras.dispel", label = "UF_DISPEL", desc = "UF_DISPEL_ENEMY_DESC", disabled = auraOff }),
     px({ type = "toggle", key = "units.@.auras.desat", label = "UF_DESAT", desc = "UF_DESAT_DESC", disabled = auraOff }),
-    px({ type = "range", key = "units.@.auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, disabled = auraOff }),
+    px({ type = "range", key = "units.@.auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true,
+      disabled = auraOff }),
     px({ type = "toggle", key = "units.@.auras.swipe", label = "UF_SWIPE", disabled = auraOff }),
     px({ type = "toggle", key = "units.@.auras.tooltips", label = "UF_AURA_TIPS", desc = "UF_AURA_TIPS_DESC", disabled = auraOff }),
     px(Opt.Border("units.@.auras.border", "UF_AURA_BORDER", nil, true)),
@@ -454,7 +437,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
           return noClassPower(m, u) or cpOff(m) or m.db.classPower.shape ~= "bar" or m.db.classPower.spacing > 0
       end },
     { type = "range", key = "classPower.threshold", label = "UF_CP_THRESHOLD", desc = "UF_CP_THRESHOLD_DESC", min = 0, max = 10,
-      step = 1, hidden = notPlayer, disabled = function(m, u) return noClassPower(m, u) or cpOff(m) end,
+      step = 1, zero = "OFF", hidden = notPlayer, disabled = function(m, u) return noClassPower(m, u) or cpOff(m) end,
       cog = { { type = "color", key = "colors.threshold", label = "UF_CP_THRESHOLD_COLOR", token = "state.warning", reset = true,
                   disabled = function(m) return m.db.classPower.threshold <= 0 end } } },
     { type = "toggle", key = "classPower.fade", label = "UF_CP_FADE", desc = "UF_CP_FADE_DESC", hidden = notPlayer,
@@ -473,7 +456,8 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     px({ type = "range", key = "resources.width", label = "UF_WIDTH", min = 80, max = 500, step = 1, combat = true, disabled = resOff }),
     px({ type = "range", key = "resources.spacing", label = "UF_RES_SPACING", min = 0, max = 10, step = 1, combat = true,
       disabled = resOff }),
-    px({ type = "range", key = "resources.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, combat = true, disabled = resOff }),
+    px({ type = "range", key = "resources.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true,
+      disabled = resOff }),
     px({ type = "select", key = "resources.strata", label = "FRAME_STRATA", values = Opt.STRATA, combat = true, disabled = resOff }),
     px({ type = "select", key = "resources.point", label = "UF_POINT", values = Opt.ANCHOR, combat = true, disabled = resOff }),
     px({ type = "range", key = "resources.x", label = "OFFSET_X", min = -1200, max = 1200, step = 1, combat = true, disabled = resOff }),
@@ -526,7 +510,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
       cog = { { type = "color", key = "resources.power.tickColor", label = "UF_RES_TICK_COLOR", hasAlpha = true,
                 disabled = function(m) return m.db.resources.power.ticks == "" end } } }),
     px({ type = "range", key = "resources.power.threshold", label = "UF_RES_THRESHOLD", desc = "UF_RES_THRESHOLD_DESC",
-      min = 0, max = 100, step = 5, disabled = resOff,
+      min = 0, max = 100, step = 5, zero = "OFF", disabled = resOff,
       cog = { { type = "color", key = "resources.power.thresholdColor", label = "UF_RES_THRESHOLD_COLOR",
                 disabled = function(m) return m.db.resources.power.threshold <= 0 end } } }),
     px(Opt.Text("resources.power.text", "UF_POWER_FONT", { place = true, max = 24, row = { disabled = resOff } })),
@@ -537,7 +521,8 @@ ns:RegisterOptions("UnitFrames", arenaRows({
     px({ type = "range", key = "totems.spacing", label = "ICON_SPACING", min = 0, max = 16, step = 1, combat = true,
       disabled = totemsOff }),
     px({ type = "select", key = "totems.growth", label = "ICON_GROWTH", values = Opt.GROWTH, combat = true, disabled = totemsOff }),
-    px({ type = "range", key = "totems.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, disabled = totemsOff }),
+    px({ type = "range", key = "totems.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true,
+      disabled = totemsOff }),
     px({ type = "select", key = "totems.point", label = "UF_POINT", values = Opt.ANCHOR, combat = true, disabled = totemsOff }),
     px({ type = "range", key = "totems.x", label = "OFFSET_X", min = -1200, max = 1200, step = 1, combat = true, disabled = totemsOff }),
     px({ type = "range", key = "totems.y", label = "OFFSET_Y", min = -800, max = 800, step = 1, combat = true, disabled = totemsOff }),
@@ -548,7 +533,8 @@ ns:RegisterOptions("UnitFrames", arenaRows({
       keywords = "weapon enchant poison oil sharpening stone windfury flametongue" }),
     px({ type = "range", key = "imbues.size", label = "ICON_SIZE", min = 16, max = 64, step = 1, disabled = imbuesOff }),
     px({ type = "range", key = "imbues.spacing", label = "ICON_SPACING", min = 0, max = 16, step = 1, disabled = imbuesOff }),
-    px({ type = "range", key = "imbues.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, disabled = imbuesOff }),
+    px({ type = "range", key = "imbues.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true,
+      disabled = imbuesOff }),
     px({ type = "select", key = "imbues.point", label = "UF_POINT", values = Opt.ANCHOR, disabled = imbuesOff }),
     px({ type = "range", key = "imbues.x", label = "OFFSET_X", min = -1200, max = 1200, step = 1, disabled = imbuesOff }),
     px({ type = "range", key = "imbues.y", label = "OFFSET_Y", min = -800, max = 800, step = 1, disabled = imbuesOff }),
@@ -611,7 +597,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
       keywords = "racial every man for himself will of the forsaken" }),
     px({ type = "toggle", key = "units.@.classIcon", label = "UF_CLASS_ICON", desc = "UF_CLASS_ICON_DESC", hidden = notArena,
       feature = "arena", keywords = "class icon",
-      cog = { { type = "range", key = "units.@.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 } } }),
+      cog = { { type = "range", key = "units.@.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true } } }),
     px({ type = "toggle", key = "units.@.classIconAuras", label = "UF_CLASS_ICON_AURAS", desc = "UF_CLASS_ICON_AURAS_DESC",
       hidden = notArena, feature = "arena", keywords = "crowd control defensive immunity on class icon",
       disabled = function(m) return not m.db.units.arena.classIcon end,
@@ -625,7 +611,7 @@ ns:RegisterOptions("UnitFrames", arenaRows({
       feature = "arena", disabled = drOff }),
     px({ type = "range", key = "units.@.dr.gap", label = "UF_DR_GAP", min = 0, max = 30, step = 1, hidden = notArena,
       feature = "arena", disabled = drOff }),
-    px({ type = "range", key = "units.@.dr.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, hidden = notArena,
+    px({ type = "range", key = "units.@.dr.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true, hidden = notArena,
       feature = "arena", disabled = drOff }),
     px({ type = "toggle", key = "units.@.dr.immune", label = "UF_DR_IMMUNE", desc = "UF_DR_IMMUNE_DESC", hidden = notArena,
       feature = "arena", disabled = drOff }),

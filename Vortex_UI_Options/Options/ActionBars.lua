@@ -45,16 +45,6 @@ local FAMILIES = {
     { label = "AB_FAMILY_SPECIAL", units = { "pet", "stance", "items" } },
 }
 
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(ns.L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
-
 local function bars(row) return Opt.With(row, { disabled = noBars }) end
 
 ns:RegisterOptions("ActionBars", {
@@ -65,8 +55,6 @@ ns:RegisterOptions("ActionBars", {
     { type = "header", label = "GENERAL", icon = "actionbars" },
     { type = "select", key = "mode", label = "AB_MODE", desc = "AB_MODE_DESC", values = MODE, reload = true,
       keywords = "bartender dominos own bars edit mode" },
-    { type = "button", label = "AB_LAYOUT_MODE", desc = "AB_LAYOUT_MODE_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
-      combat = true, disabled = noBars, func = openLayout, keywords = "move drag unlock position" },
     { type = "header", label = "AB_LAYOUT", icon = "layout" },
     bars({ type = "toggle", gate = true, key = "bars.@.enabled", label = "AB_ENABLE", desc = "AB_ENABLE_DESC", combat = true }),
     bars({ type = "range", key = "bars.@.buttons", label = "AB_BUTTONS", min = 1, max = 12, step = 1, combat = true }),
@@ -75,6 +63,7 @@ ns:RegisterOptions("ActionBars", {
       keywords = "button size" }),
     bars({ type = "range", key = "bars.@.height", label = "AB_HEIGHT", min = 16, max = 120, step = 1, combat = true,
       disabled = function(m, bar) return noBars(m) or m.db.bars[bar].square end }),
+    bars({ type = "range", key = "bars.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true }),
     bars({ type = "toggle", key = "bars.@.square", label = "AB_SQUARE_SIZE", desc = "AB_SQUARE_SIZE_DESC", combat = true }),
     bars({ type = "range", key = "bars.@.spacingX", label = "AB_SPACING_X", min = -10, max = 30, step = 1, combat = true }),
     bars({ type = "range", key = "bars.@.spacingY", label = "AB_SPACING_Y", min = -10, max = 30, step = 1, combat = true }),
@@ -89,7 +78,6 @@ ns:RegisterOptions("ActionBars", {
     bars({ type = "range", key = "bars.@.x", relative = true, label = "OFFSET_X", min = -2000, max = 2000, step = 1, combat = true }),
     bars({ type = "range", key = "bars.@.y", relative = true, label = "OFFSET_Y", min = -1200, max = 1200, step = 1, combat = true }),
     bars({ type = "select", key = "bars.@.strata", label = "FRAME_STRATA", values = Opt.STRATA, combat = true }),
-    bars({ type = "range", key = "bars.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true }),
     { type = "header", label = "AB_BACKDROP", icon = "theme" },
     bars({ type = "toggle", gate = true, key = "bars.@.backdrop.show", label = "AB_BACKDROP_SHOW", combat = true }),
     bars(Opt.Background("bars.@.backdrop")),
@@ -126,7 +114,7 @@ ns:RegisterOptions("ActionBars", {
     { type = "header", label = "AB_SHAPE", icon = "actionbars" },
     { type = "toggle", gate = true, key = "style", label = "AB_STYLE_ON", desc = "AB_STYLE_ON_DESC", reload = true },
     { type = "select", key = "shape", label = "AB_SHAPE", desc = "AB_SHAPE_DESC", values = SHAPE, keywords = "round circle hex mask" },
-    { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 },
+    { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true },
     Opt.Border("border", "AB_BORDER"),
     { type = "toggle", key = "desatCooldown", label = "AB_DESAT", desc = "AB_DESAT_DESC" },
     { type = "range", key = "cooldownAlpha", label = "AB_CD_ALPHA", min = 0, max = 1, step = 0.05, percent = true },
@@ -175,7 +163,8 @@ ns:RegisterOptions("ActionBars", {
     { type = "header", label = "AB_CD_HEADER", icon = "cooldowntext" },
     { type = "button", label = "CD_NUMBERS", desc = "AB_CD_LINK_DESC", button = "AUTO_OPEN_PAGE", icon = "link",
       keywords = "countdown omnicc timer", func = function() ns.Config:Show("CooldownText") end },
-    { type = "range", key = "cooldown.size", label = "AB_CD_SIZE", desc = "AB_CD_SIZE_DESC", min = 0, max = 30, step = 1 },
+    { type = "range", key = "cooldown.size", label = "AB_CD_SIZE", desc = "AB_CD_SIZE_DESC", min = 0, max = 30, step = 1,
+      zero = "ZERO_AUTO" },
     { type = "toggle", key = "cooldown.charges", label = "AB_CD_CHARGES", desc = "AB_CD_CHARGES_DESC" },
     ------------------------------------------------------------ extra bars
     { type = "tab", label = "AB_TAB_EXTRA", preview = false }, -- (none of these is on a bar)

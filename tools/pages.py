@@ -57,7 +57,8 @@ def main():
         if a.out:
             import game_art
             art = game_art.drawing_env(a.game)
-            wanted = [n for n in drawn if not a.pages or n in a.pages.lower().split(",")]
+            asked = [p.strip() for p in (a.pages or "").lower().split(",")]
+            wanted = [n for n in drawn if not a.pages or n in asked or n.split("_")[0] in asked]  # ("setup" and "over" are many)
             for name in wanted:
                 r = run([sys.executable, "tools/smoke/shot_render.py", str(out / (name + ".json")), str(out / (name + ".png"))], art)
                 print((r.stdout + r.stderr).strip())

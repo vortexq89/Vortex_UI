@@ -71,7 +71,7 @@ ns:RegisterOptions("Quality", {
     { type = "toggle", key = "combatAlert", label = "QUALITY_COMBAT_ALERT", desc = "QUALITY_COMBAT_ALERT_DESC", gate = true,
       keywords = "enter leave combat banner alert" },
     { type = "sound", key = "combatSound", label = "QUALITY_COMBAT_SOUND", desc = "QUALITY_COMBAT_SOUND_DESC" },
-    { type = "button", label = "QUALITY_COMBAT_TEST", desc = "QUALITY_COMBAT_TEST_DESC", button = "CB_TEST_BUTTON", icon = "test",
+    { type = "button", label = "QUALITY_COMBAT_TEST", desc = "QUALITY_COMBAT_TEST_DESC", button = "SHOW", icon = "preview",
       func = function(m) m.ShowCombatBanner(true) end },
     { type = "header", label = "QUALITY_CURSOR", icon = "snap" },
     { type = "toggle", key = "cursorRing", label = "QUALITY_RING", desc = "QUALITY_RING_DESC", gate = true,

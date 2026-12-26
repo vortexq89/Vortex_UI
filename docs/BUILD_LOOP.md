@@ -156,3 +156,10 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   carried the Windows uploader, never the addon. `tools/package.py` packs the last commit by the rules of `.pkgmeta`, one zip for
   each game: the Forever zip leaves out the folders without a `_Forever.toc`. A release is a tag on the tested commit of
   `feat/phoenix-colors`, marked as a beta, with both zips; `main` stays as it is.
+- **26 Dec 2026, turn 87 (2.0.0 without "beta", every settings page looked at)**: the owner asked for a full look at the design and
+  the places of the settings before the release. All 132 pages and tabs were drawn as players see them and gone through one by one.
+  Found and fixed: rows that repeated a button above the sample (test, move frames), macros on two tabs, notes that named tabs of
+  another name, zeros that meant "off", fractions where a percent belongs, colours without names, "Layout mode" on pages with nothing
+  to move, two leftover "Ember" words, a setup preview of plain blocks. New: a grey row names the switch that frees it
+  (`Page.WhyGrey` tries each switch and puts it back), a reminder for unspent talent points. The rules are in `WINDOW_DESIGN.md`,
+  the test is "settings say what to do".

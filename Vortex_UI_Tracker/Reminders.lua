@@ -11,6 +11,7 @@ local M = ns.modules.Tracker
       pet        pet classes and specs without a pet out (not while mounted or in a vehicle)
       healthstone  when a warlock is in your group (or you are one) and you carry none
       mana       on a ready check, for a few seconds, when your mana is below the threshold
+      talents    talent points not spent yet
       class      rogue poisons, shaman elemental shield, holy paladin beacon on a group member (retail)
     Icons are secure buttons of ours: a left click casts the buff or uses the best matching item from
     your bags (oils with "/use 16" for the main hand), a right click hides that reminder until the next zone.
@@ -46,12 +47,13 @@ local FELGUARD = 30146 -- spellIDs(retail): Summon Felguard
 -- pet classes: true = every spec, or the spec indices that use a pet
 local PET = { WARLOCK = true, HUNTER = { [1] = true, [3] = true }, DEATHKNIGHT = { [3] = true } }
 
-M.REMINDERS = { "flask", "food", "rune", "oil", "raidBuff", "classBuff", "pet", "healthstone", "readyMana" }
+M.REMINDERS = { "flask", "food", "rune", "oil", "raidBuff", "classBuff", "pet", "healthstone", "readyMana", "talents" }
 M.REMINDER_ICONS = {
     flask = "Interface\\Icons\\INV_Potion_97", food = "Interface\\Icons\\INV_Misc_Food_15",
     rune = "Interface\\Icons\\INV_Misc_Rune_01", oil = "Interface\\Icons\\INV_Potion_100",
     raidBuff = "Interface\\Icons\\Spell_Holy_MagicalSentry", pet = "Interface\\Icons\\Ability_Hunter_BeastCall",
     healthstone = "Interface\\Icons\\INV_Stone_04", readyMana = "Interface\\Icons\\INV_Potion_76",
+    talents = "Interface\\Icons\\INV_Misc_Book_11",
 }
 local SPELL_BASED = { flask = true, food = true, rune = true, raidBuff = true, classBuff = true }
 
@@ -183,6 +185,10 @@ local function lowMana(r)
     return plain(max) and (max or 0) > 0 and pct < r.manaPercent
 end
 
+local function unspentTalents()
+    return C_ClassTalents.HasUnspentTalentPoints() or C_ClassTalents.HasUnspentHeroTalentPoints()
+end
+
 local CHECKS = {
     flask = function() return not hasAny(FLASKS) end,
     food = function() return not hasFood() end,
@@ -198,6 +204,7 @@ local CHECKS = {
     pet = needsPet,
     healthstone = needsHealthstone,
     readyMana = lowMana,
+    talents = unspentTalents,
 }
 
 ---------------------------------------------------------------- custom rules and group buffs
@@ -466,7 +473,7 @@ end
 
 local LABELS = { flask = "TRACKER_R_FLASK", food = "TRACKER_R_FOOD", rune = "TRACKER_R_RUNE", oil = "TRACKER_R_OIL",
     raidBuff = "TRACKER_R_RAIDBUFF", pet = "TRACKER_R_PET", healthstone = "TRACKER_R_HEALTHSTONE",
-    readyMana = "TRACKER_R_MANA", classBuff = "TRACKER_R_CLASSBUFF" }
+    readyMana = "TRACKER_R_MANA", talents = "TRACKER_R_TALENTS", classBuff = "TRACKER_R_CLASSBUFF" }
 local CLASS_ICON = { poison = POISON_LETHAL[2], poison2 = POISON_UTILITY[1], shield = SHIELDS[1], beacon = BEACONS[1] }
 
 local function iconAndLabel(name)

@@ -201,9 +201,11 @@ function Config.IsAdvanced(item)
     return ADVANCED_LEAF[leaf or k] or false
 end
 
--- a row a search or the preview jumped to stays shown
+-- A row a search or the preview jumped to stays shown, and so do the few of a tab that hardly has any (Renderer.lua): a
+-- button saying "1 more setting" takes the room of the setting.
 function Page.SimpleHides(page, item)
-    return ns.DB.sv.global.ui.simple and Config.IsAdvanced(item) and not (page.reveal and page.reveal[item]) or false
+    return ns.DB.sv.global.ui.simple and Config.IsAdvanced(item) and not (page.reveal and page.reveal[item])
+        and not (page.few and page.few[item]) or false
 end
 
 ---------------------------------------------------------------- defaults
@@ -259,6 +261,7 @@ function Page.Describe(item, m, v)
     local t = item.type
     if t == "toggle" then return v and L.TIP_ON or L.OFF end
     if t == "range" and type(v) == "number" then
+        if item.zero and v == 0 then return L[item.zero] end
         if item.percent then return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
         return (item.step or 1) < 1 and ("%.2f"):format(v):gsub("0+$", ""):gsub("%.$", "") or tostring(v)
     end

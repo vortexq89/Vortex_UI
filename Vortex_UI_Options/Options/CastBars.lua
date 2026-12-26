@@ -43,21 +43,6 @@ local FAMILIES = {
 }
 if not ns:Supports("arena") then FAMILIES[3].label = "UF_BOSS" end -- Forever has no arena cast bars
 
-local function toggleTest(m)
-    if not m:IsEnabled() then return end
-    if not m:ShowTest(not m.testShown) then ns.Config:SetStatus(ns.L.UF_TEST_COMBAT, "state.warning", "warning") end
-end
-
-local function openLayout()
-    local movers = ns:GetModule("Movers")
-    if not movers or not movers:IsEnabled() then
-        ns.Config:SetStatus(ns.L.AB_LAYOUT_NEEDS_MOVERS, "state.warning", "warning")
-        return
-    end
-    ns.Config.frame:Hide()
-    movers:SetUnlocked(true)
-end
-
 -- Vortex-mode rows: greyed out while Blizzard draws the bars (and while this bar is off).
 local function px(row, extra)
     local d = row.disabled
@@ -80,10 +65,6 @@ ns:RegisterOptions("CastBars", {
     { type = "select", key = "mode", label = "CB_MODE", desc = "CB_MODE_DESC",
       descWithout = { feature = "arena", desc = "CB_MODE_DESC_PLAIN" }, values = MODE, reload = true,
       keywords = "own cast bar blizzard edit mode replace fallback" },
-    { type = "button", label = "CB_TEST", desc = "CB_TEST_DESC", button = "CB_TEST_BUTTON", icon = "test", func = toggleTest,
-      keywords = "test fake cast sample" },
-    { type = "button", label = "UF_LAYOUT_MODE", desc = "CB_LAYOUT_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
-      combat = true, func = openLayout, disabled = blizzard, keywords = "move drag unlock position" },
     { type = "header", label = "CB_SIZE", icon = "layout" },
     { type = "toggle", gate = true, key = "bars.@.enabled", label = "CB_ENABLE", desc = "CB_ENABLE_DESC", reload = true,
       disabled = blizzard },
@@ -91,7 +72,7 @@ ns:RegisterOptions("CastBars", {
       hidden = notAttachable, keywords = "attach unit frame anchor detach" }),
     px({ type = "range", key = "bars.@.width", label = "UF_WIDTH", min = 60, max = 600, step = 1, disabled = attached }),
     px({ type = "range", key = "bars.@.height", label = "UF_HEIGHT", min = 4, max = 60, step = 1, disabled = attached }),
-    px({ type = "range", key = "bars.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, disabled = attached }),
+    px({ type = "range", key = "bars.@.scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true, disabled = attached }),
     px({ type = "select", key = "bars.@.strata", label = "FRAME_STRATA", values = Opt.STRATA, disabled = attached }),
     px({ type = "range", key = "bars.@.spacing", label = "UF_SPACING", min = 0, max = 120, step = 1, hidden = notGroup,
       disabled = attached }),
@@ -127,7 +108,7 @@ ns:RegisterOptions("CastBars", {
     { type = "header", label = "CB_ICON_HEADER", icon = "auras" },
     px({ type = "select", key = "bars.@.icon", label = "CB_ICON_POS", desc = "CB_ICON_POS_DESC", values = ICON,
       keywords = "spell icon left right",
-      cog = { { type = "range", key = "bars.@.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 },
+      cog = { { type = "range", key = "bars.@.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true },
               { type = "range", key = "bars.@.iconGap", label = "CB_ICON_GAP", min = 0, max = 20, step = 1 } } }),
     px({ type = "toggle", key = "bars.@.iconDetached", label = "CB_ICON_DETACHED", desc = "CB_ICON_DETACHED_DESC", disabled = noIcon,
       cog = { { type = "range", key = "bars.@.iconSize", label = "ICON_SIZE", min = 10, max = 80, step = 1 } } }),
@@ -143,7 +124,8 @@ ns:RegisterOptions("CastBars", {
     { type = "header", label = "CB_TIMER", icon = "speed" },
     px({ type = "select", key = "bars.@.timeFormat", label = "CB_TIME_FORMAT", values = TIME, keywords = "remaining elapsed total" }),
     px({ type = "range", key = "bars.@.decimals", label = "UF_DECIMALS", min = 0, max = 2, step = 1 }),
-    px({ type = "range", key = "bars.@.nameLength", label = "CB_NAME_LENGTH", desc = "CB_NAME_LENGTH_DESC", min = 0, max = 40, step = 1 }),
+    px({ type = "range", key = "bars.@.nameLength", label = "CB_NAME_LENGTH", desc = "CB_NAME_LENGTH_DESC", min = 0, max = 40,
+      step = 1, zero = "OFF" }),
     ------------------------------------------------------------ behaviour
     { type = "tab", label = "TAB_BEHAVIOUR", preview = false },
     { type = "header", label = "CB_END", icon = "error" },
@@ -205,7 +187,7 @@ ns:RegisterOptions("CastBars", {
     bz({ type = "toggle", gate = true, key = "style", label = "CB_SKIN", desc = "CB_SKIN_DESC", reload = true }),
     bz({ type = "toggle", key = "classColor", label = "CB_CLASSCOLOR", desc = "CB_CLASSCOLOR_DESC", disabled = unstyled }),
     bz({ type = "toggle", key = "icon", label = "CB_ICON", desc = "CB_ICON_DESC",
-      cog = { { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 } } }),
+      cog = { { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true } } }),
     bz({ type = "toggle", key = "timer", label = "CB_TIMER", desc = "CB_TIMER_DESC", keywords = "cast time remaining" }),
     bz(Opt.Text("bars.@.text", "CB_SPELL_FONT", { row = { disabled = unstyled } }), true),
     bz(Opt.Text("bars.@.time", "CB_TIME_FONT", { row = { disabled = unstyled } }), true),

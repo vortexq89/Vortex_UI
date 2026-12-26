@@ -69,9 +69,6 @@ end
 local tail = {
     -- every slash shortcut has its control here or on its own page (standing rule: nothing needs a typed command)
     { type = "header", label = "ABOUT_TOOLS", icon = "terminal" },
-    { type = "button", label = "ABOUT_EDIT_MODE", button = "ABOUT_OPEN", icon = "editmode", func = function() ns.EditMode:Open() end },
-    { type = "button", label = "ABOUT_SETUP", desc = "ABOUT_SETUP_DESC", button = "ABOUT_OPEN", icon = "presets",
-      func = function() Config:RunSetupWizard() end },
     { type = "button", label = "ABOUT_WHATS_NEW", button = "ABOUT_OPEN", icon = "bell", func = function() ns.ShowWhatsNew() end },
     { type = "button", label = "WHATS_NEW_ALL", desc = "WHATS_NEW_ALL_DESC", button = "ABOUT_OPEN", icon = "bell",
       func = function() ns.ShowChangelog() end },

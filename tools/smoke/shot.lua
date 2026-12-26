@@ -768,7 +768,7 @@ function S.Run(ctx)
         local cb = ns.Widgets:Checkbox(box); cb:SetPoint("LEFT", 8, 0); cb:SetValue(true)
         sizeTexts(); settle()
         scripts[dd].OnClick(dd)
-        for _, fr in ipairs(frames) do if rawget(fr, "owner") == dd and fr ~= dd then scene("list", fr) end end
+        for _, fr in ipairs(frames) do if rawget(fr, "owner") == dd and fr ~= dd then fr:SetAlpha(1); scene("list", fr) end end
         scene("box", box); box:Hide()
         local ask = ns.Widgets:AskReload(); scene("reload", ask); ask:Hide()
         local news = ns.ShowWhatsNew(); scene("news", news); news:Hide()

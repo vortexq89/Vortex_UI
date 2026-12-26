@@ -1,12 +1,13 @@
 local _, ns = ...
 local Opt = ns.Opt
 
--- The badge's font, outline, shadow, colour and place share one cog (the size row stays the old db.size).
+-- The badge's font, outline, shadow, colour and place share one cog (its size is the old db.size).
 local function textRow()
     local row = Opt.Text("text", "ITEMLEVEL_FONT", { place = true })
     local cog = {}
     for _, sub in ipairs(row.cog) do
-        if sub.key ~= "text.size" then cog[#cog + 1] = sub end
+        cog[#cog + 1] = sub.key == "text.size" and { type = "range", key = "size", label = "FONT_SIZE", min = 8, max = 18,
+            step = 1, of = sub.of } or sub
     end
     row.cog = cog
     return row
@@ -34,7 +35,6 @@ ns:RegisterOptions("ItemLevel", {
       keywords = "upgrade item level step calculator" },
     { type = "header", label = "ITEMLEVEL_STYLE", icon = "fonts" },
     { type = "toggle", key = "qualityColor", label = "ITEMLEVEL_QUALITY", desc = "ITEMLEVEL_QUALITY_DESC" },
-    { type = "range", key = "size", label = "FONT_SIZE", min = 8, max = 18, step = 1 },
     textRow(),
     { type = "header", label = "ITEMLEVEL_DETAILS", icon = "items" },
     { feature = "crests", type = "toggle", key = "track", label = "ITEMLEVEL_TRACK", desc = "ITEMLEVEL_TRACK_DESC",

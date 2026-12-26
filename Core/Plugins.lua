@@ -25,8 +25,7 @@ add("UnitFrames", "UNITFRAMES", "interface", 20, { reloadOnToggle = R, needs = {
 add("GroupFrames", "GROUPFRAMES", "interface", 30, { reloadOnToggle = R, needs = { "UnitFrames" } })
 add("CastBars", "CASTBARS", "interface", 40, { reloadOnToggle = R, needs = { "UnitFrames" } })
 add("Auras", "AURAS", "interface", 50, { reloadOnToggle = R })
-add("NamePlates", "NAMEPLATES", "interface", 55, { reloadOnToggle = R, needs = { "UnitFrames", "CastBars" },
-    descWithout = { feature = "mythicplus", desc = "NAMEPLATES_DESC_PLAIN" } })
+add("NamePlates", "NAMEPLATES", "interface", 55, { reloadOnToggle = R, needs = { "UnitFrames", "CastBars" } })
 add("Tooltip", "TOOLTIP", "interface", 60, { reloadOnToggle = R })
 add("ItemLevel", "ITEMLEVEL", "interface", 70, { descWithout = { feature = "crests", desc = "ITEMLEVEL_DESC_PLAIN" } })
 add("Bags", "BAGS", "interface", 72, { reloadOnToggle = R, icon = "items" })

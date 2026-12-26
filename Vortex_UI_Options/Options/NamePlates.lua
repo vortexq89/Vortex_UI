@@ -65,11 +65,6 @@ local INDICATORS = Opt.IndicatorRows({ path = "styles.@.indicators.", slots = 4,
     of = function(m, u) return style(m, u).indicators end,
     desc = "NP_INDICATORS_DESC", list = { desc = "NP_IND_LIST_DESC" }, missing = { desc = "NP_SPELL_MISSING_DESC" } })
 
-local function toggleTest(m)
-    if not m:IsEnabled() then return end
-    m:ShowTest(not m.testShown)
-end
-
 -- Vortex-mode rows: greyed out while Blizzard draws the plates.
 local function px(row, extra)
     local d = row.disabled
@@ -102,7 +97,8 @@ local function context(key)
     local p = "contexts." .. key
     return {
         { type = "header", label = CTX.labels[key], icon = ICONS[key] },
-        px({ type = "range", key = p .. ".scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, disabled = noContexts }),
+        px({ type = "range", key = p .. ".scale", label = "SCALE", min = 0.5, max = 2, step = 0.05, percent = true,
+          disabled = noContexts }),
         px({ type = "select", key = p .. ".friendly", label = "NP_CTX_FRIENDLY", desc = "NP_CTX_FRIENDLY_DESC", values = FRIENDLY,
           disabled = noContexts }),
         px({ type = "toggle", key = p .. ".hideOOC", label = "NP_CTX_HIDE_OOC", desc = "NP_CTX_HIDE_OOC_DESC", disabled = noContexts }),
@@ -118,8 +114,6 @@ local schema = {
     { type = "header", label = "GENERAL", icon = "nameplates" },
     { type = "select", key = "mode", label = "NP_MODE", desc = "NP_MODE_DESC", values = MODE, reload = true,
       keywords = "own nameplate blizzard replace fallback" },
-    { type = "button", label = "NP_TEST", desc = "NP_TEST_DESC", button = "NP_TEST_BUTTON", icon = "test", func = toggleTest,
-      disabled = blizzard, keywords = "test fake sample plates" },
     bz({ type = "header", label = "NP_BLIZZARD_SKIN", icon = "skins" }),
     bz({ type = "toggle", key = "texture", label = "NP_TEXTURE", desc = "NP_TEXTURE_DESC", reload = true }),
     bz(Opt.Border("border")),
@@ -210,7 +204,7 @@ local schema = {
       keywords = "combo points holy power class resource target" }),
     { type = "header", label = "NP_SELECTION", icon = "opacity" },
     cvar("nameplateSelectedScale", "number", { label = "NP_CV_TARGET_SCALE", desc = "NP_CV_TARGET_SCALE_DESC",
-      min = 1, max = 1.6, step = 0.05 }),
+      min = 1, max = 1.6, step = 0.05, percent = true }),
     cvar("nameplateNotSelectedAlpha", "number", { label = "NP_CV_OTHER_ALPHA", desc = "NP_CV_OTHER_ALPHA_DESC",
       min = 0.1, max = 1, step = 0.05, percent = true }),
     cvar("nameplateOccludedAlphaMult", "number", { label = "NP_CV_OCCLUDED", desc = "NP_CV_OCCLUDED_DESC",
@@ -239,13 +233,14 @@ local schema = {
     cx({ type = "toggle", key = "styles.@.cast.important", label = "CB_IMPORTANT", desc = "CB_IMPORTANT_DESC" }),
     cx({ type = "toggle", key = "styles.@.cast.kick", label = "CB_KICK", desc = "CB_KICK_DESC", keywords = "interrupt kick ready" }),
     cx({ type = "select", key = "styles.@.cast.icon", label = "CB_ICON_POS", desc = "CB_ICON_POS_DESC", values = ICON,
-      cog = { { type = "range", key = "styles.@.cast.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 } } }),
+      cog = { { type = "range", key = "styles.@.cast.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01,
+        percent = true } } }),
     cx({ type = "toggle", key = "styles.@.cast.shield", label = "CB_SHIELD", desc = "CB_SHIELD_DESC" }),
     cx({ type = "range", key = "styles.@.cast.hold", label = "CB_HOLD", desc = "CB_HOLD_DESC", min = 0, max = 3, step = 0.1 }),
     cx({ type = "toggle", key = "styles.@.cast.flash", label = "CB_FLASH", desc = "CB_FLASH_DESC" }),
     cx(Opt.Text("styles.@.cast.text", "CB_SPELL_FONT", { place = true, show = true, max = 20 })),
     cx({ type = "range", key = "styles.@.cast.nameLength", label = "CB_NAME_LENGTH", desc = "CB_NAME_LENGTH_DESC", min = 0, max = 40,
-      step = 1 }),
+      step = 1, zero = "OFF" }),
     cx(Opt.Text("styles.@.cast.time", "CB_TIME_FONT", { place = true, show = true, max = 20 })),
     cx({ type = "select", key = "styles.@.cast.timeFormat", label = "CB_TIME_FORMAT", values = TIME }),
     cx(Opt.Text("styles.@.cast.target", "CB_TARGET_FONT", { place = true, show = true, max = 20,
@@ -264,7 +259,7 @@ local schema = {
     px(Opt.Text("styles.@.name", "UF_NAME_FONT", { place = true, max = 24 })),
     px({ type = "select", key = "styles.@.nameColor", label = "UF_NAME_COLOR", values = NAME_COLOR }),
     px({ type = "range", key = "styles.@.nameLength", label = "UF_NAME_LENGTH", desc = "UF_NAME_LENGTH_DESC",
-      min = 0, max = 40, step = 1 }),
+      min = 0, max = 40, step = 1, zero = "OFF" }),
     { type = "header", label = "UF_TAG_HEALTH", icon = "heart", hidden = blizzard },
     (function() local a, b = Opt.Shows("styles.@.healthTag", "UF_SHOWS", "health", "NamePlates") return px(a), px(b) end)(),
     px(Opt.Text("styles.@.health", "UF_HEALTH_FONT", { place = true, show = true, max = 24 })),
@@ -323,7 +318,7 @@ local schema = {
     px({ type = "range", key = "styles.@.auras.buffSize", label = "ICON_SIZE", min = 10, max = 48, step = 1, hidden = enemyOnly }),
     px({ type = "range", key = "styles.@.auras.buffMax", label = "UF_AURA_MAX", min = 1, max = 8, step = 1, hidden = enemyOnly }),
     { type = "header", label = "UF_LOOK", icon = "border" },
-    px({ type = "range", key = "styles.@.auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 }),
+    px({ type = "range", key = "styles.@.auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true }),
     px({ type = "toggle", key = "styles.@.auras.swipe", label = "UF_SWIPE" }),
     px({ type = "toggle", key = "styles.@.auras.dispel", label = "UF_DISPEL", desc = "UF_DISPEL_ENEMY_DESC" }),
     px({ type = "toggle", key = "styles.@.auras.desat", label = "UF_DESAT", desc = "UF_DESAT_DESC" }),
@@ -333,7 +328,7 @@ local schema = {
     -- the 2.0 Blizzard restyle's aura dressing (its bar skin sits on Plates, its cast bar on Cast bar)
     bz({ type = "header", label = "NP_AURAS", icon = "auras" }),
     bz({ type = "toggle", gate = true, key = "auras.style", label = "NP_AURAS_STYLE", desc = "NP_AURAS_STYLE_DESC",
-      cog = { { type = "range", key = "auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 } } }),
+      cog = { { type = "range", key = "auras.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true } } }),
     bz(Opt.With(Opt.Border("auras.border"), { disabled = noAuras })),
     ------------------------------------------------------------ contexts
     { type = "tab", label = "TAB_BEHAVIOUR", preview = false },

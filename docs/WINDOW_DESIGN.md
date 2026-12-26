@@ -84,6 +84,21 @@ Rules:
     twenty and more frame levels above its rows, so anything merely put over the page lets them show through. A list of results has
     two lines to a row, each hung on the row's own edges: the name above, where it is found below.
 
+### Where a setting stands, and what it says
+
+- **Once.** No row repeats a button of the page: "Show on screen" and "Size & position" stand over the sample, "Layout mode" in the
+  title (only for a module in `MOVERS`, `Config/PageHeader.lua`, and it picks the edited element). A mirror of another module's
+  setting carries the arrow that opens it there.
+- **A number has its unit.** Scales, opacity, shading and zoom are percent (`percent = true`). A 0 that is no amount is a word
+  (`zero = "OFF"`, `"ZERO_ANY"`, `"ZERO_AUTO"`).
+- **A colour has its name.** Several colours of one kind are one `colors` row with `labels`; they flow into columns.
+- **One name.** Under a heading, or in a section about one text, a font is "Font" and a switch "Show". A single text among other
+  settings goes to the end of its section under its own heading.
+- **A grey row says why.** Its tooltip names the switch that frees it (`Page.WhyGrey`), so `disabled` never needs a note beside it.
+- **A tab about something that is off** says so in its first row, with the button that turns it on.
+- **A note comes first** in its section, not after the rows it explains. It names tabs by the names they have.
+- Where only one or two rows of a tab are fine-tuning they are shown, instead of a button that promises them.
+
 ## Vortex's versions of the game's windows
 
 Bags, bank, merchant, mail, character, friends and the others share one shell (`UI/Widgets/Window.lua`): `W:WindowHead` (title

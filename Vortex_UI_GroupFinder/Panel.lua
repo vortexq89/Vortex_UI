@@ -58,7 +58,7 @@ local function boolChips(parent, items)
 end
 
 local function slider(parent, key, min, max, step)
-    local s = W:Slider(parent, min, max, step)
+    local s = W:Slider(parent, min, max, step, nil, L.ZERO_ANY) -- (a limit of 0 is no limit)
     s:SetWidth(WIDTH - 2 * PAD)
     s.onCommit = function(_, v) set(key, v) end
     s.onChange = function(self, v) if not self.dragging then set(key, v) end end

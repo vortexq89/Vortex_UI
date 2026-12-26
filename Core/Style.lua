@@ -210,7 +210,7 @@ function Opt.Icons(path, opts)
     local rows = {
         { type = "range", key = path .. ".size", label = "ICON_SIZE", min = opts.min or 16, max = opts.max or 64, step = 1 },
         { type = "range", key = path .. ".spacing", label = "ICON_SPACING", min = 0, max = 16, step = 1 },
-        { type = "range", key = path .. ".zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01 },
+        { type = "range", key = path .. ".zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true },
     }
     if opts.growth ~= false then
         rows[#rows + 1] = { type = "select", key = path .. ".growth", label = "ICON_GROWTH", values = Opt.GROWTH }

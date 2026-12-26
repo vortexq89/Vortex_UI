@@ -6,7 +6,7 @@ is "Vortex UI <version> · <date>", linking to the project page, with a few shor
 
     python3 tools/announce.py notes.txt              # post (notes: one line per change, "- " optional)
     python3 tools/announce.py notes.txt --dry-run    # print the message, send nothing
-    python3 tools/announce.py notes.txt --version 2.0.0-beta2 --date "20 Dec 2026"
+    python3 tools/announce.py notes.txt --version 2.0.0 --date "26 Dec 2026"
 
 The webhook comes from DISCORD_WEBHOOK_VQ8S, read from the environment or the git-ignored .env at the repository
 root. It is never printed. A failed post prints "ANNOUNCE FAILED" with the reason and exits 0: it never stops a

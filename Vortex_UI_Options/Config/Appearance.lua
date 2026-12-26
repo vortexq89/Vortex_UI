@@ -69,7 +69,9 @@ local function mirrorRow(kind, e, alone)
     local m, item = e.m, e.item
     local own = ownLabel(e)
     local section = e.section and (L[e.section] or e.section)
-    local label = (not alone and section and section ~= own) and (section .. "  \194\183  " .. own) or own
+    -- ("Health text · Health text font" says it twice)
+    local twice = section and own:lower():find(section:lower(), 1, true)
+    local label = (not alone and section and not twice) and (section .. "  \194\183  " .. own) or own
     local desc
     if e.units then
         desc = L.MIRROR_EVERY_UNIT:format(table.concat(e.unitLabels, ", "))

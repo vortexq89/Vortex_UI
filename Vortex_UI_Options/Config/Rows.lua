@@ -36,8 +36,13 @@ end
 local function colorGroup(row, page, m, item)
     local c = W:ColorPair(row, #item.keys, item.alpha, item.tokens)
     c.onChange = function(_, value, i) Config.SetRowValue(page, m, item, value, item.keys[i]) end
-    for i, sw in ipairs(c.swatches) do
-        if item.labels and item.labels[i] then W.AttachTooltip(sw, text(item.labels[i]), L.COLOR_THEME_HINT) end
+    if item.labels then
+        local names = {}
+        for i, sw in ipairs(c.swatches) do
+            names[i] = text(item.labels[i])
+            W.AttachTooltip(sw, names[i], L.COLOR_THEME_HINT)
+        end
+        c:Name(names)
     end
     return c
 end
@@ -58,7 +63,7 @@ local function makeControl(row, page, m, item)
     if t == "toggle" then
         c = W:Toggle(row)
     elseif t == "range" then
-        c = W:Slider(row, item.min, item.max, item.step, item.percent)
+        c = W:Slider(row, item.min, item.max, item.step, item.percent, item.zero and L[item.zero])
     elseif t == "select" then
         c = W:Dropdown(row, function()
             local values = type(item.values) == "function" and item.values(m) or item.values
@@ -233,11 +238,46 @@ local function toolsOf(row)
     return out
 end
 
+---------------------------------------------------------------- greyed out, and why
+-- a section's switch turns its other rows off
+local function gatedOff(row)
+    local gate = row.card and row.card.gateRow
+    return gate ~= nil and gate ~= row and not Config.GetRowValue(row.page, row.m, gate.item)
+end
+
+-- Whether the row would be free with this switch the other way. The value goes back at once and nothing hears of it.
+local function frees(row, path, was)
+    local m, unit = row.m, row.page.scope and row.page.scope.unit
+    U.SetPath(m.db, path, not was)
+    local ok, off = pcall(row.item.disabled, m, unit)
+    U.SetPath(m.db, path, was)
+    return ok and not off
+end
+
+-- What to switch so that a greyed row can be used: "Turn on “…” to use this." nil: the row is free, or it is not one switch.
+function Page.WhyGrey(row)
+    local page, m, item = row.page, row.m, row.item
+    if gatedOff(row) then return L.TIP_TURN_ON:format(text(row.card.gateRow.item.label)) end
+    if not (item.disabled and item.disabled(m, page.scope and page.scope.unit)) then return nil end
+    for _, entry in ipairs(page.items) do
+        local other = entry.item
+        if other.type == "toggle" and other.key and other ~= item and entry.m == m then
+            local path = Page.Path(page, other.key)
+            local was = U.GetPath(m.db, path)
+            if type(was) == "boolean" and frees(row, path, was) then
+                return (was and L.TIP_TURN_OFF or L.TIP_TURN_ON):format(text(other.label))
+            end
+        end
+    end
+end
+
 ---------------------------------------------------------------- the tooltip
 -- Every row explains itself: its description when the row has no room for one, the default
 -- value, how to reset it, and whether it needs a reload or waits for combat to end.
 local function tipOf(row)
     local page, m, item, lines = row.page, row.m, row.item, {}
+    local why = Page.WhyGrey(row)
+    if why then lines[1] = ns.Theme:Wrap(why, "state.warning") end
     if item.desc and not (row.desc and row.desc:IsShown()) then lines[#lines + 1] = text(item.desc) end
     if item.tip then lines[#lines + 1] = text(item.tip) end
     if Page.CanReset(page, m, item) then
@@ -301,7 +341,7 @@ end
 -- to fit it, instead of being squeezed into the row.
 local function placeFullWidth(row, c, width)
     local item = row.item
-    local topY = item.label == "" and -10 or row.desc and -48 or -32
+    local topY = (item.label == "" or row.untitled) and -10 or row.desc and -48 or -32
     if width and c.Arrange then c:Arrange(width - 32) end -- wrapped chips know their height once they know their width
     c:SetPoint("TOPLEFT", 16, topY)
     if c.natural then
@@ -376,6 +416,12 @@ function Row:Arrange(mode, width)
     end
 end
 
+-- the heading right over it says its name already
+function Row:Untitled()
+    self.untitled = true
+    self.label:SetText("")
+end
+
 -- the height a wrapped description needs, once its width is set
 function Row:Measure()
     local item, c = self.item, self.control
@@ -426,12 +472,6 @@ function Row:FitsHalf(cellW)
 end
 
 ---------------------------------------------------------------- state
--- a section's switch turns its other rows off
-local function gatedOff(row)
-    local gate = row.card and row.card.gateRow
-    return gate ~= nil and gate ~= row and not Config.GetRowValue(row.page, row.m, gate.item)
-end
-
 -- Whether a setting has no row on the page now. about: a row, or an entry of page.items
 function Page.Hides(page, about)
     local item = about.item
@@ -522,8 +562,10 @@ function Page.Row(holder, page, m, item)
     local row = CreateFrame("Frame", nil, holder)
     for name, method in pairs(Row) do row[name] = method end
     row.item, row.page, row.m, row.holder = item, page, m, holder
+    local named = item.type == "colors" and item.labels -- every colour says its name, under the row's own
+    if named then item.fullWidth = true end
     row.compact = COMPACT[item.type] and not item.fullWidth and not item.gate and true or false
-    local hasDesc = item.desc ~= nil and not row.compact
+    local hasDesc = item.desc ~= nil and not row.compact and not named
     row:SetHeight(item.height or (hasDesc and ROW_H_DESC or ROW_H))
     row.hl = W.Texture(row, "BACKGROUND", 2)
     row.hl:SetAllPoints()

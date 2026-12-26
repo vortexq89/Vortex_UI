@@ -2,9 +2,19 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
-## 2.0.0-beta2 (26 Dec 2026)
+## 2.0.0 (26 Dec 2026)
+
+### New
+- **A grey setting says why** (26 Dec): point at it and it names the switch that frees it.
+- **A reminder for talent points you have not spent** (26 Dec), beside the ones for flask, food and buffs. Switch it off under Cooldown Manager > Reminders.
 
 ### Changed
+- **Every settings page gone over** (26 Dec): each setting stands once and where you look for it. Test buttons and "move frames" rows that said the same as the buttons above the sample are gone, all macros are on one tab, and the data bar starts with what it shows.
+- **Values you can read** (26 Dec): scales and opacity in percent, and a slider at zero says Off, Any or Auto where zero is not an amount.
+- **Class, power and cast colours with their names** (26 Dec) beside them, all in one list.
+- **"Layout mode" on a page picks what you are editing** (26 Dec), and shows only where there is something to move.
+- **The first setup shows your real frames and spells** (26 Dec) while you choose, instead of plain blocks.
+- **Combat Text** (26 Dec) keeps the game's numbers and Vortex's numbers apart; the tabs for Vortex's say so and turn them on.
 - **Phoenix UI is now Vortex UI** (26 Dec), VUI for short: a new name, a new logo and a look of its own, bright aqua over deep violet. The Phoenix theme stays, one click on the Home page.
 - **Your settings come along** (26 Dec) at the first login, with profiles, places and share codes. The small Phoenix_UI folder in the download is only there for that; the old settings file is copied, not changed.
 - **`/vortex` or `/vui`** (26 Dec) opens the settings; `/pui` still works.
@@ -385,7 +395,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Plan: specs 004 and 005** (3 Nov): specs/004-eui-parity-plus (live previews on every frame page, buff reminders, Cooldown Manager naming, a Social page, a data bar that fits, Quickdraw) and specs/005-layout-model (Edit Mode owns its frames, Vortex Layout owns everything else, every Move button opens Layout, Skins window moving merges into it) each have a spec, plan and tasks. Not built yet.
 - **Coverage and parity** (31 Oct, 55c2ebd): FEATURE_COVERAGE refreshed for every studied addon, combat text review against the real code, duplicate checks before building.
 
-## 2.0.0-beta1
+## Phoenix UI (the versions before the new name)
 
 ### New
 - **Spec icon styles** (t163): 15 looks for every spec icon Vortex draws (damage meter, arena frames, group finder
@@ -910,7 +920,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
   quality are checked for secret values before use.
 
 
-## 2.0.0 — Midnight rebuild (Interface 120105, WoW 12.1.5)
+## The Midnight rebuild (Interface 120105, WoW 12.1.5)
 
 A ground-up rewrite for the 12.x interface. Settings from 11.x are imported once where they still mean something;
 everything else starts from fresh defaults.

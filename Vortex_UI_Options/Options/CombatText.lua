@@ -93,10 +93,17 @@ local CRIT = { { value = "sticky", label = "FCT_CRIT_STICKY" },
     { value = "none", label = "FCT_CRIT_NONE" } }
 local modeGet, modeSet = CVar("floatingCombatTextFloatMode_v2", "number")
 
+-- On a tab about Vortex's own numbers while they are off: says so, with the switch.
+local function offNotice()
+    return { type = "button", label = "FCT_OFF", desc = "FCT_OFF_DESC", button = "MODULE_OFF_TURN_ON", icon = "check", variant = "primary",
+        hidden = function(m) return not noScroll(m) end,
+        func = function(m, page) ns.DB:Set(m, "scroll.enabled", true); page:Refresh() end }
+end
+
 local schema = {
     { type = "scope", key = "scroll.areas", label = "FCT_AREA", values = AREAS },
     { type = "preview", kind = "combattext" },
-    { type = "tab", label = "FCT_TAB_BLIZZARD", close = "blizzard" },
+    { type = "tab", label = "FCT_TAB_BLIZZARD", close = "blizzard", alone = true },
     { type = "description", text = "FCT_INTRO" },
     { type = "font", key = "damageFont", label = "FCT_DAMAGE_FONT", desc = "FCT_DAMAGE_FONT_DESC", allowDefault = true, reload = true,
       keywords = "damage font numbers floating relog" },
@@ -105,7 +112,7 @@ local schema = {
     toggle("floatingCombatTextCombatLogPeriodicSpells_v2", { label = "FCT_PERIODIC", desc = "FCT_PERIODIC_DESC", keywords = "dot" }),
     toggle("floatingCombatTextPetMeleeDamage_v2", { label = "FCT_PET", desc = "FCT_PET_DESC" }),
     toggle("floatingCombatTextCombatHealing_v2", { label = "FCT_HEALING", desc = "FCT_HEALING_DESC" }),
-    { type = "range", label = "FCT_SCALE", desc = "FCT_SCALE_DESC", min = 0.5, max = 2.5, step = 0.1,
+    { type = "range", label = "FCT_SCALE", desc = "FCT_SCALE_DESC", min = 0.5, max = 2.5, step = 0.1, percent = true,
       get = scaleGet, set = scaleSet, combat = true },
     { type = "header", label = "FCT_INCOMING", icon = "arrow-down" },
     toggle("enableFloatingCombatText", { label = "FCT_SELF", desc = "FCT_SELF_DESC", keywords = "msbt incoming" }),
@@ -122,7 +129,7 @@ local schema = {
     toggle("floatingCombatTextHonorGains_v2", { label = "FCT_HONOR", desc = "FCT_HONOR_DESC" }),
     toggle("floatingCombatTextRepChanges_v2", { label = "FCT_REP", desc = "FCT_REP_DESC" }),
     ------------------------------------------------------------ Vortex scroll areas
-    { type = "tab", label = "FCT_TAB_SCROLL" },
+    { type = "tab", label = "FCT_TAB_SCROLL", close = "all", alone = true },
     { type = "header", label = "FCT_SCROLL", icon = "combattext" },
     { type = "toggle", gate = true, key = "scroll.enabled", label = "FCT_SCROLL_ENABLE", desc = "FCT_SCROLL_ENABLE_DESC",
       keywords = "scrolling combat text sct msbt parrot areas" },
@@ -131,7 +138,7 @@ local schema = {
       keywords = "double duplicate blizzard text" }),
     scroll({ type = "input", key = "scroll.subs", label = "FCT_SUBS", desc = "FCT_SUBS_DESC",
       keywords = "substitutions rename abbreviate shorten msbt" }),
-    scroll({ type = "button", label = "FCT_SCROLL_TEST", desc = "FCT_SCROLL_TEST_DESC", button = "CB_TEST_BUTTON", icon = "test",
+    scroll({ type = "button", label = "FCT_SCROLL_TEST", desc = "FCT_SCROLL_TEST_DESC", button = "FCT_TEST_BUTTON", icon = "test",
       func = function(m) ns.Config.frame:Hide(); m:TestScroll() end, keywords = "test sample" }),
     scroll({ type = "select", key = "scroll.font.font", label = "FCT_COMBAT_FONT", desc = "FCT_COMBAT_FONT_DESC",
       keywords = "msbt font face combat numbers", values = COMBAT_FONTS }),
@@ -139,11 +146,13 @@ local schema = {
     scroll({ type = "toggle", key = "scroll.merge", label = "FCT_MERGE", desc = "FCT_MERGE_DESC", keywords = "merge spam combine hits" }),
     scroll({ type = "range", key = "scroll.mergeWindow", label = "FCT_MERGE_WINDOW", desc = "FCT_MERGE_WINDOW_DESC", min = 0.1, max = 2,
       step = 0.05, disabled = function(m) return noScroll(m) or not m.db.scroll.merge end }),
-    scroll({ type = "range", key = "scroll.throttle", label = "FCT_THROTTLE", desc = "FCT_THROTTLE_DESC", min = 0, max = 30, step = 1,
+    scroll({ type = "range", key = "scroll.throttle", label = "FCT_THROTTLE", desc = "FCT_THROTTLE_DESC", min = 0, max = 30,
+      step = 1, zero = "OFF",
       keywords = "throttle spam limit lines per second" }),
     scroll({ type = "toggle", key = "scroll.onlyCombat", label = "FCT_ONLY_COMBAT", desc = "FCT_ONLY_COMBAT_DESC" }),
     ------------------------------------------------------------ areas
     { type = "tab", label = "FCT_TAB_AREAS" },
+    offNotice(),
     { type = "header", label = "FCT_AREA_HEADER", icon = "layout" },
     scroll({ type = "button", label = "FCT_UNLOCK", desc = "FCT_UNLOCK_DESC", button = "AB_LAYOUT_MODE_BUTTON", icon = "movers",
       combat = true, func = unlock, keywords = "move drag unlock areas position" }),
@@ -181,6 +190,7 @@ local schema = {
     scroll({ type = "range", key = "scroll.areas.@.height", label = "FCT_AREA_HEIGHT", min = 60, max = 500, step = 10 }),
     ------------------------------------------------------------ events
     { type = "tab", label = "FCT_TAB_EVENTS", preview = false },
+    offNotice(),
     { type = "header", label = "FCT_INCOMING", icon = "arrow-down" },
     event("damage", { label = "FCT_EV_DAMAGE", desc = "FCT_EV_DAMAGE_DESC", keywords = "melee hits taken" }),
     event("spell", { label = "FCT_EV_SPELL", desc = "FCT_EV_SPELL_DESC", keywords = "spell damage taken" }),
@@ -203,6 +213,7 @@ local schema = {
     { type = "header", label = "FCT_AREA_POWER", icon = "speed" },
     ------------------------------------------------------------ crits
     { type = "tab", label = "FCT_TAB_TRIGGERS", preview = false },
+    offNotice(),
     { type = "header", label = "FCT_TRIGGERS", icon = "bell" },
     { type = "description", text = "FCT_TRIGGERS_TEXT" },
     { type = "button", label = "FCT_MSBT_IMPORT", desc = "FCT_MSBT_IMPORT_DESC", button = "FCT_MSBT_IMPORT_BUTTON", icon = "import",
@@ -227,8 +238,8 @@ local schema = {
     { type = "button", label = "FCT_TRIGGER_REMOVE", desc = "FCT_TRIGGER_REMOVE_DESC", button = "DELETE", icon = "delete",
       hidden = noTrig, func = function(m) if m:RemoveTrigger(editing) then editing = math.max(1, editing - 1); rebuild() end end },
     { type = "tab", label = "FCT_TAB_CRITS", preview = false },
+    offNotice(),
     { type = "header", label = "FCT_CRIT", icon = "warning" },
-    { type = "description", text = "FCT_CRIT_NEEDS_SCROLL", hidden = function(m) return not noScroll(m) end },
     scroll({ type = "select", key = "scroll.crit", label = "FCT_CRIT", desc = "FCT_CRIT_DESC", values = CRIT, keywords = "critical crit" }),
     scroll({ type = "range", key = "scroll.critScale", label = "FCT_CRIT_SCALE", min = 1, max = 3, step = 0.05, percent = true,
       disabled = function(m) return noScroll(m) or (m.db.scroll.crit ~= "grow" and m.db.scroll.crit ~= "sticky") end }),

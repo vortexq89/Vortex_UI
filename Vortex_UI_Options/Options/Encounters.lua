@@ -126,7 +126,7 @@ ns:RegisterOptions("Encounters", flat({
     { type = "range", key = "timeline.spacing", label = "ENC_SPACING", min = 0, max = 12, step = 1, disabled = notBars },
     { type = "range", key = "timeline.max", label = "ENC_MAX_BARS", min = 3, max = 15, step = 1, disabled = notBars },
     { type = "range", key = "timeline.horizon", label = "ENC_HORIZON", desc = "ENC_HORIZON_DESC", min = 0, max = 120,
-      step = 5, disabled = notBars },
+      step = 5, zero = "ZERO_ANY", disabled = notBars },
     { type = "select", key = "timeline.grow", label = "ENC_GROW", disabled = notBars, values = {
         { value = "UP", label = "ENC_GROW_UP", icon = "arrow-up" }, { value = "DOWN", label = "ENC_GROW_DOWN", icon = "arrow-down" } } },
     { type = "toggle", key = "timeline.icon", label = "ENC_SHOW_ICON", disabled = notBars },
@@ -226,6 +226,9 @@ ns:RegisterOptions("Encounters", flat({
       keywords = "break timer", func = function(m) m:Break() end },
     { type = "button", label = "ENC_BREAK_END", desc = "ENC_BREAK_END_DESC", button = "ENC_CANCEL", icon = "close",
       func = function(m) m:Break(0) end },
+    { type = "header", label = "ENC_BIGWIGS", icon = "addon" },
+    { type = "toggle", key = "bigwigs", label = "ENC_BW_STYLE", desc = "ENC_BW_STYLE_DESC", keywords = "bigwigs littlewigs bars style" },
+    { type = "description", text = function() return M and M.BigWigs and M.BigWigs:StatusText() or L.ENC_BW_ABSENT end },
 
     { type = "tab", label = "ENC_TAB_SOUNDS", preview = false },
     { type = "header", label = "ENC_COUNTDOWN", icon = "sound" },
@@ -252,9 +255,4 @@ ns:RegisterOptions("Encounters", flat({
       feature = "encounterWarnings" },
     { type = "button", label = "ENC_SOUND_TEST", desc = "ENC_SOUND_TEST_DESC", button = "MEDIA_PLAY", icon = "sound",
       feature = "encounterWarnings", func = function(m) m:PlayWarningSound(2) end },
-
-    { type = "tab", label = "ENC_TAB_BIGWIGS", preview = false },
-    { type = "header", label = "ENC_BIGWIGS", icon = "addon" },
-    { type = "toggle", key = "bigwigs", label = "ENC_BW_STYLE", desc = "ENC_BW_STYLE_DESC", keywords = "bigwigs littlewigs bars style" },
-    { type = "description", text = function() return M and M.BigWigs and M.BigWigs:StatusText() or L.ENC_BW_ABSENT end },
 }))

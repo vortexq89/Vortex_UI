@@ -90,8 +90,9 @@ function W:Button(parent, text, variant, icon, width)
     -- as wide as asked, and never narrower than its words (German needed more room than the English width)
     if text then b:SetWidth(math.max(width or 72, math.ceil(b.label:GetStringWidth()) + (icon and 42 or 20))) end
 
+    -- (a primary button that cannot be pressed is a plain key: dark words on a faint accent cannot be read)
     local function paint(self, hover)
-        PAINT[self.variant](self, hover)
+        PAINT[self.disabled and self.variant == "primary" and "secondary" or self.variant](self, hover)
     end
     local function idle(self) paint(self, false) end
     Skin:SetRound(b, W.Metrics.radius.control)
@@ -118,7 +119,10 @@ function W:Button(parent, text, variant, icon, width)
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
         if self.onClick then self.onClick(self, ...) end
     end)
-    b.SetEnabledState = W.SetEnabledState
+    function b:SetEnabledState(enabled)
+        W.SetEnabledState(self, enabled)
+        if self.variant == "primary" then idle(self) end
+    end
     function b:SetText(t) self.label:SetText(t) end
     return b
 end

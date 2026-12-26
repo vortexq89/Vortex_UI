@@ -127,7 +127,6 @@ local DEFAULTS = {
 
 local M = ns:NewModule("NamePlates", {
     label = "NAMEPLATES", desc = "NAMEPLATES_DESC", category = "interface", order = 55, reloadOnToggle = true,
-    descWithout = { feature = "mythicplus", desc = "NAMEPLATES_DESC_PLAIN" },
     defaults = DEFAULTS,
 })
 M.DEFAULTS = DEFAULTS
