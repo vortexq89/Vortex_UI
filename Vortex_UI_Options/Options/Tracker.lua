@@ -292,7 +292,7 @@ ns:RegisterOptions("Tracker", {
     { type = "header", label = "TRACKER_MOVE_ALERT", icon = "speed" },
     { type = "toggle", key = "mobility.enabled", label = "TRACKER_MOVE_ALERT_ENABLE", desc = "TRACKER_MOVE_ALERT_DESC",
       keywords = "movement dash blink leap mobility cooldown alert", feature = "cdmReminders" },
-    { type = "range", key = "mobility.size", label = "ICON_SIZE", min = 20, max = 80, step = 1,
+    { type = "range", key = "mobility.size", label = "ICON_SIZE", min = 20, max = 80, step = 1, feature = "cdmReminders",
       disabled = function(m) return not m.db.mobility.enabled end },
     { type = "header", label = "TRACKER_AURABARS", icon = "tracker" },
     { type = "toggle", key = "auraBars.enabled", label = "TRACKER_AURABARS_ENABLE", desc = "TRACKER_AURABARS_DESC",

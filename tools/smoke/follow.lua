@@ -45,7 +45,7 @@ local QUIET = {
     },
     Encounters = {
         { "timeline%.rules$", why = "goes by a boss's abilities" }, { "warnings%.flash$", why = "on the edges of the screen" },
-        { "breaks%.sync$", why = "who else sees it" },
+        { "breaks%.sync$", why = "who else sees it" }, { "^bigwigs$", why = "the bars of another addon" },
     },
     GroupFrames = {
         { "^hideManager$", why = "a panel of the game's own" }, { "^testSize$", why = "the test group in the world" },
