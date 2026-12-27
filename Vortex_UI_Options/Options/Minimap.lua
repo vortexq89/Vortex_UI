@@ -166,6 +166,12 @@ ns:RegisterOptions("Minimap", {
       disabled = off("bin") },
     { type = "range", key = "binSize", label = "MINIMAP_BIN_SIZE", desc = "MINIMAP_BIN_SIZE_DESC", min = 18, max = 40, step = 1,
       disabled = off("bin") },
+    { type = "toggle", key = "binLook", label = "MINIMAP_BIN_LOOK", desc = "MINIMAP_BIN_LOOK_DESC", disabled = off("bin"),
+      keywords = "skin round gold ring square" },
+    { type = "select", key = "binCorner", label = "MINIMAP_BIN_CORNER", values = {
+        { value = "TOPLEFT", label = "ANCHOR_TOPLEFT" }, { value = "TOPRIGHT", label = "ANCHOR_TOPRIGHT" },
+        { value = "BOTTOMLEFT", label = "ANCHOR_BOTTOMLEFT" }, { value = "BOTTOMRIGHT", label = "ANCHOR_BOTTOMRIGHT" },
+      }, disabled = function(m) return not m.db.bin or m.db.binMode ~= "flyout" end },
     { type = "custom", key = "binIgnore", label = "MINIMAP_BIN_IGNORE", desc = "MINIMAP_BIN_IGNORE_DESC", disabled = off("bin"),
       fullWidth = true, resettable = true, build = ignoreRow, keywords = "exclude keep on minimap" },
     { type = "select", key = "binMode", label = "MINIMAP_BIN_MODE", desc = "MINIMAP_BIN_MODE_DESC",

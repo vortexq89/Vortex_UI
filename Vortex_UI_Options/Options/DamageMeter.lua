@@ -29,11 +29,16 @@ ns.Events:Listen("VUI_MODULE_STATE", MODE_VALUES, fillModes)
 local function windowRows(i, head)
     local base = "meter.win" .. i
     local function off(m) return notVortex(m) or m.db.meter.windows < i end
+    local function shared(m) return off(m) or not m.db.meter["win" .. i].own end
     return {
         head,
         { type = "select", key = base .. ".type", label = "DM_WIN_MODE", desc = "DM_WIN_MODE_DESC", values = MODE_VALUES,
           disabled = off, keywords = "damage healing dps hps interrupts dispels deaths taken" },
         { type = "toggle", key = base .. ".overall", label = "DM_WIN_OVERALL", desc = "DM_WIN_OVERALL_DESC", disabled = off },
+        { type = "toggle", key = base .. ".own", label = "DM_WIN_OWN", desc = "DM_WIN_OWN_DESC", disabled = off,
+          keywords = "size width height rows" },
+        { type = "range", key = base .. ".width", label = "UF_WIDTH", min = 160, max = 520, step = 1, disabled = shared },
+        { type = "range", key = base .. ".rows", label = "DM_ROWS", min = 3, max = 25, step = 1, disabled = shared },
     }
 end
 
@@ -51,7 +56,7 @@ add({
     meter({ type = "select", key = "meter.preset", label = "DM_PRESET", desc = "DM_PRESET_DESC", values = function()
         local out = { { value = "solo", label = "DM_PRESET_SOLO" }, { value = "dps", label = "DM_PRESET_DPS" },
             { value = "healer", label = "DM_PRESET_HEALER" }, { value = "tank", label = "DM_PRESET_TANK" },
-            { value = "raid", label = "DM_PRESET_RAID" } }
+            { value = "raid", label = "DM_PRESET_RAID" }, { value = "all", label = "DM_PRESET_ALL" } }
         -- Mythic+ is a retail feature: Forever has no keystones
         if ns:Supports("mythicplus") then out[#out + 1] = { value = "mplus", label = "DM_PRESET_MPLUS" } end
         return out
@@ -59,7 +64,7 @@ add({
     meter({ type = "button", label = "DM_PRESET_APPLY", desc = "DM_PRESET_APPLY_DESC", button = "APPLY",
       func = function(m) m:ApplyPreset(m.db.meter.preset) end }),
     { type = "header", label = "DM_WINDOWS", icon = "window" },
-    meter({ type = "range", key = "meter.windows", label = "DM_WINDOW_COUNT", desc = "DM_WINDOW_COUNT_DESC", min = 1, max = 3,
+    meter({ type = "range", key = "meter.windows", label = "DM_WINDOW_COUNT", desc = "DM_WINDOW_COUNT_DESC", min = 1, max = 5,
       step = 1 }),
     meter({ type = "range", key = "meter.width", label = "UF_WIDTH", min = 160, max = 520, step = 1 }),
     meter({ type = "range", key = "meter.rows", label = "DM_ROWS", min = 3, max = 25, step = 1 }),
@@ -82,8 +87,10 @@ local WIN_HEADS = {
     -- only the windows in use have a section
     { type = "header", label = "DM_WIN_2", icon = "window", hidden = function(m) return m.db.meter.windows < 2 end },
     { type = "header", label = "DM_WIN_3", icon = "window", hidden = function(m) return m.db.meter.windows < 3 end },
+    { type = "header", label = "DM_WIN_4", icon = "window", hidden = function(m) return m.db.meter.windows < 4 end },
+    { type = "header", label = "DM_WIN_5", icon = "window", hidden = function(m) return m.db.meter.windows < 5 end },
 }
-for i = 1, 3 do add(windowRows(i, WIN_HEADS[i])) end
+for i, head in ipairs(WIN_HEADS) do add(windowRows(i, head)) end
 add({
     { type = "header", label = "DM_BIGTIMER", icon = "clock" },
     meter({ type = "toggle", key = "meter.bigTimer.enabled", label = "DM_BIGTIMER_ON", desc = "DM_BIGTIMER_DESC" }),

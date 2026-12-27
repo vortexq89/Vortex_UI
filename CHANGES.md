@@ -2,6 +2,14 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.1.0 (27 Dec 2026)
+
+### New
+- **Up to five meter windows** (27 Dec): one for damage, one for healing, one for kicks, whatever you like. "New window" and "Close this window" are in each window's own menu (the cog), and the preset "Everything" opens damage, healing, kicks and dispels at once.
+- **Meter windows you can grab** (27 Dec): drag one by its header, size it at its lower right corner. Each can have a size of its own.
+- **Spec icons in Vortex's own style** (27 Dec): a badge for each of the 40 specs, drawn for every size from 12 pixels up, in the class colour. Pick "Vortex" under General > Spec icons, or for the damage meter alone. The game's icons in 15 looks are still there.
+- **One button for all your addons** (27 Dec): the button on the minimap now also gathers buttons other addons made in their own way, shows them all in Vortex's look, and stands in the corner you choose (Minimap > Buttons).
+
 ## 2.0.0 (27 Dec 2026)
 
 ### New

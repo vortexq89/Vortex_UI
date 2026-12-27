@@ -13,7 +13,7 @@
 ## Notes-itIT: Ristilizza l'interfaccia predefinita e aggiunge piccole comodità. Scrivi /vortex per le impostazioni.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.0.0
+## Version: 2.1.0
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@

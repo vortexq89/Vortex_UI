@@ -410,6 +410,7 @@ local function finish()
         report.selftest = { loops = st.loops, started = st.started, stopReason = st.stopReason, pages = st.pages }
         lines[#lines + 1] = ""
         lines[#lines + 1] = ("Self-test: %d loops, stop: %s"):format(st.loops or 0, tostring(st.stopReason or "running"))
+            .. (st.tried and (", %d settings tried, not put back by themselves: %d"):format(st.tried, #st.changed) or "")
         local keys = {}
         for k in pairs(st.pages) do keys[#keys + 1] = k end
         table.sort(keys)
@@ -502,6 +503,9 @@ end
 -- played: it pauses in combat and stops for good as soon as the player moves, casts or opens a vehicle.
 -- ReloadUI / C_UI.Reload need a hardware event, so results reach VortexUIDevDB at the next /reload,
 -- logout or idle disconnect. Each finished page is also printed to chat and (optionally) screenshotted.
+-- "/vortex dev selftest settings" walks them once and tries every setting too: each gets its other values and its own
+-- back in the same moment, what goes wrong is written down with the setting's name, and at the end the profile has to be
+-- what it was (it is put back from a copy if not).
 local ST = { running = false, paused = false }
 D.SelfTest = ST
 local STEP, LOOP_WAIT, MAX_LOOPS = 0.6, 60, 500
@@ -513,6 +517,105 @@ local function stepIssues(label)
     if cfg and yes(cfg:IsVisible()) then auditText(cfg, label) end
     pcall(auditPreviews)
     return report.issues
+end
+
+---------------------------------------------------------------- every setting, in the game
+local BUDGET = 0.010 -- seconds of a picture that trying settings may take
+local MANY = 8 -- of a longer list only this many choices are tried, spread over it
+
+-- The values to try besides the one it has; nil for a setting that cannot be tried unseen (keys, own setters, a reload).
+local function otherValues(m, item, now)
+    if not item.key or item.keys or item.set or item.get or item.reload or item.combat then return nil end
+    local out = {}
+    if item.type == "toggle" then out[1] = not now
+    elseif item.type == "range" then out[1], out[2] = item.min, item.max
+    elseif item.type == "select" then
+        local list = item.values
+        if type(list) == "function" then list = list(m) end
+        if type(list) ~= "table" or #list == 0 then return nil end
+        for i = 1, #list, math.max(1, math.ceil(#list / MANY)) do out[#out + 1] = list[i].value end
+    else return nil end
+    return out
+end
+
+local function errorsSoFar()
+    local n = #taint
+    for _, r in ipairs(type(VortexUIBugsDB) == "table" and VortexUIBugsDB.reports or {}) do
+        if (r.lastSeen or 0) >= sessionStart then n = n + (r.count or 1) end
+    end
+    return n
+end
+
+local function blame(label, detail)
+    local r = ST.cur
+    r.errors = r.errors + 1
+    if #r.issues < 40 then r.issues[#r.issues + 1] = { sev = 1, kind = "setting-error", what = label, detail = tostring(detail) } end
+end
+
+local function trySetting(page, m, item)
+    local C, U = ns.Config, ns.Util
+    local owner = C.RowOwner(m, item)
+    local unit = page.scope and page.scope.unit
+    if item.hidden and item.hidden(owner, unit) or item.disabled and item.disabled(owner, unit) then return end
+    local was = U.DeepCopy({ C.GetRowValue(page, owner, item) })[1]
+    local values = otherValues(owner, item, was)
+    if not values or was == nil then return end
+    local label, bad = m.key .. " " .. tostring(item.key), errorsSoFar()
+    for _, v in ipairs(values) do
+        local ok, err = pcall(C.SetRowValue, page, owner, item, v)
+        if not ok then blame(label .. " = " .. tostring(v), err) end
+    end
+    local ok, err = pcall(C.SetRowValue, page, owner, item, was)
+    if not ok then blame(label .. " back to " .. tostring(was), err) end
+    -- a setting may bring others along (a look its usual place): those go back too
+    for key, old in pairs(ST.keep[owner.key]) do
+        if not U.Equal(owner.db[key], old) then ns.DB:Set(owner, key, U.DeepCopy(old)) end
+    end
+    if errorsSoFar() > bad then blame(label, "an error was written down while it changed (Bugs page)") end
+    ST.tried = (ST.tried or 0) + 1
+end
+
+-- One step of the walk: as many settings of the page as fit into the budget; it stays the current step until all are done.
+local function settingsStep(key)
+    local at = 1
+    return { page = key, label = key .. " settings", run = function()
+        local page, m = ns.Config.pages[key], ns.modules[key]
+        if not (page and page.items and m) then return end
+        local until_ = GetTimePreciseSec() + BUDGET
+        while page.items[at] do
+            local entry = page.items[at]
+            at = at + 1
+            if not entry.note then
+                trySetting(page, m, entry.item)
+                for _, sub in ipairs(entry.item.cog or {}) do trySetting(page, m, sub) end
+            end
+            if GetTimePreciseSec() > until_ then return "more" end
+        end
+    end }
+end
+
+-- The profile as it is, every module's; and back from it. Returns the paths that differed.
+local function keepProfile()
+    local keep = {}
+    for _, m in ipairs(ns.moduleList) do keep[m.key] = ns.Util.DeepCopy(m.db) end
+    return keep, { unpack(ns.Config.undo) }
+end
+local function checkProfile()
+    local keep, U, changed = ST.keep, ns.Util, {}
+    if not keep then return changed end
+    for _, m in ipairs(ns.moduleList) do
+        for key, old in pairs(keep[m.key] or {}) do
+            if not U.Equal(m.db[key], old) then
+                changed[#changed + 1] = m.key .. " " .. tostring(key)
+                ns.DB:Set(m, key, U.DeepCopy(old))
+            end
+        end
+    end
+    wipe(ns.Config.undo)
+    for i, step in ipairs(ST.undo) do ns.Config.undo[i] = step end
+    if ns.Config.UpdateUndo then ns.Config:UpdateUndo() end
+    ST.keep, ST.undo = nil, nil
+    return changed
 end
 
 local function buildSteps()
@@ -565,6 +668,7 @@ local function expand(page, key)
         end }
     end
     for n = 1, #(page.tabList or {}) do tabs(n) end
+    if ST.settings then out[#out + 1] = settingsStep(key) end
     local card = page.pinned
     -- preview drag: one step up and back on what the size grip drives (written through the rows, like a drag)
     local PD, m = ns.PreviewDrag, ns.modules and ns.modules[key]
@@ -603,6 +707,12 @@ function ST:Stop(why)
     if self.ticker then self.ticker:Cancel() end
     self.ticker, self.running = nil, false
     local st = store()
+    if self.settings then
+        st.tried, st.changed = self.tried or 0, checkProfile()
+        self.settings = nil
+        ns:Print(("self-test: %d settings tried, %s"):format(st.tried, #st.changed == 0 and "the profile is as it was"
+            or "put back: " .. table.concat(st.changed, ", ")))
+    end
     st.stopped, st.stopReason = time(), why
     ns:Print("self-test stopped: " .. tostring(why))
 end
@@ -638,6 +748,10 @@ function ST:Tick()
         st.loops = (st.loops or 0) + 1
         st.lastLoop = time()
         if ns.Config and _G.VortexUI_Config then _G.VortexUI_Config:Hide() end
+        if self.settings then
+            self:Stop("done")
+            return ns:Print(summaryLine("self-test", D:Audit("selftest")))
+        end
         if st.loops >= MAX_LOOPS then return self:Stop("loop cap") end
         self.steps, self.i, self.waitUntil = buildSteps(), 1, GetTime() + LOOP_WAIT
         return
@@ -654,6 +768,7 @@ function ST:Tick()
     end
     local ok, err = pcall(s.run)
     local r = self.cur
+    if ok and err == "more" then self.i = self.i - 1; return end
     r.steps = r.steps + 1
     if not ok then
         r.errors = r.errors + 1
@@ -667,7 +782,7 @@ function ST:Tick()
     end
 end
 
-function ST:Start()
+function ST:Start(settings)
     local C = ns.Config
     if InCombatLockdown() then return false, "in combat" end
     if not C or not C.Groups then
@@ -678,8 +793,13 @@ function ST:Start()
     D:SetEnabled(true)
     local st = store()
     st.started, st.loops, st.pages, st.stopReason = time(), 0, {}, nil
+    self.settings, self.tried = settings, 0
+    if settings then
+        ns.SafeCall(ns.Backups.Make, ns.Backups, true)
+        self.keep, self.undo = keepProfile()
+    end
     self.steps, self.i, self.curKey, self.cur, self.running = buildSteps(), 1, nil, nil, true
-    self.ticker = C_Timer.NewTicker(STEP, function() ST:Tick() end)
+    self.ticker = C_Timer.NewTicker(settings and 0.05 or STEP, function() ST:Tick() end)
     return true
 end
 
@@ -691,12 +811,15 @@ for _, ev in ipairs({ "PLAYER_STARTED_MOVING", "UNIT_SPELLCAST_SENT", "PLAYER_TA
     ns.Events:On(ev, ST, playerActs)
 end
 ns.Events:On("PLAYER_LOGOUT", ST, function()
-    if ST.running then store().stopReason = "logout (results saved)" end
+    if ST.running then
+        checkProfile()
+        store().stopReason = "logout (results saved)"
+    end
 end)
 
 function ST:Slash(arg)
-    if arg == "on" then
-        local ok, why = self:Start()
+    if arg == "on" or arg == "settings" then
+        local ok, why = self:Start(arg == "settings")
         ns:Print(ok and "self-test ON - stops when you move, cast or target; /reload or log out to save results"
             or ("self-test not started: " .. tostring(why)))
     elseif arg == "off" then
@@ -773,7 +896,7 @@ function D:Slash(rest)
         wipe(taint); wipe(localeMiss); wipe(localeOrder)
         ns:Print("dev diagnostics cleared")
     else
-        ns:Print("/vortex dev [on|off|audit|pages|perf|clear|selftest on|off|shots on|off]")
+        ns:Print("/vortex dev [on|off|audit|pages|perf|clear|selftest on|settings|off|shots on|off]")
     end
 end
 

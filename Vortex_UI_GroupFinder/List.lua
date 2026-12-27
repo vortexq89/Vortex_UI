@@ -217,7 +217,7 @@ function M:DecorateApplicant(member, appID, memberIdx)
     local icon = db.applicantSpec and type(specID) == "number" and select(4, GetSpecializationInfoByID(specID))
     if icon and member.Name then
         d.spec:SetTexture(icon)
-        ns.SpecIcon:Apply(d.spec, "global")
+        ns.SpecIcon:Apply(d.spec, "global", select(6, GetSpecializationInfoByID(specID)), icon)
         d.spec:ClearAllPoints()
         d.spec:SetPoint("RIGHT", member.Name, "LEFT", -2, 0)
         d.spec:Show()

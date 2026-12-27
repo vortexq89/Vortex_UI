@@ -1,11 +1,14 @@
 local _, ns = ...
-local Skin, Theme, Media = ns.Skin, ns.Theme, ns.Media
+local Skin, Theme, Media, Secret = ns.Skin, ns.Theme, ns.Media, ns.Secret
 
---[[ Spec icon styles (docs/METER_ICONS_ILVL.md §2). The icon is always the game's own spec icon (drawn by the
-    client, nothing redistributed); Vortex adds its own masks, rings, frames and effects on top, all original
-    (tools/media/gen_spec_icons.py, MIT). One shared look: General > spec icon style; a site may override it (the
-    damage meter does). ns.SpecIcon:Apply(tex, style, classFile) styles a texture in place and can be called again
-    with another style at any time (every setting is live). ]]
+--[[ Spec icon styles (docs/METER_ICONS_ILVL.md §2). Two kinds:
+      the game's own spec icon (drawn by the client, nothing redistributed) under Vortex's masks, rings, frames and
+      effects (tools/media/gen_spec_icons.py);
+      "vortex": a badge of our own for every spec, in its class colour (tools/media/gen_spec_badges.py). In a fight in an
+      instance the game keeps the spec to itself: then the class's badge stands in, and without a class the game's icon.
+    One shared look: General > spec icon style; a site may override it (the damage meter does).
+    ns.SpecIcon:Apply(tex, style, classFile, icon) styles a texture in place and can be called again with another style
+    at any time (every setting is live); icon is the file the texture shows, what the badge finds the spec by. ]]
 local SI = {}
 ns.SpecIcon = SI
 
@@ -14,6 +17,7 @@ local tx = Media.textures
 
 -- key, label (locale key), and how it is drawn
 SI.styles = {
+    { key = "vortex", label = "SPECICON_VORTEX", badge = true },                        -- our own badge
     { key = "blizzard", label = "SPECICON_BLIZZARD" },                                  -- the game's icon, untouched
     { key = "zoomed", label = "SPECICON_ZOOMED", zoom = 0.08 },                         -- edge trimmed, no frame
     { key = "bordered", label = "SPECICON_BORDERED", zoom = 0.08, border = "theme" },   -- 1 px theme border
@@ -51,7 +55,34 @@ function SI.Resolve(style)
     return SI.byKey[key] and key or SI.DEFAULT
 end
 
+-- Spec of a spec icon, from the client's own table: { id = 63, role = "DAMAGER" }, or nil (also for a secret icon).
+local specByIcon
+function SI.SpecOf(icon)
+    local map = specByIcon
+    if not map then
+        map = {}
+        local Spec = C_SpecializationInfo
+        if GetNumClasses and GetSpecializationInfoForClassID and Spec and Spec.GetNumSpecializationsForClassID then
+            for classID = 1, tonumber((GetNumClasses())) or 0 do
+                for i = 1, tonumber((Spec.GetNumSpecializationsForClassID(classID))) or 0 do
+                    local id, _, _, file, role = GetSpecializationInfoForClassID(classID, i)
+                    if file then map[file] = { id = id, role = role } end
+                end
+            end
+        end
+        if next(map) then specByIcon = map end -- keep only a filled table (spec data may load late)
+    end
+    if Secret.IsSecret(icon) or type(icon) ~= "number" then return nil end
+    return map[icon]
+end
+
 local state = setmetatable({}, { __mode = "k" })
+
+-- Which badge suits: the spec's, else the class's.
+function SI.BadgeOf(icon, class)
+    local index, spec = ns.SpecIconData.index, SI.SpecOf(icon)
+    return spec and index[spec.id] or (class and index[class]) or nil
+end
 
 local function colorOf(which, class)
     if which == "class" then
@@ -76,8 +107,29 @@ local function layer(st, parent, key, drawLayer, sub)
     return st[key]
 end
 
-function SI:Apply(tex, style, class)
+-- The badge in place of the icon (nil: the icon again).
+local function paintBadge(st, parent, badge)
+    local tex = st.tex
+    tex:SetAlpha(badge and 0 or 1)
+    if not badge then
+        if st.badge then st.badge:Hide() end
+        return
+    end
+    if not st.badge then
+        st.badge = parent:CreateTexture(nil, tex:GetDrawLayer()) -- (where the icon lies: over a row's bar)
+        st.badge:SetPoint("CENTER", tex)
+    end
+    -- (an icon that fills its frame has no height of its own before the frame is drawn)
+    local size = tex:GetNumPoints() > 1 and parent:GetHeight() or tex:GetHeight()
+    ns.Icons:Sheet(st.badge, ns.SpecIconData, badge, size)
+    st.badge:Show()
+end
+
+function SI:Apply(tex, style, class, icon)
     local s = SI.byKey[SI.Resolve(style)]
+    if Secret.IsSecret(class) then class = nil end
+    local badge = s.badge and SI.BadgeOf(icon, class)
+    if s.badge and not badge then s = SI.byKey[SI.DEFAULT] end
     local parent = tex:GetParent()
     local st = state[tex]
     if not st then
@@ -86,6 +138,7 @@ function SI:Apply(tex, style, class)
         st.edge = CreateFrame("Frame", nil, parent)
         st.edge:SetAllPoints(tex)
     end
+    paintBadge(st, parent, badge)
     local z = s.zoom or 0
     tex:SetTexCoord(z, 1 - z, z, 1 - z)
     tex:SetDesaturated(s.desaturate and true or false)
@@ -133,7 +186,7 @@ function SI:SetShown(tex, shown)
     local st = state[tex]
     if not st then return end
     if not shown then
-        for _, k in ipairs({ "ring", "gloss", "shade", "frame" }) do if st[k] then st[k]:Hide() end end
+        for _, k in ipairs({ "badge", "ring", "gloss", "shade", "frame" }) do if st[k] then st[k]:Hide() end end
         st.edge:Hide()
     end
 end
@@ -157,10 +210,11 @@ function SI.Strip(row, getStyle, setStyle)
         local col, line = (i - 1) % perRow, math.floor((i - 1) / perRow)
         b:SetPoint("TOPRIGHT", -(perRow - 1 - col) * (size + gap), -line * (size + gap))
         b.icon = b:CreateTexture(nil, "ARTWORK")
-        b.icon:SetAllPoints()
+        b.icon:SetSize(size, size)
+        b.icon:SetPoint("CENTER")
         local sample = SAMPLES[(i - 1) % #SAMPLES + 1]
         b.icon:SetTexture(sample[1])
-        b.class, b.key = sample[2], s.key
+        b.class, b.file, b.key = sample[2], sample[1], s.key
         b.mark = CreateFrame("Frame", nil, b)
         b.mark:SetPoint("TOPLEFT", -3, 3); b.mark:SetPoint("BOTTOMRIGHT", 3, -3)
         b:SetScript("OnClick", function() setStyle(s.key); h:SetValue() end)
@@ -171,7 +225,7 @@ function SI.Strip(row, getStyle, setStyle)
     function h:SetValue()
         local cur = getStyle()
         for _, b in ipairs(self.cells) do
-            SI:Apply(b.icon, b.key, b.class)
+            SI:Apply(b.icon, b.key, b.class, b.file)
             if b.key == cur then Skin:Border(b.mark, "accent.primary", 2) end
             b.mark:SetShown(b.key == cur)
         end

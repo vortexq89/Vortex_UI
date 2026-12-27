@@ -1,5 +1,5 @@
 local _, ns = ...
-local L, Skin, Media, W, Style = ns.L, ns.Skin, ns.Media, ns.Widgets, ns.Style
+local L, Skin, Media, Style = ns.L, ns.Skin, ns.Media, ns.Style
 
 --[[ Minimap: shape (round, square or a rectangle band), a Vortex border from the style library, themed zone,
     clock and coordinate texts, Blizzard's minimap buttons shown or tucked away, mouse wheel zoom with an
@@ -7,9 +7,7 @@ local L, Skin, Media, W, Style = ns.L, ns.Skin, ns.Media, ns.Widgets, ns.Style
     Size, position and scale stay with Blizzard Edit Mode (the page shows the Edit Mode size and opens it):
     MinimapCluster is an Edit Mode system and is never moved, scaled or reparented. Blizzard's own buttons are
     "tucked" by reparenting them to a hidden frame and given back the same way; nothing protected is touched.
-    Button bin: minimap buttons made with LibDBIcon (the library most addons use, embedded in theirs) are
-    gathered into a Vortex flyout opened from one glyph on the minimap's corner. Only addon-owned buttons
-    are moved, never Blizzard frames; buttons their addon hides stay hidden. ]]
+    The button bin (other addons' minimap buttons behind one button) is Bin.lua. ]]
 local M = ns:NewModule("Minimap", {
     label = "MINIMAP", desc = "MINIMAP_DESC", category = "interface", order = 80, reloadOnToggle = true,
     defaults = {
@@ -23,6 +21,7 @@ local M = ns:NewModule("Minimap", {
         calendar = true, tracking = true, mail = true, craftingOrder = true, difficulty = true, expansion = true,
         compartment = true,
         bin = true, binColumns = 4, binSize = 28, binIgnore = "", binMouseover = false, binMode = "flyout",
+        binLook = true, binCorner = "TOPRIGHT",
         pingNames = true, worldMapCoords = true, worldMapScale = 1, zoneLevels = true,
         mapReveal = true, revealTint = false, revealAlpha = 0.85, -- (untinted: the map keeps its own colours)
         -- Extras.lua: info line, difficulty text, vault button, clicks, fade, mouse-over texts
@@ -150,6 +149,7 @@ local function band()
     Minimap:SetHitRectInsets(0, 0, inset, inset)
     return holder
 end
+M.Band = band
 M.Holder = function() return holder end
 
 -- The ring around a round map: Vortex's own dark line and soft shade, unless the ember ring art or "None" is picked.
@@ -346,163 +346,12 @@ local function hookMapScale()
     EventRegistry:RegisterCallback("WorldMapMaximized", applyMapScale, M)
 end
 
----------------------------------------------------------------- button bin
-local PAD = 8
-local bin -- { toggle, flyout, buttons = { [button] = name }, list = { button } }
-local placing -- recursion guard for the SetPoint hook
-
-local function libIcon() return LibStub and LibStub("LibDBIcon-1.0", true) end
-
-local function layoutBin()
-    if not bin then return end
-    local cols = math.max(1, M.db.binColumns or 4)
-    local size = math.max(16, M.db.binSize or 28)
-    local cell = size + 4
-    local ignore = M.ParseIgnore(M.db.binIgnore)
-    local shown = {}
-    local lib = libIcon()
-    placing = true
-    for _, b in ipairs(bin.list) do
-        local name = bin.buttons[b]
-        if ignore[name:lower()] then
-            -- an ignored button goes back to the minimap edge, where LibDBIcon places it
-            if b:GetParent() == bin.flyout then
-                b:SetParent(Minimap)
-                b:SetScale(1)
-                if lib and lib.Refresh then pcall(lib.Refresh, lib, name) end
-            end
-        elseif not (b.db and b.db.hide) then
-            shown[#shown + 1] = b
-        end
-    end
-    table.sort(shown, function(a, b) return bin.buttons[a] < bin.buttons[b] end)
-    for i, b in ipairs(shown) do
-        local col, row = (i - 1) % cols, math.floor((i - 1) / cols)
-        local scale = ns.Util.SafeScale(size / math.max(1, b:GetWidth() or 31))
-        b:SetParent(bin.flyout)
-        b:SetScale(scale)
-        b:ClearAllPoints()
-        b:SetPoint("TOPLEFT", bin.flyout, "TOPLEFT", (PAD + col * cell) / scale, (-PAD - row * cell) / scale)
-        b:SetFrameLevel(bin.flyout:GetFrameLevel() + 2)
-        b:SetAlpha(1)
-    end
-    placing = nil
-    local rows = math.max(1, math.ceil(#shown / cols))
-    bin.flyout:SetSize(PAD * 2 + math.min(#shown, cols) * cell - 4, PAD * 2 + rows * cell - 4)
-    bin.count = #shown
-    local bar = M.db.binMode == "bar"
-    bin.toggle:SetShown(M.db.bin and #shown > 0 and not bar)
-    bin.toggle:SetAlpha((M.db.binMouseover and not Minimap:IsMouseOver()) and 0 or 1)
-    M.PlaceBin(bar)
-    if #shown == 0 or not M.db.bin then bin.flyout:Hide() elseif bar then bin.flyout:Show() end
-end
-
-local function collect(name, button)
-    if not (bin and button) or bin.buttons[button] then return end
-    bin.buttons[button] = name
-    bin.list[#bin.list + 1] = button
-    -- LibDBIcon re-anchors a button on drag, on show and on lib:Refresh; put it back in its cell.
-    hooksecurefunc(button, "SetPoint", function()
-        if not placing and M.db.bin then C_Timer.After(0, layoutBin) end
-    end)
-    button:RegisterForDrag() -- dragging around the minimap edge makes no sense inside the bin
-    if button.Show then hooksecurefunc(button, "Show", function() if not placing then C_Timer.After(0, layoutBin) end end) end
-    if button.Hide then hooksecurefunc(button, "Hide", function() if not placing then C_Timer.After(0, layoutBin) end end) end
-end
-
-local scanPending
-local function scan()
-    scanPending = nil
-    local lib = libIcon()
-    if not (bin and lib) then return end
-    for _, name in ipairs(lib:GetButtonList()) do collect(name, lib:GetMinimapButton(name)) end
-    if not bin.registered then
-        bin.registered = true
-        lib.RegisterCallback(M, "LibDBIcon_IconCreated", function(_, button, name)
-            collect(name, button); C_Timer.After(0, layoutBin)
-        end)
-    end
-    layoutBin()
-end
-local function scanSoon()
-    if scanPending then return end
-    scanPending = true
-    C_Timer.After(0.5, scan)
-end
-M.ScanBin = scan
-
--- "flyout": the bin opens from the glyph. "bar": the buttons sit in a strip under the minimap, always shown.
-function M.PlaceBin(bar)
-    if not bin then return end
-    local f = bin.flyout
-    f:ClearAllPoints()
-    if bar then
-        f:SetFrameStrata("MEDIUM")
-        f:SetPoint("TOP", band(), "BOTTOM", 0, -6)
-    else
-        f:SetFrameStrata("DIALOG")
-        f:SetPoint("TOPRIGHT", bin.toggle, "BOTTOMRIGHT", 0, -4)
-    end
-end
-
--- The addon buttons Vortex knows (in the bin or kept out of it), sorted: the settings page offers them as chips.
-function M:BinNames()
-    local out, seen = {}, {}
-    local function add(name) if type(name) == "string" and name ~= "" and not seen[name:lower()] then
-        seen[name:lower()] = true; out[#out + 1] = name end end
-    if bin then for _, b in ipairs(bin.list) do add(bin.buttons[b]) end end
-    local lib = libIcon()
-    if lib and lib.GetButtonList then for _, name in ipairs(lib:GetButtonList()) do add(name) end end
-    table.sort(out, function(a, b) return a:lower() < b:lower() end)
-    return out
-end
-
--- Buttons currently in the bin, and a way to show it from the settings page.
-function M:BinCount() return bin and bin.count or 0 end
-function M:OpenBin() if bin and (bin.count or 0) > 0 then bin.flyout:Show() end end
-
-local BIN_SIZE = 22
-local function buildBin()
-    bin = { buttons = {}, list = {} }
-    local glyph = CreateFrame("Frame", nil, Minimap)
-    glyph:SetSize(BIN_SIZE, BIN_SIZE)
-    glyph:SetPoint("TOPRIGHT", band(), "TOPRIGHT", -4, -4)
-    glyph:SetFrameLevel(Minimap:GetFrameLevel() + 8)
-    Skin:Register(glyph, function(self) Skin:Panel(self, "raised", { border = "border.strong" }) end)
-    glyph:Hide()
-    local t = W:IconButton(glyph, "bin", BIN_SIZE, L.MINIMAP_BIN, L.MINIMAP_BIN_TIP)
-    t:SetAllPoints()
-    local f = CreateFrame("Frame", "VortexUIMinimapBin", UIParent)
-    f:SetFrameStrata("DIALOG")
-    f:SetPoint("TOPRIGHT", t, "BOTTOMRIGHT", 0, -4)
-    f:SetClampedToScreen(true)
-    f:Hide()
-    Skin:Register(f, function(self) Skin:Panel(self, "raised", { border = "border.strong", shadow = true }) end)
-    tinsert(UISpecialFrames, "VortexUIMinimapBin") -- Escape closes it
-    t.onClick = function() f:SetShown(not f:IsShown()) end
-    local function state(open) t.active = open; ns.Icons:SetState(t.icon, open and "active" or nil) end
-    f:SetScript("OnShow", function() state(true) end)
-    f:SetScript("OnHide", function() state(false) end)
-    -- "only on mouse-over": the glyph shows while the pointer is over the map, the glyph or the open bin
-    local function hover()
-        if not M.db.binMouseover then glyph:SetAlpha(1); return end
-        glyph:SetAlpha((Minimap:IsMouseOver() or glyph:IsMouseOver() or f:IsShown()) and 1 or 0)
-    end
-    Minimap:HookScript("OnEnter", hover)
-    Minimap:HookScript("OnLeave", function() C_Timer.After(0.2, hover) end)
-    t:HookScript("OnLeave", function() C_Timer.After(0.2, hover) end)
-    f:HookScript("OnHide", hover)
-    -- bar mode keeps the strip up (Escape and other closers only hide the flyout)
-    f:HookScript("OnHide", function() if M.db.binMode == "bar" and M.db.bin then C_Timer.After(0, layoutBin) end end)
-    bin.toggle, bin.flyout, bin.hover = glyph, f, hover
-end
-
 ---------------------------------------------------------------- lifecycle
 local function onAddOn(_, name)
     if name == "Blizzard_HybridMinimap" then hybridMask()
     elseif name == "Blizzard_TimeManager" then styleClock(); M:HookClockTip()
     elseif name == "Blizzard_WorldMap" then setupMapCoords(); hookMapScale(); applyMapScale(); M:SetupZoneLevels(); M:SetupReveal() end
-    if M.db.bin then scanSoon() end
+    if M.db.bin then M.ScanBinSoon() end
 end
 
 function M:OnEnable()
@@ -515,11 +364,8 @@ function M:OnEnable()
         Minimap:HookScript("OnSizeChanged", function() if M:IsEnabled() then styleBorder() end end)
         if Minimap_Update then hooksecurefunc("Minimap_Update", styleZone) end
     end
-    if self.db.bin then
-        if not bin then buildBin() end
-        scan()
-    end
-    ns.Events:On("PLAYER_ENTERING_WORLD", self, function() if M.db.bin then scanSoon() end; M:ApplyElements() end)
+    if self.db.bin then self:StartBin() end
+    ns.Events:On("PLAYER_ENTERING_WORLD", self, function() if M.db.bin then M.ScanBinSoon() end; M:ApplyElements() end)
     ns.Events:On("ADDON_LOADED", self, onAddOn)
     ns.Events:On("MINIMAP_UPDATE_ZOOM", self, scheduleZoomOut)
     ns.Events:On("MINIMAP_PING", self, onPing)
@@ -542,7 +388,7 @@ function M:Refresh()
     self:DrawReveal()
     self:ApplyElements()
     scheduleZoomOut()
-    if bin then layoutBin() end
+    self.LayoutBin() -- Bin.lua
     self:SetupExtras() -- Extras.lua
 end
 

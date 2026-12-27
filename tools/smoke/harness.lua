@@ -246,6 +246,7 @@ local api = {
     strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end,
     wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
     tIndexOf = function(t, v) for i, have in ipairs(t) do if have == v then return i end end end,
+    GetGameTime = function() return 14, 5 end,
     GetTimePreciseSec = function() return 0 end, -- (work takes no time here; a test about time brings a clock of its own)
     tContains = function(t, v) for _, have in ipairs(t) do if have == v then return true end end return false end,
     CopyTable = function(t)
@@ -3213,6 +3214,26 @@ try("minimap bin", function()
     assert(MM:BinCount() == 3, "late button not collected")
     MM:OpenBin()
     libs["LibDBIcon-1.0"] = nil
+    -- a button an addon made by itself: by who made it, its size and its name; pins and the game's own stay on the map
+    local secureWas, meta = rawget(env, "issecurevariable"), env.C_AddOns.GetAddOnMetadata
+    rawset(env, "issecurevariable", function(name) return name == "MiniMapGame", "MyAddon" end)
+    env.C_AddOns.GetAddOnMetadata = function() return "|cff00ff00My|r Addon" end
+    local function loose(name, size, click)
+        local b = env.CreateFrame("Button", name, env.Minimap)
+        rawset(b, "IsObjectType", function(_, kind) return kind == "Button" end)
+        rawset(b, "GetName", function() return name end)
+        rawset(env, name, b)
+        b:SetSize(size, size)
+        b:SetPoint("CENTER", 5, 5)
+        if click then b:SetScript("OnClick", function() end) end
+        return b
+    end
+    local mine = loose("MyMinimapButton", 32, true)
+    assert(MM.LooseButton(mine) == "My Addon", "the button is not found")
+    assert(not MM.LooseButton(loose("MiniMapGame", 32, true)), "the game's button")
+    assert(not MM.LooseButton(loose("SomePin12", 32, true)) and not MM.LooseButton(loose("MyMapPins", 32, true)), "a pin")
+    assert(not MM.LooseButton(loose("MyBigThing", 120, true)) and not MM.LooseButton(loose("MyPicture", 32)), "no button")
+    rawset(env, "issecurevariable", secureWas); env.C_AddOns.GetAddOnMetadata = meta
 end)
 -- bags: upgrade rule (slot minimum, armour type, usability) and dressing a stub item button
 try("bags", function()
@@ -7738,6 +7759,36 @@ try("dev self-test", function()
     GetTime = old
     local mv = ns.modules.Movers
     if mv.SetUnlocked then mv:SetUnlocked(false) end
+end)
+-- /vortex dev selftest settings: every setting tried in the running game, all put back, and a broken one named
+try("dev self-test of every setting", function()
+    local ST, D = ns.DevDiag.SelfTest, ns.DevDiag
+    local before = {}
+    for _, m in ipairs(ns.moduleList) do before[m.key] = ns.Util.DeepCopy(m.db) end
+    local mini = ns.modules.Minimap
+    local refresh = mini.Refresh
+    mini.Refresh = function(self) if self.db.zonePvP == not before.Minimap.zonePvP then error("planted") end return refresh(self) end
+    local old, now = GetTime, 0
+    GetTime = function() return now end
+    assert(ST:Start("settings"), "did not start")
+    local guard = 0
+    while ST.running and guard < 60000 do ST:Tick(); now = now + 1; guard = guard + 1 end
+    GetTime, mini.Refresh = old, refresh
+    for i = #errors, 1, -1 do if tostring(errors[i]):find("planted") then table.remove(errors, i) end end
+    local st = D.Store().selftest
+    assert(st.stopReason == "done" and st.tried > 500, "tried " .. tostring(st.tried) .. ", " .. tostring(st.stopReason))
+    assert(#st.changed == 0, "not put back: " .. table.concat(st.changed, ", "))
+    for _, m in ipairs(ns.moduleList) do assert(ns.Util.Equal(m.db, before[m.key]), m.key .. " is not as it was") end
+    local named, others = false, {}
+    for page, r in pairs(st.pages) do
+        for _, x in ipairs(r.issues) do
+            if x.kind == "setting-error" then
+                if x.what:find("zonePvP") then named = true else others[#others + 1] = page .. ": " .. x.what .. " " .. x.detail end
+            end
+        end
+    end
+    assert(named, "the broken setting was not named")
+    assert(#others == 0, #others .. " settings fail: " .. table.concat(others, " | "):sub(1, 1500))
 end)
 try("dev diagnostics", function()
     local D = ns.DevDiag
@@ -12879,6 +12930,35 @@ try("spec icon styles", function()
     ns.DB:Set(G, "specIconStyle", "zoomed"); G:OnSettingChanged("specIconStyle")
     assert(#SI.Values(true) == #SI.styles + 1, "values")
 end)
+-- our own badges: the spec's, the class's while the game keeps the spec to itself, the game's icon without either
+try("spec badges", function()
+    local SI, D = ns.SpecIcon, ns.SpecIconData
+    local n = 0
+    for _ in pairs(D.index) do n = n + 1 end
+    assert(n == 53, "40 specs and 13 classes, not " .. n)
+    local count, info = rawget(env, "GetNumClasses"), rawget(env, "GetSpecializationInfoForClassID")
+    rawset(env, "GetNumClasses", function() return 1 end)
+    rawset(env, "GetSpecializationInfoForClassID", function(_, i) return 70 + i, "Spec", "", 9000 + i, i == 3 and "TANK" or "DAMAGER" end)
+    assert(SI.SpecOf(9003).id == 73 and SI.SpecOf(9003).role == "TANK", "spec of an icon")
+    assert(SI.BadgeOf(9001, "WARRIOR") == D.index[71], "badge of a spec")
+    assert(SI.BadgeOf(1, "MAGE") == D.index.MAGE and not SI.BadgeOf(1, nil), "badge of a class")
+    local was = ns.Secret.IsSecret
+    ns.Secret.IsSecret = function(v) return v == 9001 or v == "SECRET" end
+    assert(SI.BadgeOf(9001, "WARRIOR") == D.index.WARRIOR, "a secret spec is not looked up")
+    local f = env.CreateFrame("Frame"); f:SetSize(17, 17)
+    local tex, alpha = f:CreateTexture(), 1
+    tex:SetSize(17, 17)
+    rawset(tex, "SetAlpha", function(_, a) alpha = a end)
+    rawset(tex, "GetHeight", function() return 17 end)
+    SI:Apply(tex, "vortex", "SECRET", 9001)
+    ns.Secret.IsSecret = was
+    assert(alpha == 1, "without spec and class the game's icon shows")
+    SI:Apply(tex, "vortex", "WARRIOR", 9002)
+    assert(alpha == 0, "the badge stands in its place")
+    SI:Apply(tex, "round", "WARRIOR", 9002)
+    assert(alpha == 1, "and goes with another style")
+    rawset(env, "GetNumClasses", count); rawset(env, "GetSpecializationInfoForClassID", info)
+end)
 
 try("vortex damage meter", function()
     local DM = ns.modules.DamageMeter
@@ -13070,6 +13150,30 @@ try("vortex damage meter", function()
     -- presets, lock, keys, live settings, preview
     DM:ApplyPreset("raid")
     assert(db.meter.windows == 3 and db.meter.win2.type == 3 and db.meter.win3.type == 9, "raid preset")
+    -- more windows, one of them closed: the ones after it move up with their mode and size
+    db.meter.windows = 1
+    for _ = 1, 9 do DM:AddWindow() end
+    assert(db.meter.windows == 5 and DM.meterWindows[5]:IsShown(), "five windows at most")
+    local modes = {}
+    for i = 1, 5 do
+        local kind = db.meter["win" .. i].type
+        assert(not modes[kind], "two new windows measure the same")
+        modes[kind] = true
+    end
+    db.meter.win3.own = false
+    DM:SetOwnSize(3)
+    assert(db.meter.win3.own and db.meter.win3.width == db.meter.width, "a size of its own starts as the size it has")
+    db.meter.win3.width, db.meter.win3.rows = 200, 4
+    DM:RefreshMeter()
+    assert(DM.meterWindows[3]:GetWidth() == 200 and DM.meterWindows[2]:GetWidth() == db.meter.width, "own size")
+    local third = db.meter.win3.type
+    DM:CloseWindow(2)
+    assert(db.meter.windows == 4 and db.meter.win2.type == third and db.meter.win2.width == 200 and db.meter.win2.own, "windows move up")
+    assert(not DM.meterWindows[5]:IsShown(), "the last one is gone")
+    DM:CloseWindow(1); DM:CloseWindow(1); DM:CloseWindow(1); DM:CloseWindow(1)
+    assert(db.meter.windows == 1, "one always stays")
+    for i = 1, 5 do db.meter["win" .. i] = ns.Util.DeepCopy(DM.defaults.meter["win" .. i]) end
+    DM:ApplyPreset("raid")
     db.meter.lock = true; DM:RefreshMeter(); db.meter.lock = false
     db.meter.toggleKey, db.meter.resetKey = "ctrl-shift-d", "ctrl-shift-r"; DM:RefreshMeter()
     DM:ToggleShown(); assert(not w:IsShown(), "toggle key hides"); DM:ToggleShown(); assert(w:IsShown(), "toggle back")

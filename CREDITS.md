@@ -18,13 +18,15 @@ folders named).
 ## Icons and media
 
 - Phosphor icons (MIT) - `Media/Icons/LICENSE`.
+- game-icons.net by Lorc, Delapouite and others (CC BY 3.0): the symbols on the spec badges - `Media/Icons/LICENSE-SPECS`.
 
 ## Spec icon styles
 
 The spec icon styles (UI/SpecIcon.lua) use the game's own spec icons as the client draws them; nothing is
 redistributed. Every mask, ring, frame and effect on top (diamond, shield, octagon, squircle masks and rings, gloss,
-inner shade, ember frame) is Vortex's own, procedurally drawn by tools/media/gen_spec_icons.py. No third-party
-icon set is used: none of the WoW class/spec icon sets we found is CC0 or permissively licensed.
+inner shade, ember frame) is Vortex's own, procedurally drawn by tools/media/gen_spec_icons.py. No WoW
+class or spec icon set is used: none we found is CC0 or permissively licensed. The style "Vortex" is a badge of our own for every
+spec (tools/media/gen_spec_badges.py): symbols from game-icons.net, everything else drawn there.
 
 ## Vortex's own art
 

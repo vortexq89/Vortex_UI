@@ -1,0 +1,4 @@
+Damage meter: up to five windows, for damage, healing, kicks, dispels or anything else, each from its own cog menu
+Drag a meter window by its header and size it at the corner; each can have a size of its own
+Spec icons in Vortex's own style: a badge for each of the 40 specs, or keep the game's icons in 15 looks
+One button on the minimap now gathers the buttons of all your addons, in Vortex's look, in the corner you choose

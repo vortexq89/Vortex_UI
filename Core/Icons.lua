@@ -119,22 +119,33 @@ local function physicalPixels(tex, size)
 end
 
 -- the drawn size nearest to px (the larger of two equally near)
-local function tierFor(px)
+local function tierFor(px, data)
     local best
-    for _, t in ipairs(D.tiers) do
+    for _, t in ipairs((data or D).tiers) do
         if not best or math.abs(t.px - px) <= math.abs(best.px - px) then best = t end
     end
     return best
 end
 
-local function texels(t, index)
-    local col, row = (index - 1) % D.cols, math.floor((index - 1) / D.cols)
+local function texels(t, index, cols)
+    cols = cols or D.cols
+    local col, row = (index - 1) % cols, math.floor((index - 1) / cols)
     local left, top = t.x + col * t.cell + t.gutter, t.y + row * t.cell + t.gutter
     return left, left + t.px, top, top + t.px
 end
-local function texCoords(t, index)
-    local l, r, top, bottom = texels(t, index)
+local function texCoords(t, index, cols)
+    local l, r, top, bottom = texels(t, index, cols)
     return l / t.width, r / t.width, top / t.height, bottom / t.height
+end
+
+-- Draws picture `index` of another sheet made the same way (ns.SpecIconData) on tex, pixel for pixel near `size`.
+function I:Sheet(tex, data, index, size)
+    local px = physicalPixels(tex, size)
+    local t = tierFor(px, data)
+    local fit = px > t.px + 4 and size or size * t.px / px
+    tex:SetTexture(DIR .. t.file)
+    tex:SetTexCoord(texCoords(t, index, data.cols))
+    tex:SetSize(fit, fit)
 end
 
 local function indexOf(name)

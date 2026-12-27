@@ -1209,7 +1209,7 @@ function M:UpdateArena(f)
         end
         if u.spec then
             f.Spec.Icon:SetTexture(f.sample.specIcon or M.SAMPLE_ICONS.sentry)
-            ns.SpecIcon:Apply(f.Spec.Icon, "global", f.sample.class)
+            ns.SpecIcon:Apply(f.Spec.Icon, "global", f.sample.class, f.sample.specIcon)
         end
         M.DrawSampleDR(f, u)
         return
@@ -1232,7 +1232,7 @@ function M:UpdateArena(f)
             local _, _, _, icon = GetSpecializationInfoByID(specID)
             if icon then
                 f.Spec.Icon:SetTexture(icon)
-                ns.SpecIcon:Apply(f.Spec.Icon, "global", select(2, UnitClass(unitOf(f))))
+                ns.SpecIcon:Apply(f.Spec.Icon, "global", select(2, UnitClass(unitOf(f))), icon)
             end
         end
     end

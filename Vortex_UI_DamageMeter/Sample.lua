@@ -23,14 +23,15 @@ local function paintWindow(win)
     local db, cfg = M.db.meter, M.db.meter["win" .. win.id]
     local mode = M.Mode(cfg.type)
     local width = M:LayoutWindow(win)
+    local _, rows = M.WindowSize(win.id)
     win.mode:SetLabel(L[mode.text])
     win.segment:SetLabel(cfg.overall and L.DM_SEG_OVERALL or L.DM_SEG_CURRENT)
     win.clock:SetText(db.clock and "2:41" or "")
     win.empty:Hide()
-    for i = 1, math.max(db.rows, #win.rows) do
+    for i = 1, math.max(rows, #win.rows) do
         local r = win.rows[i] or M.MakeRow(win, i)
-        r:SetShown(i <= db.rows)
-        if i <= db.rows then
+        r:SetShown(i <= rows)
+        if i <= rows then
             r.styleGen = nil -- (the fonts are new with every setting, also while the module is off)
             M:StyleRow(r, (i - 1) * (db.rowHeight + db.spacing), width)
             M:PaintSource(r, mode, source(i, mode), source(1, mode).totalAmount, i)
@@ -51,6 +52,9 @@ function M:BuildPreview(parent)
         f.timer:SetShown(top == 1)
         self:DressTimer(f.timer, "2:41")
         top = top * (f.timer:GetHeight() + (db.bigTimer.label and 16 or 0) + GAP) -- (its caption hangs under it)
+        -- up to three beside each other, more in two lines
+        local cols = db.windows > 3 and math.ceil(db.windows / 2) or db.windows
+        local x, line, wide = 0, 0, 0
         for i = 1, math.max(db.windows, #f.windows) do
             local win = f.windows[i] or M.BuildWindow(i, f)
             f.windows[i] = win
@@ -59,9 +63,12 @@ function M:BuildPreview(parent)
             if i <= db.windows then
                 paintWindow(win)
                 win:ClearAllPoints()
-                win:SetPoint("TOPLEFT", (i - 1) * (db.width + GAP), -top)
+                if i == cols + 1 then top, x, line = top + line + GAP, 0, 0 end
+                win:SetPoint("TOPLEFT", x, -top)
+                x, line = x + win:GetWidth() + GAP, math.max(line, win:GetHeight())
+                wide = math.max(wide, x - GAP)
             end
         end
-        f:SetSize(db.windows * (db.width + GAP) - GAP, top + f.windows[1]:GetHeight())
+        f:SetSize(wide, top + line)
     end
 end

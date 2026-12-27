@@ -29,10 +29,12 @@ local M = ns:NewModule("DamageMeter", {
             bigTimer = { enabled = false, combatOnly = true, label = true, point = "TOP", x = 0, y = -150 },
             lock = false, reportLines = 5, reportChannel = "AUTO", toggleKey = "", resetKey = "", preset = "solo",
             -- bottom centre right of the bars, clear of Blizzard's micro menu and bags (232x80, bottom right) from
-            -- 1080 tall up; a second window above the micro menu, a third above it from 1200 tall
-            win1 = { type = 0, segment = 0, overall = false, point = "BOTTOM", x = 395, y = 4 },
-            win2 = { type = 2, segment = 0, overall = false, point = "BOTTOMRIGHT", x = -80, y = 98 },
-            win3 = { type = 7, segment = 0, overall = false, point = "BOTTOMRIGHT", x = -80, y = 260 },
+            -- 1080 tall up; a second window above the micro menu, a third above it from 1200 tall, two more left of that
+            win1 = { type = 0, segment = 0, overall = false, own = false, width = 280, rows = 7, point = "BOTTOM", x = 395, y = 4 },
+            win2 = { type = 2, segment = 0, overall = false, own = false, width = 280, rows = 7, point = "BOTTOMRIGHT", x = -80, y = 98 },
+            win3 = { type = 7, segment = 0, overall = false, own = false, width = 280, rows = 7, point = "BOTTOMRIGHT", x = -80, y = 260 },
+            win4 = { type = 5, segment = 0, overall = false, own = false, width = 280, rows = 7, point = "BOTTOMRIGHT", x = -368, y = 260 },
+            win5 = { type = 6, segment = 0, overall = false, own = false, width = 280, rows = 7, point = "BOTTOMRIGHT", x = -368, y = 422 },
         },
         bar = { texture = "", reverse = false, shade = 0.2 },
         bg = Style.Background({ show = true, alpha = 0.92, color = false, style = "solid" }),

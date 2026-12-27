@@ -7,7 +7,8 @@ P:Register("damagemeter", {
     height = 190,
     estimate = function(m)
         local db = m.db.meter
-        return db.headerHeight + db.rows * (db.rowHeight + db.spacing) + 2 * P.MARGIN + 4
+        local one = db.headerHeight + db.rows * (db.rowHeight + db.spacing) + 4
+        return (db.windows > 3 and 2 * one + 10 or one) + 2 * P.MARGIN
     end,
     build = function(stage, m)
         local meter, paint = m:BuildPreview(stage)

@@ -14,7 +14,7 @@ local M = ns.modules.DamageMeter
     (your amount per recorded fight). ]]
 
 local OWNER = {}
-local MAX_WINDOWS = 3
+M.MAX_WINDOWS = 5
 local wins = {}
 M.meterWindows = wins
 
@@ -53,6 +53,7 @@ local ENEMY_TAKEN = 10
 -- Window presets: { windows = n, types for window 1..n }.
 M.PRESETS = {
     solo = { 0 }, dps = { 1, 8 }, healer = { 3, 4, 6 }, tank = { 7, 0, 5 }, raid = { 1, 3, 9 }, mplus = { 0, 5, 8 },
+    all = { 0, 2, 5, 6 },
 }
 
 local SESSION_OVERALL, SESSION_CURRENT = 0, 1
@@ -63,6 +64,13 @@ end
 function M:UsesVortexMeter() return self:IsEnabled() and self.db.engine == "vortex" and self:MeterAvailable() end
 
 local function cfgOf(i) return M.db.meter["win" .. i] end
+
+-- Width and rows of window i: its own, or those of all windows.
+function M.WindowSize(i)
+    local cfg, db = cfgOf(i), M.db.meter
+    if cfg.own then return cfg.width, cfg.rows end
+    return db.width, db.rows
+end
 
 ---------------------------------------------------------------- data (secret-safe)
 local function sessionType(cfg) return cfg.overall and SESSION_OVERALL or SESSION_CURRENT end
@@ -126,37 +134,23 @@ function M.PaintValue(fs, mode, fmt, total, perSecond)
     fs:SetFormattedText(fmt == "pipe" and "%s | %s" or "%s (%s)", abbr(total), abbr(perSecond))
 end
 
--- Role of a spec icon (never secret), from the client's spec table: "TANK", "HEALER" or "DAMAGER".
-local roleByIcon
+-- Role of a spec icon: "TANK", "HEALER" or "DAMAGER"; nil while the game keeps the spec to itself.
 function M.RoleOfIcon(icon)
-    local map = roleByIcon
-    if not map then
-        map = {}
-        local SI = C_SpecializationInfo
-        if GetNumClasses and GetSpecializationInfoForClassID and SI and SI.GetNumSpecializationsForClassID then
-            for classID = 1, tonumber((GetNumClasses())) or 0 do
-                for i = 1, tonumber((SI.GetNumSpecializationsForClassID(classID))) or 0 do
-                    local _, _, _, specIcon, role = GetSpecializationInfoForClassID(classID, i)
-                    if specIcon then map[specIcon] = role end
-                end
-            end
-        end
-        if next(map) then roleByIcon = map end -- keep only a filled table (spec data may load late)
-    end
-    if not plainNumber(icon) then return nil end
-    return map[icon]
+    local spec = ns.SpecIcon.SpecOf(icon)
+    return spec and spec.role
 end
 
 -- Visible list for a window: filtered by role (never-secret spec icon), with the player's own row pinned to the
 -- last slot when it would fall off. Returns { { src, rank } ... }.
-function M.VisibleSources(sources, db)
+function M.VisibleSources(sources, db, rows)
     local out, rank, mine = {}, 0, nil
+    rows = rows or db.rows
     local filter = db.filter
     for _, src in ipairs(sources) do
         local keep = filter == "all" or M.RoleOfIcon(src.specIconID) == filter
         if keep then
             rank = rank + 1
-            if #out < db.rows then out[#out + 1] = { src = src, rank = rank }
+            if #out < rows then out[#out + 1] = { src = src, rank = rank }
             elseif M.IsMine(src) and not mine then mine = { src = src, rank = rank } end
         end
     end
@@ -292,6 +286,10 @@ local function windowMenu(win)
         end
         root:CreateButton(L.DM_GRAPH, function() setView(win, { kind = "graph" }) end)
         root:CreateDivider()
+        if db.windows < M.MAX_WINDOWS then root:CreateButton(L.DM_WIN_ADD, function() M:AddWindow() end) end
+        if db.windows > 1 then root:CreateButton(L.DM_WIN_CLOSE, function() M:CloseWindow(win.id) end) end
+        root:CreateCheckbox(L.DM_WIN_OWN, function() return cfgOf(win.id).own end, function() M:SetOwnSize(win.id) end)
+        root:CreateDivider()
         root:CreateTitle(L.DM_FILTER)
         for _, f in ipairs({ { "all", "DM_FILTER_ALL" }, { "TANK", "DM_FILTER_TANK" }, { "HEALER", "DM_FILTER_HEALER" },
             { "DAMAGER", "DM_FILTER_DAMAGER" } }) do
@@ -299,12 +297,79 @@ local function windowMenu(win)
         end
         root:CreateDivider()
         root:CreateTitle(L.DM_PRESET)
-        for _, p in ipairs({ "solo", "dps", "healer", "tank", "raid", "mplus" }) do
+        for _, p in ipairs({ "solo", "dps", "healer", "tank", "raid", "mplus", "all" }) do
             root:CreateButton(L["DM_PRESET_" .. p:upper()], function() M:ApplyPreset(p) end)
         end
         root:CreateDivider()
         root:CreateCheckbox(L.DM_PIN_SELF, function() return db.pinSelf end, function() db.pinSelf = not db.pinSelf; M:RefreshMeter() end)
         root:CreateCheckbox(L.DM_LOCK, function() return db.lock end, function() db.lock = not db.lock; M:RefreshMeter() end)
+    end)
+end
+
+-- Where a window with these edges stands, as offsets from the same point of the screen.
+local function offsets(point, left, bottom, w, h)
+    local sw, sh = UIParent:GetSize()
+    local x = point:find("LEFT") and left or point:find("RIGHT") and left + w - sw or left + w / 2 - sw / 2
+    local y = point:find("BOTTOM") and bottom or point:find("TOP") and bottom + h - sh or bottom + h / 2 - sh / 2
+    return math.floor(x + 0.5), math.floor(y + 0.5)
+end
+
+-- The corner that sizes a window: width by the pixel, height by the row. The window keeps its upper left corner.
+local GRIP = 14
+local function stopSizing(win)
+    if not win.sizing then return end
+    win:StopMovingOrSizing()
+    win.sizing = nil
+    local db, cfg = M.db.meter, cfgOf(win.id)
+    local step = db.rowHeight + db.spacing
+    local width = math.min(520, math.max(160, math.floor(win:GetWidth() + 0.5)))
+    local rows = math.min(25, math.max(3, math.floor((win:GetHeight() - db.headerHeight - 4 + db.spacing) / step + 0.5)))
+    local height = db.headerHeight + 4 + rows * step - db.spacing
+    local size = cfg.own and cfg or db
+    size.width, size.rows = width, rows
+    cfg.x, cfg.y = offsets(cfg.point, win:GetLeft(), win:GetTop() - height, width, height)
+    M:RefreshMeter()
+end
+
+local function sizeGrip(win)
+    local g = CreateFrame("Button", nil, win)
+    g:SetSize(GRIP, GRIP)
+    g:SetPoint("BOTTOMRIGHT")
+    g:SetFrameLevel(win:GetFrameLevel() + 20)
+    g.icon = W.Icon(g, "resize", 11)
+    g.icon:SetPoint("CENTER")
+    g.icon:SetAlpha(0)
+    win:SetResizable(true)
+    g:SetScript("OnEnter", function(self) self.icon:SetAlpha(1); W.ShowTooltip(self, L.DM_WIN_SIZE) end)
+    g:SetScript("OnLeave", function(self) if not win.sizing then self.icon:SetAlpha(0) end; W.HideTooltip() end)
+    g:SetScript("OnMouseDown", function()
+        win:SetResizeBounds(160, 60, 520, 900)
+        win.sizing = true
+        win:StartSizing("BOTTOMRIGHT")
+    end)
+    g:SetScript("OnMouseUp", function() stopSizing(win) end)
+    g:SetScript("OnHide", function() stopSizing(win) end)
+    return g
+end
+
+-- The header moves the window, also outside Layout mode (locked: neither).
+local function dragByHeader(win)
+    local h = win.header
+    win:SetMovable(true)
+    h:EnableMouse(true)
+    h:RegisterForDrag("LeftButton")
+    h:SetScript("OnDragStart", function()
+        if M.db.meter.lock then return end
+        win.sizing = true -- (nothing else places it meanwhile)
+        win:StartMoving()
+    end)
+    h:SetScript("OnDragStop", function()
+        if not win.sizing then return end
+        win:StopMovingOrSizing()
+        win.sizing = nil
+        local cfg = cfgOf(win.id)
+        cfg.x, cfg.y = offsets(cfg.point, win:GetLeft(), win:GetBottom(), win:GetSize())
+        M:RefreshMeter()
     end)
 end
 
@@ -342,6 +407,8 @@ local function build(i, parent)
         win.segment:SetScript("OnClick", function() segmentMenu(win) end)
         win.reset:SetScript("OnClick", function() M:ResetData() end)
         win.more:SetScript("OnClick", function() windowMenu(win) end)
+        win.grip = sizeGrip(win)
+        dragByHeader(win)
     end
     Skin:Register(win, function(self)
         local round = Skin:CornerOf({})
@@ -357,6 +424,7 @@ local function build(i, parent)
         M.styleGen = (M.styleGen or 0) + 1
     end)
     if not win.preview then
+        wins[i] = win
         local movers = ns:GetModule("Movers")
         if movers then
             movers:Register("dm.meter" .. i, win, L.DM_WINDOW_N:format(i), {
@@ -372,7 +440,6 @@ local function build(i, parent)
                 end,
             })
         end
-        wins[i] = win
     end
     return win
 end
@@ -468,7 +535,7 @@ function M:PaintSource(r, mode, src, maxAmount, rank)
         local icon = src.specIconID
         if Secret.IsSecret(icon) or (plainNumber(icon) and icon ~= 0) then
             r.icon:SetTexture(icon)
-            ns.SpecIcon:Apply(r.icon, db.iconStyle, class)
+            ns.SpecIcon:Apply(r.icon, db.iconStyle, class, icon)
         else
             r.icon:SetTexture(nil)
             ns.SpecIcon:SetShown(r.icon, false)
@@ -636,8 +703,9 @@ end
 function M:LayoutWindow(win)
     local db = self.db.meter
     local hh = db.headerHeight
-    local rowsH = db.rows * (db.rowHeight + db.spacing) - db.spacing
-    win:SetSize(db.width, hh + 4 + rowsH)
+    local full, rows = M.WindowSize(win.id)
+    local rowsH = rows * (db.rowHeight + db.spacing) - db.spacing
+    if not win.sizing then win:SetSize(full, hh + 4 + rowsH) end -- (while its corner is dragged the pointer sizes it)
     win.header:SetHeight(hh)
     for _, c in ipairs({ win.mode, win.segment, win.reset, win.more }) do c:SetHeight(hh - 6) end
     win.reset:SetShown(not db.hideReset)
@@ -645,18 +713,18 @@ function M:LayoutWindow(win)
     win.clock:SetPoint("RIGHT", db.hideReset and win.more or win.reset, "LEFT", -6, 0)
     win.body:SetPoint("TOPLEFT", 2, -hh - 2)
     M.PaintHeader(win)
-    return db.width - 4, rowsH
+    return full - 4, rowsH
 end
 
 -- Spells, compare and targets views of one window; returns the rows shown.
 function M:PaintDetail(win, cfg, view, row)
-    local db = self.db.meter
+    local _, rows = M.WindowSize(win.id)
     if view.kind == "targets" then
         win.mode:SetLabel("< " .. view.name .. " · " .. L.DM_TARGETS)
         local list = M.Targets(cfg, view.name)
         local top = list[1] and list[1].amount or 1
-        for i = 1, math.min(#list, db.rows) do paintPlain(row(i), list[i].name, list[i].amount, top, i) end
-        return math.min(#list, db.rows)
+        for i = 1, math.min(#list, rows) do paintPlain(row(i), list[i].name, list[i].amount, top, i) end
+        return math.min(#list, rows)
     end
     win.mode:SetLabel("< " .. view.name .. (view.kind == "compare" and (" vs " .. view.otherName) or ""))
     local d = sourceDetail(cfg, cfg.type, view.guid, view.creature)
@@ -672,20 +740,23 @@ function M:PaintDetail(win, cfg, view, row)
             end
         end
     end
-    for i = 1, math.min(#spells, db.rows) do
+    for i = 1, math.min(#spells, rows) do
         local sp = spells[i]
         local b = other and (plainNumber(sp.spellID) and other[sp.spellID] or 0) or nil
         paintSpell(row(i), sp, d.maxAmount, i, b, otherMax)
     end
-    return math.min(#spells, db.rows)
+    return math.min(#spells, rows)
 end
 
 function M:PaintWindow(win)
     local db, cfg = self.db.meter, cfgOf(win.id)
     local mode = M.Mode(cfg.type)
     local width, height = self:LayoutWindow(win)
-    win:ClearAllPoints()
-    win:SetPoint(cfg.point, UIParent, cfg.point, cfg.x, cfg.y)
+    if not win.sizing then
+        win:ClearAllPoints()
+        win:SetPoint(cfg.point, UIParent, cfg.point, cfg.x, cfg.y)
+    end
+    win.grip:SetShown(not db.lock)
     win:SetAlpha(inCombat() and 1 or db.idleAlpha)
     win:EnableMouse(not db.lock)
     for _, c in ipairs({ win.mode, win.segment, win.reset, win.more }) do c:EnableMouse(not db.lock) end
@@ -712,7 +783,7 @@ function M:PaintWindow(win)
     if not view then
         win.mode:SetLabel(L[mode.text] .. (db.filter ~= "all" and (" · " .. L["DM_FILTER_" .. db.filter]) or ""))
         local s = session(cfg)
-        local list = M.VisibleSources(s and s.combatSources or {}, db)
+        local list = M.VisibleSources(s and s.combatSources or {}, db, (select(2, M.WindowSize(win.id))))
         for i, e in ipairs(list) do self:PaintSource(row(i), mode, e.src, s.maxAmount, e.rank) end
         shown = #list
     else
@@ -727,7 +798,7 @@ function M:RefreshMeter()
     self.dirty = false
     local on = self:UsesVortexMeter()
     local db = self.db.meter
-    for i = 1, MAX_WINDOWS do
+    for i = 1, M.MAX_WINDOWS do
         local want = on and i <= db.windows
         local win = wins[i] or (want and build(i))
         if win then
@@ -892,6 +963,42 @@ function M:ApplyPreset(key)
     db.windows = #p
     for i, t in ipairs(p) do cfgOf(i).type, cfgOf(i).segment, cfgOf(i).overall = t, 0, false end
     for _, win in pairs(wins) do win.view = nil end
+    self:RefreshMeter()
+end
+
+-- One more window, for the first thing none of the others measures.
+local WANTED = { 0, 2, 5, 6, 7, 9 }
+function M:AddWindow()
+    local db = self.db.meter
+    if db.windows >= M.MAX_WINDOWS then return end
+    local used = {}
+    for i = 1, db.windows do used[cfgOf(i).type] = true end
+    db.windows = db.windows + 1
+    local cfg = cfgOf(db.windows)
+    cfg.segment, cfg.overall = 0, false
+    for _, t in ipairs(WANTED) do if not used[t] then cfg.type = t; break end end
+    self:RefreshMeter()
+end
+
+-- Window i goes; those after it move up with all they had, so the numbers stay without a gap.
+function M:CloseWindow(i)
+    local db = self.db.meter
+    if db.windows < 2 then return end
+    for n = i, db.windows do
+        local from = n < db.windows and cfgOf(n + 1) or M.defaults.meter["win" .. n]
+        local to = cfgOf(n)
+        for key in pairs(M.defaults.meter["win" .. n]) do to[key] = from[key] end
+        if wins[n] then wins[n].view, wins[n].compareFrom = nil, nil end
+    end
+    db.windows = db.windows - 1
+    self:RefreshMeter()
+end
+
+-- A size of its own starts as the size the window has.
+function M:SetOwnSize(i)
+    local cfg = cfgOf(i)
+    if not cfg.own then cfg.width, cfg.rows = M.WindowSize(i) end
+    cfg.own = not cfg.own
     self:RefreshMeter()
 end
 

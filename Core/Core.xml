@@ -17,6 +17,7 @@
     <Script file="Corners.lua"/>
     <Script file="Style.lua"/>
     <Script file="IconData.lua"/>
+    <Script file="SpecIconData.lua"/>
     <Script file="Icons.lua"/>
     <Script file="Inherit.lua"/>
     <Script file="DB.lua"/>

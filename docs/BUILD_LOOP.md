@@ -10,7 +10,9 @@ Vortex UI must be the easiest addon in World of Warcraft to make a UI your own, 
 
 1. AGENTS.md hard rules: no globals, theme tokens only, every string in all ten locales, lint clean, APIs verified for retail (12.1.7) and Forever (1.60.1), secret values never compared, nothing protected touched in combat.
 2. Every gate green before a push: `python3 tools/test.py` (both games: luacheck, API, IDs, locales, the smoke harness, one made-up player end to end; `--quick` while working). The tests run on our machines; GitHub is the backup and runs nothing (owner, 22 Dec).
-3. Git: branch `feat/phoenix-colors`, never `main`, never force. The PC project folder (`C:\Users\Vorte\Phoenix_UI\repo`) is the working copy: edit there first, then commit, push to GitHub, then install to both clients (owner's standing instruction of 4 Dec). Lua 5.1 and luacheck for the PC's Linux shell: `. ../pctools/linux/env.sh`. A call there is limited to three minutes, so the long gates run in the cloud workspace on an exact copy of the PC tree.
+3. Git: branch `feat/phoenix-colors`, never `main`, never force. Commits are the owner's alone (27 Dec): author and committer
+   `vortexq89 <vortexq89@users.noreply.github.com>` through the environment (never git config), no line about an assistant.
+   Releases and the repo's page are done in the owner's own Chrome. The PC project folder (`C:\Users\Vorte\Phoenix_UI\repo`) is the working copy: edit there first, then commit, push to GitHub, then install to both clients (owner's standing instruction of 4 Dec). Lua 5.1 and luacheck for the PC's Linux shell: `. ../pctools/linux/env.sh`. A call there is limited to three minutes, so the long gates run in the cloud workspace on an exact copy of the PC tree.
 4. English first; the other nine locales get the same keys and are polished later.
 5. No FPS cost: nothing in the settings window runs when it is closed; no OnUpdate while idle; the frame budget test must hold.
 6. Announce what players will notice: after a release or install that changes something users can see, write
@@ -19,7 +21,10 @@ Vortex UI must be the easiest addon in World of Warcraft to make a UI your own, 
    Discord changelog channel (title "Vortex UI · <version> · <date>", link to vq8s.com/vortex-ui). The webhook is
    `DISCORD_WEBHOOK_VQ8S` in the git-ignored `.env` (cloud workspace and PC repo), never committed or printed. A
    failed post prints ANNOUNCE FAILED: tell the owner, never hold the release for it.
-7. Say what was not verified. The offline renderer cannot see the game; anything only the game can show is listed as "needs an in-game look".
+7. **The game is the judge** (owner, 27 Dec: live, not only in previews): after an install `/vortex dev selftest settings` tries every
+   setting in the running game and puts each back (about a minute, `/reload` saves the result), then `/vortex report full`, then
+   what is new is looked at on the screen.
+8. Say what was not verified. The offline renderer cannot see the game; anything only the game can show is listed as "needs an in-game look".
 
 ## The loop
 
