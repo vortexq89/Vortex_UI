@@ -22,19 +22,19 @@ local M = ns:NewModule("Quality", {
         -- one place for the short lines (Alerts.lua); entering and leaving combat keeps its own two settings
         combatAlert = false, combatSound = "",
         alerts = { deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
-            duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -190 },
+            duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -290 },
         -- the group's battle resurrections and Bloodlust (RaidCooldowns.lua)
         raid = { battleRes = false, lust = false, where = "instances", size = 38, spacing = 6,
             text = Style.Text(15, { outline = "OUTLINE" }), border = Style.Border(), point = "TOP", x = -230, y = -40 },
         -- your stats (Stats.lua)
         stats = { enabled = false, crit = true, haste = true, mastery = true, versatility = true, leech = false, avoidance = false,
             speed = false, dodge = false, parry = false, block = false, labels = true, colors = true, side = "LEFT",
-            text = Style.Text(13), spacing = 3, point = "LEFT", x = 24, y = -120 },
+            text = Style.Text(13), spacing = 3, point = "LEFT", x = 24, y = 60 },
         crosshair = { enabled = false, style = "cross", size = 22, width = 2, gap = 5, color = false, alpha = 0.9, outline = true,
             combatOnly = false, point = "CENTER", x = 0, y = 0 },
         -- vigor, speed, Second Wind and Whirling Surge (Skyriding.lua)
         skyriding = { enabled = false, speed = true, secondWind = true, surge = true, hideGround = false, width = 240, height = 12,
-            color = false, text = Style.Text(13), point = "BOTTOM", x = 0, y = 260 },
+            color = false, text = Style.Text(13), point = "BOTTOM", x = 0, y = 490 },
         -- flight timer (Flight.lua)
         flight = { enabled = true, mapTimes = true, land = true, width = 260, point = "TOP", x = 0, y = -170 },
         -- loot feed (LootFeed.lua)

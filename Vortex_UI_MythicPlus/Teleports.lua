@@ -102,9 +102,12 @@ function M:ShowTeleports()
         win.none:SetText(L.MPLUS_TP_NONE)
         win.close.onClick = function() ns.Combat:Run("mplus.teleports", function() win:Hide() end) end
         ns.Events:On("PLAYER_REGEN_DISABLED", OWNER, function() if not InCombatLockdown() then win:Hide() end end)
+        ns.Events:On("CHALLENGE_MODE_MAPS_UPDATE", OWNER, function()
+            ns.Combat:Run("mplus.teleports.list", function() if win:IsShown() then layout() end end)
+        end)
         ns.Events:On("PLAYER_ENTERING_WORLD", OWNER, function() ns.Combat:Run("mplus.teleports", function() win:Hide() end) end)
     end
-    C_MythicPlus.RequestMapInfo()
+    C_MythicPlus.RequestMapInfo() -- (the best keys come a moment later, with the event above)
     layout()
     win:Show()
     return win

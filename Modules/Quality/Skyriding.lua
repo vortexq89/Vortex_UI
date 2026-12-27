@@ -30,6 +30,7 @@ function M.BuildSkyriding(parent, name)
     f.surge.Cooldown = CreateFrame("Cooldown", nil, f.surge, "CooldownFrameTemplate")
     f.surge.Cooldown:SetAllPoints()
     f.surge.Cooldown:SetDrawEdge(false)
+    f.surge.Cooldown:SetHideCountdownNumbers(true) -- (as high as the bar: too small for a number)
     return f
 end
 
