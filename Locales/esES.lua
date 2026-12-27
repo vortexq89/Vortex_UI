@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "El registro de rendimiento empieza de nuevo.",
     SLASH_PERF_MORE = "La lista completa se guarda con tu próximo /vortex report. /vortex perf reset empieza de nuevo.",
     SLASH_HELP_PERF = "/vortex perf — qué provocó los tirones: Vortex UI, otro addon o el propio juego",
+    SLASH_HELP_FIND = "/vortex <palabras> – busca una página o un ajuste, por ejemplo /vortex banda",
     SLASH_PROFILE_CURRENT = "Perfil actual: %s",
     SLASH_PROFILE_SET = "Cambiado al perfil %s.",
     SLASH_PROFILE_MISSING = "No hay ningún perfil llamado %s.",

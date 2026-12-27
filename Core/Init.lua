@@ -47,7 +47,7 @@ function ns.OpenLayoutMode()
     end
 end
 
--- /vortex <command> …; the page of a module opens by the module's own name.
+-- /vortex <command> …; the page of a module opens by the module's own name, anything else by what the settings call it.
 local COMMANDS = {
     config = function() ns.Config:Toggle() end,
     settings = function() ns.Config:OpenBlizzardSettings() end,
@@ -92,6 +92,7 @@ local COMMANDS = {
         ns:Print(L.SLASH_HELP_REPORT)
         ns:Print(L.SLASH_HELP_REPORT_FULL)
         ns:Print(L.SLASH_HELP_PERF)
+        ns:Print(L.SLASH_HELP_FIND)
     end,
 }
 for other, command in pairs({ [""] = "config", options = "config", move = "edit", layout = "edit", setup = "install", ["?"] = "help" }) do
@@ -108,6 +109,7 @@ local function slash(msg)
             return ns.Config:Show(m.key)
         end
     end
+    if ns.Config:Find(strtrim(msg)) then return end
     ns:Print(L.SLASH_UNKNOWN:format(cmd))
     ns:Print(L.SLASH_HELP)
 end

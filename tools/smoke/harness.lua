@@ -1387,6 +1387,23 @@ try("group buttons are dressed in parts", function()
     for i = #GF.buttons, had + 1, -1 do table.remove(GF.buttons, i) end
     for i = #header.buttons, hers + 1, -1 do table.remove(header.buttons, i) end
 end)
+-- /vortex <words>: a page by its name, settings by their words, and a word that means nothing opens nothing.
+try("a command finds pages and settings", function()
+    local C = ns.Config
+    C:Show("General")
+    ns.TestSlash("Appearance")
+    assert(C.current == "appearance", "the page did not open: " .. tostring(C.current))
+    ns.TestSlash("raid health")
+    assert(C.results:IsShown() and C.results.count > 5 and C.frame.header.search:GetValue() == "raid health", "no search for the words")
+    C.frame.header.search:SetValue(""); C:Search("")
+    C.frame:Hide()
+    local said, print = nil, ns.Print
+    ns.Print = function(_, text) said = said or text end
+    ns.TestSlash("qwxz")
+    ns.Print = print
+    assert(not C.frame:IsShown() and said == ns.L.SLASH_UNKNOWN:format("qwxz"), "a word that means nothing: " .. tostring(said))
+    C:Show("General")
+end)
 -- The words of the settings are read a few rows at a time; whoever types meanwhile gets all of them, and each only once.
 try("the search is read in pieces", function()
     local C = ns.Config

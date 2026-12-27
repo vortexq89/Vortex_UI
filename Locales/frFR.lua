@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "Le journal des performances repart de zéro.",
     SLASH_PERF_MORE = "La liste complète est enregistrée avec votre prochain /vortex report. /vortex perf reset recommence à zéro.",
     SLASH_HELP_PERF = "/vortex perf — ce qui a fait saccader le jeu : Vortex UI, un autre addon ou le jeu lui-même",
+    SLASH_HELP_FIND = "/vortex <mots> – trouve une page ou un réglage, par exemple /vortex raid",
     SLASH_PROFILE_CURRENT = "Profil actuel : %s",
     SLASH_PROFILE_SET = "Profil %s activé.",
     SLASH_PROFILE_MISSING = "Aucun profil nommé %s.",

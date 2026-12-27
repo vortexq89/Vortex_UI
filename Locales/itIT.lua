@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "Il registro delle prestazioni ricomincia da capo.",
     SLASH_PERF_MORE = "L'elenco completo viene salvato con il prossimo /vortex report. /vortex perf reset ricomincia da capo.",
     SLASH_HELP_PERF = "/vortex perf — cosa ha causato gli scatti: Vortex UI, un altro addon o il gioco stesso",
+    SLASH_HELP_FIND = "/vortex <parole> – trova una pagina o un'impostazione, per esempio /vortex incursione",
     SLASH_PROFILE_CURRENT = "Profilo attuale: %s",
     SLASH_PROFILE_SET = "Passato al profilo %s.",
     SLASH_PROFILE_MISSING = "Nessun profilo chiamato %s.",

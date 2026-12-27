@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "Das Leistungsprotokoll beginnt von vorn.",
     SLASH_PERF_MORE = "Die ganze Liste wird mit deinem nächsten /vortex report gespeichert. /vortex perf reset beginnt von vorn.",
     SLASH_HELP_PERF = "/vortex perf — was das Spiel zum Ruckeln brachte: Vortex UI, ein anderes Addon oder das Spiel selbst",
+    SLASH_HELP_FIND = "/vortex <Wörter> – findet eine Seite oder Einstellung, zum Beispiel /vortex schlachtzug",
     SLASH_PROFILE_CURRENT = "Aktuelles Profil: %s",
     SLASH_PROFILE_SET = "Zu Profil %s gewechselt.",
     SLASH_PROFILE_MISSING = "Kein Profil namens %s.",

@@ -48,6 +48,7 @@ local function collect(kind)
                     if item.type == "header" then section = item.label
                     elseif item.type == "tab" then section = nil end
                     visit(item)
+                    ns.Pause() -- (every setting of every module: read ahead by the search in pieces)
                 end
             end
         end
@@ -104,6 +105,7 @@ local function mirrorRows(schema, kind)
             last = e.m
         end
         schema[#schema + 1] = mirrorRow(kind, e, names[e.m.key .. "\1" .. ownLabel(e)] == 1)
+        ns.Pause()
     end
 end
 
@@ -258,7 +260,10 @@ local function mirrorPage(kind)
     local object = { key = key, label = label, desc = def.desc, icon = icon, locked = true, db = {}, defaults = {} }
     local schema, state
     local function getSchema()
-        if not schema then schema, state = mirrorSchema(kind) end
+        if not schema then
+            local rows, page = mirrorSchema(kind)
+            if not schema then schema, state = rows, page end -- (or the page was opened while the search still read it)
+        end
         return schema
     end
     Config:RegisterPage(key, function(parent)
@@ -324,8 +329,9 @@ local glows = { key = "glows", label = "APPEARANCE_GLOWS", desc = "APPEARANCE_GL
 local glowCache
 local function getGlows()
     if glowCache then return glowCache end
-    glowCache = { { type = "description", text = "APPEARANCE_GLOWS_INTRO" } }
-    mirrorRows(glowCache, isGlow)
+    local rows = { { type = "description", text = "APPEARANCE_GLOWS_INTRO" } }
+    mirrorRows(rows, isGlow)
+    glowCache = glowCache or rows
     return glowCache
 end
 Config:RegisterPage("glows", function(parent)

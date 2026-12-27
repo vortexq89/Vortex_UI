@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "效能記錄已重新開始。",
     SLASH_PERF_MORE = "完整清單會隨下一次 /vortex report 儲存。/vortex perf reset 重新開始。",
     SLASH_HELP_PERF = "/vortex perf — 造成卡頓的原因：Vortex UI、其他插件或遊戲本身",
+    SLASH_HELP_FIND = "/vortex <詞語> – 尋找頁面或設定，例如 /vortex 團隊",
     SLASH_PROFILE_CURRENT = "目前設定檔：%s",
     SLASH_PROFILE_SET = "已切換到設定檔 %s。",
     SLASH_PROFILE_MISSING = "沒有名為 %s 的設定檔。",

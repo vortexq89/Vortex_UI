@@ -66,6 +66,7 @@ ns.RegisterLocale("enUS", {
     SLASH_PERF_RESET = "The performance log starts over.",
     SLASH_PERF_MORE = "The full list is saved with your next /vortex report. /vortex perf reset starts over.",
     SLASH_HELP_PERF = "/vortex perf — what made the game stutter: Vortex UI, another addon or the game itself",
+    SLASH_HELP_FIND = "/vortex <words> – find a page or a setting, for example /vortex raid health",
     SLASH_PROFILE_CURRENT = "Current profile: %s",
     SLASH_PROFILE_SET = "Switched to profile %s.",
     SLASH_PROFILE_MISSING = "No profile named %s.",

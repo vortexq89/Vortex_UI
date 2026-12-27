@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "Журнал производительности начат заново.",
     SLASH_PERF_MORE = "Полный список сохранится со следующим /vortex report. /vortex perf reset начинает заново.",
     SLASH_HELP_PERF = "/vortex perf — что вызвало рывки: Vortex UI, другой аддон или сама игра",
+    SLASH_HELP_FIND = "/vortex <слова> – найти страницу или настройку, например /vortex рейд",
     SLASH_PROFILE_CURRENT = "Текущий профиль: %s",
     SLASH_PROFILE_SET = "Выбран профиль %s.",
     SLASH_PROFILE_MISSING = "Профиля %s нет.",

@@ -362,3 +362,22 @@ function Config:Search(query)
     f:Show()
     swap(true)
 end
+
+-- "/vortex appearance", "/vortex raid health": the page of that name, or else the settings that match. False: there is nothing.
+function Config:Find(text)
+    text = text:lower()
+    buildIndex()
+    for _, e in ipairs(index) do
+        if not e.item and (e.key:lower() == text or e.label:lower() == text) then self:Show(e.key); return true end
+    end
+    if #text < 2 then return false end
+    local was = self.frame and self.frame:IsShown()
+    self:Show()
+    self.frame.header.search:SetValue(text)
+    self:Search(text)
+    if self.results.count > 0 then return true end
+    self.frame.header.search:SetValue("")
+    self:Search("")
+    self.frame:SetShown(was)
+    return false
+end

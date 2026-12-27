@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "O registro de desempenho começa de novo.",
     SLASH_PERF_MORE = "A lista completa é salva com o próximo /vortex report. /vortex perf reset começa de novo.",
     SLASH_HELP_PERF = "/vortex perf — o que causou os engasgos: Vortex UI, outro addon ou o próprio jogo",
+    SLASH_HELP_FIND = "/vortex <palavras> – encontra uma página ou opção, por exemplo /vortex raide",
     SLASH_PROFILE_CURRENT = "Perfil atual: %s",
     SLASH_PROFILE_SET = "Perfil alterado para %s.",
     SLASH_PROFILE_MISSING = "Nenhum perfil chamado %s.",

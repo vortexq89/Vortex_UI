@@ -68,6 +68,7 @@ local T = {
     SLASH_PERF_RESET = "성능 기록을 처음부터 다시 시작합니다.",
     SLASH_PERF_MORE = "전체 목록은 다음 /vortex report 때 저장됩니다. /vortex perf reset은 처음부터 다시 시작합니다.",
     SLASH_HELP_PERF = "/vortex perf — 게임이 끊긴 원인: Vortex UI, 다른 애드온 또는 게임 자체",
+    SLASH_HELP_FIND = "/vortex <단어> – 페이지나 설정을 찾습니다. 예: /vortex 공격대",
     SLASH_PROFILE_CURRENT = "현재 프로필: %s",
     SLASH_PROFILE_SET = "%s 프로필로 전환했습니다.",
     SLASH_PROFILE_MISSING = "%s(이)라는 프로필이 없습니다.",
