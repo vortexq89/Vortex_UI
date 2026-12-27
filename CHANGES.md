@@ -13,6 +13,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 
 ### Changed
 - **Faster login and no hitches** (27 Dec): the game's windows are dressed a few at a time after the loading screen, which was half a second in one go. Long settings pages build up while you look at them, and the settings window opens faster.
+- **Settings follow your hand** (27 Dec): a new colour, corner or font is drawn on what you see first and on the rest right after, one unit frame changes without the others, and a slider that moves a lot never holds the game up.
 - **Less work while you play** (27 Dec): the action bars are laid out again only when a slot was really filled or emptied.
 
 ### Fixed

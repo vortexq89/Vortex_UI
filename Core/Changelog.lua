@@ -9,6 +9,7 @@ ns.CHANGELOG = {
             { "27 Dec", "One button for all your addons", "The button on the minimap now also gathers buttons other addons made in their own way, shows them all in Vortex's look, and stands in the corner you choose (Minimap > Buttons)" },
             { "27 Dec", "See what made the game stutter", "Vortex times everything it does" },
             { "27 Dec", "Faster login and no hitches", "The game's windows are dressed a few at a time after the loading screen, which was half a second in one go" },
+            { "27 Dec", "Settings follow your hand", "A new colour, corner or font is drawn on what you see first and on the rest right after, one unit frame changes without the others, and a slider that moves a lot never holds the game up" },
             { "27 Dec", "Less work while you play", "The action bars are laid out again only when a slot was really filled or emptied" },
         },
         fixed = {

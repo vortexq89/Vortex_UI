@@ -46,9 +46,10 @@ end
 
 local refit -- borders, rounded pieces and halos (below)
 local HALOS = { "shadow", "glow" }
+local function repaint(obj, fn) fn(obj) end
 local function reapplyAll()
     ns.SafeCall(refit)
-    for obj, fn in pairs(registry) do ns.SafeCall(fn, obj) end
+    ns.SeenFirst(registry, repaint)
 end
 -- What is painted on root and visible now (hidden: or not), as { object, painter } pairs. tree(object) says whether an object is
 -- inside root; the answers for the frames on the way up are kept, so thousands of objects cost one short walk each.
@@ -377,20 +378,26 @@ end
 
 -- Everything again in whole pixels, after a scale change; a frame whose pixel did not change is left alone.
 -- tree (Sk.Tree): only what is in there, for a frame that got a scale of its own.
+local function refitFrame(frame)
+    local s, one = state[frame], Sk.Reachable(frame) and px(frame)
+    if not (s and one) or s.pixel == one then return end
+    s.pixel = one
+    if s.pixelSize then Sk:PixelSize(frame, s.pixelSize.w, s.pixelSize.h) end
+    for _, rf in pairs(s.roundFills or {}) do if rf.active then fitFill(rf) end end
+    if s.border then fitBorder(frame, s) end
+    for _, slot in ipairs(HALOS) do if s[slot] then fitHalo(frame, s[slot]) end end
+end
+local FITTED = { { measured, refitFrame }, { discs, fitDisc }, { hairs, fitHair } }
 refit = function(tree)
     if not tree then closed = nil end
-    for frame in pairs(measured) do
-        local s, one = state[frame], (not tree or tree(frame)) and Sk.Reachable(frame) and px(frame)
-        if s and one and s.pixel ~= one then
-            s.pixel = one
-            if s.pixelSize then Sk:PixelSize(frame, s.pixelSize.w, s.pixelSize.h) end
-            for _, rf in pairs(s.roundFills or {}) do if rf.active then fitFill(rf) end end
-            if s.border then fitBorder(frame, s) end
-            for _, slot in ipairs(HALOS) do if s[slot] then fitHalo(frame, s[slot]) end end
+    for _, set in ipairs(FITTED) do
+        local map, fit = set[1], set[2]
+        if tree then
+            for obj in pairs(map) do if tree(obj) then fit(obj) end end
+        else
+            ns.SeenFirst(map, fit)
         end
     end
-    for tex in pairs(discs) do if not tree or tree(tex) then fitDisc(tex) end end
-    for tex in pairs(hairs) do if not tree or tree(tex) then fitHair(tex) end end
     if Sk.RefitCorners then Sk.RefitCorners(tree) end
 end
 ns.Events:Listen("VUI_COMBAT_END", Sk, function() if closed then refit() end end)

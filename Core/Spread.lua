@@ -57,3 +57,60 @@ ns.Events:On("PLAYER_ENTERING_WORLD", driver, function() if first <= last then d
 function ns.SpreadAll()
     while first <= last do work() end
 end
+
+--[[ ns.SeenFirst(map, fn): fn(object, map[object]) for every widget in map after something changed the look of all of them. What
+    is on the screen is done at once and the rest in the frames after: thousands of rows of closed windows and hidden frames made
+    every step of a colour or corner slider wait half a second. A newer change takes the place of one that is still under way. In a
+    fight everything is done at once, because a hidden frame may show at any moment and nothing is spread then. ]]
+local newest = setmetatable({}, { __mode = "k" })
+local function onScreen(object)
+    if object.CanBeAccessedInContext and not object:CanBeAccessedInContext() then return true end -- (nothing may be asked of it)
+    local seen = object.IsVisible == nil or object:IsVisible()
+    return ns.Secret.IsSecret(seen) or seen
+end
+local function theRest(map, list, fn)
+    for _, object in ipairs(list) do
+        if newest[map] ~= list then return end
+        if map[object] ~= nil then ns.SafeCall(fn, object, map[object]) end
+        ns.Pause()
+    end
+    newest[map] = nil
+end
+function ns.SeenFirst(map, fn)
+    local now, later, fight = {}, {}, InCombatLockdown()
+    for object in pairs(map) do
+        local list = (fight or onScreen(object)) and now or later
+        list[#list + 1] = object
+    end
+    newest[map] = later
+    for _, object in ipairs(now) do if map[object] ~= nil then ns.SafeCall(fn, object, map[object]) end end
+    if later[1] then ns.Spread(theRest, map, later, fn) end
+end
+
+--[[ ns.Paced(fn): for what follows the hand (a slider, the colour picker). Returns set(...), which calls fn(...) at once when that
+    is cheap and otherwise leaves the game three times as long as fn took before it calls it again with the newest values; and
+    finish(), which hands over what still waits (the button was let go). ]]
+function ns.Paced(fn)
+    local free, waiting, asked = 0, nil, false
+    local function apply(...)
+        local start = GetTimePreciseSec()
+        waiting = nil
+        fn(...)
+        local took = GetTimePreciseSec() - start
+        free = took > 0.004 and GetTimePreciseSec() + 3 * took or 0
+    end
+    local function finish()
+        if waiting then apply(unpack(waiting, 1, waiting.n)) end
+    end
+    local function look()
+        asked = false
+        if not waiting then return end
+        local left = free - GetTimePreciseSec()
+        if left <= 0 then finish() else asked = true; ns.After(left, look) end
+    end
+    return function(...)
+        if GetTimePreciseSec() >= free then return apply(...) end
+        waiting = { n = select("#", ...), ... }
+        if not asked then asked = true; ns.After(free - GetTimePreciseSec(), look) end
+    end, finish
+end

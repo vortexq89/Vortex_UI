@@ -39,10 +39,11 @@ function W:ColorSwatch(parent, hasAlpha, token)
     ns.Script(c, "OnEnter", function(self) if not self.disabled then Skin:SetBorderColor(self, 1, 1, 1, E.borderHoverA) end end)
     ns.Script(c, "OnLeave", function(self) Skin:SetBorderColor(self, 1, 1, 1, E.borderA) end)
 
+    local set = ns.Paced(function() if c.onChange then c.onChange(c, c.value) end end) -- (the picker says every step of the hand)
     local function commit(self, r, g, b, a)
         self.value = { r = r, g = g, b = b, a = self.hasAlpha and a or nil }
         paint(self)
-        if self.onChange then self.onChange(self, self.value) end
+        set()
     end
 
     local function fromPicker(self)

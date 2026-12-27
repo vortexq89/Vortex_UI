@@ -337,7 +337,7 @@ local function refresh(tex)
         paint(tex, s)
     end
 end
-local function refreshAll() for tex in pairs(tracked) do refresh(tex) end end
+local function refreshAll() ns.SeenFirst(tracked, refresh) end
 -- the glyphs visible on root, as Skin:Within gives its objects (their colour only: a fade changes nothing else)
 local function recolor(tex)
     local s = tracked[tex]

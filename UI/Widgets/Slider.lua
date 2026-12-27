@@ -105,6 +105,8 @@ function W:Slider(parent, min, max, step, isPercent, zero)
         layout(self)
     end)
 
+    -- a setting that takes long to apply leaves the game time between two steps of a drag; the knob follows the hand always
+    local set, finish = ns.Paced(function(v) if s.onChange then s.onChange(s, v) end end)
     local function setFromCursor(self)
         local left, w = self.bar:GetLeft(), self.bar:GetWidth()
         if not left or w <= 0 then return end
@@ -113,7 +115,7 @@ function W:Slider(parent, min, max, step, isPercent, zero)
         if v ~= self.value then
             self.value = v
             layout(self)
-            if self.onChange then self.onChange(self, v) end
+            set(v)
         end
     end
     s.Relayout = layout
@@ -129,13 +131,14 @@ function W:Slider(parent, min, max, step, isPercent, zero)
     ns.Script(bar, "OnMouseUp", function()
         s.dragging = false
         if s.dragTicker then s.dragTicker:Cancel(); s.dragTicker = nil end
+        finish()
         if s.onCommit then s.onCommit(s, s.value) end
     end)
     bar:EnableMouseWheel(true)
     ns.Script(bar, "OnMouseWheel", function(_, delta)
         if s.disabled then return end
         local v = snap(s.value + delta * (s.step or (s.max - s.min) / 20), s.min, s.max, s.step)
-        if v ~= s.value then s.value = v; layout(s); if s.onChange then s.onChange(s, v) end end
+        if v ~= s.value then s.value = v; layout(s); set(v) end
     end)
     ns.Script(bar, "OnSizeChanged", function() layout(s) end)
     ns.Script(bar, "OnEnter", function() s.hover = true; layout(s) end)

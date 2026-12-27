@@ -579,6 +579,10 @@ fire("ADDON_LOADED", NAME)
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD", true, false)
 ns.SpreadAll()
+-- Nothing is visible to the stubs, and most tests look at what is not on a screen: a new look reaches everything at once here.
+-- "a new look reaches the screen first" tests the real thing.
+local seenFirst = ns.SeenFirst
+function ns.SeenFirst(...) seenFirst(...); ns.SpreadAll() end
 if Shot then
     Shot.Run({ errors = errors, World = World, Blizzard = Blizzard, fire = fire, frameMethods = frameMethods, regionMethods = regionMethods, ns = ns, Geo = Geo, frames = frames, regions = regions, scripts = scripts, env = env, slashes = slashes, out = SHOT })
     local said = {}
@@ -1268,6 +1272,87 @@ try("work spread over frames", function()
     frame(); frame()
     ns.ErrorHandler = handler
     assert(log.last and tostring(said):find("on purpose"), "a job that breaks takes the others with it")
+end)
+-- A new colour or corner is painted on what is on the screen, the rest follows; a newer one takes over; in a fight all at once.
+try("a new look reaches the screen first", function()
+    ns.SpreadAll()
+    local function thing(seen) return { IsVisible = function() return seen end } end
+    local shown, hidden, gone, did = thing(true), thing(false), thing(false), {}
+    local map = { [shown] = 1, [hidden] = 2, [gone] = 3 }
+    local function paint(o, v) did[o] = (did[o] or 0) + v end
+    seenFirst(map, paint)
+    assert(did[shown] == 1 and not did[hidden], "what is on the screen first, and nothing else")
+    seenFirst(map, paint)
+    map[gone] = nil
+    ns.SpreadAll()
+    assert(did[shown] == 2 and did[hidden] == 2 and not did[gone], "the rest once, for the newest change only")
+    local lock = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    seenFirst(map, paint)
+    env.InCombatLockdown = lock
+    assert(did[hidden] == 4, "in a fight a hidden frame waits for its look")
+end)
+-- One unit's setting refreshes that unit alone, and leaves nothing that a refresh of all of them would still change.
+try("a unit's setting refreshes that unit", function()
+    local UF = ns.modules.UnitFrames
+    local all, whole = 0, UF.RefreshVortex
+    local function look()
+        local out = {}
+        for _, key in ipairs(UF.UNITS) do
+            for i, f in ipairs(UF.frames[key] or {}) do
+                for name, part in pairs(f) do
+                    if type(name) == "string" and type(part) == "table" and part.GetWidth and part.IsShown then
+                        local ok, x, y, w, h = pcall(Geo.Rect, part)
+                        if not ok then x = nil end -- (hangs on nothing)
+                        out[key .. i .. "." .. name] = ("%s %s %s %s %s %s"):format(tostring(part:IsShown()), tostring(x), tostring(y),
+                            tostring(w), tostring(h), tostring(part.GetText and part:GetText()))
+                    end
+                end
+            end
+        end
+        return out
+    end
+    UF:Refresh()
+    UF.RefreshVortex = function(...) all = all + 1; return whole(...) end
+    for _, key in ipairs({ "player", "target", "focus", "pet", "targettarget", "boss", "arena" }) do
+        if UF.db.units[key] and UF.TOKENS[key] then
+            for _, path in ipairs({ "width", "height", "x", "scale", "powerBar.height", "enabled", "portraitPos" }) do
+                local full = "units." .. key .. "." .. path
+                local was = ns.Util.GetPath(UF.db, full)
+                if was ~= nil then
+                    local new = type(was) == "number" and was * 1.25 + 1 or type(was) == "boolean" and not was or "right"
+                    for _, v in ipairs({ new, was }) do
+                        ns.DB:Set(UF, full, v)
+                        assert(all == 0, full .. " refreshes every unit")
+                        local one = look()
+                        whole(UF)
+                        for k, text in pairs(look()) do
+                            assert(one[k] == text, ("%s = %s: %s is %s, after a full refresh %s"):format(full, tostring(v), k, tostring(one[k]), text))
+                        end
+                    end
+                end
+            end
+        end
+    end
+    UF.RefreshVortex = nil
+    if UF.RefreshVortex ~= whole then UF.RefreshVortex = whole end
+end)
+-- A slider hands on every step while that is cheap; a step that takes long gets the game time, and the last value always lands.
+try("a drag is paced", function()
+    local cost, got, queue, after = 0, {}, {}, env.C_Timer.After
+    env.C_Timer.After = function(s, fn) queue[#queue + 1] = { s, fn } end
+    local set, finish = ns.Paced(function(v) got[#got + 1] = v; fakeClock.precise = fakeClock.precise + cost end)
+    set(1); set(2); set(3)
+    assert(#got == 3, "cheap steps are held back")
+    cost = 0.1
+    set(4); set(5); set(6)
+    assert(#got == 4 and #queue == 1 and queue[1][1] > 0.2, "a dear step leaves the game no time")
+    fakeClock.precise = fakeClock.precise + 0.31
+    queue[1][2]()
+    assert(#got == 5 and got[5] == 6, "the newest value does not follow")
+    set(7); set(8); finish()
+    assert(got[#got] == 8 and #got == 6, "the last value is lost when the button is let go")
+    env.C_Timer.After = after
 end)
 -- /vortex diag probes every bundled texture and stores a report in the SavedVariables
 try("diag", function()

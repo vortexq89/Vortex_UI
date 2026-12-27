@@ -609,7 +609,15 @@ function M:OnSettingChanged(path, value)
     if type(path) == "string" and path:find("^colors") then self:ResetCurves() end
     -- an arena layout preset writes its size, power, portrait and icon crop
     if path == "units.arena.layout" then M.ApplyArenaLayout(self.db.units.arena, value or self.db.units.arena.layout) end
-    self:Refresh()
+    -- one kind of frame (units.target.width): the others stay as they are
+    local key = type(path) == "string" and path:match("^units%.(%w+)%.")
+    if key and M.TOKENS[key] and self:IsVortex() and not self.testShown then
+        self:ResetCurves()
+        M.ResetAuras()
+        self:RefreshUnit(key)
+    else
+        self:Refresh()
+    end
 end
 
 -- Test frames: Vortex frames filled with sample data where the real ones sit (out of combat only).

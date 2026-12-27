@@ -440,6 +440,22 @@ function M:EnableVortex()
     ns.Combat:Run("uf.spawn", spawn)
 end
 
+-- What one unit's settings touch.
+function M:RefreshUnit(key)
+    if not spawned then return end
+    self:Place(key)
+    ns.Combat:Run("uf.clicks." .. key, function() for _, f in ipairs(frames[key] or {}) do M.ApplyClicks(f) end end)
+    if SPELLBARS[key] then ns.Combat:Run("uf.spellbars", lendSpellbars) end
+    if key == "player" then
+        ns.Combat:Run("uf.totems", placeTotems)
+        self:RefreshResources()
+    elseif key == "arena" then
+        self:Place("arenapet") -- (it hangs on its owner, and shares the clicks)
+        ns.Combat:Run("uf.clicks.arenapet", function() for _, f in ipairs(frames.arenapet or {}) do M.ApplyClicks(f) end end)
+        self:RefreshArena()
+    end
+end
+
 function M:RefreshVortex()
     if not spawned then return end
     for _, key in ipairs(M.UNITS) do self:Place(key) end

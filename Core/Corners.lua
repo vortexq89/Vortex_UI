@@ -259,11 +259,12 @@ function Skin:Swipe(cooldown, spec)
     cooldown:SetSwipeTexture(self:CornerOf(spec) > 0 and Media.textures.ROUND_SWIPE or Media.textures.WHITE)
 end
 
+local function refitShape(frame, sh)
+    if sh.radius and sh.radius > 0 and Skin.Reachable(frame) and sh.pixel ~= Skin.Pixels(frame, 1) then apply(frame, sh) end
+end
 function Skin.RefitCorners(tree) -- (tree: only what is in there)
-    for frame, sh in pairs(shapes) do
-        if sh.radius and sh.radius > 0 and (not tree or tree(frame)) and Skin.Reachable(frame)
-            and sh.pixel ~= Skin.Pixels(frame, 1) then apply(frame, sh) end
-    end
+    if not tree then return ns.SeenFirst(shapes, refitShape) end
+    for frame, sh in pairs(shapes) do if tree(frame) then refitShape(frame, sh) end end
 end
 
 -- After giving a shaped picture new art: it waits without its mask while the game reads the art.
