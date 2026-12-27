@@ -1,8 +1,8 @@
-Vortex UI 2.0.0 is out: the first download under the new name
-There are two zips on GitHub, one for Retail and one for WoW Forever: take the one for your game
+Vortex UI 2.0.0 is out: the first download under the new name, one zip for Retail and one for WoW Forever
 Close the game, then put every folder of the zip into Interface, AddOns
 Coming from Phoenix UI? Delete its old folders first. Your settings come along at the first login
-New to it? The setup asks how it should look and shows your real frames while you choose
+New on your screen: battle resurrections, Bloodlust, deaths, whispers, your stats, a crosshair and a skyriding bar
+Mythic+: this season's teleports in one window with /vortex tp, and a summary after every key
+Your profile is backed up every day and comes back with two clicks
 The settings are tidied up: every setting once, in the place you look for it, with a menu of eight entries
-A grey setting now tells you which switch frees it
-If something looks wrong, the Bugs page shows it, ready to copy
+Something looks wrong? The Bugs page shows it, ready to copy
