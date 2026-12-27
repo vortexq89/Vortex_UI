@@ -127,7 +127,8 @@ local function finish(where, what, fn, who, ...)
         innerCount[p] = innerCount[p] + innerCount[d] + 1
         if ms >= INNER and ms > innerMs[p] then
             innerMs[p] = ms
-            innerText[p] = describe(where or registered[fn] or ms >= SLOW and site() or nil, what, fn, who) .. (innerText[d] and " > " .. innerText[d] or "")
+            innerText[p] = describe(where or registered[fn] or ms >= SLOW and site() or nil, what, fn, who)
+                .. (innerText[d] and " > " .. innerText[d] or "")
         end
     else
         local text
