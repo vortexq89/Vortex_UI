@@ -58,6 +58,9 @@ FORBIDDEN = [
 # Auras are closed to addons in a fight, an encounter, a Mythic+ run and a PvP match (Core/Secret.lua). The first of these are an
 # error then, the others say nothing, which reads like "not there": what shows auras uses the game's container instead
 # (UI/Auras/Set.lua). Only these files ask, after looking whether the game answers.
+# What Vortex runs by itself is timed (Core/Perf.lua): started past its helpers it is missing in the performance log.
+UNTIMED = re.compile(r"\bC_Timer\.(?:After|NewTicker)\b|\bhooksecurefunc\(|:HookScript\(|:SetScript\(\"OnUpdate\"")
+TIMERS = {"Core/Perf.lua", "Core/Init.lua"} # (Init raises an error nobody caught, on purpose: /vortex testerror)
 AURA_READS = re.compile(r"\b(?:GetUnitAuras|GetUnitAuraInstanceIDs|GetAuraDataBy(?:Index|Slot|AuraInstanceID)|GetAuraSlots|GetBuffDataByIndex"
                         r"|GetDebuffDataByIndex|GetAuraDuration|GetAuraBaseDuration|GetAuraApplicationDisplayCount|GetAuraDispelTypeColor"
                         r"|GetAuraCasterGUID|GetRefresh(?:CarryOver|Extended)Duration|DoesAuraHaveExpirationTime|IsAuraFilteredOutByInstanceID"
@@ -130,6 +133,9 @@ for path in sources:
         for m in pat.finditer(code):
             report(path, code, m.start(), f"forbidden: {m.group(0).strip()} ({why})")
     name = path.relative_to(ROOT).as_posix()
+    for m in UNTIMED.finditer(code):
+        if name not in TIMERS:
+            report(path, text, m.start(), f"{m[0]} is not timed: use ns.After, ns.Ticker, ns.Hook, ns.HookScript or ns.OnUpdate")
     for pat, allowed, why in ((AURA_READS, AURA_READERS, "an error in a fight"), (AURA_LOOKUPS, AURA_ASKERS, "no answer in a fight")):
         for m in pat.finditer(code):
             if name not in allowed:

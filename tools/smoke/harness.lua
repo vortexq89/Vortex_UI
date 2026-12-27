@@ -266,7 +266,7 @@ local function bor(a, b)
     return r
 end
 local api = {
-    CreateFrame = CreateFrame,
+    CreateFrame = CreateFrame, collectgarbage = collectgarbage,
     strtrim = function(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end,
     wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
     tIndexOf = function(t, v) for i, have in ipairs(t) do if have == v then return i end end end,
@@ -578,6 +578,7 @@ if Blizzard then Blizzard.Load({ ns = ns, env = env, Geo = Geo, regions = region
 fire("ADDON_LOADED", NAME)
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD", true, false)
+ns.SpreadAll()
 if Shot then
     Shot.Run({ errors = errors, World = World, Blizzard = Blizzard, fire = fire, frameMethods = frameMethods, regionMethods = regionMethods, ns = ns, Geo = Geo, frames = frames, regions = regions, scripts = scripts, env = env, slashes = slashes, out = SHOT })
     local said = {}

@@ -124,6 +124,7 @@ return function(T)
         S.TestBreaks, S.TestRuns = function() error("on purpose") end, function() ran = true end
         ns.ErrorHandler = function() end
         local ok = pcall(S.OnEnable, S)
+        ns.SpreadAll()
         ns.ErrorHandler, S.PARTS, S.TestBreaks, S.TestRuns = handler, parts, nil, nil
         assert(ok and ran, "one broken part took the rest with it")
     end)

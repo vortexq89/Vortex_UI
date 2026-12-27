@@ -533,10 +533,28 @@ function M:Wanted(entry)
     return self.db[entry.key] and true or false
 end
 
--- (a window that fails says so and leaves the others alone)
+-- Some sixty windows took half a second when they were all dressed at login. Each is dressed a few at a time after the
+-- loading screen, or the moment it opens when that comes first.
+local waiting = setmetatable({}, { __mode = "k" }) -- [window] = its entry, until it is dressed
+local function dressWaiting(frame)
+    local entry = waiting[frame]
+    waiting[frame] = nil
+    if entry and M:IsEnabled() and M:Wanted(entry) then window(frame, entry.dialog) end
+end
 local function apply(entry)
     if not M:Wanted(entry) then return end
-    for _, name in ipairs(entry.frames) do ns.SafeCall(window, _G[name], entry.dialog) end
+    for _, name in ipairs(entry.frames) do
+        local frame = _G[name]
+        local closed = not frame or frame.IsForbidden and frame:IsForbidden()
+        if not closed and frame:IsVisible() then
+            ns.SafeCall(window, frame, entry.dialog)
+        elseif not closed and (winSeen[frame] or not Skin:IsSkinned(frame)) then
+            winSeen[frame] = true -- (what the other files dress on it meanwhile is not another module's work)
+            waiting[frame] = entry
+            ns.HookScript(frame, "OnShow", dressWaiting)
+            ns.Spread(dressWaiting, frame)
+        end
+    end
 end
 
 ---------------------------------------------------------------- alerts and toasts
@@ -562,9 +580,9 @@ function M.SkinAlert(frame)
     end)
 end
 
--- What the other files of the module set up, each on its own: one that fails does not take the rest with it.
-M.PARTS = { "SetupGameMenu", "SkinMicroMenu", "SkinWorldMap", "SetupCharacter", "SetupCharacterLists", "SetupPopups", "RunSetups",
-    "SetupMoving", "RefreshMailAlts" }
+-- What the other files of the module set up, each on its own: one that fails does not take the rest with it. The micro menu
+-- is on the screen from the start; the others follow their windows (apply).
+M.PARTS = { "SetupGameMenu", "SkinWorldMap", "SetupCharacter", "SetupCharacterLists", "SetupPopups", "SetupMoving", "RefreshMailAlts" }
 local alertHooked
 function M:OnEnable()
     if self.db.alerts and not alertHooked and AlertFrame and AlertFrame.AddAlertFrame then
@@ -593,9 +611,12 @@ function M:OnEnable()
             for _, f in ipairs(movers and movers.WINDOWS or {}) do M:HookMovable(f) end
         end
     end)
-    for _, part in ipairs(M.PARTS) do
-        if self[part] then ns.SafeCall(self[part], self) end
+    if self.SkinMicroMenu then ns.SafeCall(self.SkinMicroMenu, self) end
+    local function later(part)
+        if self[part] then ns.Spread(function() if self:IsEnabled() then self[part](self) end end) end
     end
+    for _, part in ipairs(M.PARTS) do later(part) end
+    for _, part in ipairs(M.SETUPS) do later(part) end
     hookTabs()
     ns.Events:Listen("VUI_THEME_CHANGED", M.RESKINS, function() M:RunReskins() end)
 end

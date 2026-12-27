@@ -110,6 +110,13 @@ Rules:
 `ns.Secret.IsSecret` is `issecretvalue`; every secret check goes through it.
 `ns.Combat:Run(key, fn, ...)` runs now if out of combat, else once at `PLAYER_REGEN_ENABLED`, de-duplicated by key. `ns.Combat.CVarAccessors` builds get/set pairs for CVar options whose writes wait for combat to end.
 
+**Performance** (`Core/Perf.lua`, `Core/Spread.lua`). Every step Vortex starts by itself is timed (`ns.Perf.Call` behind
+`ns.SafeCall`, events, messages, the combat queue, `ns.After`, `ns.Ticker`, `ns.Hook`, `ns.HookScript`, `ns.OnUpdate`).
+A step of 2 ms or more is kept with its module, cause, file and line, and a tree of what ran inside. A frame over 50 ms and
+2.5 times the usual one is a stutter; `C_AddOnProfiler` says whose it was. `/vortex perf` shows the worst, `/vortex report`
+saves everything in `VortexUIBugsDB.perf` (the last three sessions). `ns.Spread(fn, ...)` runs work nobody waits for, 3 ms per
+frame, not in a fight.
+
 ---
 
 ## 4. Module registration and enable/disable contract
