@@ -208,7 +208,7 @@ function K.BuildRow(row)
     local list = K:NewList(row)
     local function paint() if list:IsVisible() then K:Paint(list, K:Rows()) end end
     ns.Events:Listen("VUI_KEYSTONES_CHANGED", list, paint)
-    list:SetScript("OnShow", function() K:Request(); K:Paint(list, K:Rows()) end)
+    ns.Script(list, "OnShow", function() K:Request(); K:Paint(list, K:Rows()) end)
     K:Paint(list, K:Rows())
     return list
 end

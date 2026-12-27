@@ -68,14 +68,14 @@ local function lootButton(i)
     b.icon = b:CreateTexture(nil, "ARTWORK")
     b.icon:SetAllPoints()
     Skin:Border(b, "border.subtle")
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         if not self.link then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink(self.link)
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    b:SetScript("OnClick", function(self)
+    ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(b, "OnClick", function(self)
         if self.link and IsModifiedClick("CHATLINK") then ChatFrameUtil.InsertLink(self.link) end
     end)
     r.loot[i] = b

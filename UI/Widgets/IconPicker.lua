@@ -30,7 +30,7 @@ local function build()
         b:SetPoint("TOPLEFT", 14 + ((i - 1) % COLS) * (SIZE + GAP), -44 - math.floor((i - 1) / COLS) * (SIZE + GAP))
         b.icon = b:CreateTexture(nil, "ARTWORK")
         b.icon:SetAllPoints()
-        b:SetScript("OnClick", function(self)
+        ns.Script(b, "OnClick", function(self)
             if self.value and p.onPick then p.onPick(self.value) end
             p:Hide()
         end)
@@ -39,7 +39,7 @@ local function build()
     p.page = W.Text(p, "small", "text.secondary")
     p.page:SetPoint("BOTTOM", 0, 10)
     p:EnableMouseWheel(true)
-    p:SetScript("OnMouseWheel", function(self, d) self.offset = (self.offset or 0) - d * COLS; self:Draw() end)
+    ns.Script(p, "OnMouseWheel", function(self, d) self.offset = (self.offset or 0) - d * COLS; self:Draw() end)
     function p:Draw()
         local list = self.list or {}
         local per = COLS * ROWS

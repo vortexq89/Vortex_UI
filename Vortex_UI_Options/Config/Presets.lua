@@ -192,7 +192,7 @@ local function lookCard(parent, p, width, onApply, small)
         function(self) return L[p.desc] .. (self.inUse and "" or "\n" .. L.THEME_CARD_TIP) end)
     ns.HookScript(c, "OnEnter", function(self) self.hover = true; self:Paint(); Config.Fade:Look(p.general.preset) end)
     ns.HookScript(c, "OnLeave", function(self) self.hover = false; self:Paint(); Config.Fade:Look(nil) end)
-    c:SetScript("OnClick", function()
+    ns.Script(c, "OnClick", function()
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         onApply(p)
     end)
@@ -233,7 +233,7 @@ local function cardsRow(row)
         end
     end
     for i, p in ipairs(PRESETS) do holder.cards[i] = lookCard(holder, p, 220, applied) end
-    holder:SetScript("OnSizeChanged", layout)
+    ns.Script(holder, "OnSizeChanged", layout)
     layout()
     return holder
 end

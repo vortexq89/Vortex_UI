@@ -318,8 +318,8 @@ local function arrow(parent, step, label)
     a.text = a:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     a.text:SetPoint("CENTER")
     a.text:SetText(label)
-    a:SetScript("OnEnter", function(self) self.text:SetTextColor(Theme:Color("accent.primary")) end)
-    a:SetScript("OnLeave", function(self) self.text:SetTextColor(Theme:Color("text.secondary")) end)
+    ns.Script(a, "OnEnter", function(self) self.text:SetTextColor(Theme:Color("accent.primary")) end)
+    ns.Script(a, "OnLeave", function(self) self.text:SetTextColor(Theme:Color("text.secondary")) end)
     return a
 end
 

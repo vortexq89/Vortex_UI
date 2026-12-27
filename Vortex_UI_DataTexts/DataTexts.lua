@@ -523,22 +523,22 @@ local function segment(o, key)
         s.glow:SetAlpha(0)
         Skin:Register(s.glow, function(self) W.Color(self, "state.danger", 0.4) end)
         s:EnableMouse(true)
-        s:SetScript("OnMouseUp", function() local b = bugsModule(); if b then b:OpenViewer() end end)
-        s:SetScript("OnEnter", function(self)
+        ns.Script(s, "OnMouseUp", function() local b = bugsModule(); if b then b:OpenViewer() end end)
+        ns.Script(s, "OnEnter", function(self)
             local unique, total = bugsModule():Counts()
             W.ShowTooltip(self, L.BUGS, L.BUGS_INDICATOR_TIP:format(unique, total))
         end)
-        s:SetScript("OnLeave", W.HideTooltip)
+        ns.Script(s, "OnLeave", W.HideTooltip)
     elseif o.live then
         s:EnableMouse(true)
-        s:SetScript("OnEnter", function(self) showTip(self, key) end)
-        s:SetScript("OnLeave", W.HideTooltip)
+        ns.Script(s, "OnEnter", function(self) showTip(self, key) end)
+        ns.Script(s, "OnLeave", W.HideTooltip)
         if OPEN[key] then
-            s:SetScript("OnMouseUp", function() if not InCombatLockdown() then OPEN[key]() end end)
+            ns.Script(s, "OnMouseUp", function() if not InCombatLockdown() then OPEN[key]() end end)
         end
         if key == "volume" then
             s:EnableMouseWheel(true)
-            s:SetScript("OnMouseWheel", function(_, delta)
+            ns.Script(s, "OnMouseWheel", function(_, delta)
                 local v = tonumber((C_CVar.GetCVar("Sound_MasterVolume"))) or 0
                 C_CVar.SetCVar("Sound_MasterVolume", math.max(0, math.min(1, v + delta * 0.05)))
                 if bars[1] then M:Update() end

@@ -68,7 +68,7 @@ local function buildWindow()
         self:SetStatusBarColor(Theme:Color("accent.primary"))
         W.Color(self.bg, "bg.sunken")
     end)
-    win:SetScript("OnHide", function() SL:Close() end)
+    ns.Script(win, "OnHide", function() SL:Close() end)
 end
 
 -- Reasons that can pass: the window offers to try again.

@@ -106,17 +106,17 @@ local function buildIndicator()
         Skin:Panel(self, "raised", { border = "border.strong", shadow = 6 })
         W.Color(self.glow, "state.danger", 0.35)
     end)
-    b:SetScript("OnClick", function(_, button)
+    ns.Script(b, "OnClick", function(_, button)
         if button == "RightButton" then ns.Config:Show(M.key)
         elseif IsAltKeyDown() and M.db.altWipe then Errors:Clear("session"); M:Refresh(); ns:Print(L.BUGS_CLEARED)
         else M:OpenViewer() end
     end)
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         local unique, total = M:Counts()
         W.ShowTooltip(self, ns.Icons:Markup("bugs", 14, "state.danger") .. " " .. L.BUGS,
             L.BUGS_INDICATOR_TIP:format(unique, total))
     end)
-    b:SetScript("OnLeave", W.HideTooltip)
+    ns.Script(b, "OnLeave", W.HideTooltip)
     b:Hide()
     return b
 end

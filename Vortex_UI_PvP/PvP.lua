@@ -40,11 +40,11 @@ local function ensureTimer()
         local left = index and GetBattlefieldPortExpiration(index)
         if left and left > 0 then timer.text:SetFormattedText(L.PVP_TIME_LEFT, left) else timer.text:SetText("") end
     end
-    timer:SetScript("OnShow", function(self)
+    ns.Script(timer, "OnShow", function(self)
         if self.ticker then self.ticker:Cancel() end
         self.ticker = ns.Ticker(0.2, tick); tick()
     end)
-    timer:SetScript("OnHide", function(self) if self.ticker then self.ticker:Cancel(); self.ticker = nil end end)
+    ns.Script(timer, "OnHide", function(self) if self.ticker then self.ticker:Cancel(); self.ticker = nil end end)
     if timer:IsVisible() then timer.ticker = ns.Ticker(0.2, tick); tick() end
     return timer
 end
@@ -168,7 +168,7 @@ local function buildShadowsight()
     sight.text:SetPoint("CENTER", 10, 0)
     sight.icon = ns.Icons:Create(sight, "preview", 16, "accent.primary", "OVERLAY")
     sight.icon:SetPoint("RIGHT", sight.text, "LEFT", -5, 0)
-    sight:SetScript("OnShow", function() M:UpdateShadowsightTicker() end)
+    ns.Script(sight, "OnShow", function() M:UpdateShadowsightTicker() end)
     M.shadowsightFrame = sight
     local movers = ns:GetModule("Movers")
     if movers then movers:Register("pvp.shadowsight", sight, L.PVP_SHADOWSIGHT, sightStore()) end

@@ -47,19 +47,19 @@ local function card(parent)
         Skin:Text(self.name, "small", on and "accent.text" or (self.hover and "text.primary" or "text.secondary"))
         self.check:SetShown(on and true or false)
     end
-    c:SetScript("OnEnter", function(self)
+    ns.Script(c, "OnEnter", function(self)
         self.hover = true
         self:Paint()
         local o = popup.owner
         if o and o.onHover then o.onHover(o, self.value) end
     end)
-    c:SetScript("OnLeave", function(self)
+    ns.Script(c, "OnLeave", function(self)
         self.hover = false
         self:Paint()
         local o = popup.owner
         if o and o.onHover and not popup:IsMouseOver() then o.onHover(o, nil) end
     end)
-    c:SetScript("OnClick", function(self)
+    ns.Script(c, "OnClick", function(self)
         local o = popup.owner
         popup:Hide()
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
@@ -81,8 +81,8 @@ local function getPopup()
     popup:SetScript("OnEvent", function(self)
         if not self:IsMouseOver() and not (self.owner and self.owner:IsMouseOver()) then self:Hide() end
     end)
-    popup:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
-    popup:SetScript("OnHide", function(self)
+    ns.Script(popup, "OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
+    ns.Script(popup, "OnHide", function(self)
         self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
         if self.owner then
             self.owner:SetOpen(false)
@@ -119,11 +119,11 @@ function W:StylePicker(parent, kind, values)
     end
     d.Paint = paint
     Skin:Register(d, paint)
-    d:SetScript("OnEnter", function(self) self.hover = true; paint(self) end)
-    d:SetScript("OnLeave", function(self) self.hover = false; paint(self) end)
+    ns.Script(d, "OnEnter", function(self) self.hover = true; paint(self) end)
+    ns.Script(d, "OnLeave", function(self) self.hover = false; paint(self) end)
 
     function d:SetOpen(open) self.open = open; paint(self) end
-    d:SetScript("OnClick", function(self)
+    ns.Script(d, "OnClick", function(self)
         if self.disabled then return end
         local p = getPopup()
         if p:IsShown() and p.owner == self then p:Hide(); return end

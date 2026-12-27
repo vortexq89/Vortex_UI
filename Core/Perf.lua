@@ -5,7 +5,7 @@ local ADDON, ns = ...
     Two halves, always on, together well under a hundredth of a millisecond per frame:
 
     * Steps. Everything Vortex runs by itself goes through one of these and is timed: ns.SafeCall, game events and
-      VUI_ messages (Core/Events.lua), the combat queue, ns.After, ns.Ticker, ns.Hook, ns.HookScript and ns.OnUpdate. A step
+      VUI_ messages (Core/Events.lua), the combat queue, ns.After, ns.Ticker, ns.Hook, ns.HookScript, ns.Script and ns.OnUpdate. A step
       of SLOW ms or more is written down with its module, what set it off, the file and line, the slowest step inside
       it, how many steps ran inside, how much memory it made, and whether it was in a fight. Quick ones cost two
       clock reads and leave nothing behind.
@@ -79,6 +79,10 @@ local function describe(where, what, fn, who)
     local name = out ~= "" and functionName(who, fn)
     if name then out = out .. "." .. name end
     if what then out = (out ~= "" and out .. " " or "") .. "[" .. tostring(what) .. "]" end
+    if type(where) == "table" then -- (a frame)
+        local ok, path = pcall(where.GetDebugName, where)
+        where = ok and type(path) == "string" and not ns.Secret.IsSecret(path) and path or "a frame"
+    end
     if where then out = (out ~= "" and out .. " " or "") .. where end
     return out ~= "" and out or "unnamed step"
 end
@@ -180,6 +184,7 @@ function P.Call(where, what, fn, ...)
     return finish(where, what, fn, (...), xpcall(fn, ns.ErrorHandler, ...))
 end
 local call = P.Call
+function P.Depth() return depth end
 
 function ns.SafeCall(fn, ...) return call(nil, nil, fn, ...) end
 
@@ -191,6 +196,12 @@ function ns.OnUpdate(target, fn)
         perFrame[fn] = function(...) call(where, "every frame", fn, ...) end
     end
     target:SetScript("OnUpdate", fn and perFrame[fn] or nil)
+end
+
+-- target:SetScript(script, fn) for what the player does with a frame of ours. There are thousands of them and nearly none is
+-- ever slow, so where it was set is not looked up: a slow one is named by the frame.
+function ns.Script(target, script, fn)
+    target:SetScript(script, fn and function(self, ...) call(self, script, fn, self, ...) end or nil)
 end
 
 function ns.HookScript(target, script, fn)
@@ -379,7 +390,7 @@ local function addonLines(out)
     out[#out + 1] = ("Addons, average per frame since the game started (all addons %.3f ms):")
         :format(tonumber(ask("GetOverallMetric", average)) or 0)
     out[#out + 1] = ("  Vortex UI in all %.3f ms"):format(sum)
-    if UpdateAddOnMemoryUsage then UpdateAddOnMemoryUsage() end
+    if not InCombatLockdown() then UpdateAddOnMemoryUsage() end -- (it looks through everything: tens of milliseconds)
     for _, r in ipairs(others(average, 5)) do list[#list + 1] = r end
     for _, r in ipairs(list) do
         local long = {}

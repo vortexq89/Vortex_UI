@@ -27,9 +27,10 @@ end
 
 local tradeHooked
 function M:SetupTrade()
+    if tradeHooked then return end -- (its window was there from the start: nothing new for it when an addon loads)
     self:SkinTrade()
     local root = _G.TradeFrame
-    if tradeHooked or not root then return end
+    if not root then return end
     tradeHooked = true
     ns.HookScript(root, "OnShow", function() M:SkinTrade() end)
 end

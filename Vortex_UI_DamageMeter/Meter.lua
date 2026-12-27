@@ -171,8 +171,8 @@ local function chip(parent, token)
         W.Color(self.bg, "bg.hover", self.hover and 0.9 or 0)
         if self.icon then W.Color(self.icon, self.hover and "text.primary" or self.token) end
     end
-    b:SetScript("OnEnter", function(self) self.hover = true; self:Look() end)
-    b:SetScript("OnLeave", function(self) self.hover = false; self:Look() end)
+    ns.Script(b, "OnEnter", function(self) self.hover = true; self:Look() end)
+    ns.Script(b, "OnLeave", function(self) self.hover = false; self:Look() end)
     function b:SetLabel(text)
         self.text:SetText(text)
         self:SetWidth(math.max(22, (self.text:GetStringWidth() or 20) + 12))
@@ -220,9 +220,9 @@ local function makeRow(win, i)
     r.slot = i
     if not win.preview then
         r:EnableMouse(true)
-        r:SetScript("OnMouseUp", function(self, button) M:RowClick(win, self, button) end)
-        r:SetScript("OnEnter", function(self) M:RowTooltip(win, self) end)
-        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(r, "OnMouseUp", function(self, button) M:RowClick(win, self, button) end)
+        ns.Script(r, "OnEnter", function(self) M:RowTooltip(win, self) end)
+        ns.Script(r, "OnLeave", function() GameTooltip:Hide() end)
     end
     win.rows[i] = r
     return r
@@ -341,15 +341,15 @@ local function sizeGrip(win)
     g.icon:SetPoint("CENTER")
     g.icon:Hide() -- (only under the pointer; a new theme colour brings its own alpha)
     win:SetResizable(true)
-    g:SetScript("OnEnter", function(self) self.icon:Show(); W.ShowTooltip(self, L.DM_WIN_SIZE) end)
-    g:SetScript("OnLeave", function(self) if not win.sizing then self.icon:Hide() end; W.HideTooltip() end)
-    g:SetScript("OnMouseDown", function()
+    ns.Script(g, "OnEnter", function(self) self.icon:Show(); W.ShowTooltip(self, L.DM_WIN_SIZE) end)
+    ns.Script(g, "OnLeave", function(self) if not win.sizing then self.icon:Hide() end; W.HideTooltip() end)
+    ns.Script(g, "OnMouseDown", function()
         win:SetResizeBounds(160, 60, 520, 900)
         win.sizing = true
         win:StartSizing("BOTTOMRIGHT")
     end)
-    g:SetScript("OnMouseUp", function() stopSizing(win) end)
-    g:SetScript("OnHide", function() stopSizing(win) end)
+    ns.Script(g, "OnMouseUp", function() stopSizing(win) end)
+    ns.Script(g, "OnHide", function() stopSizing(win) end)
     return g
 end
 
@@ -359,12 +359,12 @@ local function dragByHeader(win)
     win:SetMovable(true)
     h:EnableMouse(true)
     h:RegisterForDrag("LeftButton")
-    h:SetScript("OnDragStart", function()
+    ns.Script(h, "OnDragStart", function()
         if M.db.meter.lock then return end
         win.sizing = true -- (nothing else places it meanwhile)
         win:StartMoving()
     end)
-    h:SetScript("OnDragStop", function()
+    ns.Script(h, "OnDragStop", function()
         if not win.sizing then return end
         win:StopMovingOrSizing()
         win.sizing = nil
@@ -402,12 +402,12 @@ local function build(i, parent)
     win.empty:SetPoint("CENTER")
     win.bars = {} -- graph columns
     if not win.preview then
-        win.mode:SetScript("OnClick", function(_, button)
+        ns.Script(win.mode, "OnClick", function(_, button)
             if win.view then setView(win, nil) elseif button == "RightButton" then segmentMenu(win) else modeMenu(win) end
         end)
-        win.segment:SetScript("OnClick", function() segmentMenu(win) end)
-        win.reset:SetScript("OnClick", function() M:ResetData() end)
-        win.more:SetScript("OnClick", function() windowMenu(win) end)
+        ns.Script(win.segment, "OnClick", function() segmentMenu(win) end)
+        ns.Script(win.reset, "OnClick", function() M:ResetData() end)
+        ns.Script(win.more, "OnClick", function() windowMenu(win) end)
         win.grip = sizeGrip(win)
         dragByHeader(win)
     end
@@ -661,14 +661,14 @@ local function paintGraph(win, width, height)
             b.label = W.Text(b, "small", "text.secondary", "CENTER")
             b.label:SetPoint("BOTTOM", b, "TOP", 0, 2)
             b:EnableMouse(true)
-            b:SetScript("OnEnter", function(self)
+            ns.Script(b, "OnEnter", function(self)
                 GameTooltip:SetOwner(self, "ANCHOR_TOP")
                 GameTooltip:SetText(self.point.name)
                 GameTooltip:AddDoubleLine(L[M.Mode(cfgOf(win.id).type).label], abbr(self.point.amount), 0.7, 0.7, 0.7, 1, 1, 1)
                 if self.point.clock then GameTooltip:AddDoubleLine(L.DM_CLOCK, self.point.clock, 0.7, 0.7, 0.7, 1, 1, 1) end
                 GameTooltip:Show()
             end)
-            b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+            ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
             win.bars[i] = b
         end
         if b then
@@ -1062,10 +1062,10 @@ end
 local keyOwner = CreateFrame("Frame")
 local toggleBtn = CreateFrame("Button", "VortexUI_MeterToggle", UIParent)
 toggleBtn:Hide()
-toggleBtn:SetScript("OnClick", function() M:ToggleShown() end)
+ns.Script(toggleBtn, "OnClick", function() M:ToggleShown() end)
 local resetBtn = CreateFrame("Button", "VortexUI_MeterReset", UIParent)
 resetBtn:Hide()
-resetBtn:SetScript("OnClick", function() M:ResetData() end)
+ns.Script(resetBtn, "OnClick", function() M:ResetData() end)
 
 function M:ApplyKeys(off)
     local db = self.db.meter

@@ -56,9 +56,9 @@ function W:Toggle(parent)
     t.Paint = paint
     Skin:Register(t, function(self) measure(self); paint(self, false) end)
 
-    t:SetScript("OnEnter", function(self) self.hover = true; apply(self, self.progress) end)
-    t:SetScript("OnLeave", function(self) self.hover = false; apply(self, self.progress) end)
-    t:SetScript("OnClick", function(self)
+    ns.Script(t, "OnEnter", function(self) self.hover = true; apply(self, self.progress) end)
+    ns.Script(t, "OnLeave", function(self) self.hover = false; apply(self, self.progress) end)
+    ns.Script(t, "OnClick", function(self)
         if self.disabled then return end
         self.value = not self.value
         PlaySound(self.value and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)
@@ -99,9 +99,9 @@ function W:Checkbox(parent)
     end
     c.Paint = paint
     ns.Skin:Register(c, paint)
-    c:SetScript("OnEnter", function(self) self.hover = true; paint(self) end)
-    c:SetScript("OnLeave", function(self) self.hover = false; paint(self) end)
-    c:SetScript("OnClick", function(self)
+    ns.Script(c, "OnEnter", function(self) self.hover = true; paint(self) end)
+    ns.Script(c, "OnLeave", function(self) self.hover = false; paint(self) end)
+    ns.Script(c, "OnClick", function(self)
         if self.disabled then return end
         self.value = not self.value
         PlaySound(self.value and SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON or SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_OFF)

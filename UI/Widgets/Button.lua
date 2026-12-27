@@ -100,21 +100,21 @@ function W:Button(parent, text, variant, icon, width)
     Skin:Border(b, "border.strong")
     if variant == "secondary" or variant == "danger" then W.Depth(b, 1) end
     Skin:Register(b, idle)
-    b:SetScript("OnEnter", function(self) if not self.disabled then paint(self, true) end end)
-    b:SetScript("OnLeave", idle)
-    b:SetScript("OnMouseDown", function(self)
+    ns.Script(b, "OnEnter", function(self) if not self.disabled then paint(self, true) end end)
+    ns.Script(b, "OnLeave", idle)
+    ns.Script(b, "OnMouseDown", function(self)
         if not self.disabled and not self.pressed then
             self.pressed = true; self.label:AdjustPointsOffset(0, -1)
             if self.depthShade then W.Depth(self, -0.6) end -- pressed: the light falls the other way
         end
     end)
-    b:SetScript("OnMouseUp", function(self)
+    ns.Script(b, "OnMouseUp", function(self)
         if self.pressed then
             self.pressed = false; self.label:AdjustPointsOffset(0, 1)
             if self.depthShade then W.Depth(self, 1) end
         end
     end)
-    b:SetScript("OnClick", function(self, ...)
+    ns.Script(b, "OnClick", function(self, ...)
         if self.disabled then return end
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
         if self.onClick then self.onClick(self, ...) end
@@ -155,12 +155,12 @@ function W:IconButton(parent, icon, size, tooltipTitle, tooltipText)
         Icons:SetState(self.icon, self.active and "active" or nil)
     end
     Skin:Register(b, rest)
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         self.fill:SetVertexColor(1, 1, 1, 0.09)
         Icons:SetState(self.icon, self.danger and "danger" or "active")
     end)
-    b:SetScript("OnLeave", rest)
-    b:SetScript("OnClick", function(self, ...)
+    ns.Script(b, "OnLeave", rest)
+    ns.Script(b, "OnClick", function(self, ...)
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
         if self.onClick then self.onClick(self, ...) end
     end)

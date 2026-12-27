@@ -163,8 +163,8 @@ function M:EnableBar()
     if not bar then
         bar = self:NewDataBar(UIParent)
         bar:EnableMouse(true)
-        bar:SetScript("OnEnter", update)
-        bar:SetScript("OnLeave", update)
+        ns.Script(bar, "OnEnter", update)
+        ns.Script(bar, "OnLeave", update)
         ns.EditMode:Register(bar, { key = "DataTextsXP", name = ns.title .. " – " .. L.DT_XP_BAR,
             default = { point = "BOTTOM", x = 0, y = 64 } })
     end

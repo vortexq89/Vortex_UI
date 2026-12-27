@@ -36,8 +36,8 @@ function W:ColorSwatch(parent, hasAlpha, token)
         Skin:SetBorderColor(self, 1, 1, 1, E.borderA)
         paint(self)
     end)
-    c:SetScript("OnEnter", function(self) if not self.disabled then Skin:SetBorderColor(self, 1, 1, 1, E.borderHoverA) end end)
-    c:SetScript("OnLeave", function(self) Skin:SetBorderColor(self, 1, 1, 1, E.borderA) end)
+    ns.Script(c, "OnEnter", function(self) if not self.disabled then Skin:SetBorderColor(self, 1, 1, 1, E.borderHoverA) end end)
+    ns.Script(c, "OnLeave", function(self) Skin:SetBorderColor(self, 1, 1, 1, E.borderA) end)
 
     local function commit(self, r, g, b, a)
         self.value = { r = r, g = g, b = b, a = self.hasAlpha and a or nil }
@@ -50,7 +50,7 @@ function W:ColorSwatch(parent, hasAlpha, token)
         commit(self, r, g, b, ColorPickerFrame:GetColorAlpha())
     end
 
-    c:SetScript("OnClick", function(self, button)
+    ns.Script(c, "OnClick", function(self, button)
         if self.disabled then return end
         if button == "RightButton" then
             if self.token then

@@ -82,7 +82,7 @@ function M:MountFilterChips(isOn)
             c.label:SetText(ns.L["SKINS_CHIP_" .. key:upper()])
             c:SetSize(math.max(40, (c.label:GetStringWidth() or 30) + 12), 18)
             if prev then c:SetPoint("LEFT", prev, "RIGHT", 3, 0) else c:SetPoint("LEFT") end
-            c:SetScript("OnClick", function(self)
+            ns.Script(c, "OnClick", function(self)
                 local a, b = M.MountChipFilters(self.key)
                 api.SetCollectedFilterSetting(fc, a)
                 api.SetCollectedFilterSetting(fn, b)

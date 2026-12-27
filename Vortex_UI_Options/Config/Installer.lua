@@ -402,7 +402,7 @@ local function buildRail(f)
         b.icon = W.Icon(b, s.icon, 16, "text.secondary"); b.icon:SetPoint("LEFT", 34, 0)
         b.label = W.Text(b, "body", "text.primary", "LEFT"); b.label:SetPoint("LEFT", 58, 0); b.label:SetPoint("RIGHT", -8, 0)
         b.label:SetText(L[s.label])
-        b:SetScript("OnClick", function() I:Go(i) end)
+        ns.Script(b, "OnClick", function() I:Go(i) end)
         f.rail.items[i] = b
     end
     Skin:Register(f.rail, function(self) Skin:Panel(self, "sunken") end)

@@ -150,8 +150,8 @@ local function card(i)
     local c = r.cards[i]
     if c then return c end
     c = M.ReplaceCard(r.child, CARD_W, CARD_H)
-    c:SetScript("OnClick", cardClick)
-    c:SetScript("OnEnter", function(self)
+    ns.Script(c, "OnClick", cardClick)
+    ns.Script(c, "OnEnter", function(self)
         local d = self.data
         if not d or d.questRow then Skin:SetBorderColor(self, "accent.primary"); return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -160,7 +160,7 @@ local function card(i)
         else GameTooltip:SetQuestItem(d.type, d.index) end
         GameTooltip:Show()
     end)
-    c:SetScript("OnLeave", function(self) GameTooltip:Hide(); Skin:SetBorderColor(self, self.border or "border.subtle") end)
+    ns.Script(c, "OnLeave", function(self) GameTooltip:Hide(); Skin:SetBorderColor(self, self.border or "border.subtle") end)
     c.mark = W.Icon(c, "gold", 14, "accent.primary", "OVERLAY")
     c.mark:SetPoint("TOPRIGHT", -3, -3)
     r.cards[i] = c
@@ -339,7 +339,7 @@ local function build(rr)
     r.child:SetSize(WIDTH, 1)
     r.scroll:SetScrollChild(r.child)
     r.scroll:EnableMouseWheel(true)
-    r.scroll:SetScript("OnMouseWheel", function(self, d)
+    ns.Script(r.scroll, "OnMouseWheel", function(self, d)
         local max = math.max(0, (r.child:GetHeight() or 0) - VIEW_H)
         self:SetVerticalScroll(math.max(0, math.min(max, self:GetVerticalScroll() - d * 30)))
     end)

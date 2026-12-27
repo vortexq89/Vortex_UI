@@ -151,15 +151,15 @@ local function newHead(self)
     h.sign:SetPoint("LEFT", h.count, "RIGHT", 6, 0)
     h.line = W.Texture(h, "ARTWORK", 0)
     h.line:SetPoint("LEFT", h.sign, "RIGHT", 6, 0); h.line:SetPoint("RIGHT", 0, 0)
-    h:SetScript("OnEnter", function(b)
+    ns.Script(h, "OnEnter", function(b)
         if not b.target then return end
         b.hover = true
         paintHead(b)
         W.ShowTooltip(b, b.name, L.BAGS_HEAD_TIP)
     end)
-    h:SetScript("OnLeave", function(b) b.hover = false; paintHead(b); W.HideTooltip() end)
-    h:SetScript("OnReceiveDrag", drop)
-    h:SetScript("OnClick", function(b, button)
+    ns.Script(h, "OnLeave", function(b) b.hover = false; paintHead(b); W.HideTooltip() end)
+    ns.Script(h, "OnReceiveDrag", drop)
+    ns.Script(h, "OnClick", function(b, button)
         if drop(b) or not b.target then return end
         if button == "RightButton" then M.HeadingMenu(b, b.key, self.o.again) else self:Fold(b.key) end
     end)

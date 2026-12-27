@@ -55,8 +55,8 @@ local function getPopup()
         popup.visible = filter(popup.items, text)
         popup:Render()
     end
-    popup.search:SetScript("OnEscapePressed", function() popup:Hide() end)
-    popup:SetScript("OnMouseWheel", function(self, delta)
+    ns.Script(popup.search, "OnEscapePressed", function() popup:Hide() end)
+    ns.Script(popup, "OnMouseWheel", function(self, delta)
         local maxOffset = math.max(0, #self.visible - MAX_ROWS)
         self.offset = math.max(0, math.min(maxOffset, self.offset - delta))
         self:Render()
@@ -65,8 +65,8 @@ local function getPopup()
     popup:SetScript("OnEvent", function(self)
         if not self:IsMouseOver() and not self.owner:IsMouseOver() then self:Hide() end
     end)
-    popup:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
-    popup:SetScript("OnHide", function(self)
+    ns.Script(popup, "OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
+    ns.Script(popup, "OnHide", function(self)
         self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
         self.search:ClearFocus()
         if self.owner then
@@ -91,19 +91,19 @@ local function getPopup()
         r.check = W.Icon(r, "check", 12, "accent.primary")
         r.check:SetPoint("RIGHT", -8, 0)
         -- owner.onHover(owner, value) previews an entry while it is pointed at; nil ends the preview
-        r:SetScript("OnEnter", function(b)
+        ns.Script(r, "OnEnter", function(b)
             if b.heading then return end
             b.hl:SetVertexColor(1, 1, 1, W.Metrics.dropdown.itemHoverA)
             local owner = popup.owner
             if owner and owner.onHover then owner.onHover(owner, b.value) end
         end)
-        r:SetScript("OnLeave", function(b)
+        ns.Script(r, "OnLeave", function(b)
             local chosen = b.value ~= nil and popup.owner and b.value == popup.owner.value
             b.hl:SetVertexColor(1, 1, 1, chosen and W.Metrics.dropdown.itemSelA or 0)
             local owner = popup.owner
             if owner and owner.onHover and not popup:IsMouseOver() then owner.onHover(owner, nil) end
         end)
-        r:SetScript("OnClick", function(b)
+        ns.Script(r, "OnClick", function(b)
             if b.heading then return end
             local owner = popup.owner
             popup:Hide()
@@ -244,11 +244,11 @@ function W:Dropdown(parent, items, preview, width)
         look(self)
     end)
     -- a choice cut short with "..." shows in full on hover
-    d:SetScript("OnEnter", function(self)
+    ns.Script(d, "OnEnter", function(self)
         self.hover = true; look(self)
         if self.label:IsTruncated() then W.ShowTooltip(self, self.label:GetText()) end
     end)
-    d:SetScript("OnLeave", function(self)
+    ns.Script(d, "OnLeave", function(self)
         self.hover = false; look(self)
         W.HideTooltip()
     end)
@@ -290,7 +290,7 @@ function W:Dropdown(parent, items, preview, width)
     function d:GetValue() return self.value end
     d.SetEnabledState = W.SetEnabledState
 
-    d:SetScript("OnClick", function(self)
+    ns.Script(d, "OnClick", function(self)
         if self.disabled then return end
         local p = getPopup()
         if p:IsShown() and p.owner == self then p:Hide(); return end
@@ -314,6 +314,6 @@ function W:Dropdown(parent, items, preview, width)
         if p.hasSearch then p.search:SetFocus() end
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
     end)
-    d:SetScript("OnHide", function(self) if popup and popup.owner == self then popup:Hide() end end)
+    ns.Script(d, "OnHide", function(self) if popup and popup.owner == self then popup:Hide() end end)
     return d
 end

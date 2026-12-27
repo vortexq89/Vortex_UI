@@ -88,7 +88,7 @@ local function matchRow(parent, i)
         if self.scoreRGB then self.score:SetTextColor(unpack(self.scoreRGB)) end -- the rating colour outlives a restyle
         ns.Skin:Text(self.info, "small", "text.secondary", 11)
     end)
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         W.Color(self.fill, "bg.hover", 1)
         if not self.record then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -97,8 +97,8 @@ local function matchRow(parent, i)
         GameTooltip:AddLine(L.LFG_MATCH_HINT, 0.6, 0.6, 0.6, true)
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function(self) W.Color(self.fill, "bg.hover", i % 2 == 0 and 0.35 or 0); GameTooltip:Hide() end)
-    b:SetScript("OnClick", function(self) if self.record then M:FlashEntry(self.record.id) end end)
+    ns.Script(b, "OnLeave", function(self) W.Color(self.fill, "bg.hover", i % 2 == 0 and 0.35 or 0); GameTooltip:Hide() end)
+    ns.Script(b, "OnClick", function(self) if self.record then M:FlashEntry(self.record.id) end end)
     return b
 end
 

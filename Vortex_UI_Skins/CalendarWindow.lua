@@ -236,7 +236,7 @@ local function build(rr)
         c:SetPoint("TOPLEFT", ((i - 1) % 7) * (CELL + GAP), -46 - math.floor((i - 1) / 7) * (CELL - 8 + GAP))
         c.num = W.Text(c, "body", "text.primary"); c.num:SetPoint("TOPLEFT", 5, -4)
         c.dots = W.Text(c, "small", "accent.primary"); c.dots:SetPoint("BOTTOMRIGHT", -4, 3)
-        c:SetScript("OnClick", function(self) if self.day then pickDay, pickEvent = self.day, nil; r:Layout() end end)
+        ns.Script(c, "OnClick", function(self) if self.day then pickDay, pickEvent = self.day, nil; r:Layout() end end)
         cells[i] = c
     end
     local x = 7 * (CELL + GAP) + 10

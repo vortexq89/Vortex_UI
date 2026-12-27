@@ -609,12 +609,12 @@ function M:BuildTotemButton(parent, slot, secure)
         b:RegisterForClicks("RightButtonUp")
         b:SetAttribute("type2", "destroytotem")
         b:SetAttribute("totem-slot", slot)
-        b:SetScript("OnEnter", function(self)
+        ns.Script(b, "OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_BOTTOMRIGHT")
             if GameTooltip.SetTotem then GameTooltip:SetTotem(self.slot) end
             GameTooltip:Show()
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
     end
     return b
 end

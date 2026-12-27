@@ -66,13 +66,13 @@ local function row(parent, i)
     r.item:SetPoint("RIGHT", -8, 0)
     r.item.Icon = r.item:CreateTexture(nil, "ARTWORK")
     r.item.Icon:SetAllPoints()
-    r.item:SetScript("OnEnter", function(self)
+    ns.Script(r.item, "OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink(self.link)
         GameTooltip:Show()
     end)
-    r.item:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    r.item:SetScript("OnClick", function(self) HandleModifiedItemClick(self.link) end)
+    ns.Script(r.item, "OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(r.item, "OnClick", function(self) HandleModifiedItemClick(self.link) end)
     return r
 end
 

@@ -58,8 +58,8 @@ function FX:Attach(tex, size, sheen)
         local r, g, b = ns.Theme:Color("accent.glow")
         self.glow:SetVertexColor(r, g, b, 1)
     end)
-    f:SetScript("OnShow", update)
-    f:SetScript("OnHide", update)
+    ns.Script(f, "OnShow", update)
+    ns.Script(f, "OnHide", update)
     all[f] = true
     tex.vortexFX = f
     update(f)

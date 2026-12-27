@@ -53,9 +53,10 @@ end
 
 local gossipHooked
 function M:SetupGossip()
+    if gossipHooked then return end -- (its window was there from the start: nothing new for it when an addon loads)
     self:SkinGossip()
     local root = _G.GossipFrame
-    if gossipHooked or not root then return end
+    if not root then return end
     gossipHooked = true
     ns.HookScript(root, "OnShow", function() M:SkinGossip() end)
     ns.Events:On("CVAR_UPDATE", self, function(_, _, name, value)

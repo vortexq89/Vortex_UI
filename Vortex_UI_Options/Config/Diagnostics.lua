@@ -113,6 +113,21 @@ local schema = {
         local d = last()
         return d and mediaSummary(d) or "–"
     end) },
+    { type = "header", label = "DIAG_PERF", icon = "diagnostics" },
+    { type = "description", text = "DIAG_PERF_DESC" },
+    { type = "custom", label = "DIAG_PERF_COUNT", build = valueRow(function()
+        local by, n = ns.Perf:Counts()
+        return L.DIAG_PERF_VALUE:format(n, by.vortex, by.addon, by.game + by.loading), by.vortex == 0 and "state.success" or "state.warning"
+    end) },
+    { type = "custom", label = "DIAG_PERF_TEXT", fullWidth = true, height = 256, build = function(row)
+        local area = W:TextArea(row, 400, 200)
+        updaters[#updaters + 1] = function() area:SetValue(table.concat(ns.Perf:Lines(), "\n")) end
+        return area
+    end },
+    { type = "button", label = "DIAG_PERF_RESET", button = "DIAG_PERF_RESET_BUTTON", icon = "reset", func = function()
+        ns.Perf:Reset()
+        update()
+    end },
     { type = "header", label = "DIAG_REPORT", icon = "copy" },
     { type = "description", text = "DIAG_REPORT_DESC" },
     { type = "custom", label = "DIAG_REPORT_TEXT", fullWidth = true, height = 196, build = function(row)

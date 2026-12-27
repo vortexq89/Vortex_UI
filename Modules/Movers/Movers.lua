@@ -613,7 +613,7 @@ function M:PickFrame(done)
         catcher:RegisterForClicks("AnyUp")
     end
     catcher.text:SetText(L.MOVERS_ANY_PICKING)
-    catcher:SetScript("OnClick", function(self, button)
+    ns.Script(catcher, "OnClick", function(self, button)
         self:Hide()
         if button ~= "LeftButton" then return done(nil) end
         ns.After(0, function()
@@ -716,7 +716,7 @@ local function overlayFor(e)
     o.linkIcon = W.Icon(o, "link", 12, "accent.primary")
     o.linkIcon:SetPoint("TOPLEFT", 4, -4)
     Skin:Register(o, paintOverlay)
-    o:SetScript("OnDragStart", function(self)
+    ns.Script(o, "OnDragStart", function(self)
         if blocked(resolve(e)) then return end
         selectEntry(e)
         self.dragging = true
@@ -737,7 +737,7 @@ local function overlayFor(e)
             end)
         end
     end)
-    o:SetScript("OnDragStop", function(self)
+    ns.Script(o, "OnDragStop", function(self)
         self:StopMovingOrSizing()
         ns.OnUpdate(self, nil)
         self.dragging = false
@@ -747,14 +747,14 @@ local function overlayFor(e)
         if toolbar then toolbar:Update() end
         ns.Events:Fire("VUI_MOVERS")
     end)
-    o:SetScript("OnClick", function(_, button)
+    ns.Script(o, "OnClick", function(_, button)
         if button == "RightButton" then M:ResetFrame(e.key) else selectEntry(e) end
     end)
     -- Click to edit in the world: a double-click on a box opens that frame's settings, scoped to it
-    o:SetScript("OnDoubleClick", function(_, button)
+    ns.Script(o, "OnDoubleClick", function(_, button)
         if button == "LeftButton" and M.OpenSettings then selectEntry(e); M.OpenSettings(e) end
     end)
-    o:SetScript("OnMouseWheel", function(_, delta)
+    ns.Script(o, "OnMouseWheel", function(_, delta)
         selectEntry(e)
         local s, f = saved(e) or {}, resolve(e)
         if IsShiftKeyDown() then setAlpha(e, (s.alpha or f:GetAlpha()) + delta * 0.05)
@@ -776,16 +776,16 @@ local function overlayFor(e)
     end
     -- Arrow keys nudge the hovered overlay. The keyboard is captured only while the cursor is on it, and so is the script: a frame
     -- with a script for keys has the keyboard by itself, and every overlay took every key of Layout mode until it had been left once.
-    o:SetScript("OnEnter", function(self)
+    ns.Script(o, "OnEnter", function(self)
         if M.db.arrows and not InCombatLockdown() then
-            self:SetScript("OnKeyDown", onKey)
+            ns.Script(self, "OnKeyDown", onKey)
             self:EnableKeyboard(true)
         end
         local to = M.LinkTarget(e.key)
         W.ShowTooltip(self, M:LabelOf(e), (to and L.MOVERS_LINKED_TO:format(M:LabelOf(to)) .. "\n" or "") .. L.MOVERS_OVERLAY_TIP)
     end)
-    o:SetScript("OnLeave", function(self)
-        self:SetScript("OnKeyDown", nil)
+    ns.Script(o, "OnLeave", function(self)
+        ns.Script(self, "OnKeyDown", nil)
         if not InCombatLockdown() then self:EnableKeyboard(false) end
         W.HideTooltip()
     end)
@@ -938,7 +938,7 @@ end
 local keyOwner = CreateFrame("Frame")
 local toggleButton = CreateFrame("Button", "VortexUI_MoversToggle", UIParent)
 toggleButton:Hide()
-toggleButton:SetScript("OnClick", function() if not InCombatLockdown() then M:SetUnlocked(not unlocked) end end)
+ns.Script(toggleButton, "OnClick", function() if not InCombatLockdown() then M:SetUnlocked(not unlocked) end end)
 
 -- "ctrl-shift-m" -> "CTRL-SHIFT-M"; empty or malformed keys bind nothing.
 function M.NormalizeKey(text)

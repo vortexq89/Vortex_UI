@@ -118,7 +118,7 @@ function W:Slider(parent, min, max, step, isPercent, zero)
     end
     s.Relayout = layout
 
-    bar:SetScript("OnMouseDown", function()
+    ns.Script(bar, "OnMouseDown", function()
         if s.disabled then return end
         s.dragging = true
         setFromCursor(s)
@@ -126,22 +126,22 @@ function W:Slider(parent, min, max, step, isPercent, zero)
         if s.dragTicker then s.dragTicker:Cancel() end
         s.dragTicker = ns.Ticker(0.016, function() setFromCursor(s) end)
     end)
-    bar:SetScript("OnMouseUp", function()
+    ns.Script(bar, "OnMouseUp", function()
         s.dragging = false
         if s.dragTicker then s.dragTicker:Cancel(); s.dragTicker = nil end
         if s.onCommit then s.onCommit(s, s.value) end
     end)
     bar:EnableMouseWheel(true)
-    bar:SetScript("OnMouseWheel", function(_, delta)
+    ns.Script(bar, "OnMouseWheel", function(_, delta)
         if s.disabled then return end
         local v = snap(s.value + delta * (s.step or (s.max - s.min) / 20), s.min, s.max, s.step)
         if v ~= s.value then s.value = v; layout(s); if s.onChange then s.onChange(s, v) end end
     end)
-    bar:SetScript("OnSizeChanged", function() layout(s) end)
-    bar:SetScript("OnEnter", function() s.hover = true; layout(s) end)
-    bar:SetScript("OnLeave", function() s.hover = false; layout(s) end)
+    ns.Script(bar, "OnSizeChanged", function() layout(s) end)
+    ns.Script(bar, "OnEnter", function() s.hover = true; layout(s) end)
+    ns.Script(bar, "OnLeave", function() s.hover = false; layout(s) end)
 
-    box:SetScript("OnEnterPressed", function(self)
+    ns.Script(box, "OnEnterPressed", function(self)
         local text = self:GetText():gsub("%%", "")
         local n = tonumber(text)
         if n then
@@ -152,11 +152,11 @@ function W:Slider(parent, min, max, step, isPercent, zero)
         self:ClearFocus()
         layout(s)
     end)
-    box:SetScript("OnEscapePressed", function(self) self:ClearFocus(); layout(s) end)
-    box:SetScript("OnEnter", function() s.boxHover = true; layout(s) end)
-    box:SetScript("OnLeave", function() s.boxHover = false; layout(s) end)
-    box:SetScript("OnEditFocusGained", function(self) self:HighlightText(); self:PaintField(true) end)
-    box:SetScript("OnEditFocusLost", function() layout(s) end)
+    ns.Script(box, "OnEscapePressed", function(self) self:ClearFocus(); layout(s) end)
+    ns.Script(box, "OnEnter", function() s.boxHover = true; layout(s) end)
+    ns.Script(box, "OnLeave", function() s.boxHover = false; layout(s) end)
+    ns.Script(box, "OnEditFocusGained", function(self) self:HighlightText(); self:PaintField(true) end)
+    ns.Script(box, "OnEditFocusLost", function() layout(s) end)
 
     function s:SetValue(v) self.value = snap(tonumber(v) or self.min, self.min, self.max, self.step); layout(self) end
     function s:GetValue() return self.value end

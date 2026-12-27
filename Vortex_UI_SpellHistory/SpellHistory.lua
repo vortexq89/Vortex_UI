@@ -45,7 +45,7 @@ local function newIcon(i)
     f.fade = f:CreateAnimationGroup()
     local a = f.fade:CreateAnimation("Alpha")
     a:SetFromAlpha(1); a:SetToAlpha(0); a:SetDuration(0.6)
-    f.fade:SetScript("OnFinished", function() f:Hide() end)
+    ns.Script(f.fade, "OnFinished", function() f:Hide() end)
     icons[i] = f
     return f
 end

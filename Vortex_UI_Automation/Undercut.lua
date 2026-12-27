@@ -135,13 +135,13 @@ local function buildButton()
     if button or not ah then return end
     button = W:Button(ah, "", "secondary", "search", 190)
     button:SetPoint("BOTTOMRIGHT", ah, "TOPRIGHT", 0, 4)
-    button:SetScript("OnClick", function() M.CancelStep(); refreshCancel() end)
-    button:SetScript("OnEnter", function(self)
+    ns.Script(button, "OnClick", function() M.CancelStep(); refreshCancel() end)
+    ns.Script(button, "OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:AddLine(L.AUTO_UNDERCUT_CANCEL_TIP, 1, 1, 1, true)
         GameTooltip:Show()
     end)
-    button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(button, "OnLeave", function() GameTooltip:Hide() end)
 end
 
 function M:SetupUndercut()

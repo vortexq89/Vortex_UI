@@ -445,7 +445,7 @@ local function buildSchema()
         end },
         { type = "custom", label = "", fullWidth = true, height = 120, build = function(row)
             exportBox = W:TextArea(row, 600, 80)
-            exportBox.edit:SetScript("OnEditFocusGained", function(self) self:HighlightText() end)
+            ns.Script(exportBox.edit, "OnEditFocusGained", function(self) self:HighlightText() end)
             exportInfo = W.Text(row, "small", "text.muted", "LEFT")
             exportInfo:SetPoint("TOPLEFT", exportBox, "BOTTOMLEFT", 0, -6)
             return exportBox

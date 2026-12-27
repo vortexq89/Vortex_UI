@@ -74,7 +74,7 @@ function M:RefreshChips()
             c.label:SetText(L["BAGS_CAT_" .. key:upper()])
             c:SetSize(math.max(34, (c.label:GetStringWidth() or 30) + 12), 18)
             if prev then c:SetPoint("LEFT", prev, "RIGHT", 3, 0) else c:SetPoint("LEFT") end
-            c:SetScript("OnClick", function(self)
+            ns.Script(c, "OnClick", function(self)
                 M.activeChip = (M.activeChip == self.key) and "all" or self.key
                 paintChips()
                 M:Refresh()
@@ -92,7 +92,7 @@ function M:RefreshChips()
         c.label:SetText(L.BAGS_PROCESS)
         c:SetSize(math.max(34, (c.label:GetStringWidth() or 30) + 12), 18)
         c:SetPoint("LEFT", chipRow.chips[#chipRow.chips], "RIGHT", 3, 0)
-        c:SetScript("OnClick", function() M:ToggleProcess() end)
+        ns.Script(c, "OnClick", function() M:ToggleProcess() end)
         chipRow.process = c
         chipRow.chips[#chipRow.chips + 1] = c
     end

@@ -80,9 +80,9 @@ local function newPin(parent, pool)
     local pin = CreateFrame("Button", nil, parent)
     pin.icon = pin:CreateTexture(nil, "OVERLAY")
     pin.icon:SetAllPoints()
-    pin:SetScript("OnEnter", pinTooltip)
-    pin:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    pin:SetScript("OnClick", pinClick)
+    ns.Script(pin, "OnEnter", pinTooltip)
+    ns.Script(pin, "OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(pin, "OnClick", pinClick)
     pool[#pool + 1] = pin
     return pin
 end

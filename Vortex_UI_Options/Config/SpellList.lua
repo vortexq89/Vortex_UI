@@ -296,8 +296,8 @@ local function editorFrame(h)
     e.cells = {}
     for i = 1, GRID_COLS * GRID_ROWS do
         local b = tile(e, PICK_TILE)
-        b:SetScript("OnEnter", function(self) gameTip(self, { kind = "spell", id = self.id }) end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(b, "OnEnter", function(self) gameTip(self, { kind = "spell", id = self.id }) end)
+        ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
         e.cells[i] = b
     end
     h.editor = e
@@ -318,7 +318,7 @@ local function helpers(c)
             Skin:Border(b.edge, b.on and "accent.primary" or "border.subtle")
             b:ClearAllPoints()
             b:SetPoint("TOPLEFT", 12 + ((n - 1) % GRID_COLS) * (PICK_TILE + GAP), c.y - math.floor((n - 1) / GRID_COLS) * (PICK_TILE + GAP))
-            b:SetScript("OnClick", function(self) onPick(self.id) end)
+            ns.Script(b, "OnClick", function(self) onPick(self.id) end)
             b:Show()
         end
         c.y = c.y - math.max(1, math.ceil(n / GRID_COLS)) * (PICK_TILE + GAP)
@@ -396,10 +396,10 @@ local function build(row, m, page, item)
     h.add.plus = W.Text(h.add, "title", "accent.text", "CENTER")
     h.add.plus:SetPoint("CENTER", 0, 1)
     h.add.plus:SetText("+")
-    h.add:SetScript("OnEnter", function(self)
+    ns.Script(h.add, "OnEnter", function(self)
         W.ShowTooltip(self, L.SPELLLIST_ADD, item.items and L.SPELLLIST_ADD_ITEMS or L.SPELLLIST_ADD_DESC)
     end)
-    h.add:SetScript("OnLeave", W.HideTooltip)
+    ns.Script(h.add, "OnLeave", W.HideTooltip)
 
     -- drag a tile onto another to move it there
     local function indexAtCursor()
@@ -417,13 +417,13 @@ local function build(row, m, page, item)
         t = tile(h, TILE)
         t:RegisterForClicks("LeftButtonUp", "RightButtonUp")
         t:RegisterForDrag("LeftButton")
-        t:SetScript("OnEnter", function(self)
+        ns.Script(t, "OnEnter", function(self)
             gameTip(self, self.d, item.extra and L["SPELLLIST_TIP_" .. item.extra:upper()] or L.SPELLLIST_TIP)
         end)
-        t:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(t, "OnLeave", function() GameTooltip:Hide() end)
         t.badge = W.Text(t, "small", "accent.text", "RIGHT")
         t.badge:SetPoint("BOTTOMRIGHT", -1, 1)
-        t:SetScript("OnClick", function(self, button)
+        ns.Script(t, "OnClick", function(self, button)
             if button ~= "RightButton" then
                 if item.extra then GameTooltip:Hide(); openEditor(h, self, item, value, store) end
                 return
@@ -433,8 +433,8 @@ local function build(row, m, page, item)
             GameTooltip:Hide()
             store(parts)
         end)
-        t:SetScript("OnDragStart", function(self) self:SetAlpha(0.5); self.dragging = true end)
-        t:SetScript("OnDragStop", function(self)
+        ns.Script(t, "OnDragStart", function(self) self:SetAlpha(0.5); self.dragging = true end)
+        ns.Script(t, "OnDragStop", function(self)
             self:SetAlpha(1)
             if not self.dragging then return end
             self.dragging = nil
@@ -482,9 +482,9 @@ local function build(row, m, page, item)
         for i = 1, PICK_COLS * PICK_ROWS do
             local b = tile(p, PICK_TILE)
             b:SetPoint("TOPLEFT", 12 + ((i - 1) % PICK_COLS) * (PICK_TILE + GAP), -34 - math.floor((i - 1) / PICK_COLS) * (PICK_TILE + GAP))
-            b:SetScript("OnEnter", function(self) gameTip(self, { kind = item.items and "item" or "spell", id = self.id }) end)
-            b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-            b:SetScript("OnClick", function(self)
+            ns.Script(b, "OnEnter", function(self) gameTip(self, { kind = item.items and "item" or "spell", id = self.id }) end)
+            ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
+            ns.Script(b, "OnClick", function(self)
                 local parts, found = split(value(), item.items), false
                 for k = #parts, 1, -1 do
                     if matches(describe(parts[k], item.items), self) then table.remove(parts, k); found = true end
@@ -533,7 +533,7 @@ local function build(row, m, page, item)
         h.picker = p
         return p
     end
-    h.add:SetScript("OnClick", function(self)
+    ns.Script(h.add, "OnClick", function(self)
         local p = picker()
         W:Popover(self, L[item.label] or L.SPELLLIST_ADD, p, PICK_COLS * (PICK_TILE + GAP) - GAP + 24, p.height)
         if p:IsVisible() then p:Refresh() end
@@ -544,7 +544,7 @@ local function build(row, m, page, item)
         self.add:EnableMouse(on)
         for _, t in ipairs(self.tiles) do t:EnableMouse(on) end
     end
-    h:SetScript("OnSizeChanged", function(self) self:SetValue() end)
+    ns.Script(h, "OnSizeChanged", function(self) self:SetValue() end)
     h:SetValue()
     return h
 end

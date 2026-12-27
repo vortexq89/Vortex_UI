@@ -54,7 +54,7 @@ function M.Replacement(opts)
         win.body:SetPoint("BOTTOMRIGHT", -PAD, PAD)
         r.win, r.body = win, win.body
         opts.build(r)
-        win:SetScript("OnShow", function() r:Layout() end)
+        ns.Script(win, "OnShow", function() r:Layout() end)
         Skin:Register(win, function(self)
             W.PaintWindow(self)
             r:Layout()
@@ -174,14 +174,14 @@ function M.ReplaceList(parent, rows, rowH, width, iconSize)
         b.right = W.Text(b, "small", "text.secondary")
         b.title = W.Text(b, "body", "text.primary"); b.title:SetJustifyH("LEFT")
         b.sub = W.Text(b, "small", "text.muted")
-        b:SetScript("OnClick", function(self, button) if list.onClick and self.item then list.onClick(self.item, button, self) end end)
-        b:SetScript("OnEnter", function(self) if list.onEnter and self.item then list.onEnter(self.item, self) end end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(b, "OnClick", function(self, button) if list.onClick and self.item then list.onClick(self.item, button, self) end end)
+        ns.Script(b, "OnEnter", function(self) if list.onEnter and self.item then list.onEnter(self.item, self) end end)
+        ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
         b:Hide()
         list.rows[i] = b
     end
     list:EnableMouseWheel(true)
-    list:SetScript("OnMouseWheel", function(self, d)
+    ns.Script(list, "OnMouseWheel", function(self, d)
         self.offset = self.offset - d * 2
         if self.items then self.Set(self.items, self.paint) end
     end)

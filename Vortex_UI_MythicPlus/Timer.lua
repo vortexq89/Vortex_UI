@@ -182,8 +182,8 @@ local function affixButton(f, i)
     Skin:SetCorners(b, { round = 3 }, 1)
     Skin:Border(b, "border.black")
     b:EnableMouse(true)
-    b:SetScript("OnEnter", function(self) if self.info then W.ShowTooltip(self, self.info.name, self.info.desc) end end)
-    b:SetScript("OnLeave", function() W.HideTooltip() end)
+    ns.Script(b, "OnEnter", function(self) if self.info then W.ShowTooltip(self, self.info.name, self.info.desc) end end)
+    ns.Script(b, "OnLeave", function() W.HideTooltip() end)
     f.affixIcons[i] = b
     return b
 end

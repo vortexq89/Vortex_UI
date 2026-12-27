@@ -43,7 +43,7 @@ function W:KeyCapture(parent, width)
     local commit
     local function stop()
         b.listening = nil
-        b:SetScript("OnKeyDown", nil)
+        ns.Script(b, "OnKeyDown", nil)
         if not InCombatLockdown() then b:EnableKeyboard(false) end
         b:EnableMouseWheel(false)
         show()
@@ -68,13 +68,13 @@ function W:KeyCapture(parent, width)
         end
         b.listening = true
         -- (a frame with this script has the keyboard and takes every key while it is shown: it has it only while it listens)
-        b:SetScript("OnKeyDown", onKey)
+        ns.Script(b, "OnKeyDown", onKey)
         b:EnableKeyboard(true)
         b:EnableMouseWheel(true)
         show()
     end
 
-    b:SetScript("OnMouseWheel", function(self, delta)
+    ns.Script(b, "OnMouseWheel", function(self, delta)
         if self.listening then commit(W.KeyString(delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN")) end
     end)
     ns.HookScript(b, "OnMouseDown", function(self, button)

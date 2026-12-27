@@ -133,7 +133,7 @@ function M:FlashScreen()
         local g = flash:CreateAnimationGroup()
         local up = g:CreateAnimation("Alpha"); up:SetFromAlpha(0); up:SetToAlpha(1); up:SetDuration(0.15); up:SetOrder(1)
         local down = g:CreateAnimation("Alpha"); down:SetFromAlpha(1); down:SetToAlpha(0); down:SetDuration(0.55); down:SetOrder(2)
-        g:SetScript("OnFinished", function() flash:SetAlpha(0); flash:Hide() end)
+        ns.Script(g, "OnFinished", function() flash:SetAlpha(0); flash:Hide() end)
         flash.anim = g
     end
     local r, g, b = ns.Theme:Color("state.danger")

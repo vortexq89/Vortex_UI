@@ -256,8 +256,8 @@ local function build()
         W.HideTooltip() -- (the button's own would lie over what it opens)
     end
     local function state(open) t.active = open; ns.Icons:SetState(t.icon, open and "active" or nil) end
-    f:SetScript("OnShow", function() state(true) end)
-    f:SetScript("OnHide", function() state(false) end)
+    ns.Script(f, "OnShow", function() state(true) end)
+    ns.Script(f, "OnHide", function() state(false) end)
     -- "only on mouse-over": the glyph shows while the pointer is over the map, the glyph or the open bin
     local function hover()
         if not M.db.binMouseover then glyph:SetAlpha(1); return end

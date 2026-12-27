@@ -71,14 +71,14 @@ local function build()
         r.value = W.Text(r, "small", "text.secondary", "RIGHT")
         r.value:SetPoint("RIGHT", -2, 0)
         r.name:SetPoint("RIGHT", r.value, "LEFT", -6, 0)
-        r:SetScript("OnClick", function(self) act(self.entry); M:UpdateJunk() end)
-        r:SetScript("OnEnter", function(self)
+        ns.Script(r, "OnClick", function(self) act(self.entry); M:UpdateJunk() end)
+        ns.Script(r, "OnEnter", function(self)
             if not self.entry then return end
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetHyperlink(self.entry.link)
             GameTooltip:Show()
         end)
-        r:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(r, "OnLeave", function() GameTooltip:Hide() end)
         win.rows[i] = r
     end
     win.total = W.Text(win, "body", "text.primary", "LEFT")

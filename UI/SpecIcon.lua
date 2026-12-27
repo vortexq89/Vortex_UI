@@ -218,9 +218,9 @@ function SI.Strip(row, getStyle, setStyle)
         b.class, b.file, b.key = sample[2], sample[1], s.key
         b.mark = CreateFrame("Frame", nil, b)
         b.mark:SetPoint("TOPLEFT", -3, 3); b.mark:SetPoint("BOTTOMRIGHT", 3, -3)
-        b:SetScript("OnClick", function() setStyle(s.key); h:SetValue() end)
-        b:SetScript("OnEnter", function(self) W.ShowTooltip(self, ns.L[s.label]) end)
-        b:SetScript("OnLeave", function() W.HideTooltip() end)
+        ns.Script(b, "OnClick", function() setStyle(s.key); h:SetValue() end)
+        ns.Script(b, "OnEnter", function(self) W.ShowTooltip(self, ns.L[s.label]) end)
+        ns.Script(b, "OnLeave", function() W.HideTooltip() end)
         h.cells[i] = b
     end
     function h:SetValue()

@@ -28,7 +28,7 @@ local function newIcon(parent)
     f.Cooldown = CreateFrame("Cooldown", nil, f, "CooldownFrameTemplate")
     f.Cooldown:SetAllPoints()
     f.Cooldown:SetDrawEdge(false)
-    f.Cooldown:SetScript("OnCooldownDone", function()
+    ns.Script(f.Cooldown, "OnCooldownDone", function()
         local key = realCD[f]
         realCD[f] = nil
         if key then M.PlayReady(M:Viewer(key)) end
@@ -42,14 +42,14 @@ local function newIcon(parent)
     f.holder:SetFrameLevel(f:GetFrameLevel() + 4)
     f.Count = f.holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.Keybind = f.holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    f:SetScript("OnEnter", function(self)
+    ns.Script(f, "OnEnter", function(self)
         local e = self.entry
         if not e then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink((e.kind == "spell" and "spell:" or "item:") .. e.id)
         GameTooltip:Show()
     end)
-    f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(f, "OnLeave", function() GameTooltip:Hide() end)
     return f
 end
 

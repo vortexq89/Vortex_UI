@@ -174,13 +174,13 @@ local function buildTitle(page, m, card)
     card.reset:SetFrameLevel(card.fold:GetFrameLevel() + 2)
     card.foldKey = m.key .. "/" .. card.title
     card.collapsed = foldStore()[card.foldKey] == true
-    card.fold:SetScript("OnClick", function()
+    ns.Script(card.fold, "OnClick", function()
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
         Page.Fold(card, not card.collapsed)
         page:Layout()
     end)
-    card.fold:SetScript("OnEnter", function() W.Color(card.chev, "text.primary") end)
-    card.fold:SetScript("OnLeave", function() W.Color(card.chev, "text.muted") end)
+    ns.Script(card.fold, "OnEnter", function() W.Color(card.chev, "text.primary") end)
+    ns.Script(card.fold, "OnLeave", function() W.Color(card.chev, "text.muted") end)
     W.AttachTooltip(card.fold, card.title, L.CARD_FOLD_TIP)
 end
 

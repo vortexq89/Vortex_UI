@@ -66,19 +66,19 @@ local function makeCard(parent)
         Skin:Text(self.name, "small", on and "accent.text" or (self.hover and "text.primary" or "text.secondary"))
         self.check:SetShown(on and true or false)
     end
-    c:SetScript("OnEnter", function(self)
+    ns.Script(c, "OnEnter", function(self)
         self.hover = true
         self:Paint()
         local owner = popup.owner
         if owner and owner.onHover and self.item then owner.onHover(owner, self.item.value) end
     end)
-    c:SetScript("OnLeave", function(self)
+    ns.Script(c, "OnLeave", function(self)
         self.hover = false
         self:Paint()
         local owner = popup.owner
         if owner and owner.onHover and not popup:IsMouseOver() then owner.onHover(owner, nil) end
     end)
-    c:SetScript("OnClick", function(self)
+    ns.Script(c, "OnClick", function(self)
         local owner = popup.owner
         local value = self.item.value
         popup:Hide()
@@ -143,7 +143,7 @@ local function getPopup()
     p.search = W:Input(p, 240, L.DROPDOWN_FILTER)
     p.search:SetPoint("TOPLEFT", PAD, -PAD)
     p.search.onTextChanged = function(_, text) p.query = text; p:Filter() end
-    p.search:SetScript("OnEscapePressed", function() p:Hide() end)
+    ns.Script(p.search, "OnEscapePressed", function() p:Hide() end)
     p.filter = W:Dropdown(p, function() return p.filters or {} end, nil, 170)
     p.filter:SetPoint("LEFT", p.search, "RIGHT", 8, 0)
     p.filter.onChange = function(_, v) p.category = v; p:Filter() end
@@ -159,7 +159,7 @@ local function getPopup()
     p.empty:SetText(L.MEDIA_NONE)
     Skin:Register(p.count, function(fs) Skin:Text(fs, "small", "text.muted") end)
 
-    p:SetScript("OnMouseWheel", function(self, delta)
+    ns.Script(p, "OnMouseWheel", function(self, delta)
         local spec = SPEC[self.kind]
         local rows = math.ceil(#self.visible / spec.cols)
         self.offset = math.max(0, math.min(math.max(0, rows - spec.rows), self.offset - delta))
@@ -169,8 +169,8 @@ local function getPopup()
         -- the filter dropdown's own list lives outside the popup; clicks there must not close it
         if not self:IsMouseOver() and not self.owner:IsMouseOver() and not W.DropdownListIsMouseOver() then self:Hide() end
     end)
-    p:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
-    p:SetScript("OnHide", function(self)
+    ns.Script(p, "OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
+    ns.Script(p, "OnHide", function(self)
         self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
         self.search:ClearFocus()
         W.HideDropdownList()
@@ -285,8 +285,8 @@ function W:MediaPicker(parent, kind, items, width)
         Skin:Text(self.label, "body", "text.primary")
         sample(self)
     end)
-    d:SetScript("OnEnter", function(self) self.hover = true; box(self) end)
-    d:SetScript("OnLeave", function(self) self.hover = false; box(self) end)
+    ns.Script(d, "OnEnter", function(self) self.hover = true; box(self) end)
+    ns.Script(d, "OnLeave", function(self) self.hover = false; box(self) end)
 
     function d:GetItems() return type(self.items) == "function" and self.items() or self.items end
     function d:SetOpen(open)
@@ -305,7 +305,7 @@ function W:MediaPicker(parent, kind, items, width)
     function d:GetValue() return self.value end
     d.SetEnabledState = W.SetEnabledState
 
-    d:SetScript("OnClick", function(self)
+    ns.Script(d, "OnClick", function(self)
         if self.disabled then return end
         local p = getPopup()
         if p:IsShown() and p.owner == self then p:Hide(); return end
@@ -349,6 +349,6 @@ function W:MediaPicker(parent, kind, items, width)
         ns.Anim:FadeIn(p, 0.1)
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
     end)
-    d:SetScript("OnHide", function(self) if popup and popup.owner == self then popup:Hide() end end)
+    ns.Script(d, "OnHide", function(self) if popup and popup.owner == self then popup:Hide() end end)
     return d
 end

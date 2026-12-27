@@ -137,17 +137,17 @@ local function shield(button, d, kept)
         d.shield:SetAllPoints()
         d.shield:SetFrameLevel(d.over:GetFrameLevel() + 6)
         d.shield:RegisterForClicks("AnyUp")
-        d.shield:SetScript("OnClick", function()
+        ns.Script(d.shield, "OnClick", function()
             if IsAltKeyDown() then return M.ToggleKeep(button) end
             local info = C_Container.GetContainerItemInfo(slotOf(button))
             if info then ns:Print(L.MARK_NOT_SOLD, info.hyperlink) end
         end)
-        d.shield:SetScript("OnEnter", function(self)
+        ns.Script(d.shield, "OnEnter", function(self)
             GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
             GameTooltip:SetBagItem(slotOf(button))
             GameTooltip:Show()
         end)
-        d.shield:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(d.shield, "OnLeave", function() GameTooltip:Hide() end)
     end
     if d.shield then d.shield:SetShown(on) end
 end

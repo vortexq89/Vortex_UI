@@ -50,9 +50,10 @@ end
 
 local settingsHooked
 function M:SetupSettings()
+    if settingsHooked then return end -- (its window was there from the start: nothing new for it when an addon loads)
     self:SkinSettings()
     local root = _G.SettingsPanel
-    if settingsHooked or not root then return end
+    if not root then return end
     settingsHooked = true
     ns.HookScript(root, "OnShow", function() M:SkinSettings() end)
 end

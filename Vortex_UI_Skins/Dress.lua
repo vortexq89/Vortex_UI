@@ -112,6 +112,7 @@ end
 
 ---------------------------------------------------------------- the walk
 local walk
+local function undressed(window) return not windows[window].on end
 -- a list makes its rows, and a book its pages, as they are needed: what is new is dressed when the game lays them out
 local lists = setmetatable({}, { __mode = "k" })
 local function list(window, d, box, depth, bare)
@@ -193,6 +194,7 @@ local function fade(d, regions, bare)
 end
 function walk(window, d, f, depth, bare)
     if skipped(window, f, depth) then return end
+    ns.Pause(undressed, window)
     if M.INK[f] then bare = "ink" end
     local new = walked[f] ~= window
     local control = f ~= window and known[f] ~= window and M.ControlOf(f) or nil -- (some get their art when they first show)
@@ -237,7 +239,6 @@ function M.Dress(window, bare)
         ns.Combat:Run(rec, function() if rec.on and window:IsShown() then M.Dress(window) end end)
         return
     end
-    walk(window, rec, window, 0, rec.bare or false)
     if not rec.hooked then
         rec.hooked = true
         ns.HookScript(window, "OnShow", function(self)
@@ -246,6 +247,7 @@ function M.Dress(window, bare)
             ns.After(0, function() if windows[self].on and self:IsShown() then M.Dress(self) end end) -- (pages filled as they open)
         end)
     end
+    walk(window, rec, window, 0, rec.bare or false)
 end
 
 function M.IsDressed(window) return windows[window] ~= nil and windows[window].on == true end

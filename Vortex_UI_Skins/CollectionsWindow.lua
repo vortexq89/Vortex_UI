@@ -192,8 +192,8 @@ local function toyButton(row, e)
         b = CreateFrame("Button", nil, UIParent, "SecureActionButtonTemplate")
         b:RegisterForClicks("AnyUp", "AnyDown")
         b:SetAttribute("type", "toy")
-        b:SetScript("OnEnter", function() local h = row:GetScript("OnEnter"); if h then h(row) end end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.Script(b, "OnEnter", function() local h = row:GetScript("OnEnter"); if h then h(row) end end)
+        ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
         toyButtons[row] = b
     end
     b:SetAttribute("toy", e.itemID)

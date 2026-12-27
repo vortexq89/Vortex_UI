@@ -42,13 +42,13 @@ local function moduleRow(parent, m)
         self.toggle:SetValue(m.db.enabled)
     end
     Skin:Register(c, c.Paint)
-    c:SetScript("OnEnter", function(self)
+    ns.Script(c, "OnEnter", function(self)
         self.hover = true
         self:Paint()
         W.ShowTooltip(self, L[m.label], L[m.desc] .. "\n\n" .. L.SETTINGS_COUNT:format(Config:SettingsOf(m.key)))
     end)
-    c:SetScript("OnLeave", function(self) self.hover = false; self:Paint(); W.HideTooltip() end)
-    c:SetScript("OnClick", function() PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON); Config:Show(m.key) end)
+    ns.Script(c, "OnLeave", function(self) self.hover = false; self:Paint(); W.HideTooltip() end)
+    ns.Script(c, "OnClick", function() PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON); Config:Show(m.key) end)
     return c
 end
 
@@ -179,7 +179,7 @@ local function themeDot(parent, p)
     W.AttachTooltip(b, L[p.label], function(self) return L[p.desc] .. (self.inUse and "" or "\n" .. L.THEME_CARD_TIP) end)
     ns.HookScript(b, "OnEnter", function(self) self.hover = true; self:Paint(); Config.Fade:Look(p.general.preset) end)
     ns.HookScript(b, "OnLeave", function(self) self.hover = false; self:Paint(); Config.Fade:Look(nil) end)
-    b:SetScript("OnClick", function()
+    ns.Script(b, "OnClick", function()
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         Config:ApplyPreset(p.key)
         Config:SetStatus(L.THEME_IN_USE:format(L[p.label]), "state.success", "presets")
@@ -207,7 +207,7 @@ local function buildStage(h)
         local hit = CreateFrame("Button", nil, s)
         hit:SetAllPoints(box)
         hit:SetFrameLevel(pane:GetFrameLevel() + 40)
-        hit:SetScript("OnClick", function() Config:Show("UnitFrames") end)
+        ns.Script(hit, "OnClick", function() Config:Show("UnitFrames") end)
         W.AttachTooltip(hit, L[m.label], L.HOME_FRAME_TIP)
     end
     s.dots = {}

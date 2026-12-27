@@ -146,9 +146,9 @@ local function resultRow(parent, i)
     end
     r.Paint = paint
     Skin:Register(r, paint)
-    r:SetScript("OnEnter", function(self) self.hover = true; paint(self) end)
-    r:SetScript("OnLeave", function(self) self.hover = false; paint(self) end)
-    r:SetScript("OnClick", function(self) Config:OpenResult(self.entry) end)
+    ns.Script(r, "OnEnter", function(self) self.hover = true; paint(self) end)
+    ns.Script(r, "OnLeave", function(self) self.hover = false; paint(self) end)
+    ns.Script(r, "OnClick", function(self) Config:OpenResult(self.entry) end)
     return r
 end
 

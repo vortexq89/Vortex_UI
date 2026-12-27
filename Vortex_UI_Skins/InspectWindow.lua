@@ -70,9 +70,9 @@ end
 
 local function newCard(key)
     local c = M.ReplaceCard(r.body, CARD_W, CARD_H)
-    c:SetScript("OnEnter", onEnter)
-    c:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    c:SetScript("OnClick", onClick)
+    ns.Script(c, "OnEnter", onEnter)
+    ns.Script(c, "OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(c, "OnClick", onClick)
     r.cards[key] = c
     return c
 end

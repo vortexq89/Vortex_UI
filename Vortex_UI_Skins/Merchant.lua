@@ -30,9 +30,10 @@ end
 
 local merchantHooked
 function M:SetupMerchant()
+    if merchantHooked then return end -- (its window was there from the start: nothing new for it when an addon loads)
     self:SkinMerchant()
     local root = _G.MerchantFrame
-    if merchantHooked or not root then return end
+    if not root then return end
     merchantHooked = true
     ns.HookScript(root, "OnShow", function() M:SkinMerchant() end)
     -- page turns and buyback refill the same rows: repaint after Blizzard's own update

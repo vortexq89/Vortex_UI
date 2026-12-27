@@ -75,9 +75,9 @@ local function build()
     Skin:Register(f, paint)
 
     -- a click or a key closes it (that one key does nothing else), and so does the mouse; the ticker stops whenever it hides
-    f:SetScript("OnMouseDown", function() M:Hide() end)
-    f:SetScript("OnKeyDown", function() M:Hide() end)
-    f:SetScript("OnHide", function(self) if self.ticker then self.ticker:Cancel(); self.ticker = nil end end)
+    ns.Script(f, "OnMouseDown", function() M:Hide() end)
+    ns.Script(f, "OnKeyDown", function() M:Hide() end)
+    ns.Script(f, "OnHide", function(self) if self.ticker then self.ticker:Cancel(); self.ticker = nil end end)
     return f
 end
 

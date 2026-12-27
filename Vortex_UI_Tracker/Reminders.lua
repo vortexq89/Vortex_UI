@@ -452,8 +452,8 @@ local function iconFor(i)
     f.Label:SetPoint("TOP", f, "BOTTOM", 0, -2)
     f.Count = f.holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.Count:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 2)
-    f:SetScript("OnEnter", onEnter)
-    f:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(f, "OnEnter", onEnter)
+    ns.Script(f, "OnLeave", function() GameTooltip:Hide() end)
     f:SetScript("PostClick", postClick)
     icons[i] = f
     return f

@@ -74,7 +74,7 @@ local function buildChanged(h, page)
     h.changed:Hide()
     W.AttachTooltip(h.changed, L.CHANGED_TITLE, L.CHANGED_DESC)
     h.changed:EnableMouse(true)
-    h.changed:SetScript("OnMouseUp", function()
+    ns.Script(h.changed, "OnMouseUp", function()
         local list = changedItems(page)
         if #list == 0 then return end
         h.walk = (h.walk or 0) % #list + 1

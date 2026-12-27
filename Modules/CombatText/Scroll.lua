@@ -132,7 +132,7 @@ local function newLine(f)
     h.pop = g:CreateAnimation("Scale")
     h.fade = g:CreateAnimation("Alpha")
     h.fade:SetFromAlpha(1); h.fade:SetToAlpha(0)
-    g:SetScript("OnFinished", function() release(f, fs) end)
+    ns.Script(g, "OnFinished", function() release(f, fs) end)
     return fs
 end
 

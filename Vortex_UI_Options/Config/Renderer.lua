@@ -334,20 +334,34 @@ end
 ---------------------------------------------------------------- the page
 local Methods = {}
 
--- Makes the sections of a tab (nil: the open one) with their rows. -> the new rows, or nil when they were there
-function Methods:BuildTab(tab)
+-- The rows of one section, on from where it was left. till: when to leave it again. -> whether it is finished
+local function buildSection(page, section, made, till)
+    if not section.card then
+        section.card = Page.Section(page, page.m, page.scroll.child, section.head, section.tab)
+        section.card:Hide() -- (until the layout puts it somewhere: its tab may not be the open one)
+        section.next = 1
+    end
+    local rows = section.card.rows
+    local from = section.next == 1 and 0 or #rows
+    while section.entries[section.next] and not (till and GetTimePreciseSec() > till) do
+        addItem(page, page.m, section.card, section.entries[section.next], section.texts)
+        section.next = section.next + 1
+    end
+    for i = from + 1, #rows do made[#made + 1] = rows[i] end
+    return section.entries[section.next] == nil
+end
+
+-- Makes the sections of a tab (nil: the open one) with their rows. -> the new rows, or nil when they were there.
+-- part: no longer than SLICE; the rest comes with the next layouts, so opening a long page never holds the game up.
+local SLICE = 0.012 -- s
+function Methods:BuildTab(tab, part)
     tab = tab or self.tab
     if self.built[tab] then return nil end
-    self.built[tab] = true
-    local made = {}
+    local made, done, till = {}, true, part and GetTimePreciseSec() + SLICE or nil
     for _, section in ipairs(self.sections) do
-        if section.tab == tab then
-            section.card = Page.Section(self, self.m, self.scroll.child, section.head, tab)
-            section.card:Hide() -- (until the layout puts it somewhere: its tab may not be the open one)
-            for _, entry in ipairs(section.entries) do addItem(self, self.m, section.card, entry, section.texts) end
-            for _, row in ipairs(section.card.rows) do made[#made + 1] = row end
-        end
+        if done and section.tab == tab then done = buildSection(self, section, made, till) end
     end
+    self.built[tab] = done or nil
     if #made == 0 then return nil end
     wipe(self.cards); wipe(self.rows) -- (in the order of the schema, whichever tab was opened first)
     for _, section in ipairs(self.sections) do
@@ -359,8 +373,14 @@ function Methods:BuildTab(tab)
     return made
 end
 
-local function openTab(page, tab)
-    for _, row in ipairs(page:BuildTab(tab) or {}) do row:Refresh() end
+local function openTab(page, tab, part)
+    for _, row in ipairs(page:BuildTab(tab, part) or {}) do row:Refresh() end
+    if page.built[tab or page.tab] or page.waiting then return end
+    page.waiting = true
+    ns.After(0, function()
+        page.waiting = nil
+        if page:IsVisible() then page:Layout() end
+    end)
 end
 
 function Methods:RowOf(entry)
@@ -385,7 +405,7 @@ function Methods:OnTab(card)
 end
 
 function Methods:Layout()
-    openTab(self)
+    openTab(self, self.tab, true)
     local child, scroll = self.scroll.child, self.scroll
     local width = math.max(320, child:GetWidth() - 2 * PAD)
     -- header, element chips, preview, "this module is off"; the scroll starts under them
@@ -420,7 +440,7 @@ function Methods:Layout()
             y = y + card:GetHeight() + CARD_GAP
         end
     end
-    y = placeMore(self, y, width)
+    if self.built[self.tab] then y = placeMore(self, y, width) end
     child:SetHeight(y + PAD) -- the last row clears the footer's edge at full scroll
     scroll:UpdateBar()
     if self.header then self.header:Changed() end
@@ -518,7 +538,7 @@ function Config.BuildSchemaPage(parent, m, schema, plain)
     if #page.tabList > 1 then makeTabs(page, m.key) end
     makeFamily(page, m.key)
     for name, method in pairs(Methods) do page[name] = method end
-    page:BuildTab()
+    page:BuildTab(nil, true)
 
     ns.HookScript(page, "OnHide", function()
         W.HidePopover()

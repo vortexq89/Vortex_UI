@@ -67,9 +67,10 @@ end
 
 local hooked -- (the window its rows are followed for)
 function M:SetupMail()
-    self:SkinMail()
     local root = _G.MailFrame
-    if not root or hooked == root then return end
+    if root and hooked == root then return end -- (nothing new for it when an addon loads)
+    self:SkinMail()
+    if not root then return end
     hooked = root
     ns.HookScript(root, "OnShow", function() M:SkinMail() end)
     -- page turns and buyback refill the same rows: repaint after Blizzard's own update

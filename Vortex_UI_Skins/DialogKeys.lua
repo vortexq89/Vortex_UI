@@ -13,7 +13,7 @@ local function build()
     for i, key in ipairs(NAMES) do
         local name = "VortexUI_DialogKey" .. i
         local b = CreateFrame("Button", name, keys)
-        b:SetScript("OnClick", function() if actions[key] then ns.SafeCall(actions[key]) end end)
+        ns.Script(b, "OnClick", function() if actions[key] then ns.SafeCall(actions[key]) end end)
         buttons[key] = name
     end
 end

@@ -1233,6 +1233,42 @@ try("performance log", function()
     P:Reset()
     for k in pairs(keep) do rawset(env, k, keep[k]) end
 end)
+-- Work that can wait (Core/Spread.lua): in order, a few milliseconds a frame, a long job in parts, nothing in a fight.
+try("work spread over frames", function()
+    ns.SpreadAll()
+    local did, log = {}, {}
+    local function work(ms) fakeClock.precise = fakeClock.precise + ms / 1000 end
+    local driver
+    for f, s in pairs(scripts) do if f == ns.SpreadDriver and s.OnUpdate then driver = f end end
+    assert(driver, "no driver")
+    local function frame() if driver:IsShown() then scripts[driver].OnUpdate(driver, 0.01) end end
+    for i = 1, 4 do ns.Spread(function(n) work(2); did[#did + 1] = n end, i) end
+    frame()
+    assert(#did == 2 and did[1] == 1, "more than a frame's share at once: " .. #did)
+    local lock = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    frame()
+    assert(#did == 2, "worked in a fight")
+    env.InCombatLockdown = lock
+    frame()
+    assert(#did == 4 and not driver:IsShown(), "the rest did not follow, or the driver never sleeps")
+    -- a long job is left where it says so, inside no protected call, and is not taken up when its frame is gone
+    local on = true
+    local function off() return not on end
+    ns.Spread(function() for i = 1, 6 do work(2); log[#log + 1] = i; ns.SafeCall(function() ns.Pause(off) end); ns.Pause(off) end end)
+    frame(); assert(#log == 2, "the long job did not pause: " .. #log)
+    frame(); assert(#log == 4, "the long job did not go on")
+    on = false
+    ns.Spread(function() log.after = true end)
+    frame(); assert(#log == 4 and log.after, "a job came back for a window that is gone, or stopped the ones after it")
+    local handler, said = ns.ErrorHandler, nil
+    ns.ErrorHandler = function(e) said = e end
+    ns.Spread(function() error("on purpose") end)
+    ns.Spread(function() log.last = true end)
+    frame(); frame()
+    ns.ErrorHandler = handler
+    assert(log.last and tostring(said):find("on purpose"), "a job that breaks takes the others with it")
+end)
 -- /vortex diag probes every bundled texture and stores a report in the SavedVariables
 try("diag", function()
     local after = env.C_Timer.After
@@ -2621,6 +2657,47 @@ try("settings window performance budget", function()
     print(("  performance budget: %d pages, largest %s with %d frames"):format(#keys, tostring(worstKey), worst))
 end)
 
+-- A long page is made a little per frame: what is there shows at once, every row follows, none twice, and a search finds one
+-- that is not there yet.
+try("a long page opens in slices", function()
+    local C = ns.Config
+    local kept, queue, after = C.pages.GroupFrames, {}, env.C_Timer.After
+    if kept then kept:Hide() end
+    C.pages.GroupFrames = nil
+    env.C_Timer.After = function(_, fn) queue[#queue + 1] = fn end
+    -- (every look at the clock takes a millisecond)
+    local precise = getmetatable(fakeClock)
+    setmetatable(fakeClock, { __index = function(t, k) if k == "precise" then t.now = (rawget(t, "now") or 0) + 0.001; return t.now end end })
+    fakeClock.precise = nil
+    local ok, err = pcall(function()
+        local page = lazyShow(C, "GroupFrames")
+        page.IsVisible = page.IsShown
+        local first, rounds = #page.rows, 0
+        assert(first > 0 and not page.built[page.tab], "the page was made in one go")
+        while #queue > 0 and rounds < 100 do
+            local now = queue
+            queue, rounds = {}, rounds + 1
+            for _, fn in ipairs(now) do fn() end
+        end
+        assert(page.built[page.tab] and #page.rows > first and rounds > 1, "the rest did not follow")
+        local seen, all = {}, 0
+        for _, row in ipairs(page.rows) do assert(not seen[row], "a row is there twice"); seen[row] = true end
+        for _, e in ipairs(page.items) do if e.tab == page.tab then all = all + 1; assert(e.row or e.item.type == "group", "a row is missing") end end
+        assert(all > 0, "nothing on the tab")
+        page:Hide()
+        C.pages.GroupFrames = nil
+        page = lazyShow(C, "GroupFrames")
+        local last
+        for _, e in ipairs(page.items) do if e.tab == page.tab and e.item.type ~= "group" then last = e end end
+        assert(not last.row and page:RowOf(last), "a row that is not there yet is not made when asked for")
+    end)
+    setmetatable(fakeClock, precise)
+    fakeClock.now, fakeClock.precise, env.C_Timer.After = nil, 0, after
+    if C.pages.GroupFrames then C.pages.GroupFrames:Hide() end
+    C.pages.GroupFrames = kept
+    C:Show("General")
+    assert(ok, err)
+end)
 try("rows are made with their tab", function()
     local C, m = ns.Config, ns.modules.NamePlates
     local kept, last = C.pages.NamePlates, ns.DB.sv.global.ui.lastTab

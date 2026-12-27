@@ -113,10 +113,14 @@ function M:SkinPvPMatch()
 end
 
 local hooked = setmetatable({}, { __mode = "k" })
+local allHooked
 function M:SetupPvPMatch()
+    if allHooked then return end
     self:SkinPvPMatch()
+    allHooked = true
     for name in pairs(LAYOUTS) do
         local frame = rawget(_G, name)
+        allHooked = allHooked and frame ~= nil
         if frame and not hooked[frame] then
             hooked[frame] = true
             ns.HookScript(frame, "OnShow", function() M:SkinPvPMatch() end)

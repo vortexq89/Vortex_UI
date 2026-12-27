@@ -114,9 +114,9 @@ end
 
 local function card(i)
     local c = ns.Widgets.ItemCard(feed, M.db.feed.width, ROW_H)
-    c:SetScript("OnEnter", onEnter)
-    c:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    c:SetScript("OnClick", function(self)
+    ns.Script(c, "OnEnter", onEnter)
+    ns.Script(c, "OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(c, "OnClick", function(self)
         local e = self.entry
         if e and e.link and IsModifiedClick("CHATLINK") then ChatFrameUtil.InsertLink(e.link) end
     end)

@@ -37,9 +37,9 @@ function W:Segmented(parent, items, multi, segWidth)
                 Skin:RoundFill(b, b.fill)
                 Skin:Border(b)
                 b.label = W.Text(b, "small", "text.secondary", "CENTER")
-                b:SetScript("OnEnter", function(btn) btn.hover = true; paint(self) end)
-                b:SetScript("OnLeave", function(btn) btn.hover = false; paint(self) end)
-                b:SetScript("OnClick", function(btn)
+                ns.Script(b, "OnEnter", function(btn) btn.hover = true; paint(self) end)
+                ns.Script(b, "OnLeave", function(btn) btn.hover = false; paint(self) end)
+                ns.Script(b, "OnClick", function(btn)
                     if self.disabled then return end
                     PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
                     if self.multi then
@@ -143,21 +143,21 @@ function W:Tabs(parent, items)
         if item and item.icon then b.icon = W.Icon(b, item.icon, 14) end
         b.label = W.Text(b, "body", "text.secondary", "LEFT")
         b.label:SetWordWrap(false)
-        b:SetScript("OnEnter", function(btn) btn.hover = true; paint(t) end)
-        b:SetScript("OnLeave", function(btn) btn.hover = false; paint(t) end)
+        ns.Script(b, "OnEnter", function(btn) btn.hover = true; paint(t) end)
+        ns.Script(b, "OnLeave", function(btn) btn.hover = false; paint(t) end)
         return b
     end
 
     for i, item in ipairs(items) do
         local b = tab(item)
         b.label:SetText(item.label)
-        b:SetScript("OnClick", function(btn) select(btn.value) end)
+        ns.Script(b, "OnClick", function(btn) select(btn.value) end)
         t.tabs[i] = b
     end
     -- the overflow menu: "More" lists the tabs that did not fit; it shows the open tab's name when that is inside
     t.more = tab(nil)
     t.more.chev = W.Icon(t.more, "chevron-down", 10)
-    t.more:SetScript("OnClick", function(btn)
+    ns.Script(t.more, "OnClick", function(btn)
         local hidden = {}
         for _, b in ipairs(t.tabs) do if not b:IsShown() then hidden[#hidden + 1] = b end end
         if #hidden == 0 or not (MenuUtil and MenuUtil.CreateContextMenu) then return end
@@ -226,7 +226,7 @@ function W:Tabs(parent, items)
     t.value = items[1] and items[1].value
     function t:SetValue(v) self.value = v; self:Arrange() end
     function t:GetValue() return self.value end
-    t:SetScript("OnSizeChanged", function(self) self:Arrange() end)
+    ns.Script(t, "OnSizeChanged", function(self) self:Arrange() end)
     Skin:Register(t, function(self) self:Arrange() end)
     return t
 end
@@ -310,8 +310,8 @@ local function getPopover()
         for _, f in ipairs(self.keepOpen) do if f:IsShown() and f:IsMouseOver() then return end end
         self:Hide()
     end)
-    pop:SetScript("OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
-    pop:SetScript("OnHide", function(self)
+    ns.Script(pop, "OnShow", function(self) self:RegisterEvent("GLOBAL_MOUSE_DOWN") end)
+    ns.Script(pop, "OnHide", function(self)
         self:UnregisterEvent("GLOBAL_MOUSE_DOWN")
         if self.content then self.content:Hide() end
         if self.owner and self.owner.SetActive then self.owner:SetActive(false) end

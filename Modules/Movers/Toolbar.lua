@@ -62,8 +62,8 @@ function M:BuildToolbar()
     t:SetMovable(true)
     t:EnableMouse(true)
     t:RegisterForDrag("LeftButton")
-    t:SetScript("OnDragStart", t.StartMoving)
-    t:SetScript("OnDragStop", t.StopMovingOrSizing)
+    ns.Script(t, "OnDragStart", t.StartMoving)
+    ns.Script(t, "OnDragStop", t.StopMovingOrSizing)
     t.accent = W.Texture(t, "ARTWORK", 2)
     t.accent:SetPoint("TOPLEFT", 12, 0); t.accent:SetPoint("TOPRIGHT", -12, 0); t.accent:SetHeight(2) -- between the round corners
 

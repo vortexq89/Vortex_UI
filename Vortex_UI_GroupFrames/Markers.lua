@@ -43,12 +43,12 @@ function M.MarkerVisibility(show, where)
 end
 
 local function tip(b, text)
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(text)
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
 end
 
 -- glyph: one of our icons, drawn as sharp as the button's size allows (arrange); otherwise the picture fills the button.
@@ -82,7 +82,7 @@ end
 
 local function onClick(b, text, fn)
     b:RegisterForClicks("AnyUp")
-    b:SetScript("OnClick", fn)
+    ns.Script(b, "OnClick", fn)
     tip(b, text)
 end
 

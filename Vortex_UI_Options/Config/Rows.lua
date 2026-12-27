@@ -539,9 +539,9 @@ function Row:ArmReload()
     if not b then return end
     b:Set(L.RELOAD_NEEDED, "accent.primary")
     b:EnableMouse(true)
-    b:SetScript("OnMouseUp", function() C_UI.Reload() end)
-    b:SetScript("OnEnter", function(me) W.ShowTooltip(me, L.RELOAD_NEEDED, L.RELOAD_NEEDED_TIP) end)
-    b:SetScript("OnLeave", function() W.HideTooltip() end)
+    ns.Script(b, "OnMouseUp", function() C_UI.Reload() end)
+    ns.Script(b, "OnEnter", function(me) W.ShowTooltip(me, L.RELOAD_NEEDED, L.RELOAD_NEEDED_TIP) end)
+    ns.Script(b, "OnLeave", function() W.HideTooltip() end)
     self.reloadArmed = true
     b:Show()
     if self.lastArrange then self:Arrange(unpack(self.lastArrange)) end
@@ -596,9 +596,9 @@ function Page.Row(holder, page, m, item)
     attachTools(row, page, m, item)
     Skin:Register(row, paintRow)
     row:EnableMouse(true)
-    row:SetScript("OnEnter", rowEntered)
-    row:SetScript("OnLeave", rowLeft)
-    row:SetScript("OnMouseUp", rowClicked)
+    ns.Script(row, "OnEnter", rowEntered)
+    ns.Script(row, "OnLeave", rowLeft)
+    ns.Script(row, "OnMouseUp", rowClicked)
     row:Arrange("line", W.CONTROL_WIDTH * 2)
     return row
 end

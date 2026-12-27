@@ -309,9 +309,9 @@ local function partRow(page, i)
     r.bar:SetPoint("TOPLEFT"); r.bar:SetPoint("BOTTOMLEFT")
     r.text = W.Text(r, "body", "text.secondary")
     r.text:SetJustifyH("LEFT"); r.text:SetWordWrap(false)
-    r:SetScript("OnEnter", function(self) self:Hover(true) end)
-    r:SetScript("OnLeave", function(self) self:Hover(false) end)
-    r:SetScript("OnClick", r.Click)
+    ns.Script(r, "OnEnter", function(self) self:Hover(true) end)
+    ns.Script(r, "OnLeave", function(self) self:Hover(false) end)
+    ns.Script(r, "OnClick", r.Click)
     page.rowPool[i] = r
     return r
 end
@@ -512,7 +512,7 @@ local function build(parent)
     buildSets(page)
     buildCanvas(page)
     buildLists(page)
-    page:SetScript("OnShow", function(self) if self.set then self:Pick(self.set.kind.module) end end)
+    ns.Script(page, "OnShow", function(self) if self.set then self:Pick(self.set.kind.module) end end)
     ns.HookScript(page, "OnHide", function() W.HidePopover(); Config.EndHoverPreview() end)
     if page.tabList[1] then page:Pick(page.tabList[1].module) end
     return page

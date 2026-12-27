@@ -188,7 +188,7 @@ ns:RegisterOptions("Automation", {
               if name then ns:Print(L.QUICKDRAW_MADE:format(name)) elseif why then ns:Print(L[why]) end
               if ns.Config.RebuildPage then ns.Config:RebuildPage("Automation") end
           end
-          b:SetScript("OnReceiveDrag", take)
+          ns.Script(b, "OnReceiveDrag", take)
           b.onClick = function() if GetCursorInfo() then take() end end
           function b:SetValue() end
           return b
@@ -207,7 +207,7 @@ ns:RegisterOptions("Automation", {
           quickCapture = cap
           cap:SetAllPoints(); cap:SetFrameStrata("FULLSCREEN_DIALOG"); cap:EnableKeyboard(true)
           ns:Print(L.QUICKDRAW_PRESS)
-          cap:SetScript("OnKeyDown", function(self, key)
+          ns.Script(cap, "OnKeyDown", function(self, key)
               if key == "ESCAPE" then self:Hide(); return end
               local k = m.QuickKeyString(key)
               if not k then return end

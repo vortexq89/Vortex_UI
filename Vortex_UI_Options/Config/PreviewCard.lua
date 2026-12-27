@@ -237,7 +237,7 @@ function Page.Preview(page, m, item)
     local card = CreateFrame("Frame", nil, page)
     card:SetFrameLevel(page.scroll:GetFrameLevel() + 10)
     card:EnableMouseWheel(true)
-    card:SetScript("OnMouseWheel", function(_, delta) page.scroll:GetScript("OnMouseWheel")(page.scroll, delta) end)
+    ns.Script(card, "OnMouseWheel", function(_, delta) page.scroll:GetScript("OnMouseWheel")(page.scroll, delta) end)
     card.pane = ns.Previews:Create(item.kind, card, m, page)
     card.pane.pairUnits = page.scope and page.scope.pairs
     card.pane.onHot = function(key, hot) partClicked(page, m, key, hot) end

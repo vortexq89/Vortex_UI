@@ -26,9 +26,9 @@ local function editButton(stage, m, a)
         if ns.Config.UpdateUndo then ns.Config:UpdateUndo() end
         if m.RefreshCustom then m:RefreshCustom() end
     end
-    e:SetScript("OnEnter", function(self) W.ShowTooltip(self, ns.L.TRACKER_CUSTOM_LIST, ns.L.SPELLLIST_TIP) end)
-    e:SetScript("OnLeave", W.HideTooltip)
-    e:SetScript("OnClick", function(self, button)
+    ns.Script(e, "OnEnter", function(self) W.ShowTooltip(self, ns.L.TRACKER_CUSTOM_LIST, ns.L.SPELLLIST_TIP) end)
+    ns.Script(e, "OnLeave", W.HideTooltip)
+    ns.Script(e, "OnClick", function(self, button)
         if button == "RightButton" then
             local parts = ns.Opt.SpellListSplit(m:Viewer(self.key).list)
             table.remove(parts, self.index)
@@ -37,8 +37,8 @@ local function editButton(stage, m, a)
             stage.onHot("viewers.@.list", stage.items.vuiHot)
         end
     end)
-    e:SetScript("OnDragStart", function(self) self.dragging = true; a:SetAlpha(0.5) end)
-    e:SetScript("OnDragStop", function(self)
+    ns.Script(e, "OnDragStart", function(self) self.dragging = true; a:SetAlpha(0.5) end)
+    ns.Script(e, "OnDragStop", function(self)
         a:SetAlpha(1)
         if not self.dragging then return end
         self.dragging = nil

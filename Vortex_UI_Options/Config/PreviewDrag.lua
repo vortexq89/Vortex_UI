@@ -267,20 +267,20 @@ local function grip(parent, icon, title, desc, size)
         W.Color(self.icon, "text.secondary", 1)
     end)
     b.tipTitle, b.tipDesc = title, desc
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         W.Color(self.icon, "accent.text", 1)
         W.ShowTooltip(self, self.tipTitle, self.tipDesc)
     end)
-    b:SetScript("OnLeave", function(self) W.Color(self.icon, "text.secondary", 1); W.HideTooltip() end)
+    ns.Script(b, "OnLeave", function(self) W.Color(self.icon, "text.secondary", 1); W.HideTooltip() end)
     return b
 end
 
 local function wire(b, page, m, mode, prefix)
-    b:SetScript("OnMouseDown", function(self, button)
+    ns.Script(b, "OnMouseDown", function(self, button)
         if button ~= "LeftButton" then return end
         self.drag = D:Begin(page, m, self, mode, prefix and prefix(self), self.hot)
     end)
-    b:SetScript("OnMouseUp", function(self)
+    ns.Script(b, "OnMouseUp", function(self)
         if self.drag and active == self.drag then D:Stop() end
         self.drag = nil
     end)
@@ -404,11 +404,13 @@ function D:AttachHot(hot, page, m)
     c:SetFrameLevel(hot:GetFrameLevel() + 3)
     -- the mouse wheel over a part sizes it (a text's font size, the auras' icon size, a frame's scale)
     hot:EnableMouseWheel(true)
-    hot:SetScript("OnMouseWheel", function(self, delta) D.WheelSize(page, m, self.key, delta, self.quick) end)
+    ns.Script(hot, "OnMouseWheel", function(self, delta) D.WheelSize(page, m, self.key, delta, self.quick) end)
     -- the body: a press that turns into a drag moves the part; a press that does not stays a click
     hot:RegisterForDrag("LeftButton")
-    hot:SetScript("OnDragStart", function(self) self.drag = D:Begin(page, m, self, "move", D.PlaceOf(self.key or "", self.quick), self) end)
-    hot:SetScript("OnDragStop", function(self)
+    ns.Script(hot, "OnDragStart", function(self)
+        self.drag = D:Begin(page, m, self, "move", D.PlaceOf(self.key or "", self.quick), self)
+    end)
+    ns.Script(hot, "OnDragStop", function(self)
         if self.drag and active == self.drag then D:Stop() end
         self.suppress = self.drag and self.drag.moved
         self.drag = nil

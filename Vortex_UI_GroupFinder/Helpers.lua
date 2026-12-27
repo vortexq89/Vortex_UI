@@ -39,7 +39,7 @@ local function build()
     quick.glow:SetPoint("TOPLEFT", 3, -2)
     quick.glow:SetPoint("BOTTOMRIGHT", -3, 0)
     -- our own tooltip: running Blizzard's entry OnEnter from addon code would taint the list
-    quick:SetScript("OnEnter", function(self)
+    ns.Script(quick, "OnEnter", function(self)
         local entry = self.entry
         if not entry then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT", 25, 0)
@@ -50,7 +50,7 @@ local function build()
         GameTooltip:AddLine(L.LFG_QUICK_TIP, 0.25, 0.81, 0.44, true)
         GameTooltip:Show()
     end)
-    quick:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(quick, "OnLeave", function() GameTooltip:Hide() end)
     enter = secureButton("VortexUI_GroupFinderEnter", holder)
     role = secureButton("VortexUI_GroupFinderRoleCheck", holder)
 end

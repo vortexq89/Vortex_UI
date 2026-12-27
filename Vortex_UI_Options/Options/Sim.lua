@@ -78,18 +78,18 @@ local function buildPicker(row)
         b.badge:SetPoint("TOPRIGHT", 3, 3)
         b.count:SetPoint("CENTER", b.badge, "CENTER")
         b.slot = slot
-        b:SetScript("OnClick", function(self)
+        ns.Script(b, "OnClick", function(self)
             local g = m.SLOT_GROUP[self.slot]
             p.filter = p.filter ~= g and g or nil
             p.offset = 0
             p:Paint()
         end)
-        b:SetScript("OnEnter", function(self)
+        ns.Script(b, "OnEnter", function(self)
             if self.item then showItemTip(self, self.item.link) else
                 W.ShowTooltip(self, slotLabel(m.SLOT_GROUP[self.slot]), L.SIM_SLOT_EMPTY)
             end
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide(); W.HideTooltip() end)
+        ns.Script(b, "OnLeave", function() GameTooltip:Hide(); W.HideTooltip() end)
         p.doll[i] = b
     end
     local listLeft = 2 * (DOLL + 6) + 14
@@ -135,13 +135,13 @@ local function buildPicker(row)
         local function flip()
             if r.item then m:Toggle(r.item.key, not m.selected[r.item.key]) end
         end
-        r:SetScript("OnClick", flip)
-        r.check:SetScript("OnClick", flip)
-        r:SetScript("OnEnter", function(self)
+        ns.Script(r, "OnClick", flip)
+        ns.Script(r.check, "OnClick", flip)
+        ns.Script(r, "OnEnter", function(self)
             W.Color(self.hl, "bg.hover", 0.6)
             if self.item then showItemTip(self, self.item.link) end
         end)
-        r:SetScript("OnLeave", function(self) W.Color(self.hl, "bg.hover", 0); GameTooltip:Hide() end)
+        ns.Script(r, "OnLeave", function(self) W.Color(self.hl, "bg.hover", 0); GameTooltip:Hide() end)
         p.rows[i] = r
     end
     p.empty = W.Text(p, "desc", "text.muted")
@@ -151,7 +151,7 @@ local function buildPicker(row)
     p.more = W.Text(p, "small", "text.muted", "RIGHT")
     p.more:SetPoint("TOPRIGHT", p.rows[LIST_ROWS], "BOTTOMRIGHT", -8, -4)
     p:EnableMouseWheel(true)
-    p:SetScript("OnMouseWheel", function(self, delta)
+    ns.Script(p, "OnMouseWheel", function(self, delta)
         self.offset = math.max(0, math.min(self.offset - delta * 3, math.max(0, #(self.items or {}) - LIST_ROWS)))
         self:Paint()
     end)
@@ -221,7 +221,7 @@ local function buildPicker(row)
         if self:IsVisible() then self:Paint() end
     end)
     ns.Events:Listen("VUI_SIM_CHANGED", p, function() if p:IsVisible() then p:Paint() end end)
-    p:SetScript("OnShow", p.Paint)
+    ns.Script(p, "OnShow", p.Paint)
     p:Paint()
     return p
 end
@@ -290,7 +290,7 @@ local function buildFooter(row)
     Skin:Register(f, function(self) if self:IsVisible() then self:Paint() end end)
     ns.Events:Listen("VUI_SIM_CHANGED", f, function() if f:IsVisible() then f:Paint() end end)
     ns.Events:Listen("VUI_SETTING_CHANGED", f, function(_, _, key) if key == "Sim" and f:IsVisible() then f:Paint() end end)
-    f:SetScript("OnShow", f.Paint)
+    ns.Script(f, "OnShow", f.Paint)
     f:Paint()
     return f
 end
@@ -325,18 +325,18 @@ local function buildHistory(row)
         r.fight = W.Text(r, "desc", "text.muted")
         r.fight:SetPoint("LEFT", r.mode, "RIGHT", 8, 0)
         r.fight:SetPoint("RIGHT", r.dps, "LEFT", -8, 0)
-        r:SetScript("OnClick", function(self, button)
+        ns.Script(r, "OnClick", function(self, button)
             if not self.result then return end
             if button == "RightButton" then m:Delete(self.result.id) return end
             m.test = nil
             m.shown = self.result.id
             ns.Events:Fire("VUI_SIM_CHANGED")
         end)
-        r:SetScript("OnEnter", function(self)
+        ns.Script(r, "OnEnter", function(self)
             W.Color(self.hl, "bg.hover", 0.6)
             W.ShowTooltip(self, L.SIM_HISTORY_TIP_TITLE, L.SIM_HISTORY_TIP)
         end)
-        r:SetScript("OnLeave", function(self) h:PaintRow(self); W.HideTooltip() end)
+        ns.Script(r, "OnLeave", function(self) h:PaintRow(self); W.HideTooltip() end)
         h.rows[i] = r
     end
     h.empty = W.Text(h, "desc", "text.muted")
@@ -378,7 +378,7 @@ local function buildHistory(row)
     end
     Skin:Register(h, function(self) if self:IsVisible() then self:Paint() end end)
     ns.Events:Listen("VUI_SIM_CHANGED", h, function() if h:IsVisible() then h:Paint() end end)
-    h:SetScript("OnShow", h.Paint)
+    ns.Script(h, "OnShow", h.Paint)
     h:Paint()
     return h
 end

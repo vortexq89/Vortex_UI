@@ -121,8 +121,9 @@ ns.Events:On("ADDON_LOADED", Init, function(_, _, name)
     ns.DB:Init()
     ns.Plugins:Boot()
     ns:InitializeModules()
-    RegisterNewSlashCommand(slash, "vortex", "vui")
-    RegisterNewSlashCommand(slash, "pui", "phoenix") -- (the old name's commands)
+    local function timed(msg) ns.Perf.Call(nil, "/vortex " .. (msg or ""):match("^%s*(%S*)"), slash, msg) end
+    RegisterNewSlashCommand(timed, "vortex", "vui")
+    RegisterNewSlashCommand(timed, "pui", "phoenix") -- (the old name's commands)
     Init.inherited = inherited
 end)
 

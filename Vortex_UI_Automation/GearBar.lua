@@ -43,13 +43,13 @@ local function button(i)
     b.glow:SetPoint("TOPLEFT", -2, 2)
     b.glow:SetPoint("BOTTOMRIGHT", 2, -2)
     b.glow:SetColorTexture(1, 0.82, 0, 0.35)
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         if self.slot then GameTooltip:SetInventoryItem("player", self.slot)
         else GameTooltip:AddLine(self.setName or "", 1, 1, 1); GameTooltip:AddLine(L.GEARBAR_CLICK, 0.8, 0.8, 0.8) end
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
     ns.HookScript(b, "OnClick", function(self, _, down)
         if down or not self.setID or InCombatLockdown() then return end
         if C_EquipmentSet and C_EquipmentSet.UseEquipmentSet then pcall(C_EquipmentSet.UseEquipmentSet, self.setID) end

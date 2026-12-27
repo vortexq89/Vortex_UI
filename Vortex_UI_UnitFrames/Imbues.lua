@@ -28,13 +28,13 @@ local function button(parent, i)
     b.cd:SetReverse(true)
     b.count = b:CreateFontString(nil, "OVERLAY")
     b.count:SetPoint("BOTTOMRIGHT", -1, 2)
-    b:SetScript("OnEnter", function(self)
+    ns.Script(b, "OnEnter", function(self)
         if not self.slot then return end
         GameTooltip:SetOwner(self, "ANCHOR_BOTTOMLEFT")
         GameTooltip:SetInventoryItem("player", self.slot)
         GameTooltip:Show()
     end)
-    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(b, "OnLeave", function() GameTooltip:Hide() end)
     parent.buttons[i] = b
     return b
 end

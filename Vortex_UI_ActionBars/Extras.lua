@@ -85,7 +85,7 @@ local function buildExit()
     exit:SetPushedTexture([[Interface\Vehicles\UI-Vehicles-Button-Exit-Down]])
     exit:SetHighlightTexture([[Interface\Buttons\ButtonHilight-Square]], "ADD")
     exit:RegisterForClicks("AnyUp")
-    exit:SetScript("OnClick", function(self)
+    ns.Script(exit, "OnClick", function(self)
         if UnitOnTaxi("player") then
             TaxiRequestEarlyLanding()
             self:Disable()
@@ -93,12 +93,12 @@ local function buildExit()
             VehicleExit()
         end
     end)
-    exit:SetScript("OnEnter", function(self)
+    ns.Script(exit, "OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(UnitOnTaxi("player") and TAXI_CANCEL or LEAVE_VEHICLE)
         GameTooltip:Show()
     end)
-    exit:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(exit, "OnLeave", function() GameTooltip:Hide() end)
     for _, ev in ipairs({ "UPDATE_BONUS_ACTIONBAR", "UPDATE_MULTI_CAST_ACTIONBAR", "UNIT_ENTERED_VEHICLE",
         "UNIT_EXITED_VEHICLE", "VEHICLE_UPDATE", "UPDATE_OVERRIDE_ACTIONBAR", "UPDATE_VEHICLE_ACTIONBAR",
         "PLAYER_CONTROL_LOST", "PLAYER_CONTROL_GAINED", "PLAYER_ENTERING_WORLD" }) do
@@ -217,13 +217,13 @@ local function itemButton(parent, i)
     btn.cooldown = CreateFrame("Cooldown", nil, btn, "CooldownFrameTemplate")
     btn.cooldown:SetAllPoints(btn.icon)
     btn.count = btn:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-    btn:SetScript("OnEnter", function(self)
+    ns.Script(btn, "OnEnter", function(self)
         if not self.itemID then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink("item:" .. self.itemID)
         GameTooltip:Show()
     end)
-    btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.Script(btn, "OnLeave", function() GameTooltip:Hide() end)
     itemButtons[i] = btn
     return btn
 end

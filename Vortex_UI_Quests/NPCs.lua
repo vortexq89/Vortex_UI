@@ -238,7 +238,7 @@ local function result(i)
     b.text:SetPoint("RIGHT", -4, 0)
     b.text:SetJustifyH("LEFT")
     ns.Skin:Text(b.text, "body", "text.primary", 11)
-    b:SetScript("OnClick", function(self)
+    ns.Script(b, "OnClick", function(self)
         if self.hit and M:WayToNPC(self.hit.id) then ns:Print(L.QUESTS_WAY_SET:format(self.hit.name, M.SpotText(self.hit.spot))) end
         search.list:Hide()
     end)

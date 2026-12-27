@@ -96,13 +96,13 @@ function W:Chips(parent, items, multi, opts)
                 c.prev = s.chips[i - 1]
             end
         end
-        c:SetScript("OnEnter", function(self)
+        ns.Script(c, "OnEnter", function(self)
             self.hover = true
             s:Paint()
             if self.tip then W.ShowTooltip(self, self.label:GetText(), self.tip) end
         end)
-        c:SetScript("OnLeave", function(self) self.hover = false; s:Paint(); W.HideTooltip() end)
-        c:SetScript("OnClick", function(self)
+        ns.Script(c, "OnLeave", function(self) self.hover = false; s:Paint(); W.HideTooltip() end)
+        ns.Script(c, "OnClick", function(self)
             if s.disabled then return end
             PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
             local shift = IsShiftKeyDown()
@@ -195,7 +195,7 @@ function W:Chips(parent, items, multi, opts)
     function s:GetExtra() return self.extra end
     function s:ClearExtra() wipe(self.extra); self:Paint() end
     s.SetEnabledState = W.SetEnabledState
-    s:SetScript("OnSizeChanged", function(self) self:Arrange() end)
+    ns.Script(s, "OnSizeChanged", function(self) self:Arrange() end)
     s:SetItems(items or {})
     return s
 end
@@ -232,11 +232,11 @@ function W:OrderChips(parent, spec)
         c:RegisterForClicks("RightButtonUp")
         c.key = key
         Skin:Register(c, function(self) Skin:Panel(self, "sunken", { border = "border.strong", round = R }) end)
-        c:SetScript("OnEnter", function(self) W.ShowTooltip(self, spec.label(key), spec.tip and spec.tip(key)) end)
-        c:SetScript("OnLeave", W.HideTooltip)
-        c:SetScript("OnDragStart", function(self) holder:BeginDrag(self) end)
-        c:SetScript("OnDragStop", function() holder:EndDrag() end)
-        c:SetScript("OnClick", function() if spec.onRightClick then spec.onRightClick(key, c); holder:Layout() end end)
+        ns.Script(c, "OnEnter", function(self) W.ShowTooltip(self, spec.label(key), spec.tip and spec.tip(key)) end)
+        ns.Script(c, "OnLeave", W.HideTooltip)
+        ns.Script(c, "OnDragStart", function(self) holder:BeginDrag(self) end)
+        ns.Script(c, "OnDragStop", function() holder:EndDrag() end)
+        ns.Script(c, "OnClick", function() if spec.onRightClick then spec.onRightClick(key, c); holder:Layout() end end)
         holder.chips[key] = c
         return c
     end
@@ -256,14 +256,14 @@ function W:OrderChips(parent, spec)
         b.icon:SetPoint("LEFT", 8, 0)
         b.text = W.Text(b, "small", "text.secondary", "LEFT")
         b.text:SetPoint("LEFT", b.icon, "RIGHT", 6, 0)
-        b:SetScript("OnClick", spec.add.onClick)
+        ns.Script(b, "OnClick", spec.add.onClick)
         local function paint(self)
             Skin:Panel(self, "raised", { border = self.over and "accent.primary" or "border.subtle", round = R })
             Skin:Text(self.text, "small", self.over and "text.primary" or "text.secondary")
         end
         Skin:Register(b, paint)
-        b:SetScript("OnEnter", function(self) self.over = true; paint(self) end)
-        b:SetScript("OnLeave", function(self) self.over = false; paint(self) end)
+        ns.Script(b, "OnEnter", function(self) self.over = true; paint(self) end)
+        ns.Script(b, "OnLeave", function(self) self.over = false; paint(self) end)
         holder.add = b
     end
 
@@ -352,7 +352,7 @@ function W:OrderChips(parent, spec)
         if c then self:Move(c.key, dropIndex()) end
     end
 
-    holder:SetScript("OnSizeChanged", function(self) self:Layout() end)
+    ns.Script(holder, "OnSizeChanged", function(self) self:Layout() end)
     holder:Layout()
     return holder
 end

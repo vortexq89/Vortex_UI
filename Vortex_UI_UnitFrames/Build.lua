@@ -242,8 +242,8 @@ function M:Build(parent, key, opts)
         f.Spec:Hide()
     end
 
-    f:SetScript("OnEnter", function(self) M:OnEnterFrame(self) end)
-    f:SetScript("OnLeave", function(self) M:OnLeaveFrame(self) end)
+    ns.Script(f, "OnEnter", function(self) M:OnEnterFrame(self) end)
+    ns.Script(f, "OnLeave", function(self) M:OnLeaveFrame(self) end)
     return f
 end
 
