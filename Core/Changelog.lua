@@ -9,6 +9,7 @@ ns.CHANGELOG = {
             { "27 Dec", "One button for all your addons", "The button on the minimap now also gathers buttons other addons made in their own way, shows them all in Vortex's look, and stands in the corner you choose (Minimap > Buttons)" },
         },
         fixed = {
+            { "27 Dec", "The game could close when you switched off the look of the world map", "" },
         },
     },
     { version = "2.0.0",

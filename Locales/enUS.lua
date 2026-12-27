@@ -553,7 +553,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Phoenix UI is now Vortex UI, with a new logo and new colours. Your settings came along, and the Phoenix theme stays.\n- A simpler settings menu with eight entries.\n- Raid frames: each of your heals and shields has its own place, in fights too.\n- Nameplates: your debuffs keep their order and glow when it is time to cast them again.\n- Bags and bank in Vortex's look, by category or as a list, with everything your characters own.\n- One look for the whole screen and seven themes: point at one on the Home page to see it, click to wear it.",
+    WHATS_NEW_BODY = "- Damage meter: up to five windows for damage, healing, kicks or anything else. Drag one by its header, size it at the corner.\n- Spec icons in Vortex's own style, a badge for every spec (General > Spec icons).\n- One button on the minimap gathers the buttons of all your addons, in Vortex's look.\n- Fixed: the game could close when you switched off the look of the world map.",
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text

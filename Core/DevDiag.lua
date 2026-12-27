@@ -546,8 +546,18 @@ local function errorsSoFar()
     return n
 end
 
+local function newestError()
+    local last
+    for _, r in ipairs(type(VortexUIBugsDB) == "table" and VortexUIBugsDB.reports or {}) do
+        if not last or (r.lastSeen or 0) >= (last.lastSeen or 0) then last = r end
+    end
+    return taint[#taint] and #taint > (ST.taints or 0) and taint[#taint].what .. " " .. taint[#taint].detail
+        or last and tostring(last.message) or "an error"
+end
+
 local function blame(label, detail)
     local r = ST.cur
+    ns:Print("self-test: " .. label .. ": " .. tostring(detail):sub(1, 160)) -- (the chat keeps it, whatever happens next)
     r.errors = r.errors + 1
     if #r.issues < 40 then r.issues[#r.issues + 1] = { sev = 1, kind = "setting-error", what = label, detail = tostring(detail) } end
 end
@@ -571,7 +581,7 @@ local function trySetting(page, m, item)
     for key, old in pairs(ST.keep[owner.key]) do
         if not U.Equal(owner.db[key], old) then ns.DB:Set(owner, key, U.DeepCopy(old)) end
     end
-    if errorsSoFar() > bad then blame(label, "an error was written down while it changed (Bugs page)") end
+    if errorsSoFar() > bad then blame(label, newestError()) end
     ST.tried = (ST.tried or 0) + 1
 end
 

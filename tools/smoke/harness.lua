@@ -12930,6 +12930,17 @@ try("spec icon styles", function()
     ns.DB:Set(G, "specIconStyle", "zoomed"); G:OnSettingChanged("specIconStyle")
     assert(#SI.Values(true) == #SI.styles + 1, "values")
 end)
+-- an edit box has a nameless font of its own; given back to the box it is its own parent, and the game dies of it
+try("a text box gets the game's font back, never its own", function()
+    local behind = { GetName = function() return "GameFontHighlight" end }
+    local box, given = env.CreateFrame("EditBox"), {}
+    local own = { GetName = function() end, GetFontObject = function() return behind end }
+    rawset(box, "GetFontObject", function() return own end)
+    rawset(box, "SetFontObject", function(_, o) assert(o ~= own, "the box's own font: the game would crash"); given[#given + 1] = o end)
+    ns.Skin:Text(box, "body", "text.primary")
+    ns.Skin:Restore(box)
+    assert(given[#given] == behind, "the game's font did not come back")
+end)
 -- our own badges: the spec's, the class's while the game keeps the spec to itself, the game's icon without either
 try("spec badges", function()
     local SI, D = ns.SpecIcon, ns.SpecIconData

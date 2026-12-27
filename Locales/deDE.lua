@@ -542,7 +542,7 @@ local T = {
     CHANGELOG_NEW = "Neu",
     WHATS_NEW_AUTO = "Neuerungen nach Updates zeigen",
     WHATS_NEW_AUTO_DESC = "Öffnet das Neuerungen-Fenster einmal nach einem Vortex-Update.",
-    WHATS_NEW_BODY = "- Phoenix UI heißt jetzt Vortex UI, mit neuem Logo und neuen Farben. Deine Einstellungen sind mitgekommen, und das Phoenix-Design bleibt.\n- Ein einfacheres Einstellungsmenü mit acht Einträgen.\n- Schlachtzugsfenster: Jede deiner Heilungen und jeder Schild hat einen festen Platz, auch im Kampf.\n- Namensplaketten: Deine Schwächungszauber behalten ihre Reihenfolge und leuchten, wenn du sie erneuern solltest.\n- Taschen und Bank im Vortex-Stil, nach Kategorien oder als Liste, mit allem, was deine Charaktere besitzen.\n- Ein Stil für den ganzen Bildschirm und sieben Designs: auf der Startseite zeigen zum Ansehen, klicken zum Anlegen.",
+    WHATS_NEW_BODY = "- Schadensmesser: bis zu fünf Fenster für Schaden, Heilung, Kicks oder anderes. Zieh eines an der Kopfzeile, ändere die Größe an der Ecke.\n- Spezialisierungssymbole im eigenen Vortex-Stil, ein Abzeichen für jede (Allgemein > Spezialisierungssymbole).\n- Ein Button an der Minikarte sammelt die Buttons all deiner Addons im Vortex-Look.\n- Behoben: Das Spiel konnte sich schließen, wenn du den Look der Weltkarte ausgeschaltet hast.",
     MOVERS_COMBAT_LOCKED = "Ein Kampf hat begonnen, der Anordnen-Modus ist zu. Deine Plätze sind gespeichert.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Abklingzeittext",

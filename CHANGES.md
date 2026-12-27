@@ -10,6 +10,9 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Spec icons in Vortex's own style** (27 Dec): a badge for each of the 40 specs, drawn for every size from 12 pixels up, in the class colour. Pick "Vortex" under General > Spec icons, or for the damage meter alone. The game's icons in 15 looks are still there.
 - **One button for all your addons** (27 Dec): the button on the minimap now also gathers buttons other addons made in their own way, shows them all in Vortex's look, and stands in the corner you choose (Minimap > Buttons).
 
+### Fixed
+- **The game could close when you switched off the look of the world map** (27 Dec, Skins). The search box of the map got its own font back, and the game went round in circles until it gave up. Found by trying every setting in the running game.
+
 ## 2.0.0 (27 Dec 2026)
 
 ### New

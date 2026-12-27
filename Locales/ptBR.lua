@@ -542,7 +542,7 @@ local T = {
     CHANGELOG_NEW = "Novo",
     WHATS_NEW_AUTO = "Mostrar novidades após atualizar",
     WHATS_NEW_AUTO_DESC = "Abre a janela de novidades uma vez após atualizar o Vortex.",
-    WHATS_NEW_BODY = "- Phoenix UI agora é Vortex UI, com logo e cores novos. Suas configurações vieram junto e o tema Phoenix continua.\n- Um menu de opções mais simples, com oito entradas.\n- Quadros de raide: cada cura e escudo seu tem um lugar fixo, também em combate.\n- Placas de nome: seus efeitos negativos mantêm a ordem e brilham na hora de lançar de novo.\n- Bolsas e banco no visual do Vortex, por categoria ou em lista, com tudo o que seus personagens têm.\n- Um só visual para a tela toda e sete temas: aponte para um no Início para ver, clique para usar.",
+    WHATS_NEW_BODY = "- Medidor: até cinco janelas para dano, cura, interrupções ou o que quiser. Arraste pelo cabeçalho e redimensione pelo canto.\n- Ícones de especialização no estilo Vortex, um emblema para cada uma (Geral).\n- Um só botão no minimapa junta os botões de todos os seus addons, no estilo Vortex.\n- Corrigido: o jogo podia fechar ao desligar o estilo do mapa-múndi.",
     MOVERS_COMBAT_LOCKED = "Um combate começou e o modo Layout fechou. Seus lugares estão salvos.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de recarga",

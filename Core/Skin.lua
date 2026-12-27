@@ -610,11 +610,20 @@ function Sk:Gradient(tex, orientation, tokenA, tokenB, alphaA, alphaB)
 end
 
 ---------------------------------------------------------------- text
+-- The game's font object behind a text. An edit box keeps a nameless font of its own, and handing that back to the box makes the
+-- font its own parent: the client then follows it round until its stack is full, which closes the game (27 Dec, the search box
+-- of the world map). What the box was given is the object behind it; nil: nothing was.
+function Sk.GivenFont(obj)
+    local font = obj.GetFontObject and obj:GetFontObject()
+    if font and font.GetName and not font:GetName() then font = font:GetFontObject() end
+    return font
+end
+
 local function recordFont(fs)
     local own = record(fs)
     if own.font then return end
     local path, osize, oflags = fs:GetFont()
-    own.font, own.fontObject, own.color = { path, osize, oflags }, fs.GetFontObject and fs:GetFontObject(), { fs:GetTextColor() }
+    own.font, own.fontObject, own.color = { path, osize, oflags }, Sk.GivenFont(fs), { fs:GetTextColor() }
 end
 Sk.RecordFont = recordFont
 

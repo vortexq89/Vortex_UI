@@ -542,7 +542,7 @@ local T = {
     CHANGELOG_NEW = "Nouveautés",
     WHATS_NEW_AUTO = "Afficher les nouveautés après une mise à jour",
     WHATS_NEW_AUTO_DESC = "Ouvre la fenêtre des nouveautés une fois après une mise à jour de Vortex.",
-    WHATS_NEW_BODY = "- Phoenix UI devient Vortex UI, avec un nouveau logo et de nouvelles couleurs. Tes réglages sont repris et le thème Phoenix reste.\n- Un menu d'options plus simple, en huit entrées.\n- Cadres de raid : chacun de tes soins et boucliers a sa place, en combat aussi.\n- Plaques de nom : tes affaiblissements gardent leur ordre et brillent quand il faut les relancer.\n- Sacs et banque au style de Vortex, par catégories ou en liste, avec tout ce que possèdent tes personnages.\n- Un seul style pour tout l'écran et sept thèmes : survole-en un sur l'accueil pour le voir, clique pour l'adopter.",
+    WHATS_NEW_BODY = "- Compteur : jusqu'à cinq fenêtres pour les dégâts, les soins, les interruptions ou autre. Déplacez-les par l'en-tête, redimensionnez-les au coin.\n- Icônes de spécialisation au style Vortex, un insigne pour chacune (Général).\n- Un seul bouton sur la mini-carte range ceux de tous vos addons, au style Vortex.\n- Corrigé : le jeu pouvait se fermer quand vous désactiviez le style de la carte du monde.",
     MOVERS_COMBAT_LOCKED = "Un combat a commencé : le mode Disposition s'est fermé. Vos places sont enregistrées.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texte de recharge",
