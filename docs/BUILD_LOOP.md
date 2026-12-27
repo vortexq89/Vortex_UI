@@ -200,3 +200,17 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **Lessons**: type a command only when a picture shows the open chat line (a reload eats the Enter, and the next key is a key of the
   game: the character mounted); a `/run` line ends at 255 characters. Belongs in the setup (backlog 3): number of meter windows by role.
   **To look at in the game**: badges in a real fight in an instance (the class's stands in), the bin with many addons on.
+- **27 Dec 2026, turn 90 (no lag, and a log that names who caused it; still 2.1.0)**: the owner saw the game stutter while Claude tested
+  it. **The log first** (`Core/Perf.lua`): every step Vortex starts by itself is timed, a slow one is kept with module, cause, file, line
+  and a tree of what ran inside, and a long frame is put down to Vortex, another addon, a loading screen or the game with the game's own
+  profiler. `/vortex perf`, Help and errors > Diagnostics, `/vortex report` (`VortexUIBugsDB.perf`; `python3` reads it like the bug
+  reports). What Vortex runs goes through `ns.After`, `ns.Ticker`, `ns.Hook`, `ns.HookScript`, `ns.Script`, `ns.OnUpdate` (checked by
+  `tools/check_api.py`). **What it showed in the game, before -> after**: login 862 -> 215 ms (all windows were dressed at once:
+  `ns.Spread`, 3 ms a frame); opening the settings measured every shape of the interface again, 276 -> 20 ms, and read the words of all
+  3,000 settings, 50 ms, each time; the Fonts page 159 -> 24 ms (rows come in slices); a theme setting about 840 -> about 50 ms when every page had been
+  opened (`ns.SeenFirst`: the screen first, the rest after); a unit frame setting refreshed all units; the sound channel repainted
+  everything; the bags' buttons 94 ms in one frame; every icon a macro changed laid out all bars again. Sliders and the colour picker are
+  paced (`ns.Paced`). In a crowded Orgrimmar afterwards: 0.19 ms per frame, no step over 2 ms once loaded. **Learned about the
+  profiler**: it counts what runs for a frame of the addon's own; a timer or hook set off by the game's code is billed to the game.
+  `/vortex dev selftest settings` now also lists how long each change takes (17 ms on average, the slowest first). **Not seen yet**: a
+  raid or a key; the owner's next evening of play writes the log by itself, and it is read first in the next turn.

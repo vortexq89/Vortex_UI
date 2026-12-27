@@ -1293,6 +1293,20 @@ try("a new look reaches the screen first", function()
     env.InCombatLockdown = lock
     assert(did[hidden] == 4, "in a fight a hidden frame waits for its look")
 end)
+-- The channel sounds play on: nothing is painted again for it, and the aura sounds the game holds are asked for anew.
+try("the sound channel repaints nothing", function()
+    local A, G, n, painted = ns.modules.Auras, ns.modules.General, 0, 0
+    local refresh, was = A.RefreshSounds, G.db.theme.soundChannel
+    ns.Events:Listen("VUI_THEME_CHANGED", G.db, function() painted = painted + 1 end)
+    A.RefreshSounds = function() n = n + 1 end
+    A:EnableSounds()
+    n = 0
+    ns.DB:Set(G, "theme.soundChannel", "Music")
+    ns.DB:Set(G, "theme.soundChannel", was)
+    A.RefreshSounds = refresh
+    ns.Events:OffAll(G.db)
+    assert(n == 2 and painted == 0, ("asked %d times, painted %d times"):format(n, painted))
+end)
 -- One unit's setting refreshes that unit alone, and leaves nothing that a refresh of all of them would still change.
 try("a unit's setting refreshes that unit", function()
     local UF = ns.modules.UnitFrames
@@ -1333,6 +1347,17 @@ try("a unit's setting refreshes that unit", function()
                     end
                 end
             end
+        end
+    end
+    for path, new in pairs({ ["resources.class.height"] = 21, ["classPower.spacing"] = 7, ["totems.size"] = 44, ["imbues.show"] = false }) do
+        local was = ns.Util.GetPath(UF.db, path)
+        assert(was ~= nil and was ~= new, path .. " is not a setting to try")
+        for _, v in ipairs({ new, was }) do
+            ns.DB:Set(UF, path, v)
+            assert(all == 0, path .. " refreshes every unit")
+            local one = look()
+            whole(UF)
+            for k, text in pairs(look()) do assert(one[k] == text, path .. ": " .. k .. " is not as after a full refresh") end
         end
     end
     UF.RefreshVortex = nil

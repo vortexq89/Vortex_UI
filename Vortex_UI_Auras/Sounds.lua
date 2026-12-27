@@ -51,5 +51,8 @@ function M:EnableSounds()
         ns.Events:On(event, self, function() ns.After(0, again) end)
     end
     ns.Events:Listen("VUI_AURA_IDS", self, function() M:RefreshSounds() end)
+    ns.Events:Listen("VUI_SETTING_CHANGED", self, function(_, _, _, path)
+        if path == "theme.soundChannel" then M:RefreshSounds() end -- (the game keeps the channel each was asked for)
+    end)
     self:RefreshSounds()
 end

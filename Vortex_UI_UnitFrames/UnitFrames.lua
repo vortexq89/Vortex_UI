@@ -605,12 +605,13 @@ function M:Refresh()
     if self.testShown then self:ShowTest(true) end
 end
 
+local PLAYERS = { resources = true, classPower = true, totems = true, imbues = true }
 function M:OnSettingChanged(path, value)
     if type(path) == "string" and path:find("^colors") then self:ResetCurves() end
     -- an arena layout preset writes its size, power, portrait and icon crop
     if path == "units.arena.layout" then M.ApplyArenaLayout(self.db.units.arena, value or self.db.units.arena.layout) end
-    -- one kind of frame (units.target.width): the others stay as they are
-    local key = type(path) == "string" and path:match("^units%.(%w+)%.")
+    -- one kind of frame (units.target.width), or what only the player has: the others stay as they are
+    local key = type(path) == "string" and (path:match("^units%.(%w+)%.") or PLAYERS[path:match("^%w+")] and "player")
     if key and M.TOKENS[key] and self:IsVortex() and not self.testShown then
         self:ResetCurves()
         M.ResetAuras()

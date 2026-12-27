@@ -302,6 +302,7 @@ end
 
 function M:OnSettingChanged(path)
     if path == "specIconStyle" then return ns.Events:Fire("VUI_SPECICON_STYLE") end
+    if path == "theme.soundChannel" or path == "theme.reduceMotion" then return end -- (asked when a sound plays or something moves)
     self:Refresh()
 end
 
