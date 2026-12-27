@@ -124,7 +124,7 @@ function W:Slider(parent, min, max, step, isPercent, zero)
         setFromCursor(s)
         -- follows the cursor on a C_Timer ticker while the button is held (no OnUpdate)
         if s.dragTicker then s.dragTicker:Cancel() end
-        s.dragTicker = C_Timer.NewTicker(0.016, function() setFromCursor(s) end)
+        s.dragTicker = ns.Ticker(0.016, function() setFromCursor(s) end)
     end)
     bar:SetScript("OnMouseUp", function()
         s.dragging = false

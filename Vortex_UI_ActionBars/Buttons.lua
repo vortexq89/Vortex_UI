@@ -440,7 +440,7 @@ function M:Buttons() return list end
 function M:IsButton(b) return known[b] ~= nil end
 
 local function hookMethod(b, name, fn)
-    if type(b[name]) == "function" then hooksecurefunc(b, name, fn) end
+    if type(b[name]) == "function" then ns.Hook(b, name, fn) end
 end
 
 function M:EnableButtons()
@@ -452,21 +452,21 @@ function M:EnableButtons()
         hookMethod(b, "SetHotkeys", hotkeys)
         hookMethod(b, "UpdateButtonArt", style)
         hookMethod(b, "Update", quality)
-        b:HookScript("OnEnter", tooltip)
+        ns.HookScript(b, "OnEnter", tooltip)
     end
-    hooksecurefunc("ActionButton_UpdateRangeIndicator", onRange)
-    hooksecurefunc("ActionButton_ApplyCooldown", onCooldown)
+    ns.Hook("ActionButton_UpdateRangeIndicator", onRange)
+    ns.Hook("ActionButton_ApplyCooldown", onCooldown)
     if ActionButtonSpellAlertManager then
-        hooksecurefunc(ActionButtonSpellAlertManager, "ShowAlert", onAlert)
-        hooksecurefunc(ActionButtonSpellAlertManager, "HideAlert", onAlert)
+        ns.Hook(ActionButtonSpellAlertManager, "ShowAlert", onAlert)
+        ns.Hook(ActionButtonSpellAlertManager, "HideAlert", onAlert)
     end
     if AssistedCombatManager and AssistedCombatManager.SetAssistedHighlightFrameShown then
-        hooksecurefunc(AssistedCombatManager, "SetAssistedHighlightFrameShown", onAssist)
+        ns.Hook(AssistedCombatManager, "SetAssistedHighlightFrameShown", onAssist)
     end
     local function allHotkeys() for _, b in ipairs(list) do hotkeys(b) end end
     ns.Events:On("UPDATE_BINDINGS", self, allHotkeys)
     -- a fresh login (not a reload) showed the game's long names, "s-Mi...": write the short ones once it settled
-    ns.Events:On("PLAYER_ENTERING_WORLD", self, function() C_Timer.After(1, allHotkeys) end)
+    ns.Events:On("PLAYER_ENTERING_WORLD", self, function() ns.After(1, allHotkeys) end)
     ns.Events:Listen("VUI_COMBAT_END", self, function()
         if self.placeAfterCombat then
             self.placeAfterCombat = nil

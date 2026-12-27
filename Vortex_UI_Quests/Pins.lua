@@ -241,16 +241,16 @@ local pinsHooked
 function M:EnablePins()
     if not pinsHooked and WorldMapFrame then
         pinsHooked = true
-        hooksecurefunc(WorldMapFrame, "OnMapChanged", function() M:DrawWorldMap() end)
-        hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", resizeMapPins)
-        WorldMapFrame:HookScript("OnShow", function() M:DrawWorldMap() end)
+        ns.Hook(WorldMapFrame, "OnMapChanged", function() M:DrawWorldMap() end)
+        ns.Hook(WorldMapFrame, "OnCanvasScaleChanged", resizeMapPins)
+        ns.HookScript(WorldMapFrame, "OnShow", function() M:DrawWorldMap() end)
     end
     if not miniFrame and Minimap then
         miniFrame = CreateFrame("Frame", nil, Minimap)
         miniFrame:SetAllPoints()
         miniFrame:SetFrameLevel(Minimap:GetFrameLevel() + 5)
         local acc = 0
-        miniFrame:SetScript("OnUpdate", function(_, elapsed)
+        ns.OnUpdate(miniFrame, function(_, elapsed)
             acc = acc + elapsed
             if acc < 0.2 then return end
             acc = 0
@@ -274,7 +274,7 @@ function M:RefreshPins(soft)
     if soft then
         if self.pinsPending then return end
         self.pinsPending = true
-        C_Timer.After(1, function() self.pinsPending = nil; self:RefreshPins() end)
+        ns.After(1, function() self.pinsPending = nil; self:RefreshPins() end)
         return
     end
     if self.ctxDirty or not self.ctx then self.ctx, self.ctxDirty = M.Context(), nil end

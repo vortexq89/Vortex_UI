@@ -173,9 +173,9 @@ local function run(quiet)
         for _, p in ipairs(probes) do
             if type(p.tex.IsObjectLoaded) == "function" and try(p.tex, "IsObjectLoaded") == false then pending = true; break end
         end
-        if pending and waited < WAIT then C_Timer.After(STEP, poll) else done() end
+        if pending and waited < WAIT then ns.After(STEP, poll) else done() end
     end
-    C_Timer.After(STEP, poll)
+    ns.After(STEP, poll)
 end
 
 function D:Run(quiet)
@@ -193,5 +193,5 @@ end
 ns.Events:On("PLAYER_LOGIN", D, function()
     local last = ns.DB.sv.global.diag
     if type(last) == "table" and last.version == ns.version then return end
-    C_Timer.After(8, function() D:Run(true) end)
+    ns.After(8, function() D:Run(true) end)
 end)

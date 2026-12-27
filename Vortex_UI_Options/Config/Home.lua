@@ -177,8 +177,8 @@ local function themeDot(parent, p)
     end
     Skin:Register(b, b.Paint)
     W.AttachTooltip(b, L[p.label], function(self) return L[p.desc] .. (self.inUse and "" or "\n" .. L.THEME_CARD_TIP) end)
-    b:HookScript("OnEnter", function(self) self.hover = true; self:Paint(); Config.Fade:Look(p.general.preset) end)
-    b:HookScript("OnLeave", function(self) self.hover = false; self:Paint(); Config.Fade:Look(nil) end)
+    ns.HookScript(b, "OnEnter", function(self) self.hover = true; self:Paint(); Config.Fade:Look(p.general.preset) end)
+    ns.HookScript(b, "OnLeave", function(self) self.hover = false; self:Paint(); Config.Fade:Look(nil) end)
     b:SetScript("OnClick", function()
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         Config:ApplyPreset(p.key)
@@ -451,7 +451,7 @@ local function build(parent)
         if frame then frame:Fit(frame:GetWidth()); frame:Redraw() end
     end
     ns.Events:Listen("VUI_THEME_CHANGED", page, function() if page:IsShown() then page:Refresh() end end)
-    page.scroll:HookScript("OnSizeChanged", function() page:Layout() end)
+    ns.HookScript(page.scroll, "OnSizeChanged", function() page:Layout() end)
     return page
 end
 

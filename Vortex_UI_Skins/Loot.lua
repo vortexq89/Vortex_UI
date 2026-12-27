@@ -47,7 +47,7 @@ function M:SetupLoot()
     if lootHooked then return end
     lootHooked = true
     ns.Events:On("LOOT_OPENED", self, function() M:SkinLoot() end)
-    ns.Events:On("START_LOOT_ROLL", self, function() if C_Timer then C_Timer.After(0, function() M:SkinLoot() end) end end)
+    ns.Events:On("START_LOOT_ROLL", self, function() if C_Timer then ns.After(0, function() M:SkinLoot() end) end end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupLoot"
 M.RESKINS[#M.RESKINS + 1] = "SkinLoot"

@@ -145,7 +145,7 @@ local function hookCastBar(plate)
     local bar = uf and (uf.castBar or (uf.CastBarsContainer and uf.CastBarsContainer.castBar))
     if not bar or castBars[bar] or not bar.UpdateBarFillTexture then return end
     castBars[bar] = true
-    hooksecurefunc(bar, "UpdateBarFillTexture", castFill)
+    ns.Hook(bar, "UpdateBarFillTexture", castFill)
     castFill(bar)
 end
 
@@ -180,7 +180,7 @@ local function hookAuras(plate)
     local auras = plate.UnitFrame and plate.UnitFrame.AurasFrame
     if not auras or auraHosts[auras] or not auras.RefreshList then return end
     auraHosts[auras] = true
-    hooksecurefunc(auras, "RefreshList", afterRefreshList)
+    ns.Hook(auras, "RefreshList", afterRefreshList)
     afterRefreshList(auras)
 end
 
@@ -226,7 +226,7 @@ function M:EnableBlizzard()
     ns.Events:On("PLAYER_FOCUS_CHANGED", owner, recolorAll)
     ns.Events:On("UNIT_THREAT_SITUATION_UPDATE", owner, onThreat)
     ns.Events:On("UNIT_THREAT_LIST_UPDATE", owner, onThreat)
-    hooksecurefunc("CompactUnitFrame_UpdateHealthColor", onHealthColor)
+    ns.Hook("CompactUnitFrame_UpdateHealthColor", onHealthColor)
 end
 
 function M:RefreshBlizzard()

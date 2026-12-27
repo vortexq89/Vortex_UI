@@ -87,7 +87,7 @@ local function startTicker(f)
     if f.ticker then f.ticker:Cancel() end
     local angle, elapsed = 0, 0
     local cx, cy = GetCursorPosition()
-    f.ticker = C_Timer.NewTicker(TICK, function()
+    f.ticker = ns.Ticker(TICK, function()
         if M.db.spin and not Theme.settings.reduceMotion then
             angle = (angle + TICK * 0.25) % (math.pi * 2)
             f.model:SetFacing(angle)

@@ -31,8 +31,8 @@ local function tile(b, isOn)
         t:SetPoint("TOPLEFT", 2, -2); t:SetPoint("BOTTOMRIGHT", -2, 2)
         t:SetFrameLevel(b:GetFrameLevel())
         tiles[b] = t
-        b:HookScript("OnEnter", function(self) tiles[self].over = true; paintTile(self) end)
-        b:HookScript("OnLeave", function(self) tiles[self].over = false; paintTile(self) end)
+        ns.HookScript(b, "OnEnter", function(self) tiles[self].over = true; paintTile(self) end)
+        ns.HookScript(b, "OnLeave", function(self) tiles[self].over = false; paintTile(self) end)
     end
     t:SetShown(art)
     if art then paintTile(b) end
@@ -132,7 +132,7 @@ local function story(page, art)
         p.band:SetPoint("TOPLEFT"); p.band:SetPoint("TOPRIGHT"); p.band:SetHeight(42)
         p.foot = W.Texture(p, "BACKGROUND", 3)
         p.foot:SetPoint("BOTTOMLEFT"); p.foot:SetPoint("BOTTOMRIGHT"); p.foot:SetHeight(56)
-        hooksecurefunc(theirs, "SetTexture", function(_, file) p.picture:SetTexture(file) end)
+        ns.Hook(theirs, "SetTexture", function(_, file) p.picture:SetTexture(file) end)
     end)
     local map = page and page.mapButton -- (its own shade is wider than the painting)
     for _, r in ipairs(map and { map:GetRegions() } or {}) do
@@ -226,8 +226,8 @@ local function medal(b, art)
     medals[b] = true
     ring:SetFrameLevel(b:GetFrameLevel()) -- (one lower, and the creature's stage lies over it)
     ring:SetPoint("TOPLEFT", face, "TOPLEFT", -2, 2); ring:SetPoint("BOTTOMRIGHT", face, "BOTTOMRIGHT", 2, -2)
-    b:HookScript("OnEnter", function() M.LightRing(face, true) end)
-    b:HookScript("OnLeave", function() M.LightRing(face, false) end)
+    ns.HookScript(b, "OnEnter", function() M.LightRing(face, true) end)
+    ns.HookScript(b, "OnLeave", function() M.LightRing(face, false) end)
 end
 
 function M:SkinJournal()
@@ -265,9 +265,9 @@ function M:SetupJournal()
     local root = _G.EncounterJournal
     if journalHooked or not root then return end
     journalHooked = true
-    root:HookScript("OnShow", function() M:SkinJournal() end)
+    ns.HookScript(root, "OnShow", function() M:SkinJournal() end)
     for _, fn in ipairs(WRITES) do
-        if _G[fn] then hooksecurefunc(fn, function() if dressed() then M:SkinJournal() end end) end
+        if _G[fn] then ns.Hook(fn, function() if dressed() then M:SkinJournal() end end) end
     end
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupJournal"

@@ -34,7 +34,7 @@ local function pluginRow(row, p)
     h:SetSize(W.CONTROL_WIDTH, 28)
     h.toggle = W:Toggle(h)
     h.toggle:SetPoint("RIGHT")
-    h.toggle.onChange = function(_, v) setOn(p, v); C_Timer.After(0, function() h:SetValue() end) end
+    h.toggle.onChange = function(_, v) setOn(p, v); ns.After(0, function() h:SetValue() end) end
     h.badge = W:Badge(h, "", "text.muted")
     h.badge:SetPoint("RIGHT", h.toggle, "LEFT", -10, 0)
     h.mem = W.Text(h, "small", "text.muted", "RIGHT")

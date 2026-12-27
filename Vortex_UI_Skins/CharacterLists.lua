@@ -85,8 +85,8 @@ function M:SetupCharacterLists()
     for _, pair in ipairs({ { rep, "rep" }, { tok, "currency" } }) do
         local frame, kind = pair[1], pair[2]
         local box = frame and frame.ScrollBox
-        if box and box.Update then hooksecurefunc(box, "Update", function(b) dressList(b, kind) end) end
-        if frame then frame:HookScript("OnShow", function() M:SkinCharacterLists() end) end
+        if box and box.Update then ns.Hook(box, "Update", function(b) dressList(b, kind) end) end
+        if frame then ns.HookScript(frame, "OnShow", function() M:SkinCharacterLists() end) end
     end
     ns.Events:Listen("VUI_THEME_CHANGED", rowDeco, function() M:SkinCharacterLists() end)
 end

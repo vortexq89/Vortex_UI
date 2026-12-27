@@ -23,7 +23,7 @@ local function confirmButton(row, label, action, icon)
         else
             self.armed = true
             self:SetText(L.CONFIRM)
-            C_Timer.After(3, function()
+            ns.After(3, function()
                 if self.armed then self.armed = nil; self:SetText(label) end
             end)
         end
@@ -453,7 +453,7 @@ local function buildSchema()
         { type = "header", label = "IMPORT", icon = "import" },
         { type = "custom", label = "IMPORT_STRING", desc = "IMPORT_DESC", fullWidth = true, height = 160, build = function(row)
             importBox = W:TextArea(row, 600, 90)
-            importBox.edit:HookScript("OnTextChanged", function(_, user)
+            ns.HookScript(importBox.edit, "OnTextChanged", function(_, user)
                 if not user then return end
                 local payload, err = Profiles:Decode(importBox:GetValue())
                 if payload and payload.look then -- a look goes over yours as a whole: the window of shared links shows it

@@ -92,7 +92,7 @@ end
 local tick
 -- The fade ticker only runs while an icon is waiting to fade (started by a cast, stopped by tick).
 local function startTicker()
-    if not M.ticker and M.db.fade > 0 then M.ticker = C_Timer.NewTicker(0.25, tick) end
+    if not M.ticker and M.db.fade > 0 then M.ticker = ns.Ticker(0.25, tick) end
 end
 
 local function push(texture, failed)

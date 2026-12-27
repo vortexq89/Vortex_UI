@@ -92,8 +92,8 @@ local function showURL(url)
         urlPopup = W:Popup(L.CHAT_COPY_URL, 460, 96, "link")
         urlPopup.input = W:Input(urlPopup, 428)
         urlPopup.input:SetPoint("BOTTOM", 0, 16)
-        urlPopup.input:HookScript("OnEscapePressed", function() urlPopup:Hide() end)
-        urlPopup.input:HookScript("OnTextChanged", function(self, user)
+        ns.HookScript(urlPopup.input, "OnEscapePressed", function() urlPopup:Hide() end)
+        ns.HookScript(urlPopup.input, "OnTextChanged", function(self, user)
             if user then self:SetText(urlPopup.url); self:HighlightText() end
         end)
     end
@@ -161,7 +161,7 @@ local function showCopy(chatFrame)
         copyPopup = W:Popup(L.CHAT_COPY, 620, 420, "copy")
         copyPopup.area = W:TextArea(copyPopup, 588, 360)
         copyPopup.area:SetPoint("BOTTOM", 0, 16)
-        copyPopup.area.edit:HookScript("OnEscapePressed", function() copyPopup:Hide() end)
+        ns.HookScript(copyPopup.area.edit, "OnEscapePressed", function() copyPopup:Hide() end)
     end
     local lines = {}
     for i = 1, chatFrame:GetNumMessages() do
@@ -180,8 +180,8 @@ local function copyButton(chatFrame)
     b = W:IconButton(chatFrame, "copy", 20, L.CHAT_COPY, L.CHAT_COPY_DESC)
     b:SetPoint("TOPRIGHT", chatFrame, "TOPRIGHT", 2, 2)
     b:SetAlpha(0.35)
-    b:HookScript("OnEnter", function(self) self:SetAlpha(1) end)
-    b:HookScript("OnLeave", function(self) self:SetAlpha(0.35) end)
+    ns.HookScript(b, "OnEnter", function(self) self:SetAlpha(1) end)
+    ns.HookScript(b, "OnLeave", function(self) self:SetAlpha(0.35) end)
     b.onClick = function() showCopy(chatFrame) end
     buttons[chatFrame] = b
     return b
@@ -206,7 +206,7 @@ local function setupEditBox(chatFrame)
     if not box then return end
     if not editBoxes[box] then
         editBoxes[box] = { altArrows = box:GetAltArrowKeyMode(), lines = box:GetHistoryLines() }
-        hooksecurefunc(box, "AddHistoryLine", onHistoryLine)
+        ns.Hook(box, "AddHistoryLine", onHistoryLine)
         if M.db.keepHistory then
             restoring = true
             for _, text in ipairs(M.global.history) do box:AddHistoryLine(text) end
@@ -279,10 +279,10 @@ function M:OnEnable()
         -- New and temporary (whisper) windows get the copy button, arrow keys and scrolling too.
         self.windowHooks = true
         local function onNewWindow() if M:IsEnabled() then M:Refresh() end end
-        hooksecurefunc("FCF_OpenNewWindow", onNewWindow)
-        hooksecurefunc("FCF_OpenTemporaryWindow", onNewWindow)
-        hooksecurefunc("FCFTab_UpdateColors", tabState)
-        hooksecurefunc("FCF_StartAlertFlash", onAlert)
+        ns.Hook("FCF_OpenNewWindow", onNewWindow)
+        ns.Hook("FCF_OpenTemporaryWindow", onNewWindow)
+        ns.Hook("FCFTab_UpdateColors", tabState)
+        ns.Hook("FCF_StartAlertFlash", onAlert)
         self:HookWindows()
         if self.HookPills then self:HookPills() end
     end
@@ -316,9 +316,9 @@ function M:Refresh()
         tabState(tab)
         if not wheelHooked[chatFrame] then
             wheelHooked[chatFrame] = true
-            chatFrame:HookScript("OnMouseWheel", onWheel)
-            chatFrame:HookScript("OnHyperlinkEnter", onLinkEnter)
-            chatFrame:HookScript("OnHyperlinkLeave", onLinkLeave)
+            ns.HookScript(chatFrame, "OnMouseWheel", onWheel)
+            ns.HookScript(chatFrame, "OnHyperlinkEnter", onLinkEnter)
+            ns.HookScript(chatFrame, "OnHyperlinkLeave", onLinkLeave)
         end
         self:StyleWindow(chatFrame)
     end)

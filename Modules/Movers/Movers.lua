@@ -229,7 +229,7 @@ local function hookTarget(e)
     local f = resolve(e)
     if e.hooked or not f or not e.hook or type(f[e.hook]) ~= "function" then return end
     e.hooked = true
-    hooksecurefunc(f, e.hook, function()
+    ns.Hook(f, e.hook, function()
         if M:IsEnabled() and not e.applying and saved(e) then apply(e) end
     end)
 end
@@ -616,7 +616,7 @@ function M:PickFrame(done)
     catcher:SetScript("OnClick", function(self, button)
         self:Hide()
         if button ~= "LeftButton" then return done(nil) end
-        C_Timer.After(0, function()
+        ns.After(0, function()
             local foci = GetMouseFoci and GetMouseFoci() or {}
             local name
             for _, f in ipairs(foci or {}) do name = name or M.NamedAncestor(f) end
@@ -652,14 +652,14 @@ end
 function hookAlpha(e, f)
     if e.alphaHooked then return end
     e.alphaHooked = true
-    hooksecurefunc(f, "SetAlpha", function(frame)
+    ns.Hook(f, "SetAlpha", function(frame)
         if e.applying or not M:IsEnabled() or not M.IsHidden(e) or blocked(frame) then return end
         e.applying = true
         frame:SetAlpha(0)
         e.applying = false
     end)
     -- a frame first shown after login (apply skips frames that are not on screen) takes its saved state then
-    f:HookScript("OnShow", function() if M:IsEnabled() and saved(e) then apply(e) end end)
+    ns.HookScript(f, "OnShow", function() if M:IsEnabled() and saved(e) then apply(e) end end)
 end
 
 function M:SetHidden(key, on)
@@ -731,7 +731,7 @@ local function overlayFor(e)
         self:StartMoving()
         -- live coordinates while dragging
         if M.db.coords then
-            self:SetScript("OnUpdate", function(me)
+            ns.OnUpdate(self, function(me)
                 local mx, my = me:GetCenter()
                 if mx then me.state:SetFormattedText("%d, %d", mx - UIParent:GetWidth() / 2, my - UIParent:GetHeight() / 2) end
             end)
@@ -739,7 +739,7 @@ local function overlayFor(e)
     end)
     o:SetScript("OnDragStop", function(self)
         self:StopMovingOrSizing()
-        self:SetScript("OnUpdate", nil)
+        ns.OnUpdate(self, nil)
         self.dragging = false
         commit(e, dropPoint(self))
         syncOverlay(self)
@@ -918,7 +918,7 @@ function M:ApplyWindowScale()
         if type(f) == "table" and f.HookScript then
             if not scaledHooks[f] and ((self.db.windowScale or 1) ~= 1 or (self.db.windowScales or {})[name]) then
                 scaledHooks[f] = true
-                f:HookScript("OnShow", scaleWindow)
+                ns.HookScript(f, "OnShow", scaleWindow)
             end
             if scaledHooks[f] and f:IsShown() then scaleWindow(f) end
         end
@@ -975,14 +975,14 @@ function M:OnEnable()
     local function again()
         if queued then return end
         queued = true
-        C_Timer.After(0, function() queued = nil; if self:IsEnabled() then self:ApplyAll() end end)
+        ns.After(0, function() queued = nil; if self:IsEnabled() then self:ApplyAll() end end)
     end
     ns.Events:On("PLAYER_ENTERING_WORLD", self, again)
     -- "Arrange my UI" in the installer when a module switch needed a reload first: open Layout mode now
     local ui = ns.DB.sv.global.ui
     if ui and ui.arrangeOnLoad then
         ui.arrangeOnLoad = nil
-        C_Timer.After(1, function() if self:IsEnabled() and not unlocked then self:SetUnlocked(true) end end)
+        ns.After(1, function() if self:IsEnabled() and not unlocked then self:SetUnlocked(true) end end)
     end
     ns.Events:On("EDIT_MODE_LAYOUTS_UPDATED", self, again)
     ns.Events:On("UI_SCALE_CHANGED", self, function() if grid and grid:IsShown() then grid:Layout() end end)

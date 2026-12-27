@@ -263,7 +263,7 @@ local function buildFooter(row)
     f.hint = W.Text(f, "small", "text.muted")
     f.hint:SetPoint("TOPLEFT", f.status, "BOTTOMLEFT", 0, -6)
     f.hint:SetWordWrap(true)
-    f:HookScript("OnSizeChanged", function(_, w) f.status:SetWidth(w - 14); f.hint:SetWidth(w - 14) end)
+    ns.HookScript(f, "OnSizeChanged", function(_, w) f.status:SetWidth(w - 14); f.hint:SetWidth(w - 14) end)
 
     local STATE_TOKEN = { ready = "state.warning", sent = "state.info", waiting = "state.warning", idle = "text.muted" }
     function f:Paint()

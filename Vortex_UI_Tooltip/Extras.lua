@@ -377,7 +377,7 @@ local function ensureHealth()
     if healthFS or not bar then return end
     healthFS = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     healthFS:SetPoint("CENTER", bar, "CENTER", 0, 0)
-    bar:HookScript("OnValueChanged", function() pcall(setHealth) end)
+    ns.HookScript(bar, "OnValueChanged", function() pcall(setHealth) end)
 end
 
 ---------------------------------------------------------------- entry points
@@ -441,6 +441,6 @@ end
 
 function M:EnableExtras()
     ensureHealth()
-    GameTooltip:HookScript("OnShow", function(tt) pcall(onGatherShow, tt) end)
+    ns.HookScript(GameTooltip, "OnShow", function(tt) pcall(onGatherShow, tt) end)
     ns.Events:On("INSPECT_READY", self, function(_, guid) M:OnInspectReady(guid) end)
 end

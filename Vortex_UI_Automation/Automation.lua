@@ -151,8 +151,8 @@ function M:OnEnable()
     self:EnableAnnounce() -- Announce.lua
     if not hooked then
         hooked = true
-        hooksecurefunc("StaticPopup_Show", onPopup)
-        if LowHealthFrame then LowHealthFrame:HookScript("OnShow", onLowHealth) end
+        ns.Hook("StaticPopup_Show", onPopup)
+        if LowHealthFrame then ns.HookScript(LowHealthFrame, "OnShow", onLowHealth) end
     end
     enableS16(self)
     ns.Events:On("MERCHANT_SHOW", self, onMerchant)
@@ -178,7 +178,7 @@ function M:OnEnable()
     end)
     ns.Events:On("CINEMATIC_START", self, function()
         if not self.db.skipCinematics or IsShiftKeyDown() then return end
-        C_Timer.After(0.1, function()
+        ns.After(0.1, function()
             if CinematicFrame.isRealCinematic then StopCinematic() elseif CanCancelScene() then CancelScene() end
         end)
     end)

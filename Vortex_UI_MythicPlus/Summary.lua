@@ -180,9 +180,9 @@ end
 
 function M:KeyFinished(run, info)
     if not self.db.summary or not run then return end
-    C_Timer.After(2, function()
+    ns.After(2, function()
         ns.SafeCall(M.ShowSummary, M, run, info)
         ns.Events:On("ENCOUNTER_LOOT_RECEIVED", OWNER, loot)
-        C_Timer.After(LOOT_TIME, function() ns.Events:Off("ENCOUNTER_LOOT_RECEIVED", OWNER) end)
+        ns.After(LOOT_TIME, function() ns.Events:Off("ENCOUNTER_LOOT_RECEIVED", OWNER) end)
     end)
 end

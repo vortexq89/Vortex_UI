@@ -92,7 +92,7 @@ local wait
 local function soon()
     if wait or not (box and box:IsShown()) then return end
     wait = true
-    C_Timer.After(0.2, function()
+    ns.After(0.2, function()
         wait = nil
         if box:IsShown() then ns.SafeCall(M.FillStats, box) end
     end)
@@ -111,7 +111,7 @@ function M:ApplyStats()
     self.Put(box, d)
     box:Show()
     M.FillStats(box)
-    if d.speed then ticker = C_Timer.NewTicker(0.25, function() ns.SafeCall(M.FillStats, box) end) end -- (no event for it)
+    if d.speed then ticker = ns.Ticker(0.25, function() ns.SafeCall(M.FillStats, box) end) end -- (no event for it)
 end
 
 function M:SetupStats()

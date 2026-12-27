@@ -21,7 +21,7 @@ function M:SetupInspect()
     local root = _G.InspectFrame
     if inspectHooked or not root then return end
     inspectHooked = true
-    root:HookScript("OnShow", function() M:SkinInspect() end)
+    ns.HookScript(root, "OnShow", function() M:SkinInspect() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupInspect"
 M.RESKINS[#M.RESKINS + 1] = "SkinInspect"

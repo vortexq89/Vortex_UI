@@ -48,7 +48,7 @@ end
 function M:EnableSounds()
     local function again() if late then M:RefreshSounds() end end
     for _, event in ipairs({ "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "ADDON_RESTRICTION_STATE_CHANGED" }) do
-        ns.Events:On(event, self, function() C_Timer.After(0, again) end)
+        ns.Events:On(event, self, function() ns.After(0, again) end)
     end
     ns.Events:Listen("VUI_AURA_IDS", self, function() M:RefreshSounds() end)
     self:RefreshSounds()

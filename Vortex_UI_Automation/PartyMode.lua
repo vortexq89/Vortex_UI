@@ -64,7 +64,7 @@ function M:StartParty(manual)
     local strength = (tonumber(db.partyStrength) or 60) / 100
     M.PartyPaint(M.party.step, strength):Show()
     if not ticker then
-        ticker = C_Timer.NewTicker(0.35, function()
+        ticker = ns.Ticker(0.35, function()
             M.party.step = M.party.step + 1
             M.PartyPaint(M.party.step, (tonumber(M.db.partyStrength) or 60) / 100)
         end)

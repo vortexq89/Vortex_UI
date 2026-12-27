@@ -599,7 +599,7 @@ local pending = false
 local function queue()
     if pending then return end
     pending = true
-    C_Timer.After(0.5, function()
+    ns.After(0.5, function()
         pending = false
         if M:IsEnabled() then ns.SafeCall(M.RefreshReminders, M) end
     end)
@@ -620,7 +620,7 @@ function M:EnableReminders()
     self:On("READY_CHECK", function()
         readyUntil = GetTime() + 15
         queue()
-        C_Timer.After(15.5, queue)
+        ns.After(15.5, queue)
     end)
 end
 

@@ -190,8 +190,8 @@ local function lookCard(parent, p, width, onApply, small)
     if not p.key then c:EnableMouse(false) return c end
     W.AttachTooltip(c, function(self) return self.inUse and L.THEME_IN_USE:format(L[p.label]) or L[p.label] end,
         function(self) return L[p.desc] .. (self.inUse and "" or "\n" .. L.THEME_CARD_TIP) end)
-    c:HookScript("OnEnter", function(self) self.hover = true; self:Paint(); Config.Fade:Look(p.general.preset) end)
-    c:HookScript("OnLeave", function(self) self.hover = false; self:Paint(); Config.Fade:Look(nil) end)
+    ns.HookScript(c, "OnEnter", function(self) self.hover = true; self:Paint(); Config.Fade:Look(p.general.preset) end)
+    ns.HookScript(c, "OnLeave", function(self) self.hover = false; self:Paint(); Config.Fade:Look(nil) end)
     c:SetScript("OnClick", function()
         PlaySound(SOUNDKIT.IG_MAINMENU_OPTION_CHECKBOX_ON)
         onApply(p)

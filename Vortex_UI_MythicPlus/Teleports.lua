@@ -44,7 +44,7 @@ local function build(parent)
     b.name:SetWordWrap(false)
     b.sub = W.Text(b, "small", "text.secondary")
     b.sub:SetPoint("BOTTOMLEFT", b.pic, "BOTTOMRIGHT", 10, 2)
-    b:HookScript("OnEnter", function(self)
+    ns.HookScript(b, "OnEnter", function(self)
         self.over = true
         M.PaintTeleport(self)
         if not self.spellID then return end
@@ -52,7 +52,7 @@ local function build(parent)
         GameTooltip:SetSpellByID(self.spellID)
         GameTooltip:Show()
     end)
-    b:HookScript("OnLeave", function(self) self.over = nil; M.PaintTeleport(self); GameTooltip:Hide() end)
+    ns.HookScript(b, "OnLeave", function(self) self.over = nil; M.PaintTeleport(self); GameTooltip:Hide() end)
     Skin:Register(b, M.PaintTeleport)
     return b
 end

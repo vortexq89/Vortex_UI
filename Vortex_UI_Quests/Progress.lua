@@ -83,6 +83,6 @@ function M:SetupProgress()
     ns.Events:On("QUEST_LOG_UPDATE", owner, function()
         if queued then return end
         queued = true
-        C_Timer.After(0.3, look)
+        ns.After(0.3, look)
     end)
 end

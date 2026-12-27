@@ -196,15 +196,15 @@ local function onCombat(_, event)
 end
 
 function M:HookWindows()
-    if FCFTab_UpdateAlpha then hooksecurefunc("FCFTab_UpdateAlpha", tabAlpha) end
+    if FCFTab_UpdateAlpha then ns.Hook("FCFTab_UpdateAlpha", tabAlpha) end
     ns.Events:On("PLAYER_REGEN_DISABLED", self, onCombat)
     ns.Events:On("PLAYER_REGEN_ENABLED", self, onCombat)
     -- typing in combat shows the window while its edit box has focus
     ChatFrameUtil.ForEachChatFrame(function(cf)
         local box = cf.editBox
         if box then
-            box:HookScript("OnEditFocusGained", function() if hiddenForCombat then cf:SetAlpha(1) end end)
-            box:HookScript("OnEditFocusLost", function() if hiddenForCombat then cf:SetAlpha(0) end end)
+            ns.HookScript(box, "OnEditFocusGained", function() if hiddenForCombat then cf:SetAlpha(1) end end)
+            ns.HookScript(box, "OnEditFocusLost", function() if hiddenForCombat then cf:SetAlpha(0) end end)
         end
     end)
 end

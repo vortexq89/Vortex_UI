@@ -78,7 +78,7 @@ local function headers(frame, hc, isOn)
         if card and isOn then Skin:SetBorderColor(card, sortedBy[hc] == h and "accent.primary" or "border.subtle") end
         if not hookedHeaders[h] and h.HookScript and h.GetObjectType and h:GetObjectType() == "Button" then
             hookedHeaders[h] = true
-            h:HookScript("OnClick", function(self) sortedBy[hc] = self; headers(frame, hc, on()) end)
+            ns.HookScript(h, "OnClick", function(self) sortedBy[hc] = self; headers(frame, hc, on()) end)
         end
     end
 end
@@ -119,9 +119,9 @@ function M:SetupPvPMatch()
         local frame = rawget(_G, name)
         if frame and not hooked[frame] then
             hooked[frame] = true
-            frame:HookScript("OnShow", function() M:SkinPvPMatch() end)
+            ns.HookScript(frame, "OnShow", function() M:SkinPvPMatch() end)
             -- the table builder makes the column headers in Init (each new match), after OnShow has run
-            if type(frame.Init) == "function" then hooksecurefunc(frame, "Init", function() M:SkinPvPMatch() end) end
+            if type(frame.Init) == "function" then ns.Hook(frame, "Init", function() M:SkinPvPMatch() end) end
         end
     end
 end

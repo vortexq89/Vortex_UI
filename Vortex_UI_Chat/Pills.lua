@@ -58,8 +58,8 @@ function M:StylePill(tab, cf)
         p.dot:SetPoint("TOPRIGHT", -3, -3)
         pills[tab] = p
         Skin:Register(p, function() M:StylePill(tab, cf) end)
-        tab:HookScript("OnEnter", function() p.hover = true; M:StylePill(tab, cf) end)
-        tab:HookScript("OnLeave", function() p.hover = false; M:StylePill(tab, cf) end)
+        ns.HookScript(tab, "OnEnter", function() p.hover = true; M:StylePill(tab, cf) end)
+        ns.HookScript(tab, "OnLeave", function() p.hover = false; M:StylePill(tab, cf) end)
     end
     for _, r in ipairs(artOf(tab)) do Skin:HideRegion(r) end
     p:Show()
@@ -130,18 +130,18 @@ function M:HookPills()
         ChatFrameUtil.ForEachChatFrame(function(cf)
             local box = cf.editBox
             if box and type(box.UpdateHeader) == "function" then
-                hooksecurefunc(box, "UpdateHeader", function(b) M:StyleEditBar(b) end)
+                ns.Hook(box, "UpdateHeader", function(b) M:StyleEditBar(b) end)
             end
         end)
     elseif _G.ChatEdit_UpdateHeader then
-        hooksecurefunc("ChatEdit_UpdateHeader", function(box) M:StyleEditBar(box) end)
+        ns.Hook("ChatEdit_UpdateHeader", function(box) M:StyleEditBar(box) end)
     end
     if _G.FCF_StopAlertFlash then
-        hooksecurefunc("FCF_StopAlertFlash", function(cf)
+        ns.Hook("FCF_StopAlertFlash", function(cf)
             if cf and cf.GetName then M:StylePill(_G[cf:GetName() .. "Tab"], cf) end
         end)
     end
     if _G.FCF_Tab_OnClick then
-        hooksecurefunc("FCF_Tab_OnClick", function() M:RefreshPills() end)
+        ns.Hook("FCF_Tab_OnClick", function() M:RefreshPills() end)
     end
 end

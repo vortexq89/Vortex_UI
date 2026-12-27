@@ -44,13 +44,13 @@ local function build()
     p.hint = W.Text(p, "small", "text.secondary")
     p.hint:SetPoint("LEFT", p.button, "RIGHT", 12, 0); p.hint:SetPoint("RIGHT", -16, 0)
     p.hint:SetText(L.LFG_TELEPORT_HINT)
-    p.button:HookScript("OnEnter", function(self)
+    ns.HookScript(p.button, "OnEnter", function(self)
         if not p.spellID then return end
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetHyperlink("spell:" .. p.spellID)
         GameTooltip:Show()
     end)
-    p.button:HookScript("OnLeave", function() GameTooltip:Hide() end)
+    ns.HookScript(p.button, "OnLeave", function() GameTooltip:Hide() end)
     -- the popup holds a secure button: it is only hidden out of combat
     p.close.onClick = function() ns.Combat:Run("lfg.teleport.close", function() p:Hide() end) end
     return p
@@ -73,7 +73,7 @@ function M:ShowTeleport(place, spell)
     popup:Show()
     local shown = popup.shownAt and popup.shownAt + 1 or 1
     popup.shownAt = shown
-    C_Timer.After(TIMEOUT, function() if popup.shownAt == shown then M:HideTeleport() end end)
+    ns.After(TIMEOUT, function() if popup.shownAt == shown then M:HideTeleport() end end)
     return popup
 end
 

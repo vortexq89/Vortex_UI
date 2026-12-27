@@ -569,9 +569,9 @@ local function spawnBlock()
         self.elapsed = self.elapsed + e
         if self.elapsed < 0.1 then return end
         self.elapsed = 0
-        if self.hasRunes then ns.SafeCall(M.UpdateClassPower, M, self) else self:SetScript("OnUpdate", nil) end
+        if self.hasRunes then ns.SafeCall(M.UpdateClassPower, M, self) else ns.OnUpdate(self, nil) end
     end
-    local function syncRunes() block:SetScript("OnUpdate", block.hasRunes and runeTick or nil) end
+    local function syncRunes() ns.OnUpdate(block, block.hasRunes and runeTick or nil) end
     for _, ev in ipairs({ "RUNE_POWER_UPDATE", "PLAYER_SPECIALIZATION_CHANGED", "PLAYER_ENTERING_WORLD" }) do
         E:On(ev, OWNER_RUNES, function() syncRunes() end)
     end

@@ -261,7 +261,7 @@ local function onDone(frame)
 end
 
 local function hookMethod(frame, name, fn)
-    if type(frame[name]) == "function" then hooksecurefunc(frame, name, fn) end
+    if type(frame[name]) == "function" then ns.Hook(frame, name, fn) end
 end
 
 local function hookItem(frame)
@@ -271,10 +271,10 @@ local function hookItem(frame)
     hookMethod(frame, "RefreshSpellCooldownInfo", afterCooldown)
     hookMethod(frame, "RefreshIconColor", afterColor)
     local cd = frame.Cooldown
-    if cd and cd.HookScript then cd:HookScript("OnCooldownDone", function() onDone(frame) end) end
+    if cd and cd.HookScript then ns.HookScript(cd, "OnCooldownDone", function() onDone(frame) end) end
     -- shown/hidden buffs move the others unless they keep their place
-    frame:HookScript("OnShow", function() if itemKey[frame] then M:QueueLayout(itemKey[frame]) end end)
-    frame:HookScript("OnHide", function() if itemKey[frame] then M:QueueLayout(itemKey[frame]) end end)
+    ns.HookScript(frame, "OnShow", function() if itemKey[frame] then M:QueueLayout(itemKey[frame]) end end)
+    ns.HookScript(frame, "OnHide", function() if itemKey[frame] then M:QueueLayout(itemKey[frame]) end end)
 end
 
 -- Proc glows: Blizzard's spell alert (style "blizzard"), a Vortex glow instead, or none.
@@ -346,7 +346,7 @@ end
 local function queueAuraGlows()
     if auraQueued then return end
     auraQueued = true
-    C_Timer.After(0, function() ns.SafeCall(M.UpdateAuraGlows, M) end)
+    ns.After(0, function() ns.SafeCall(M.UpdateAuraGlows, M) end)
 end
 function M:ResetAuraGlows()
     rules, lit = M.ParseAuraGlows(self.db.auraGlows), {}
@@ -513,7 +513,7 @@ end
 -- Show / hide events arrive one item at a time: lay a viewer out once on the next frame.
 local queued, driver = {}, CreateFrame("Frame")
 driver:Hide()
-driver:SetScript("OnUpdate", function(self)
+ns.OnUpdate(driver, function(self)
     self:Hide()
     for key in pairs(queued) do
         queued[key] = nil
@@ -555,16 +555,16 @@ local function hookViewers()
         if f and not hooked[f] and f.OnAcquireItemFrame then
             hooked[f] = true
             keyOf[f], viewers[def.key] = def.key, f
-            hooksecurefunc(f, "OnAcquireItemFrame", onAcquire)
+            ns.Hook(f, "OnAcquireItemFrame", onAcquire)
             if type(f.Layout) == "function" then
-                hooksecurefunc(f, "Layout", function() if M:IsEnabled() then M:QueueLayout(def.key) end end)
+                ns.Hook(f, "Layout", function() if M:IsEnabled() then M:QueueLayout(def.key) end end)
             end
         end
     end
     if not alertsHooked and ActionButtonSpellAlertManager then
         alertsHooked = true
-        hooksecurefunc(ActionButtonSpellAlertManager, "ShowAlert", onAlert)
-        hooksecurefunc(ActionButtonSpellAlertManager, "HideAlert", onAlert)
+        ns.Hook(ActionButtonSpellAlertManager, "ShowAlert", onAlert)
+        ns.Hook(ActionButtonSpellAlertManager, "HideAlert", onAlert)
     end
 end
 

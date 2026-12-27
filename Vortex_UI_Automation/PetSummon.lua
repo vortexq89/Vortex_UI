@@ -71,7 +71,7 @@ end
 local function queue()
     if queued or not (M:IsEnabled() and M.db.petSummon) then return end
     queued = true
-    C_Timer.After(DELAY, function()
+    ns.After(DELAY, function()
         queued = false
         ns.SafeCall(M.SummonPet, M)
     end)
@@ -95,7 +95,7 @@ end
 -- Your own journal calls (the Summon / Dismiss button, a macro): put away or summoned by you.
 local function byYou(dismiss)
     if ours then return end
-    C_Timer.After(0.5, function()
+    ns.After(0.5, function()
         local c = char()
         if dismiss or not summoned() then c.dismissed = true else c.dismissed, c.last = nil, summoned() end
     end)
@@ -104,10 +104,10 @@ end
 function M:SetupPetSummon()
     if self.petHooked or not C_PetJournal then return end
     self.petHooked = true
-    hooksecurefunc(C_PetJournal, "SummonPetByGUID", function() byYou(false) end)
-    hooksecurefunc(C_PetJournal, "SummonRandomPet", function() byYou(false) end)
-    if C_PetJournal.DismissSummonedPet then hooksecurefunc(C_PetJournal, "DismissSummonedPet", function() byYou(true) end) end
-    if type(DismissCompanion) == "function" then hooksecurefunc("DismissCompanion", function() byYou(true) end) end
+    ns.Hook(C_PetJournal, "SummonPetByGUID", function() byYou(false) end)
+    ns.Hook(C_PetJournal, "SummonRandomPet", function() byYou(false) end)
+    if C_PetJournal.DismissSummonedPet then ns.Hook(C_PetJournal, "DismissSummonedPet", function() byYou(true) end) end
+    if type(DismissCompanion) == "function" then ns.Hook("DismissCompanion", function() byYou(true) end) end
     ns.Events:On("COMPANION_UPDATE", OWNER, function(_, _, kind)
         if kind == nil or kind == "CRITTER" then ns.SafeCall(M.PetChanged) end
     end)

@@ -34,8 +34,8 @@ function M:HookQuickKeybind()
     local frame = rawget(_G, "QuickKeybindFrame")
     if hooked == frame or not (frame and frame.HookScript) then return end
     hooked = frame
-    frame:HookScript("OnShow", function() setMode(true) end)
-    frame:HookScript("OnHide", function() setMode(false) end)
+    ns.HookScript(frame, "OnShow", function() setMode(true) end)
+    ns.HookScript(frame, "OnHide", function() setMode(false) end)
     if frame:IsShown() then setMode(true) end
 end
 

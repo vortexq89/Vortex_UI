@@ -14,9 +14,9 @@ local function hook(map, border)
     if hooked then return end
     hooked = true
     local function again() if M.IsWindowOn(border) then M.Shell(border, true, M.db.titleStyle == "vortex") end end
-    if border.SetPortraitShown then hooksecurefunc(border, "SetPortraitShown", again) end
+    if border.SetPortraitShown then ns.Hook(border, "SetPortraitShown", again) end
     if _G.QuestLogQuests_Update then -- (the list is made anew with every quest)
-        hooksecurefunc("QuestLogQuests_Update", function()
+        ns.Hook("QuestLogQuests_Update", function()
             if M.IsDressed(map) and map:IsShown() then M.DressPart(map, rows()) end
         end)
     end

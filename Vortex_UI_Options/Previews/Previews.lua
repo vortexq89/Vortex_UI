@@ -217,7 +217,7 @@ function P:Create(kind, parent, m, page)
             stage.settle = (stage.settle or 0) + 1
             if stage.settle < 4 and not measureQueued then
                 measureQueued = true
-                C_Timer.After(0, function() ns.SafeCall(measure) end)
+                ns.After(0, function() ns.SafeCall(measure) end)
             end
         else
             stage.settle = 0
@@ -230,7 +230,7 @@ function P:Create(kind, parent, m, page)
         if not (w > 0 and h > 0) then
             if not retry and tries < 5 and self:IsVisible() then
                 retry, tries = true, tries + 1
-                C_Timer.After(0, function() retry = false; if stage:IsVisible() then stage:Redraw() end end)
+                ns.After(0, function() retry = false; if stage:IsVisible() then stage:Redraw() end end)
             end
             self.unsized = true
             return
@@ -242,7 +242,7 @@ function P:Create(kind, parent, m, page)
         if self.vuiGrips then self.vuiGrips:Sync() end
         if not measureQueued and self:IsVisible() then
             measureQueued = true
-            C_Timer.After(0, function() ns.SafeCall(measure) end)
+            ns.After(0, function() ns.SafeCall(measure) end)
         end
     end
     stage.MeasureContent = measure
@@ -252,7 +252,7 @@ function P:Create(kind, parent, m, page)
     ns.Events:Listen("VUI_SETTING_CHANGED", stage, onChange)
     ns.Events:Listen("VUI_THEME_CHANGED", stage, function() if stage:IsVisible() then stage:Redraw() end end)
     stage:SetScript("OnShow", function(self) tries = 0; self:Redraw() end)
-    stage:HookScript("OnSizeChanged", function(self) if self.unsized then self:Redraw() end end)
+    ns.HookScript(stage, "OnSizeChanged", function(self) if self.unsized then self:Redraw() end end)
     stage:Redraw()
     return stage
 end
@@ -365,8 +365,8 @@ function P.Hot(stage, part, key, tip, quick)
         part.vuiHot = hot
         -- a hidden part takes its hot spot with it (an invisible spot over nothing could still be clicked)
         if part.HookScript then
-            part:HookScript("OnShow", function() hot:Show() end)
-            part:HookScript("OnHide", function() hot:Hide() end)
+            ns.HookScript(part, "OnShow", function() hot:Show() end)
+            ns.HookScript(part, "OnHide", function() hot:Hide() end)
         end
         stage.hots = stage.hots or {}
         stage.hots[#stage.hots + 1] = hot

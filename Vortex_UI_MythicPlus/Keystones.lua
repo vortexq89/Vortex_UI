@@ -257,8 +257,8 @@ local function hookChallenges()
     local challenges = rawget(_G, "ChallengesFrame")
     if hookedChallenges or not challenges then return end
     hookedChallenges = true
-    challenges:HookScript("OnShow", showKeysWindow)
-    challenges:HookScript("OnHide", function() if keysWindow then keysWindow:Hide() end end)
+    ns.HookScript(challenges, "OnShow", showKeysWindow)
+    ns.HookScript(challenges, "OnHide", function() if keysWindow then keysWindow:Hide() end end)
 end
 
 function M:RefreshKeysWindow()

@@ -146,7 +146,7 @@ function M:ApplySkyriding()
     end
     self:StyleSkyriding(box)
     self.Put(box, d)
-    box:SetScript("OnUpdate", not sample and tick or nil)
+    ns.OnUpdate(box, not sample and tick or nil)
     box.surge.Cooldown:Resume()
     box:Show()
     if sample then M.SampleSkyriding(box) end

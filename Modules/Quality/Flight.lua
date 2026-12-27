@@ -172,7 +172,7 @@ function M:ApplyFlight()
     bar.land:Enable()
     paint()
     bar:Show()
-    if flight and not ticker then ticker = C_Timer.NewTicker(0.5, function() ns.SafeCall(tick) end) end
+    if flight and not ticker then ticker = ns.Ticker(0.5, function() ns.SafeCall(tick) end) end
     if not flight then stopTicker() end
 end
 
@@ -199,7 +199,7 @@ end
 local function onControl()
     if not (M:IsEnabled() and M.db.flight.enabled) then return end
     -- the taxi starts a moment after control is lost; ask once more shortly after
-    C_Timer.After(0.3, function()
+    ns.After(0.3, function()
         if UnitOnTaxi("player") then
             if pending and not flight then begin(pending) end
             pending = nil
@@ -215,7 +215,7 @@ function M.FlightPicked(slot)
     local ok, route = pcall(M.FlightRoute, M, slot)
     pending = ok and route or nil
     -- fallback when no control event comes: the taxi is under way a moment after the pick
-    C_Timer.After(1.5, function()
+    ns.After(1.5, function()
         if pending and not flight and UnitOnTaxi("player") then begin(pending); pending = nil end
     end)
 end
@@ -238,18 +238,18 @@ function M:SetupFlight()
     if self.flightHooked then return end
     self.flightHooked = true
     if not bar then build(); bar:Hide() end -- registered with Layout mode from the start
-    hooksecurefunc("TakeTaxiNode", M.FlightPicked)
-    hooksecurefunc("TaxiRequestEarlyLanding", function() if flight then flight.early = true end end)
+    ns.Hook("TakeTaxiNode", M.FlightPicked)
+    ns.Hook("TaxiRequestEarlyLanding", function() if flight then flight.early = true end end)
     -- the classic taxi window: gone from retail in 12.1.7 (the flight map below serves it), still in Forever
     if type(rawget(_G, "TaxiNodeOnButtonEnter")) == "function" then
-        hooksecurefunc("TaxiNodeOnButtonEnter", function(button)
+        ns.Hook("TaxiNodeOnButtonEnter", function(button)
             if button and button.GetID and TaxiNodeGetType(button:GetID()) == "REACHABLE" then ns.SafeCall(tipTime, button:GetID()) end
         end)
     end
     local function hookMap()
         if M.flightMapHooked or type(FlightMap_FlightPointPinMixin) ~= "table" then return end
         M.flightMapHooked = true
-        hooksecurefunc(FlightMap_FlightPointPinMixin, "OnMouseEnter", function(pin)
+        ns.Hook(FlightMap_FlightPointPinMixin, "OnMouseEnter", function(pin)
             local data = pin.taxiNodeData
             if data and data.state == Enum.FlightPathState.Reachable then ns.SafeCall(tipTime, data.slotIndex) end
         end)

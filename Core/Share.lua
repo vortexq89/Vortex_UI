@@ -35,7 +35,7 @@ local function pump()
         local result = C_ChatInfo.SendAddonMessage(PREFIX, t.texts[t.sent + 1], "WHISPER", t.target)
         if result == R.AddonMessageThrottle or result == R.ChannelThrottle then
             waiting = true
-            C_Timer.After(RETRY, function() waiting = false; pump() end)
+            ns.After(RETRY, function() waiting = false; pump() end)
             return
         end
         table.remove(queue, 1)
@@ -79,7 +79,7 @@ function S:Listen(topic, fn) listeners[topic] = fn end
 local function slot(topic, sender, id) return topic .. "\1" .. S.Name(sender) .. "\1" .. id end
 
 local function watch(key, t)
-    C_Timer.After(5, function()
+    ns.After(5, function()
         if incoming[key] ~= t then return end
         if GetTime() - t.last < SILENCE then return watch(key, t) end
         incoming[key] = nil

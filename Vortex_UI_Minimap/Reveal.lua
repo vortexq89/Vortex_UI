@@ -134,8 +134,8 @@ function M:SetupReveal()
     if hooked or not WorldMapFrame or not ns:Supports("mapReveal") then return end
     hooked = true
     local function draw() ns.SafeCall(M.DrawReveal, M) end
-    hooksecurefunc(WorldMapFrame, "OnMapChanged", draw)
-    hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", draw)
-    WorldMapFrame:HookScript("OnShow", draw)
+    ns.Hook(WorldMapFrame, "OnMapChanged", draw)
+    ns.Hook(WorldMapFrame, "OnCanvasScaleChanged", draw)
+    ns.HookScript(WorldMapFrame, "OnShow", draw)
     ns.Events:On("MAP_EXPLORATION_UPDATED", owner, draw)
 end

@@ -88,7 +88,7 @@ local function build()
     win.sell.onClick = function()
         ns.Marks:SellJunk()
     end
-    win:HookScript("OnHide", function() armed = nil end)
+    ns.HookScript(win, "OnHide", function() armed = nil end)
 end
 
 function M:UpdateJunk()
@@ -122,7 +122,7 @@ function M:SetupJunk()
     ns.Events:On("MERCHANT_SHOW", owner, function()
         if not (M:IsEnabled() and M.db.junkWindow) then return end
         -- after "Sell junk" has had its turn
-        C_Timer.After(0.3, function()
+        ns.After(0.3, function()
             local items = M.JunkItems(C_Container.GetContainerItemInfo, priceOf)
             if #items > 0 then M:ShowJunk() end
         end)

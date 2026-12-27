@@ -136,15 +136,15 @@ function M:EnableHelpers()
     if not search then return end
     hooked = true
     local refresh = function() if M:IsEnabled() then M:RefreshHelpers() end end
-    search:HookScript("OnShow", refresh)
-    search:HookScript("OnHide", function()
+    ns.HookScript(search, "OnShow", refresh)
+    ns.HookScript(search, "OnHide", function()
         if M:IsEnabled() then M:PlaceQuick(nil); M:RefreshHelpers() end
     end)
     if LFGListApplicationDialog then
-        LFGListApplicationDialog:HookScript("OnShow", refresh)
-        LFGListApplicationDialog:HookScript("OnHide", refresh)
+        ns.HookScript(LFGListApplicationDialog, "OnShow", refresh)
+        ns.HookScript(LFGListApplicationDialog, "OnHide", refresh)
     end
-    hooksecurefunc("LFGListSearchEntry_Update", function(entry)
+    ns.Hook("LFGListSearchEntry_Update", function(entry)
         if M:IsEnabled() then pcall(M.TrackSelection, M, entry) end
     end)
 end

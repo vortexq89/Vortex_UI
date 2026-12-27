@@ -61,7 +61,7 @@ function M:OnEnable()
     ns.Events:On("CHALLENGE_MODE_COMPLETED", self, function()
         if not M.db.reportKey then return end
         -- the new keystone is granted a moment after completion
-        C_Timer.After(3, function()
+        ns.After(3, function()
             local key = describeKey()
             if key then ns:Print(L.MPLUS_NEW_KEY, key) end
         end)

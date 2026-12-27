@@ -66,7 +66,7 @@ local function style(bar)
         M:StyleTexts(self.Text, self.CastTimeText, key)
         fill(self)
     end)
-    hooksecurefunc(bar, "UpdateBarFillTexture", fill)
+    ns.Hook(bar, "UpdateBarFillTexture", fill)
 end
 
 ---------------------------------------------------------------- player extras
@@ -105,7 +105,7 @@ local function buildExtras()
         self.lag:SetAlpha(0.45)
     end)
     e.elapsed = 0
-    e:SetScript("OnUpdate", function(self, elapsed)
+    ns.OnUpdate(e, function(self, elapsed)
         self.elapsed = self.elapsed + elapsed
         if self.elapsed < TIMER_INTERVAL then return end
         self.elapsed = 0

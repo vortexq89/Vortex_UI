@@ -32,7 +32,7 @@ function C:New(parent)
     c.note = W.Text(c, "desc", "text.muted")
     c.note:SetPoint("TOPLEFT", c.sub, "BOTTOMLEFT", 0, -10)
     c.note:SetWordWrap(true)
-    c:HookScript("OnSizeChanged", function(_, w) c.sub:SetWidth(w); c.note:SetWidth(w) end)
+    ns.HookScript(c, "OnSizeChanged", function(_, w) c.sub:SetWidth(w); c.note:SetWidth(w) end)
     c.rows = {}
     for i = 1, ROWS do
         local r = CreateFrame("Frame", nil, c)

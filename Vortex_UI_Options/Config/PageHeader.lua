@@ -32,7 +32,7 @@ function Page.ArmReset(button, prompt, action)
         end
         arm(true)
         Config:SetStatus(prompt, "state.warning", "reset")
-        C_Timer.After(3, function()
+        ns.After(3, function()
             if not button.armed then return end
             arm(nil)
             Config:UpdateFooter()

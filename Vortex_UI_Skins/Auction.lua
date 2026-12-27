@@ -61,7 +61,7 @@ function M:AuctionHeaders(ah, isOn)
                 -- only Buttons have OnClick; HookScript("OnClick") on a Frame child raises an error
                 if not hookedHeaders[h] and h.HookScript and h.GetObjectType and h:GetObjectType() == "Button" then
                     hookedHeaders[h] = true
-                    h:HookScript("OnClick", function(self) sortedBy[hc] = self; M:AuctionHeaders(ah, M.db.auction) end)
+                    ns.HookScript(h, "OnClick", function(self) sortedBy[hc] = self; M:AuctionHeaders(ah, M.db.auction) end)
                 end
             end
         end
@@ -74,7 +74,7 @@ function M:SetupAuction()
     local ah = _G.AuctionHouseFrame
     if ahHooked or not ah then return end
     ahHooked = true
-    ah:HookScript("OnShow", function() M:SkinAuction() end)
+    ns.HookScript(ah, "OnShow", function() M:SkinAuction() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupAuction"
 M.RESKINS[#M.RESKINS + 1] = "SkinAuction"

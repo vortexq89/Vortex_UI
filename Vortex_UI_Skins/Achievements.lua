@@ -43,7 +43,7 @@ function M.AchievementRow(row, isOn, live)
     end
     if not seen[row] and type(row.Init) == "function" then
         seen[row], live = true, live or on
-        hooksecurefunc(row, "Init", function(self) if live() then M.AchievementRow(self, true) end end) -- (won, picked, scrolled in)
+        ns.Hook(row, "Init", function(self) if live() then M.AchievementRow(self, true) end end) -- (won, picked, scrolled in)
     end
 end
 
@@ -57,7 +57,7 @@ local function category(row, isOn)
         local data = type(row.GetElementData) == "function" and row:GetElementData()
         categories[row].picked = type(data) == "table" and data.selected or false
         if type(row.UpdateSelectionState) == "function" then
-            hooksecurefunc(row, "UpdateSelectionState", function(self, picked) categories[self].picked = picked; category(self, on()) end)
+            ns.Hook(row, "UpdateSelectionState", function(self, picked) categories[self].picked = picked; category(self, on()) end)
         end
     end
     local card = isOn and dressed()
@@ -112,9 +112,9 @@ function M:SetupAchievements()
     local root = _G.AchievementFrame
     if achievementsHooked or not root then return end
     achievementsHooked = true
-    root:HookScript("OnShow", function() M:SkinAchievements() end)
+    ns.HookScript(root, "OnShow", function() M:SkinAchievements() end)
     if _G.AchievementFrameSummary_UpdateAchievements then
-        hooksecurefunc("AchievementFrameSummary_UpdateAchievements", function() M:SkinAchievements() end)
+        ns.Hook("AchievementFrameSummary_UpdateAchievements", function() M:SkinAchievements() end)
     end
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupAchievements"

@@ -443,7 +443,7 @@ local function buildCanvas(page)
     c:SetPoint("TOPRIGHT", -PAD, -(page.headerH + 12 + PICK_H))
     c:SetHeight(200)
     Skin:Register(c, function(self) Skin:Panel(self, "sunken", { border = "border.subtle", round = W.Metrics.radius.card }) end)
-    c:HookScript("OnSizeChanged", function() if page:IsVisible() then page:Layout() end end)
+    ns.HookScript(c, "OnSizeChanged", function() if page:IsVisible() then page:Layout() end end)
     page.canvas = c
     -- what the samples can be shown in: low health, casting, … (as over the sample of the full page)
     for _, set in pairs(page.sets) do
@@ -513,7 +513,7 @@ local function build(parent)
     buildCanvas(page)
     buildLists(page)
     page:SetScript("OnShow", function(self) if self.set then self:Pick(self.set.kind.module) end end)
-    page:HookScript("OnHide", function() W.HidePopover(); Config.EndHoverPreview() end)
+    ns.HookScript(page, "OnHide", function() W.HidePopover(); Config.EndHoverPreview() end)
     if page.tabList[1] then page:Pick(page.tabList[1].module) end
     return page
 end

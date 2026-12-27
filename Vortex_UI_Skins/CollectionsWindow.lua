@@ -297,7 +297,7 @@ local function build(rr)
     r.back = W:Button(r.body, BACK or "<", "secondary", nil, 90)
     r.back:SetPoint("BOTTOMRIGHT", 0, 0)
     r.back.onClick = function() appCategory, list.offset = nil, 0; r:Layout() end
-    r.win:HookScript("OnHide", function() M.HideToyButtons() end)
+    ns.HookScript(r.win, "OnHide", function() M.HideToyButtons() end)
 end
 
 local coll = M.Replacement({ key = "ownCollections", frame = "CollectionsJournal", title = L.COLLW_WINDOW,

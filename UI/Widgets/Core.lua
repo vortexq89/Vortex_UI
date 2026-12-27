@@ -187,10 +187,10 @@ function W.HideTooltip()
 end
 
 function W.AttachTooltip(frame, title, text)
-    frame:HookScript("OnEnter", function(self)
+    ns.HookScript(frame, "OnEnter", function(self)
         local t = type(title) == "function" and title(self) or title
         local d = type(text) == "function" and text(self) or text
         if t then W.ShowTooltip(self, t, d) end
     end)
-    frame:HookScript("OnLeave", W.HideTooltip)
+    ns.HookScript(frame, "OnLeave", W.HideTooltip)
 end

@@ -137,12 +137,12 @@ function M:SetupCollections()
     local root = _G.CollectionsJournal
     if collectionsHooked or not root then return end
     collectionsHooked = true
-    root:HookScript("OnShow", function() M:SkinCollections() end)
+    ns.HookScript(root, "OnShow", function() M:SkinCollections() end)
     local toys, heirlooms = M.FramePath(_G, { "ToyBox", "iconsFrame" }), _G.HeirloomsJournal
     for i = 1, 18 do if toys and toys["spellButton" .. i] then cellWords(toys["spellButton" .. i]) end end
     if heirlooms and heirlooms.UpdateButton then
-        hooksecurefunc(heirlooms, "UpdateButton", function(_, b) cellWords(b) end)
-        hooksecurefunc(heirlooms, "LayoutCurrentPage", headings)
+        ns.Hook(heirlooms, "UpdateButton", function(_, b) cellWords(b) end)
+        ns.Hook(heirlooms, "LayoutCurrentPage", headings)
     end
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupCollections"

@@ -149,7 +149,7 @@ local function later()
     dirty = true
     if waiting then return end
     waiting = true
-    C_Timer.After(2, function()
+    ns.After(2, function()
         waiting = nil
         ns.Combat:Run("Holdings", function() if dirty then H:Write() end end)
     end)
@@ -167,7 +167,7 @@ local EVENTS = {
     BAG_UPDATE_DELAYED = function() later(); writeBank() end,
     PLAYER_EQUIPMENT_CHANGED = later,
     -- (what lies in the bank comes a moment after it opens)
-    BANKFRAME_OPENED = function() atBank = true; C_Timer.After(0.5, writeBank) end,
+    BANKFRAME_OPENED = function() atBank = true; ns.After(0.5, writeBank) end,
     BANKFRAME_CLOSED = function() atBank = nil end,
     PLAYER_LOGOUT = function() if dirty then H:Write() end end,
 }

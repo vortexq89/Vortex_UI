@@ -133,7 +133,7 @@ local function styleWindow(window)
     Skin:Register(window, paintWindow)
     if not hooked[window] then
         hooked[window] = true
-        hooksecurefunc(window, "InitEntry", function(_, entry) styleEntry(entry) end)
+        ns.Hook(window, "InitEntry", function(_, entry) styleEntry(entry) end)
     end
     local player = container and container.LocalPlayerEntry
     if player then styleEntry(player) end
@@ -201,7 +201,7 @@ function M:OnEnable()
     if not DamageMeter then return end
     if self.blizzardHooked then return self:Refresh() end
     self.blizzardHooked = true
-    hooksecurefunc(DamageMeter, "SetupSessionWindow", function() DamageMeter:ForEachSessionWindow(styleWindow) end)
+    ns.Hook(DamageMeter, "SetupSessionWindow", function() DamageMeter:ForEachSessionWindow(styleWindow) end)
     DamageMeter:ForEachSessionWindow(styleWindow)
 end
 

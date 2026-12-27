@@ -520,14 +520,14 @@ function Config.BuildSchemaPage(parent, m, schema, plain)
     for name, method in pairs(Methods) do page[name] = method end
     page:BuildTab()
 
-    page:HookScript("OnHide", function()
+    ns.HookScript(page, "OnHide", function()
         W.HidePopover()
         Config.EndHoverPreview()
     end)
     -- the simple view was switched in the footer while this page was closed
-    page:HookScript("OnShow", function(self) if self.simpleGen ~= Config.simpleGen then self:RefreshRows() end end)
+    ns.HookScript(page, "OnShow", function(self) if self.simpleGen ~= Config.simpleGen then self:RefreshRows() end end)
     -- the first layout can run before the scroll frame has a size
-    page.scroll:HookScript("OnSizeChanged", function() page:Layout() end)
+    ns.HookScript(page.scroll, "OnSizeChanged", function() page:Layout() end)
     ns.Events:Listen("VUI_SETTING_CHANGED", page, function(_, _, moduleKey) changed(page, moduleKey) end)
     return page
 end

@@ -69,7 +69,7 @@ local function build()
     button:SetScript("OnDragStart", function(self)
         self.icon:SetTexCoord(0.05, 0.95, 0.05, 0.95)
         if dragTicker then dragTicker:Cancel() end
-        dragTicker = C_Timer.NewTicker(0.02, follow)
+        dragTicker = ns.Ticker(0.02, follow)
     end)
     button:SetScript("OnDragStop", function(self)
         self.icon:SetTexCoord(0, 1, 0, 1)
@@ -119,6 +119,6 @@ end
 function Launcher:MenuShown() return not store().noMenu end
 function Launcher:SetMenuShown(on) store().noMenu = not on or nil end
 
-hooksecurefunc(GameMenuFrame, "InitButtons", addMenuRows) -- (hooked before the Skins plugin's own, which dresses the rows)
+ns.Hook(GameMenuFrame, "InitButtons", addMenuRows) -- (hooked before the Skins plugin's own, which dresses the rows)
 
 ns.Events:On("PLAYER_LOGIN", owner, function() ns.SafeCall(Launcher.Refresh, Launcher) end)

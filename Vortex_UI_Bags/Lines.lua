@@ -20,8 +20,8 @@ local function lineOf(btn)
     l.name = W.Text(l, "small", "text.primary")
     l.name:SetPoint("LEFT", 8, 0); l.name:SetPoint("RIGHT", l.info, "LEFT", -8, 0)
     l.name:SetWordWrap(false)
-    btn:HookScript("OnEnter", function() l.glow:Show() end)
-    btn:HookScript("OnLeave", function() l.glow:Hide() end)
+    ns.HookScript(btn, "OnEnter", function() l.glow:Show() end)
+    ns.HookScript(btn, "OnLeave", function() l.glow:Hide() end)
     lines[btn] = l
     return l
 end

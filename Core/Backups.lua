@@ -38,5 +38,5 @@ function B:Restore(index)
 end
 
 ns.Events:On("PLAYER_LOGIN", B, function()
-    C_Timer.After(DELAY, function() ns.Combat:Run("backups", function() B:Make() end) end)
+    ns.After(DELAY, function() ns.Combat:Run("backups", function() B:Make() end) end)
 end)

@@ -46,7 +46,7 @@ local function soon()
     local now = GetTime()
     if asked and now - asked < 2 * PAUSE then return end
     asked = now
-    C_Timer.After(PAUSE, function() ns.SafeCall(step) end)
+    ns.After(PAUSE, function() ns.SafeCall(step) end)
 end
 
 function M:SetupContainers()

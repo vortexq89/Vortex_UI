@@ -150,7 +150,7 @@ function M:StartCountdown(seconds)
             if path then PlaySoundFile(path, "Master") end
         end
     end
-    ticker = C_Timer.NewTicker(0.1, tick)
+    ticker = ns.Ticker(0.1, tick)
     tick()
 end
 

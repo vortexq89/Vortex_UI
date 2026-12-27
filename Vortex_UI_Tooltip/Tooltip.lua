@@ -68,7 +68,7 @@ local function skin(tt)
     if not skinned[tt] then
         skinned[tt] = true
         Skin:Register(tt, function(self) M:StyleFrame(self) end)
-        tt:HookScript("OnTooltipCleared", function(self) border(self) end)
+        ns.HookScript(tt, "OnTooltipCleared", function(self) border(self) end)
     end
 end
 
@@ -298,8 +298,8 @@ end
 
 -- reloadOnToggle: OnEnable runs at most once per session, so the hooks are installed once.
 function M:OnEnable()
-    hooksecurefunc("SharedTooltip_SetBackdropStyle", guarded(onBackdrop))
-    hooksecurefunc("GameTooltip_SetDefaultAnchor", guarded(onAnchor))
+    ns.Hook("SharedTooltip_SetBackdropStyle", guarded(onBackdrop))
+    ns.Hook("GameTooltip_SetDefaultAnchor", guarded(onAnchor))
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Unit, guarded(onUnit))
     TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, guarded(onItem))
     local T = Enum.TooltipDataType
@@ -309,7 +309,7 @@ function M:OnEnable()
     TooltipDataProcessor.AddTooltipPostCall(T.Quest, guarded(idOnly("quest")))
     TooltipDataProcessor.AddTooltipPostCall(T.Achievement, guarded(idOnly("achievement")))
     TooltipDataProcessor.AddTooltipPostCall(T.Mount, guarded(idOnly("mount")))
-    GameTooltip:HookScript("OnShow", guarded(onShow))
+    ns.HookScript(GameTooltip, "OnShow", guarded(onShow))
     self:PlaceMover()
     self:EnableExtras()
     self:KeepCounts()
@@ -372,7 +372,7 @@ function M:SyncHealthBar()
             end)
             if not self.hbHooked and HealthBar_OnValueChanged then
                 self.hbHooked = true -- stays for the session; recolor checks hbOn
-                hooksecurefunc("HealthBar_OnValueChanged", recolor)
+                ns.Hook("HealthBar_OnValueChanged", recolor)
             end
         end
         placeBar(bar, true)

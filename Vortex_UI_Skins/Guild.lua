@@ -58,7 +58,7 @@ function M:SetupGuild()
     local cf = _G.CommunitiesFrame
     if guildHooked or not cf then return end
     guildHooked = true
-    cf:HookScript("OnShow", function() M:SkinGuild() end)
+    ns.HookScript(cf, "OnShow", function() M:SkinGuild() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupGuild"
 M.RESKINS[#M.RESKINS + 1] = "SkinGuild"

@@ -93,7 +93,7 @@ end
 function Sk:Reapply(root)
     if not waiting then
         waiting = {}
-        C_Timer.After(0, runReapply)
+        ns.After(0, runReapply)
     end
     waiting[root or "all"] = true
 end
@@ -291,7 +291,7 @@ local function roundPieces(frame, tex)
     end
     -- a piece's share of a gradient depends on the frame's height
     if frame.HookScript then
-        frame:HookScript("OnSizeChanged", function() if rf.active and rf.grad then paintGradient(rf) end end)
+        ns.HookScript(frame, "OnSizeChanged", function() if rf.active and rf.grad then paintGradient(rf) end end)
     end
     return rf
 end
@@ -982,8 +982,8 @@ function Sk:KeepHidden(region)
     record(region).kept = true
     if watched[region] or not region.SetVertexColor then return end
     watched[region] = true
-    hooksecurefunc(region, "SetVertexColor", function(r) hideAgain(r) end)
-    hooksecurefunc(region, "SetAlpha", hideAgain)
+    ns.Hook(region, "SetVertexColor", function(r) hideAgain(r) end)
+    ns.Hook(region, "SetAlpha", hideAgain)
 end
 
 -- Tints Blizzard art (a frame's metal border, say) toward the theme instead of hiding it, so the window keeps its

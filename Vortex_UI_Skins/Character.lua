@@ -109,9 +109,9 @@ function M:SetupCharacter()
     if slotsHooked then return end
     slotsHooked = true
     if _G.PaperDollItemSlotButton_Update then
-        hooksecurefunc("PaperDollItemSlotButton_Update", function(button) M.StyleSlot(button) end)
+        ns.Hook("PaperDollItemSlotButton_Update", function(button) M.StyleSlot(button) end)
     end
-    if _G.PaperDollFrame_UpdateSidebarTabs then hooksecurefunc("PaperDollFrame_UpdateSidebarTabs", function() M:SidebarTabs() end) end
-    if _G.CharacterFrame then _G.CharacterFrame:HookScript("OnShow", function() M:SidebarTabs() end) end
+    if _G.PaperDollFrame_UpdateSidebarTabs then ns.Hook("PaperDollFrame_UpdateSidebarTabs", function() M:SidebarTabs() end) end
+    if _G.CharacterFrame then ns.HookScript(_G.CharacterFrame, "OnShow", function() M:SidebarTabs() end) end
     ns.Events:Listen("VUI_THEME_CHANGED", M.PAPERDOLL_SLOTS, function() M:SkinCharacterSlots(); M:SidebarTabs() end)
 end

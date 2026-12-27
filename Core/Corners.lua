@@ -83,7 +83,7 @@ function fitIcon(frame, sh, inset)
         sh.made.icon = m
         -- (its size often comes after its border)
         if not sh.sealed then
-            frame:HookScript("OnSizeChanged", function() if sh.radius and sh.radius > 0 then fitIcon(frame, sh, sh.edge) end end)
+            ns.HookScript(frame, "OnSizeChanged", function() if sh.radius and sh.radius > 0 then fitIcon(frame, sh, sh.edge) end end)
         end
     end
     if sh.iconK ~= k then
@@ -170,9 +170,9 @@ local function seat(sh, tex, tries)
             else pending[t], own.late = nil, true end
         end
         running = next(pending) ~= nil
-        if running then C_Timer.After(0.1, look) end
+        if running then ns.After(0.1, look) end
     end
-    C_Timer.After(0.1, look)
+    ns.After(0.1, look)
 end
 
 function apply(frame, sh)

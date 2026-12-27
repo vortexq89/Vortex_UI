@@ -210,7 +210,7 @@ end
 function W:Test()
     if not (banner and M:Draws("warnings")) then return end
     for i, severity in ipairs({ 2, 1, 0 }) do
-        C_Timer.After((i - 1) * 0.7, function()
+        ns.After((i - 1) * 0.7, function()
             local ok, info = pcall(C_EncounterWarnings.GetEditModeWarningInfo, severity)
             if ok and type(info) == "table" then
                 push(M.SEVERITY[severity], formatted(info), info.iconFileID, DEFAULT_DURATION + 2)
@@ -228,7 +228,7 @@ function W:Enable()
         banner:SetFrameStrata("HIGH")
         banner:SetClampedToScreen(true)
         banner:Hide()
-        banner:SetScript("OnUpdate", onUpdate)
+        ns.OnUpdate(banner, onUpdate)
         ns.EditMode:Register(banner, { key = "EncounterWarnings", name = ns.title .. " – " .. L.ENC_WARNINGS,
             default = { point = "TOP", x = 0, y = -150 }, -- clear of the timeline stack
             active = function() return M:Draws("warnings") end,

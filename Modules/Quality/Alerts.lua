@@ -57,7 +57,7 @@ function M:Say(text, token, icon)
     lines[LINES + 1] = nil
     self:ApplyAlerts()
     if box then ns.Anim:FadeIn(box.rows[1], 0.15) end
-    C_Timer.After(d.duration, function() ns.SafeCall(sweepOld) end)
+    ns.After(d.duration, function() ns.SafeCall(sweepOld) end)
 end
 
 function M.AlertSamples()

@@ -47,8 +47,8 @@ local hooked
 function M:EnableBlizzard()
     if hooked then return end
     hooked = true
-    hooksecurefunc("CompactUnitFrame_UpdateAll", style)
-    hooksecurefunc("DefaultCompactUnitFrameSetup", style)
+    ns.Hook("CompactUnitFrame_UpdateAll", style)
+    ns.Hook("DefaultCompactUnitFrameSetup", style)
 end
 
 function M:RefreshBlizzard()

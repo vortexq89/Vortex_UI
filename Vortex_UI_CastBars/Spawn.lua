@@ -39,8 +39,8 @@ local function park(name)
     fr:UnregisterAllEvents()
     fr:Hide()
     if parked[fr] == nil then
-        fr:HookScript("OnShow", keepHidden)
-        if type(fr.SetUnit) == "function" then hooksecurefunc(fr, "SetUnit", rebound) end
+        ns.HookScript(fr, "OnShow", keepHidden)
+        if type(fr.SetUnit) == "function" then ns.Hook(fr, "SetUnit", rebound) end
     end
     parked[fr] = true
 end
@@ -186,7 +186,7 @@ local function spawnKey(key)
     for i, token in ipairs(M.TOKENS[key]) do
         local f = M:BuildBar(holder, key, { name = "VortexUI_CB_" .. token })
         f.token, f.unit, f.index, f.ev = token, token, i, {}
-        f:SetScript("OnUpdate", M.OnBarUpdate)
+        ns.OnUpdate(f, M.OnBarUpdate)
         f:Hide()
         bars[key][i] = f
     end

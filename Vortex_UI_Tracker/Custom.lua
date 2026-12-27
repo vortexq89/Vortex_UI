@@ -351,7 +351,7 @@ function M:EnableCustom()
     for _, ev in ipairs(REBUILD_EVENTS) do self:On(ev, M.RefreshCustom) end
     -- readiness changes without an event when a cooldown runs out: a light poll of the shown icons
     if not self.customTicker then
-        self.customTicker = C_Timer.NewTicker(0.25, function() if M:IsEnabled() then ns.SafeCall(M.UpdateCustom, M) end end)
+        self.customTicker = ns.Ticker(0.25, function() if M:IsEnabled() then ns.SafeCall(M.UpdateCustom, M) end end)
     end
 end
 

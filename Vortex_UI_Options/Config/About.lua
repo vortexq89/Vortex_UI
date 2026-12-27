@@ -89,7 +89,7 @@ local tail = {
             if self.armed then self.armed = nil; Config.TurnOffVortex(); return end
             self.armed = true
             self:SetText(L.CONFIRM)
-            C_Timer.After(3, function() if self.armed then self.armed = nil; self:SetText(L.ABOUT_TURN_OFF_BUTTON) end end)
+            ns.After(3, function() if self.armed then self.armed = nil; self:SetText(L.ABOUT_TURN_OFF_BUTTON) end end)
         end
         return b
     end },

@@ -149,7 +149,7 @@ local function pinChips(row, m)
         for _, full in ipairs({ unpack(m.db.pinned.names) }) do if not set[full] then m:Pin(full, false) end end
         fill()
     end
-    row:HookScript("OnShow", fill)
+    ns.HookScript(row, "OnShow", fill)
     ns.Events:On("GROUP_ROSTER_UPDATE", row, function() if row:IsVisible() then fill() end end)
     fill()
     return chips

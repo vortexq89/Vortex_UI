@@ -77,7 +77,7 @@ local function sell(list)
         local info = C_Container.GetContainerItemInfo(e[1], e[2])
         if info and info.itemID == e[3] and not info.isLocked then C_Container.UseContainerItem(e[1], e[2]) end
     end
-    if #list > 0 then C_Timer.After(PAUSE, function() sell(list) end) end
+    if #list > 0 then ns.After(PAUSE, function() sell(list) end) end
 end
 
 -- Sells the junk at an open merchant and returns how many stacks that is. The game does it in one go; where a mark says

@@ -261,8 +261,8 @@ function M:SetupFriendsWindow()
     if not f then return end
     if not hooked then
         hooked = true
-        f:HookScript("OnShow", function() selected, offset = nil, 0; friends:Opened() end)
-        f:HookScript("OnHide", function()
+        ns.HookScript(f, "OnShow", function() selected, offset = nil, 0; friends:Opened() end)
+        ns.HookScript(f, "OnHide", function()
             friends:Closed()
             if tab == "who" then C_FriendList.SetWhoToUi(false) end -- who results back to chat
         end)

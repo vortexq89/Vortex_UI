@@ -50,7 +50,7 @@ local function button(i)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-    b:HookScript("OnClick", function(self, _, down)
+    ns.HookScript(b, "OnClick", function(self, _, down)
         if down or not self.setID or InCombatLockdown() then return end
         if C_EquipmentSet and C_EquipmentSet.UseEquipmentSet then pcall(C_EquipmentSet.UseEquipmentSet, self.setID) end
     end)

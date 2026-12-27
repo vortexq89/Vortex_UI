@@ -156,7 +156,7 @@ local function header(def)
                 -- snippet also resets it in combat.
                 if b.SetScale and not scaleHooked[b] then
                     scaleHooked[b] = true
-                    hooksecurefunc(b, "SetScale", function(self, s)
+                    ns.Hook(b, "SetScale", function(self, s)
                         if s ~= 1 and h.def and M:IsVortex() and not InCombatLockdown() then self:SetScale(1) end
                     end)
                 end
@@ -403,7 +403,7 @@ function B.Fade(h, reset)
         fading[h] = nil
         h:SetAlpha(v.alpha)
     end
-    if not ticker then ticker = C_Timer.NewTicker(0.1, function() ns.SafeCall(tick) end) end
+    if not ticker then ticker = ns.Ticker(0.1, function() ns.SafeCall(tick) end) end
 end
 
 ---------------------------------------------------------------- Layout mode (Movers)
@@ -489,7 +489,7 @@ function M:EnableBars()
         -- the slot under the cursor); the drop ends the drag and HIDEGRID lays the bars out once
         if pending or (GetCursorInfo and GetCursorInfo()) then return end
         pending = true
-        C_Timer.After(0.2, function()
+        ns.After(0.2, function()
             pending = nil
             for _, def in ipairs(M.BARS) do
                 if def.kind == nil and not M.db.bars[def.key].showEmpty then self:RefreshBar(def.key) end

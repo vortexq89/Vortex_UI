@@ -44,5 +44,5 @@ M.PaintKnown = paint
 function M:SetupAlreadyKnown()
     if self.knownHooked or type(MerchantFrame_UpdateMerchantInfo) ~= "function" then return end
     self.knownHooked = true
-    hooksecurefunc("MerchantFrame_UpdateMerchantInfo", paint)
+    ns.Hook("MerchantFrame_UpdateMerchantInfo", paint)
 end

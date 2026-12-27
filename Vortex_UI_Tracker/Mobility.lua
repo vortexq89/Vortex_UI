@@ -93,7 +93,7 @@ local pending = false
 local function queue()
     if pending then return end
     pending = true
-    C_Timer.After(0.1, function()
+    ns.After(0.1, function()
         pending = false
         if M:IsEnabled() then ns.SafeCall(M.RefreshMobility, M) end
     end)

@@ -236,6 +236,7 @@ end
 local NIL = { PhoenixUIDB = true, PhoenixUIBugsDB = true, PhoenixUIDevDB = true, PhoenixUISimDB = true, VortexUIDB = true, VortexUIBugsDB = true, Phoenix_UIDB = true, Phoenix_UIPerCharDB = true, BugGrabber = true,
     VortexUISimDB = true, VortexUISimResults = true }
 local postCalls = {} -- TooltipDataProcessor.AddTooltipPostCall registrations
+local fakeClock = { precise = 0 } -- what GetTimePreciseSec and (when set) GetTime say; a test moves them
 local env_cbor -- last payload given to the CBOR stub, so export -> decode round-trips
 local env = setmetatable({}, { __index = function(t, k)
     local v = _G[k]
@@ -270,7 +271,7 @@ local api = {
     wipe = function(t) for k in pairs(t) do t[k] = nil end return t end,
     tIndexOf = function(t, v) for i, have in ipairs(t) do if have == v then return i end end end,
     GetGameTime = function() return 14, 5 end,
-    GetTimePreciseSec = function() return 0 end, -- (work takes no time here; a test about time brings a clock of its own)
+    GetTimePreciseSec = function() return fakeClock.precise end, -- (work takes no time here; a test about time brings a clock of its own)
     tContains = function(t, v) for _, have in ipairs(t) do if have == v then return true end end return false end,
     CopyTable = function(t)
         local function copy(v)
@@ -328,7 +329,7 @@ local api = {
         if v >= 1e6 then return ("%.1fM"):format(v / 1e6) elseif v >= 1e3 then return ("%.0fK"):format(v / 1e3) end
         return tostring(math.floor(v))
     end,
-    GetLocale = function() return "enUS" end, GetTime = function() return os.clock() end,
+    GetLocale = function() return "enUS" end, GetTime = function() return fakeClock.game or os.clock() end,
     GetBuildInfo = RETAIL and function() return "12.1.7", "71263", "Dec 2026", 120107 end
         or function() return "1.60.1", "71139", "Nov 2026", 16001 end,
     UnitName = function() return "Tester", "Realm" end, GetRealmName = function() return "Realm" end,
@@ -1161,6 +1162,74 @@ try("test error", function()
     assert(queued, "testerror did not schedule an error")
     local ok, e = pcall(queued)
     assert(not ok and tostring(e):find("VORTEX TEST ERROR", 1, true), "wrong test error: " .. tostring(e))
+end)
+-- What made the game stutter (Core/Perf.lua): slow steps by module, cause, file and inner step; long frames by culprit.
+try("performance log", function()
+    local P, M = ns.Perf, {}
+    ns.modules.PerfTest = M
+    local keep = { C_AddOns = rawget(env, "C_AddOns"), C_AddOnProfiler = rawget(env, "C_AddOnProfiler"), Enum = rawget(env, "Enum"),
+        GetAddOnMemoryUsage = rawget(env, "GetAddOnMemoryUsage"), UpdateAddOnMemoryUsage = rawget(env, "UpdateAddOnMemoryUsage"),
+        debugstack = env.debugstack }
+    local took = { Vortex_UI_Tooltip = 0, OtherAddon = 0 }
+    local names = { "Vortex_UI", "Vortex_UI_Tooltip", "OtherAddon" }
+    rawset(env, "C_AddOns", { GetNumAddOns = function() return #names end, GetAddOnInfo = function(i) return names[i] end,
+        IsAddOnLoaded = function() return true end })
+    rawset(env, "C_AddOnProfiler", { GetAddOnMetric = function(name) return took[name] or 0 end, GetOverallMetric = function() return 1 end,
+        GetTopKAddOnsForMetric = function() return { { addOnName = "OtherAddon", metricValue = took.OtherAddon } } end })
+    rawset(env, "Enum", setmetatable({ AddOnProfilerMetric = setmetatable({}, { __index = function(_, k) return k end }) }, { __index = keep.Enum }))
+    rawset(env, "GetAddOnMemoryUsage", function() return 2048 end)
+    rawset(env, "UpdateAddOnMemoryUsage", function() end)
+    env.debugstack = function()
+        return "[Interface/AddOns/Vortex_UI/Core/Perf.lua]:9: in function <x>\n[Interface/AddOns/Vortex_UI_Tooltip/Tooltip.lua]:77: in function <y>"
+    end
+    local function work(ms) fakeClock.precise = fakeClock.precise + ms / 1000 end
+    local function frame(ms) fakeClock.game = fakeClock.game + ms / 1000; P.Watch(nil, ms / 1000) end
+    fakeClock.game = 1000
+    P:Reset()
+    ns.Events:Fire("PLAYER_ENTERING_WORLD") -- (nobody listens to it as a message: the loading time below is asked of the watch)
+    for _ = 1, 700 do frame(10) end
+    assert(select(2, P:Counts()) == 0, "even frames counted as stutters")
+    -- a quick step leaves nothing, a slow one its module, cause, place and slowest inner step
+    function M.TestSlowStep() work(1); ns.SafeCall(function() work(30) end); work(1) end
+    ns.Events:Listen("VUI_PERF_TEST", M, M.TestSlowStep)
+    ns.SafeCall(function() work(0.4) end)
+    assert(next(P:Steps()) == nil, "a quick step was written down")
+    ns.Events:Fire("VUI_PERF_TEST")
+    local text, s = next(P:Steps())
+    assert(text and text:find("PerfTest.TestSlowStep [VUI_PERF_TEST] Tooltip/Tooltip.lua:77", 1, true), "the step is not named: " .. tostring(text))
+    assert(math.abs(s.worst - 32) < 0.01 and s.count == 1 and math.abs(s.innerMs - 30) < 0.01, "wrong times")
+    took.Vortex_UI_Tooltip = 33
+    frame(80)
+    took.Vortex_UI_Tooltip, took.OtherAddon = 0, 70
+    frame(90)
+    took.OtherAddon = 0
+    frame(120)
+    local by, n = P:Counts()
+    assert(n == 3 and by.vortex == 1 and by.addon == 1 and by.game == 1, "wrong culprits: " .. n)
+    assert(P:Stutters()[1].step == text and P:Stutters()[2].step == nil, "the stutter does not carry its own step")
+    -- an error inside a step still ends it, and timers and hooks are steps too
+    local handler = env.geterrorhandler
+    env.geterrorhandler = function() return function() end end
+    ns.SafeCall(function() ns.SafeCall(function() error("x") end); work(5) end)
+    env.geterrorhandler = handler
+    local after = env.C_Timer.After
+    env.C_Timer.After = function(_, fn) fn() end
+    ns.After(0, function() work(4) end)
+    env.C_Timer.After = after
+    took.OtherAddon = 0.2
+    local lines = table.concat(P:Lines(), "\n")
+    for _, want in ipairs({ "Stutters: 3. Vortex UI 1, other addons 1, loading 0, the game itself 1", "OtherAddon", "[timer] Tooltip/Tooltip.lua:77",
+        "slowest 30.0 ms", "2.0 MB" }) do
+        assert(lines:find(want, 1, true), "the report lacks: " .. want .. "\n" .. lines)
+    end
+    for _ = 1, 200 do P.Call("File.lua:" .. _, nil, function() work(3) end) end
+    local kept = 0
+    for _ in pairs(P:Steps()) do kept = kept + 1 end
+    assert(kept <= 80, "the list of steps grows without end")
+    ns.Events:OffAll(M)
+    ns.modules.PerfTest, fakeClock.game = nil, nil
+    P:Reset()
+    for k in pairs(keep) do rawset(env, k, keep[k]) end
 end)
 -- /vortex diag probes every bundled texture and stores a report in the SavedVariables
 try("diag", function()

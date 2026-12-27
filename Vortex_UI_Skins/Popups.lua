@@ -87,10 +87,10 @@ function M.SkinPopupButton(b, variant, on)
         f.bg:SetAllPoints()
         Skin:Border(f, "border.subtle")
         fills[b] = f
-        b:HookScript("OnEnter", function(self) fills[self].hover = true; paintButton(self) end)
-        b:HookScript("OnLeave", function(self) fills[self].hover = false; paintButton(self) end)
-        b:HookScript("OnEnable", paintButton)
-        b:HookScript("OnDisable", function(self) fills[self].hover = false; paintButton(self) end)
+        ns.HookScript(b, "OnEnter", function(self) fills[self].hover = true; paintButton(self) end)
+        ns.HookScript(b, "OnLeave", function(self) fills[self].hover = false; paintButton(self) end)
+        ns.HookScript(b, "OnEnable", paintButton)
+        ns.HookScript(b, "OnDisable", function(self) fills[self].hover = false; paintButton(self) end)
     end
     f.variant = variant
     for _, r in ipairs(buttonArt(b)) do Skin:HideRegion(r) end
@@ -122,8 +122,8 @@ local function skinField(box, on)
     if not o then
         o = { focus = false }
         fields[box] = o
-        box:HookScript("OnEditFocusGained", function(self) o.focus = true; if o.paint then o.paint(self) end end)
-        box:HookScript("OnEditFocusLost", function(self) o.focus = false; if o.paint then o.paint(self) end end)
+        ns.HookScript(box, "OnEditFocusGained", function(self) o.focus = true; if o.paint then o.paint(self) end end)
+        ns.HookScript(box, "OnEditFocusLost", function(self) o.focus = false; if o.paint then o.paint(self) end end)
         o.paint = function(self)
             if not (M:IsEnabled() and M.db.popups) then return end
             Skin:Panel(self, "sunken", { border = o.focus and "accent.primary" or "border.subtle" })
@@ -156,6 +156,6 @@ function M:SetupPopups()
     popupsHooked = true
     for _, name in ipairs(self.POPUPS) do
         local popup = _G[name]
-        if popup then popup:HookScript("OnShow", function() M:SkinPopups() end) end
+        if popup then ns.HookScript(popup, "OnShow", function() M:SkinPopups() end) end
     end
 end

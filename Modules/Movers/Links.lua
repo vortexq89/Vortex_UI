@@ -182,7 +182,7 @@ function M:WatchLinks()
         for _, name in pairs(STEADY) do known = known or name == module end
         if not known then return end
         waiting[module] = true
-        C_Timer.After(0.1, function() -- after the module laid its frames out
+        ns.After(0.1, function() -- after the module laid its frames out
             waiting[module] = nil
             if self:IsEnabled() then ns.Combat:Run("movers.links." .. module, self.SyncLinks, self, module) end
         end)

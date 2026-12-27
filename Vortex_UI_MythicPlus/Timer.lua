@@ -539,7 +539,7 @@ end
 function M:BuildTimer()
     if T then return T end
     T = build()
-    T:SetScript("OnUpdate", function(_, dt)
+    ns.OnUpdate(T, function(_, dt)
         acc = acc + dt
         if acc < TICK then return end
         acc = 0

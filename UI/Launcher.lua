@@ -131,7 +131,7 @@ end
 ns.Events:On("PLAYER_LOGIN", Launcher, function()
     local ui = ns.DB.sv.global.ui
     if not ns.DB.fresh or ui.stylePicked then return end
-    C_Timer.After(4, function()
+    ns.After(4, function()
         if not InCombatLockdown() then
             ns.SafeCall(Config.ShowStylePicker, Config)
             ns.SafeCall(Config.ShowSetupFinish, Config) -- the wizard's last step, when a module reload cut it off

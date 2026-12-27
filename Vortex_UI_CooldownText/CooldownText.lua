@@ -210,7 +210,7 @@ end
 local hooked
 local function hookAll()
     hooked = true
-    hooksecurefunc("ActionButton_ApplyCooldown", onApply)
+    ns.Hook("ActionButton_ApplyCooldown", onApply)
     -- every other cooldown frame: the widget's own setters (post-hooks only)
     local first = _G["ActionButton1"]
     local sample = (first and first.cooldown) or CreateFrame("Cooldown")
@@ -219,7 +219,7 @@ local function hookAll()
     if type(index) == "table" then
         for _, name in ipairs({ "SetCooldown", "SetCooldownDuration", "SetCooldownFromDurationObject",
             "SetCooldownFromExpirationTime", "SetCooldownUNIX" }) do
-            if type(index[name]) == "function" then hooksecurefunc(index, name, onSet) end
+            if type(index[name]) == "function" then ns.Hook(index, name, onSet) end
         end
     end
 end

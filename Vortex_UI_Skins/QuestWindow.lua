@@ -330,7 +330,7 @@ end
 
 local function build(rr)
     r = rr
-    r.win:HookScript("OnHide", M.ReleaseDialogKeys)
+    ns.HookScript(r.win, "OnHide", M.ReleaseDialogKeys)
     r.headers, r.cards = {}, {}
     r.scroll = CreateFrame("ScrollFrame", nil, r.body)
     r.scroll:SetPoint("TOPLEFT", 0, 0)
@@ -376,7 +376,7 @@ M.QuestReplacement = quest
 local function newPage()
     choice, payArmed = 0, false
     if quest.win and quest.scroll then quest.scroll:SetVerticalScroll(0) end
-    C_Timer.After(0, function() quest:Sync() end)
+    ns.After(0, function() quest:Sync() end)
 end
 
 function M:SetupQuestWindow()

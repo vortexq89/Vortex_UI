@@ -80,7 +80,7 @@ function W:Scroll(parent)
             local free = s:GetHeight() - (s.thumbH or MIN_THUMB)
             s.dragOffset = (s:GetVerticalScroll() - want) / range() * free
         end
-        s.ticker = C_Timer.NewTicker(0.016, function()
+        s.ticker = ns.Ticker(0.016, function()
             if not (s.dragging and IsMouseButtonDown("LeftButton")) then return stopDrag() end
             local v = scrollAtCursor()
             if v then s:SetVerticalScroll(v); s:UpdateBar() end

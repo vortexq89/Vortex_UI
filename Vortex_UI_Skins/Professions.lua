@@ -89,12 +89,12 @@ function M:SetupProfessions()
     local book = _G.ProfessionsBookFrame
     if book and not bookHooked then
         bookHooked = true
-        book:HookScript("OnShow", function() M.ProfessionsBook(on() and M.OwnLook()) end)
+        ns.HookScript(book, "OnShow", function() M.ProfessionsBook(on() and M.OwnLook()) end)
     end
     local pf = _G.ProfessionsFrame
     if profHooked or not pf then return end
     profHooked = true
-    pf:HookScript("OnShow", function() M:SkinProfessions() end)
+    ns.HookScript(pf, "OnShow", function() M:SkinProfessions() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupProfessions"
 M.RESKINS[#M.RESKINS + 1] = "SkinProfessions"

@@ -356,7 +356,7 @@ end
 local function soonSync()
     if syncPending then return end
     syncPending = true
-    C_Timer.After(0, sync)
+    ns.After(0, sync)
 end
 M.SyncWindow = sync
 
@@ -364,7 +364,7 @@ local pending
 local function soonLayout()
     if pending then return end
     pending = true
-    C_Timer.After(0.05, function()
+    ns.After(0.05, function()
         pending = nil
         M:Layout(win and not win:IsShown() and warmed ~= slotTotal())
     end)
@@ -414,11 +414,11 @@ function M:EnableWindow()
         hooked = true
         for _, name in ipairs({ "OpenAllBags", "CloseAllBags", "ToggleAllBags", "OpenBackpack", "CloseBackpack",
             "ToggleBackpack", "OpenBag", "CloseBag", "ToggleBag" }) do
-            if _G[name] then hooksecurefunc(name, soonSync) end
+            if _G[name] then ns.Hook(name, soonSync) end
         end
         -- Blizzard re-parents the bag frames when a fullscreen panel opens or closes
         for _, name in ipairs({ "ContainerFrame_SetFullScreenFrame", "ContainerFrame_ClearFullScreenFrame" }) do
-            if _G[name] then hooksecurefunc(name, tuck) end
+            if _G[name] then ns.Hook(name, tuck) end
         end
     end
     for _, event in ipairs({ "BAG_UPDATE_DELAYED", "BAG_CONTAINER_UPDATE", "BAG_NEW_ITEMS_UPDATED", "QUEST_ACCEPTED",

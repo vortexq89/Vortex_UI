@@ -54,7 +54,7 @@ function M:SetupSettings()
     local root = _G.SettingsPanel
     if settingsHooked or not root then return end
     settingsHooked = true
-    root:HookScript("OnShow", function() M:SkinSettings() end)
+    ns.HookScript(root, "OnShow", function() M:SkinSettings() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupSettings"
 M.RESKINS[#M.RESKINS + 1] = "SkinSettings"

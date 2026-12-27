@@ -1,6 +1,7 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Script file="Namespace.lua"/>
     <Script file="Flavor.lua"/>
+    <Script file="Perf.lua"/>
     <Script file="Util.lua"/>
     <Script file="Numbers.lua"/>
     <Script file="Events.lua"/>

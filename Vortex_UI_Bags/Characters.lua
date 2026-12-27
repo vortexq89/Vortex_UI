@@ -285,7 +285,7 @@ local pending
 local function soon()
     if pending or not (win and win:IsShown()) then return end
     pending = true
-    C_Timer.After(0.2, function() pending = nil; M:LayoutCharacters() end)
+    ns.After(0.2, function() pending = nil; M:LayoutCharacters() end)
 end
 
 local function buildStrip()

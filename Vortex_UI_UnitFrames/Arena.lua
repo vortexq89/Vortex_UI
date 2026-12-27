@@ -130,7 +130,7 @@ local function hookItems(tray)
             edge:SetAlpha(0)
             immuneEdge[item] = edge
             ns.Skin:BorderSpec(edge, { style = "solid", size = 2, color = false, shadow = "none", round = -1 }, "state.danger")
-            hooksecurefunc(item, "UpdateState", function(self, state) ns.SafeCall(M.OnDRItemState, self, state) end)
+            ns.Hook(item, "UpdateState", function(self, state) ns.SafeCall(M.OnDRItemState, self, state) end)
             if item.ImmunityIndicator then item.ImmunityIndicator:SetAlpha(0) end
         end
     end
@@ -146,7 +146,7 @@ local function adoptTray(i, tray)
     tray:SetPoint("CENTER", f.DR, "CENTER")
     if not hookedTray[tray] then
         hookedTray[tray] = true
-        hooksecurefunc(tray, "RefreshTrayLayout", function(self)
+        ns.Hook(tray, "RefreshTrayLayout", function(self)
             ns.SafeCall(hookItems, self)
             ns.SafeCall(relayoutTray, self)
         end)
@@ -201,7 +201,7 @@ function M:SetupArena()
     if not generated and type(rawget(_G, "CompactArenaFrame_Generate")) == "function" then
         generated = true
         -- the game builds its arena frames on entering an arena: park them and take their trays then
-        hooksecurefunc("CompactArenaFrame_Generate", function()
+        ns.Hook("CompactArenaFrame_Generate", function()
             if not (M:IsEnabled() and M:IsVortex() and M:Unit("arena").enabled) then return end
             ns.Combat:Run("uf.arena.adopt", function()
                 local fr = rawget(_G, "CompactArenaFrame")
@@ -267,7 +267,7 @@ function M:LayoutDampening()
     local u = M:Unit("arena")
     local _, kind = IsInInstance()
     local want = u.enabled and u.dampening.show and (kind == "arena" or M.testShown)
-    if want and not dampTicker then dampTicker = C_Timer.NewTicker(1, updateDampening)
+    if want and not dampTicker then dampTicker = ns.Ticker(1, updateDampening)
     elseif not want and dampTicker then dampTicker:Cancel(); dampTicker = nil end
     updateDampening()
 end

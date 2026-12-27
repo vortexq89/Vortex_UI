@@ -13,7 +13,7 @@ ns.TEST_ERROR = "VORTEX TEST ERROR - safe to delete (/vortex testerror)"
 -- frame so it reaches the global error handler like any real addon error.
 function ns.RaiseTestError()
     ns:Print(L.SLASH_TEST_ERROR)
-    C_Timer.After(0, function() error(ns.TEST_ERROR, 0) end)
+    C_Timer.After(0, function() error(ns.TEST_ERROR, 0) end) -- (not ns.After: an error nobody caught is the point)
 end
 
 function ns.SetDebug(on)
@@ -77,6 +77,11 @@ local COMMANDS = {
     end,
     testerror = function() ns.RaiseTestError() end,
     report = function(what) Init.Report(what:lower() == "full") end,
+    perf = function(what) -- (Core/Perf.lua)
+        if what:lower() == "reset" then ns.Perf:Reset(); ns:Print(L.SLASH_PERF_RESET) return end
+        for _, line in ipairs(ns.Perf:Lines(true)) do ns:Print("%s", line) end
+        ns:Print(L.SLASH_PERF_MORE)
+    end,
     install = function() ns.Config:RunSetupWizard() end,
     whatsnew = function() ns.ShowWhatsNew() end,
     diag = function() ns.Diag:Run(false) end,
@@ -86,6 +91,7 @@ local COMMANDS = {
         for line in (L.SLASH_HELP_TEXT .. "\n" .. L.SLASH_HELP_MORE):gmatch("[^\n]+") do ns:Print(line) end
         ns:Print(L.SLASH_HELP_REPORT)
         ns:Print(L.SLASH_HELP_REPORT_FULL)
+        ns:Print(L.SLASH_HELP_PERF)
     end,
 }
 for other, command in pairs({ [""] = "config", options = "config", move = "edit", layout = "edit", setup = "install", ["?"] = "help" }) do
@@ -121,6 +127,7 @@ ns.Events:On("ADDON_LOADED", Init, function(_, _, name)
 end)
 
 ns.Events:On("PLAYER_LOGIN", Init, function()
+    ns.Perf:Start()
     ns:EnableModules()
     ns.SafeCall(ns.Config.RegisterBlizzard, ns.Config)
     if Init.inherited then ns:Print(L.INHERITED) end
@@ -130,6 +137,6 @@ ns.Events:On("PLAYER_LOGIN", Init, function()
         ns.Migrations.legacyReport = nil
     end
     if ns.WhatsNewDue(ns.DB.sv.global) then
-        C_Timer.After(4, function() ns.Combat:Run("whatsnew", ns.ShowWhatsNew) end)
+        ns.After(4, function() ns.Combat:Run("whatsnew", ns.ShowWhatsNew) end)
     end
 end)

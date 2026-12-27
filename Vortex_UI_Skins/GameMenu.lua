@@ -104,8 +104,8 @@ function M.SkinMenuButton(button)
     -- AddButton gives a disabled button with a reason its own OnEnter / OnLeave via SetScript, which drops our
     -- hooks; the button goes back to the pool, so hook again whenever the script is not the one we hooked.
     if button.GetScript and (button:GetScript("OnEnter") ~= o.enterScript or not o.enterScript) then
-        button:HookScript("OnEnter", function(self) if rows[self] then rows[self].hover = true; paintRow(self) end end)
-        button:HookScript("OnLeave", function(self) if rows[self] then rows[self].hover = false; paintRow(self) end end)
+        ns.HookScript(button, "OnEnter", function(self) if rows[self] then rows[self].hover = true; paintRow(self) end end)
+        ns.HookScript(button, "OnLeave", function(self) if rows[self] then rows[self].hover = false; paintRow(self) end end)
         o.enterScript = button:GetScript("OnEnter")
     end
     o.hidden = {}
@@ -178,5 +178,5 @@ function M:SetupGameMenu()
     local menu = _G.GameMenuFrame
     if menuHooked or not menu then return end
     menuHooked = true
-    hooksecurefunc(menu, "InitButtons", function(self) M:SkinGameMenu(self) end)
+    ns.Hook(menu, "InitButtons", function(self) M:SkinGameMenu(self) end)
 end

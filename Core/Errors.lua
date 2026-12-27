@@ -105,7 +105,7 @@ function E.Source(message, stack)
 end
 
 -- Drop the frames of our own capture path (event dispatch, SafeCall, this file) from the top of a stack.
-local OWN = { "Core[/\\]Errors%.lua", "Core[/\\]Events%.lua", "Core[/\\]Namespace%.lua", "^%[C%]" }
+local OWN = { "Core[/\\]Perf%.lua", "Core[/\\]Errors%.lua", "Core[/\\]Events%.lua", "Core[/\\]Namespace%.lua", "^%[C%]" }
 local function ownFrame(line)
     for _, pat in ipairs(OWN) do
         if line:find(pat) and (pat:sub(1, 1) == "^" or line:find(ADDON, 1, true)) then return true end
@@ -204,7 +204,7 @@ local function notify(r, isNew)
     if flushScheduled then return end
     flushScheduled = true
     -- outside the erroring call: UI work never runs inside someone else's error path
-    C_Timer.After(0, function()
+    ns.After(0, function()
         flushScheduled = false
         local list = queued
         queued = {}

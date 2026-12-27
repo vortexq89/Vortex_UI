@@ -80,8 +80,8 @@ local function card(b)
     c.line:SetPoint("TOPRIGHT", -1, -10); c.line:SetPoint("BOTTOMRIGHT", -1, 10); c.line:SetWidth(2)
     c.ring = W.Texture(b, "ARTWORK", 3, ns.Media.textures.RING_CIRCLE)
     c.ring:SetAllPoints(b.icon or b.Icon)
-    b:HookScript("OnEnter", function() c.over = true; paintCard(b) end)
-    b:HookScript("OnLeave", function() c.over = false; paintCard(b) end)
+    ns.HookScript(b, "OnEnter", function() c.over = true; paintCard(b) end)
+    ns.HookScript(b, "OnLeave", function() c.over = false; paintCard(b) end)
     cards[b] = c
     return c
 end
@@ -166,13 +166,13 @@ function M:SetupGroupFinder()
         ns.Events:On("LFG_PROPOSAL_SHOW", self, function() M:SkinGroupFinder(); M:ReadyRing(on(), true) end)
     end
     for _, fn in ipairs({ "GroupFinderFrame_SelectGroupButton", "PVPQueueFrame_SelectButton" }) do -- (the second loads later)
-        if _G[fn] and not menuHooks[fn] then menuHooks[fn] = true; hooksecurefunc(fn, function() M:GroupMenu() end) end
+        if _G[fn] and not menuHooks[fn] then menuHooks[fn] = true; ns.Hook(fn, function() M:GroupMenu() end) end
     end
     if gfHooked or not _G.PVEFrame then return end
     gfHooked = true
-    _G.PVEFrame:HookScript("OnShow", function() M:SkinGroupFinder() end)
+    ns.HookScript(_G.PVEFrame, "OnShow", function() M:SkinGroupFinder() end)
     if _G.LFGListSearchEntry_Update then
-        hooksecurefunc("LFGListSearchEntry_Update", function(row) if on() then group(row, true) end end)
+        ns.Hook("LFGListSearchEntry_Update", function(row) if on() then group(row, true) end end)
     end
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupGroupFinder"

@@ -319,7 +319,7 @@ function W:OrderChips(parent, spec)
         c:SetAlpha(0.6)
         -- the drop marker follows the cursor on a C_Timer ticker (no OnUpdate)
         if self.dragTicker then self.dragTicker:Cancel() end
-        self.dragTicker = C_Timer.NewTicker(0.02, function()
+        self.dragTicker = ns.Ticker(0.02, function()
             local i = dropIndex()
             local sl = i and (self.slots[i] or self.slots[#self.slots])
             if not sl then self.marker:Hide(); return end

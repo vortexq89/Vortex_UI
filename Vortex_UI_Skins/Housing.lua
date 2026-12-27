@@ -24,7 +24,7 @@ function M:SetupHousing()
     local root = _G.HousingDashboardFrame
     if housingHooked or not root then return end
     housingHooked = true
-    root:HookScript("OnShow", function() M:SkinHousing() end)
+    ns.HookScript(root, "OnShow", function() M:SkinHousing() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupHousing"
 M.RESKINS[#M.RESKINS + 1] = "SkinHousing"

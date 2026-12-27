@@ -225,7 +225,7 @@ local function buildTopBar(f)
     h.trim:SetPoint("LEFT", h.rule, "LEFT", 0, -8); h.trim:SetPoint("RIGHT", h.rule, "RIGHT", 0, -8)
     h.trim:SetHeight(32)
     h.search.onChange = function() Config:SearchEnter() end
-    h.search:HookScript("OnKeyDown", function(_, key)
+    ns.HookScript(h.search, "OnKeyDown", function(_, key)
         if key == "DOWN" then Config:SearchMove(1) elseif key == "UP" then Config:SearchMove(-1) end
     end)
 
@@ -312,7 +312,7 @@ local function navRow(parent, key)
             W.ShowTooltip(self, r.label:GetText(), (m0.db.enabled and L.ENABLED or L.DISABLED) .. " \226\128\148 " .. L.NAV_SWITCH_TIP)
         end)
         r.switch:SetScript("OnLeave", function(self) self.hover = false; r:Paint(); W.HideTooltip() end)
-        r.switch:HookScript("OnEnter", function(self) self.hover = true; r:Paint() end)
+        ns.HookScript(r.switch, "OnEnter", function(self) self.hover = true; r:Paint() end)
     end
     function r:Paint()
         local m = ns.modules[self.key]
@@ -520,9 +520,9 @@ local function buildArt(f)
         end
         fit()
     end
-    c:HookScript("OnSizeChanged", fit)
-    f:HookScript("OnShow", function() f:PaintArt() end)
-    f:HookScript("OnHide", function()
+    ns.HookScript(c, "OnSizeChanged", fit)
+    ns.HookScript(f, "OnShow", function() f:PaintArt() end)
+    ns.HookScript(f, "OnHide", function()
         -- the big textures go while the window is closed; PaintArt sets them again on show
         f.surface:SetTexture(nil); sb.art:SetTexture(nil)
     end)
@@ -550,7 +550,7 @@ local function buildFooter(f)
     ft.undo:SetHeight(30)
     ft.undo:SetPoint("LEFT", ft.profileDD, "RIGHT", 8, 0)
     ft.undo.onClick = function() Config:Undo() end
-    ft.undo:HookScript("OnMouseUp", function(b, button)
+    ns.HookScript(ft.undo, "OnMouseUp", function(b, button)
         if button ~= "RightButton" or not Config:CanUndo() then return end
         W.HideTooltip()
         MenuUtil.CreateContextMenu(b, function(_, root)
@@ -572,8 +572,8 @@ local function buildFooter(f)
     ft.before = W:Button(ft, L.BEFORE, "ghost", "preview")
     ft.before:SetHeight(30)
     ft.before:SetPoint("LEFT", ft.undo, "RIGHT", 6, 0)
-    ft.before:HookScript("OnMouseDown", function(b) if b:IsEnabled() then Config:ShowBefore(true) end end)
-    for _, script in ipairs({ "OnMouseUp", "OnHide" }) do ft.before:HookScript(script, function() Config:ShowBefore(false) end) end
+    ns.HookScript(ft.before, "OnMouseDown", function(b) if b:IsEnabled() then Config:ShowBefore(true) end end)
+    for _, script in ipairs({ "OnMouseUp", "OnHide" }) do ns.HookScript(ft.before, script, function() Config:ShowBefore(false) end) end
     W.AttachTooltip(ft.before, L.BEFORE, L.BEFORE_DESC)
     function Config:UpdateUndo()
         local can = self.CanUndo ~= nil and self:CanUndo()
@@ -610,7 +610,7 @@ local function buildFooter(f)
         uiStore().scale = v
         if not IsMouseButtonDown("LeftButton") then setScale(f, v) end
     end
-    ft.scale.bar:HookScript("OnMouseUp", function() setScale(f, uiStore().scale or 1) end)
+    ns.HookScript(ft.scale.bar, "OnMouseUp", function() setScale(f, uiStore().scale or 1) end)
     ft.scaleLabel = W.Text(f.winTray, "small", "text.muted", "RIGHT")
     ft.scaleLabel:SetPoint("RIGHT", ft.scale, "LEFT", -8, 0)
     ft.scaleLabel:SetText(L.SCALE)

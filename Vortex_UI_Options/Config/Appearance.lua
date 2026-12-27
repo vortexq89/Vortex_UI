@@ -349,7 +349,7 @@ end
 -- Counts n..1 with the voice, one number a second (the way the tracker counts down).
 local function countdown(voice, from)
     for i = from, 1, -1 do
-        C_Timer.After(from - i, function() PlaySoundFile(Media:Voice(voice, i), "Master") end)
+        ns.After(from - i, function() PlaySoundFile(Media:Voice(voice, i), "Master") end)
     end
 end
 

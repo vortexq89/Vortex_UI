@@ -62,7 +62,7 @@ function M:ScanItemLevels()
         local guid = UnitGUID(unit)
         if plain(guid) and not cache[guid] and UnitIsPlayer(unit) then queue[#queue + 1] = unit end
     end
-    if #queue > 0 and not ticker then ticker = C_Timer.NewTicker(1.5, step) end
+    if #queue > 0 and not ticker then ticker = ns.Ticker(1.5, step) end
 end
 
 local function inspected(_, _, guid)

@@ -83,7 +83,7 @@ function M:BuildPlate(parent, opts)
     p.Elite:Hide()
     p.Cast = CB:BuildBar(p, "plate.enemy", { preview = opts.preview })
     p.Cast:EnableMouse(false)
-    p.Cast:SetScript("OnUpdate", CB.OnBarUpdate)
+    ns.OnUpdate(p.Cast, CB.OnBarUpdate)
     p.Cast:Hide()
     p.auras = {}
     local cp = CreateFrame("Frame", nil, p)

@@ -36,14 +36,14 @@ end
 local function hover(b, h)
     if h.hooked then return end
     h.hooked = true
-    b:HookScript("OnEnter", function() h.over = true; if h:IsShown() then h.paint(h) end end)
-    b:HookScript("OnLeave", function() h.over = false; if h:IsShown() then h.paint(h) end end)
+    ns.HookScript(b, "OnEnter", function() h.over = true; if h:IsShown() then h.paint(h) end end)
+    ns.HookScript(b, "OnLeave", function() h.over = false; if h:IsShown() then h.paint(h) end end)
 end
 
 -- a picture of theirs that comes and goes with a state: ours is painted again with it
 local function follow(mark, h)
     local function again() if h:IsShown() then h.paint(h) end end
-    for _, fn in ipairs({ "Show", "Hide", "SetShown" }) do hooksecurefunc(mark, fn, again) end
+    for _, fn in ipairs({ "Show", "Hide", "SetShown" }) do ns.Hook(mark, fn, again) end
 end
 
 -- (painted again with every theme, for as long as the window is dressed)
@@ -77,8 +77,8 @@ local function field(h) face(h, "sunken", (h.over or h.focus) and "accent.primar
 local function writing(box, h) -- (the field is lit while you write in it)
     if h.hooked then return end
     h.hooked = true
-    box:HookScript("OnEditFocusGained", function() h.focus = true; field(h) end)
-    box:HookScript("OnEditFocusLost", function() h.focus = false; field(h) end)
+    ns.HookScript(box, "OnEditFocusGained", function() h.focus = true; field(h) end)
+    ns.HookScript(box, "OnEditFocusLost", function() h.focus = false; field(h) end)
 end
 -- a text field: its three-part border goes, a sunken field stands a little wider than the text
 function CONTROLS.field(d, box)
@@ -181,8 +181,8 @@ local function medal(tex)
         local inside, off = unpack(rimOf(tex))
         h:ClearAllPoints(); h:SetPoint("CENTER", tex, "CENTER", -off * size, off * size); h:SetSize(inside * size, inside * size)
     end
-    on:HookScript("OnShow", h.fit); on:HookScript("OnSizeChanged", h.fit)
-    hooksecurefunc(tex, "SetAtlas", function() h.fit() end)
+    ns.HookScript(on, "OnShow", h.fit); ns.HookScript(on, "OnSizeChanged", h.fit)
+    ns.Hook(tex, "SetAtlas", function() h.fit() end)
     medals[tex] = h
     return h
 end
@@ -209,7 +209,7 @@ function CONTROLS.banner(d, b)
         h.bar = W.Texture(h, "BORDER", 2)
         h.bar:SetPoint("TOPLEFT"); h.bar:SetPoint("BOTTOMLEFT"); h.bar:SetWidth(3)
         for _, fn in ipairs(mark and { "Show", "Hide", "SetShown" } or {}) do
-            hooksecurefunc(mark, fn, function() if h:IsShown() then h.paint(h) end end)
+            ns.Hook(mark, fn, function() if h:IsShown() then h.paint(h) end end)
         end
     end
     hover(b, h)
@@ -325,7 +325,7 @@ function CONTROLS.minitab(d, b)
         h = holder(b, 4, 0, -4, 0)
         h.line = W.Texture(h, "ARTWORK", 2)
         h.line:SetPoint("BOTTOMLEFT", 0, 1); h.line:SetPoint("BOTTOMRIGHT", 0, 1); h.line:SetHeight(2)
-        if type(b.OnSelected) == "function" then hooksecurefunc(b, "OnSelected", function() if h:IsShown() then h.paint(h) end end) end
+        if type(b.OnSelected) == "function" then ns.Hook(b, "OnSelected", function() if h:IsShown() then h.paint(h) end end) end
     end
     hover(b, h)
     put(d, h, function(self)
@@ -359,7 +359,7 @@ function CONTROLS.fold(d, b)
         h.icon = W.Icon(h, "chevron-right", 11, "text.secondary")
         h.icon:SetPoint("RIGHT", -10, 0)
         for _, fn in ipairs(minus and { "Show", "Hide" } or { "SetAtlas" }) do
-            hooksecurefunc(sign, fn, function() if h:IsShown() then h.paint(h) end end)
+            ns.Hook(sign, fn, function() if h:IsShown() then h.paint(h) end end)
         end
     end
     hover(b, h)
@@ -380,7 +380,7 @@ function CONTROLS.expand(d, b)
         h = holder(b)
         h.icon = W.Icon(h, "chevron-right", 11, "text.secondary")
         h.icon:SetPoint("CENTER")
-        hooksecurefunc(b, "SetNormalTexture", function() if h:IsShown() then hideStates({}, b); h.paint(h) end end)
+        ns.Hook(b, "SetNormalTexture", function() if h:IsShown() then hideStates({}, b); h.paint(h) end end)
     end
     hover(b, h)
     put(d, h, function(self)
@@ -405,7 +405,7 @@ function CONTROLS.collapse(d, b)
         h = holder(b)
         h.icon = W.Icon(h, "chevron-right", 11, "text.secondary")
         h.icon:SetPoint("CENTER")
-        hooksecurefunc(sign, "SetAtlas", function() if h:IsShown() then h.paint(h) end end)
+        ns.Hook(sign, "SetAtlas", function() if h:IsShown() then h.paint(h) end end)
     end
     hover(b, h)
     put(d, h, function(self)
@@ -481,7 +481,7 @@ function CONTROLS.navbar(d, bar)
     local h = pieces[bar] or holder(bar, 0, -3, 0, 3)
     put(d, h, field)
     if not bars[bar] and _G.NavBar_AddButton then
-        hooksecurefunc("NavBar_AddButton", function(self)
+        ns.Hook("NavBar_AddButton", function(self)
             if self ~= bar or not bars[bar] then return end
             for _, b in ipairs(self.navList) do step(bars[bar], b) end
         end)
@@ -591,7 +591,7 @@ function CONTROLS.reward(d, f)
     local card, h = f.RewardCardBG, pieces[f]
     if not h then
         h = holder(f, 7, -7, -7, 7)
-        hooksecurefunc(card, "SetAtlas", function() if h:IsShown() then h.paint(h) end end)
+        ns.Hook(card, "SetAtlas", function() if h:IsShown() then h.paint(h) end end)
     end
     put(d, h, function(self)
         local art = artName(card) or ""
@@ -609,7 +609,7 @@ function CONTROLS.treecard(d, b)
         h = holder(b)
         h:ClearAllPoints(); h:SetPoint("TOPLEFT", b.Background, 11, -4); h:SetPoint("BOTTOMRIGHT", b.Background, -11, 4)
         for _, fn in ipairs({ "Show", "Hide", "SetShown" }) do
-            hooksecurefunc(mark, fn, function() if h:IsShown() then h.paint(h) end end)
+            ns.Hook(mark, fn, function() if h:IsShown() then h.paint(h) end end)
         end
     end
     hover(b, h)

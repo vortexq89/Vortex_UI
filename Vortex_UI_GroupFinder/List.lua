@@ -248,11 +248,11 @@ function M:EnableList()
             if not ok and not M.listError then M.listError = true; geterrorhandler()(err) end
         end
     end
-    hooksecurefunc("LFGListSearchEntry_Update", guard(function(entry) M:DecorateEntry(entry) end))
-    hooksecurefunc("LFGListUtil_SetSearchEntryTooltip", guard(function(tt, resultID)
+    ns.Hook("LFGListSearchEntry_Update", guard(function(entry) M:DecorateEntry(entry) end))
+    ns.Hook("LFGListUtil_SetSearchEntryTooltip", guard(function(tt, resultID)
         if type(resultID) == "number" and tt and not tt:IsForbidden() then M:AddTooltipLines(tt, resultID) end
     end))
-    hooksecurefunc("LFGListApplicationViewer_UpdateApplicantMember", guard(function(member, appID, memberIdx)
+    ns.Hook("LFGListApplicationViewer_UpdateApplicantMember", guard(function(member, appID, memberIdx)
         M:DecorateApplicant(member, appID, memberIdx)
     end))
 end

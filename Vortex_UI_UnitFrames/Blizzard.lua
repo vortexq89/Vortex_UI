@@ -177,7 +177,7 @@ local function hookAuras(frame)
     local container = content and content.TargetFrameContentContextual and content.TargetFrameContentContextual.Auras
     if not container or auraHosts[container] or not container.ApplyLayout then return end
     auraHosts[container] = true
-    hooksecurefunc(container, "ApplyLayout", afterAuraLayout)
+    ns.Hook(container, "ApplyLayout", afterAuraLayout)
 end
 
 ---------------------------------------------------------------- range fade (friendly group members only)
@@ -206,7 +206,7 @@ function M:UpdateBlizzardRange()
     if on and not rangeDriver then
         rangeDriver = CreateFrame("Frame")
         local acc = 0
-        rangeDriver:SetScript("OnUpdate", function(_, elapsed)
+        ns.OnUpdate(rangeDriver, function(_, elapsed)
             acc = acc + elapsed
             if acc >= 0.2 then acc = 0; rangeTick() end
         end)
@@ -234,9 +234,9 @@ function M:EnableBlizzard()
         Skin:Register(frame, function(f) M:StyleTexts(textsOf(f), key) end)
         hookAuras(frame)
     end)
-    hooksecurefunc("UnitFrameHealthBar_Update", onHealthUpdate)
-    hooksecurefunc("UnitFrameManaBar_UpdateType", onManaType)
-    hooksecurefunc("UnitFramePortrait_Update", onPortrait)
+    ns.Hook("UnitFrameHealthBar_Update", onHealthUpdate)
+    ns.Hook("UnitFrameManaBar_UpdateType", onManaType)
+    ns.Hook("UnitFramePortrait_Update", onPortrait)
     self:RefreshBlizzard()
     ns.Events:Listen("VUI_THEME_CHANGED", self, self.Refresh)
 end

@@ -50,7 +50,7 @@ local function onCompleted()
     if M.db.announceKey then oldKey, waitingKey = M.KeystoneText(), true end
     if M.db.announceThanks then
         local text = M.db.announceThanksText
-        C_Timer.After(2, function() M.AnnounceSend((text ~= "" and text) or L.ANNOUNCE_THANKS_DEFAULT) end)
+        ns.After(2, function() M.AnnounceSend((text ~= "" and text) or L.ANNOUNCE_THANKS_DEFAULT) end)
     end
 end
 

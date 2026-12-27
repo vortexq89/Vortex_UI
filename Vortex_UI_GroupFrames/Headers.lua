@@ -92,8 +92,8 @@ function M:InitButton(header, b)
     local clickCast = rawget(_G, "ClickCastFrames")
     if type(clickCast) ~= "table" then clickCast = {}; rawset(_G, "ClickCastFrames", clickCast) end
     clickCast[b] = true
-    b:HookScript("OnAttributeChanged", onAttribute)
-    b:HookScript("OnShow", function(self) M:UpdateButton(self) end)
+    ns.HookScript(b, "OnAttributeChanged", onAttribute)
+    ns.HookScript(b, "OnShow", function(self) M:UpdateButton(self) end)
     header.buttons[#header.buttons + 1] = b
     buttons[#buttons + 1] = b
     local unit = b:GetAttribute("unit")
@@ -384,7 +384,7 @@ local function registerEvents()
         "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "UNIT_PET" }) do
         E:On(ev, M, all)
     end
-    E:On("READY_CHECK_FINISHED", M, function() C_Timer.After(6, all) end)
+    E:On("READY_CHECK_FINISHED", M, function() ns.After(6, all) end)
     -- other spells of yours, or another aura of one of them (UI/Auras/Spells.lua)
     E:Listen("VUI_AURA_IDS", M, function() ns.Combat:Run("gf.spells", M.Refresh, M) end)
     for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA", "PLAYER_DIFFICULTY_CHANGED" }) do
@@ -394,7 +394,7 @@ local function registerEvents()
         end)
     end
     -- range of pets and anything without a range event; cheap (visible buttons only)
-    C_Timer.NewTicker(0.5, function()
+    ns.Ticker(0.5, function()
         ns.SafeCall(eachShown, function(b) UF:UpdateRange(b, UF:SourceOf(b)) end)
     end)
 end

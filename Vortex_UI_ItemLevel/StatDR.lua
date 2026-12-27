@@ -88,13 +88,13 @@ function M:SetupStatDR()
     for fn, crName in pairs(self.STAT_DR) do
         local cr = rawget(_G, crName)
         if type(rawget(_G, fn)) == "function" and type(cr) == "number" then
-            hooksecurefunc(fn, function(row)
+            ns.Hook(fn, function(row)
                 if type(row) ~= "table" then return end
                 marks[row] = { cr = cr, gen = gen + 1 }
                 if not hookedRows[row] and row.HookScript then
                     hookedRows[row] = true
                     -- mastery's tooltip is rebuilt by Mastery_OnEnter (also its UpdateTooltip), hooked below
-                    row:HookScript("OnEnter", function(self)
+                    ns.HookScript(row, "OnEnter", function(self)
                         local m = marks[self]
                         if m and m.cr ~= masteryCR then addLines(self) end
                     end)
@@ -102,6 +102,6 @@ function M:SetupStatDR()
             end)
         end
     end
-    hooksecurefunc("PaperDollFrame_UpdateStats", function() gen = gen + 1 end)
-    if type(rawget(_G, "Mastery_OnEnter")) == "function" then hooksecurefunc("Mastery_OnEnter", addLines) end
+    ns.Hook("PaperDollFrame_UpdateStats", function() gen = gen + 1 end)
+    if type(rawget(_G, "Mastery_OnEnter")) == "function" then ns.Hook("Mastery_OnEnter", addLines) end
 end

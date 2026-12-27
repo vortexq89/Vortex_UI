@@ -235,12 +235,12 @@ local function buildStrip()
     win.buy:SetSize(28, 28)
     win.buy.icon = W.Icon(win.buy, "add", 14, "text.secondary")
     win.buy.icon:SetPoint("CENTER")
-    win.buy:HookScript("OnEnter", function(self)
+    ns.HookScript(win.buy, "OnEnter", function(self)
         ns.Icons:Tint(self.icon, "accent.primary")
         local next = C_Bank.FetchNextPurchasableBankTabData(kind)
         W.ShowTooltip(self, L.BAGS_BANK_BUY, next and C_CurrencyInfo.GetCoinTextureString(next.tabCost) or nil)
     end)
-    win.buy:HookScript("OnLeave", function(self) ns.Icons:Tint(self.icon, "text.secondary"); W.HideTooltip() end)
+    ns.HookScript(win.buy, "OnLeave", function(self) ns.Icons:Tint(self.icon, "text.secondary"); W.HideTooltip() end)
     Skin:Register(win.buy, function(self) Skin:Panel(self, "sunken", { border = "border.subtle", round = 4 }) end)
     win.cog = W:IconButton(win, "cog", 22, L.BAGS_BANK_SETTINGS)
     win.cog:SetPoint("TOPRIGHT", -PAD, -TOP - 3)
@@ -414,7 +414,7 @@ local pending
 local function soon()
     if pending then return end
     pending = true
-    C_Timer.After(0.05, function() pending = nil; M:LayoutBank() end)
+    ns.After(0.05, function() pending = nil; M:LayoutBank() end)
 end
 
 -- Follows the bank's open state and the switch: our window and a tucked BankFrame, or Blizzard's bank.
@@ -440,7 +440,7 @@ function M:SetupBank()
     local owner = {} -- distinct owner table for the bank's listeners
     ns.Events:On("BANKFRAME_OPENED", owner, function()
         visitBlizzard, kind, tabID = false, nil, nil
-        C_Timer.After(0, function() M:SyncBank() end)
+        ns.After(0, function() M:SyncBank() end)
     end)
     ns.Events:On("BANKFRAME_CLOSED", owner, function() visitBlizzard = false; M:SyncBank() end)
     ns.Events:On("PLAYER_REGEN_ENABLED", owner, function() M:SyncBank() end)

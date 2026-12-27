@@ -68,7 +68,7 @@ function M:SetupCalendar()
     local root = _G.CalendarFrame
     if calendarHooked or not root then return end
     calendarHooked = true
-    root:HookScript("OnShow", function() M:SkinCalendar() end)
+    ns.HookScript(root, "OnShow", function() M:SkinCalendar() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupCalendar"
 M.RESKINS[#M.RESKINS + 1] = "SkinCalendar"

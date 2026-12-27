@@ -118,7 +118,7 @@ function M:EnableLoadouts()
     local function queue()
         if pending then return end
         pending = true
-        C_Timer.After(2, function() pending = false; ns.SafeCall(M.CheckLoadout, M) end)
+        ns.After(2, function() pending = false; ns.SafeCall(M.CheckLoadout, M) end)
     end
     for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "ZONE_CHANGED_NEW_AREA" }) do ns.Events:On(ev, owner, queue) end
 end

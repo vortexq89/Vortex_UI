@@ -73,7 +73,7 @@ local function specialization(c, art)
         end
         for _, k in ipairs({ "SpecImageBorderOn", "HoverSpecImageBorder" }) do
             for _, fn in ipairs({ "Show", "Hide", "SetShown" }) do
-                hooksecurefunc(c[k], fn, function() if h:IsShown() then h.paint() end end)
+                ns.Hook(c[k], fn, function() if h:IsShown() then h.paint() end end)
             end
         end
     end
@@ -143,16 +143,16 @@ function M:SetupTalents()
     local psf = _G.PlayerSpellsFrame
     if talentsHooked or not psf then return end
     talentsHooked = true
-    psf:HookScript("OnShow", function() M:SkinTalents() end)
-    local function later() if psf:IsShown() and C_Timer then C_Timer.After(0, function() M:SkinTalents() end) end end
+    ns.HookScript(psf, "OnShow", function() M:SkinTalents() end)
+    local function later() if psf:IsShown() and C_Timer then ns.After(0, function() M:SkinTalents() end) end end
     -- Blizzard builds the node buttons in TalentFrameBaseMixin:LoadTalentTree, run from the talents
     -- frame's own OnShow (switching from the spellbook tab does not show PlayerSpellsFrame again) and on a spec
     -- or loadout change, from a button pool. Re-skin after both so every node has its ring.
-    if psf.SpecFrame then psf.SpecFrame:HookScript("OnShow", later) end -- (its columns are made the first time it opens)
+    if psf.SpecFrame then ns.HookScript(psf.SpecFrame, "OnShow", later) end -- (its columns are made the first time it opens)
     local tf = psf.TalentsFrame
     if tf then
-        tf:HookScript("OnShow", later)
-        if type(tf.LoadTalentTreeInternal) == "function" then hooksecurefunc(tf, "LoadTalentTreeInternal", later) end
+        ns.HookScript(tf, "OnShow", later)
+        if type(tf.LoadTalentTreeInternal) == "function" then ns.Hook(tf, "LoadTalentTreeInternal", later) end
     end
     ns.Events:On("TRAIT_CONFIG_UPDATED", self, later)
     ns.Events:On("TRAIT_NODE_CHANGED", self, later)

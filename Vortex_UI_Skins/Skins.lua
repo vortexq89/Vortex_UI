@@ -169,8 +169,8 @@ local function closeButton(button, on)
         glyph:SetPoint("CENTER")
         e = { holder = holder, glyph = glyph }
         extras[button] = e
-        button:HookScript("OnEnter", function() ns.Icons:Tint(glyph, "accent.primary") end)
-        button:HookScript("OnLeave", function() ns.Icons:Tint(glyph, "text.secondary") end)
+        ns.HookScript(button, "OnEnter", function() ns.Icons:Tint(glyph, "accent.primary") end)
+        ns.HookScript(button, "OnLeave", function() ns.Icons:Tint(glyph, "text.secondary") end)
     end
     for _, getter in ipairs(CLOSE_ART) do
         local tex = button[getter] and button[getter](button)
@@ -256,8 +256,8 @@ local function tabKey(tab)
     k.isVortex = true
     k:SetFrameLevel(math.max(0, tab:GetFrameLevel() - 1))
     k.line = W.Texture(k, "ARTWORK", 2)
-    tab:HookScript("OnEnter", function() k.over = true; M.PaintTab(tab) end)
-    tab:HookScript("OnLeave", function() k.over = false; M.PaintTab(tab) end)
+    ns.HookScript(tab, "OnEnter", function() k.over = true; M.PaintTab(tab) end)
+    ns.HookScript(tab, "OnLeave", function() k.over = false; M.PaintTab(tab) end)
     keys[tab] = k
     return k
 end
@@ -339,7 +339,7 @@ local function skinTab(tab)
         if tab.SetTabSelected and not hookedTabs[tab] then -- (tabs of a TabSystem: talents, professions)
             hookedTabs[tab] = true
             for _, fn in ipairs({ "SetTabSelected", "UpdateTabWidth" }) do
-                if type(tab[fn]) == "function" then hooksecurefunc(tab, fn, paintTab) end
+                if type(tab[fn]) == "function" then ns.Hook(tab, fn, paintTab) end
             end
         end
         for _, key in ipairs(TAB_ART) do Skin:HideRegion(tab[key]) end
@@ -490,7 +490,7 @@ local function hookTabs()
     -- all at that moment left two lit (23 Dec report)
     for _, fn in ipairs({ "PanelTemplates_SelectTab", "PanelTemplates_DeselectTab", "PanelTemplates_SetDisabledTabState",
         "PanelTemplates_TabResize" }) do
-        if _G[fn] then hooksecurefunc(fn, paintTab) end
+        if _G[fn] then ns.Hook(fn, paintTab) end
     end
 end
 function M:Redress()
@@ -569,7 +569,7 @@ local alertHooked
 function M:OnEnable()
     if self.db.alerts and not alertHooked and AlertFrame and AlertFrame.AddAlertFrame then
         alertHooked = true
-        hooksecurefunc(AlertFrame, "AddAlertFrame", function(_, frame) M.SkinAlert(frame) end)
+        ns.Hook(AlertFrame, "AddAlertFrame", function(_, frame) M.SkinAlert(frame) end)
     end
     local byAddon = {}
     for _, entry in ipairs(self.WINDOWS) do

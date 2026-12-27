@@ -61,7 +61,7 @@ function M.KeepInk(fs, live, gold)
         M.Word(fs, true, gold)
         busy = false
     end
-    hooksecurefunc(fs, "SetTextColor", again)
+    ns.Hook(fs, "SetTextColor", again)
     again()
 end
 -- A page of the game's rich text: every kind of line has a font of its own (and a colour, light where the paper is gone).
@@ -118,13 +118,13 @@ local function list(window, d, box, depth, bare)
     if lists[box] then return end
     if type(box.ForEachFrame) == "function" and type(box.Update) == "function" then
         lists[box] = true
-        hooksecurefunc(box, "Update", function(self)
+        ns.Hook(box, "Update", function(self)
             if not windows[window].on then return end
             self:ForEachFrame(function(row) if walked[row] ~= window then walk(window, d, row, depth + 1, bare) end end)
         end)
     elseif type(box.DisplayViewsForCurrentPage) == "function" then
         lists[box] = true
-        hooksecurefunc(box, "DisplayViewsForCurrentPage", function(self)
+        ns.Hook(box, "DisplayViewsForCurrentPage", function(self)
             if windows[window].on then walk(window, d, self, depth, bare) end
         end)
     end
@@ -240,10 +240,10 @@ function M.Dress(window, bare)
     walk(window, rec, window, 0, rec.bare or false)
     if not rec.hooked then
         rec.hooked = true
-        window:HookScript("OnShow", function(self)
+        ns.HookScript(window, "OnShow", function(self)
             if not windows[self].on then return end
             M.Dress(self)
-            C_Timer.After(0, function() if windows[self].on and self:IsShown() then M.Dress(self) end end) -- (pages filled as they open)
+            ns.After(0, function() if windows[self].on and self:IsShown() then M.Dress(self) end end) -- (pages filled as they open)
         end)
     end
 end
@@ -296,7 +296,7 @@ local function moveFace(frame, face, on)
     end
     if not loose or not on and not moved[loose] then return end
     if moved[loose] == nil then
-        hooksecurefunc(loose, "SetTexture", function(self, file) if moved[self] then moved[self]:SetTexture(file) end end)
+        ns.Hook(loose, "SetTexture", function(self, file) if moved[self] then moved[self]:SetTexture(file) end end)
     end
     moved[loose] = on and face
     face:SetTexture(on and loose:GetTexture() or nil)

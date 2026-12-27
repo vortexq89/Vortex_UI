@@ -645,7 +645,7 @@ local function fadeTick()
 end
 function M:SyncFader()
     local want = self:IsEnabled() and self.db.mouseover and bars[1] ~= nil and bars[1].frame:IsShown()
-    if want and not fadeTicker then fadeTicker = C_Timer.NewTicker(0.1, fadeTick)
+    if want and not fadeTicker then fadeTicker = ns.Ticker(0.1, fadeTick)
     elseif not want and fadeTicker then fadeTicker:Cancel(); fadeTicker = nil end
     return fadeTicker ~= nil
 end
@@ -661,7 +661,7 @@ local function build(i)
 end
 
 local function startTicker()
-    if not M.ticker then M.ticker = C_Timer.NewTicker(1, update) end
+    if not M.ticker then M.ticker = ns.Ticker(1, update) end
 end
 local function stopTicker()
     if M.ticker then M.ticker:Cancel(); M.ticker = nil end
@@ -672,14 +672,14 @@ local pending
 local function soon()
     if pending then return end
     pending = true
-    C_Timer.After(0.2, function() pending = nil; if bars[1] and bars[1].frame:IsShown() then update() end end)
+    ns.After(0.2, function() pending = nil; if bars[1] and bars[1].frame:IsShown() then update() end end)
 end
 
 function M:OnEnable()
     if not bars[1] then
         build(1)
-        bars[1].frame:HookScript("OnShow", function() startTicker(); M:SyncFader() end)
-        bars[1].frame:HookScript("OnHide", function() stopTicker(); M:SyncFader() end)
+        ns.HookScript(bars[1].frame, "OnShow", function() startTicker(); M:SyncFader() end)
+        ns.HookScript(bars[1].frame, "OnHide", function() stopTicker(); M:SyncFader() end)
     end
     bars[1].frame:Show()
     self:SaveGold()

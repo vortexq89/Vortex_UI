@@ -126,7 +126,7 @@ local function build()
     arrow.title:SetPoint("TOP", arrow, "BOTTOM", 0, -2)
     arrow.text = arrow:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     arrow.text:SetPoint("TOP", arrow.title, "BOTTOM", 0, -2)
-    arrow:SetScript("OnUpdate", update)
+    ns.OnUpdate(arrow, update)
     local movers = ns:GetModule("Movers")
     if movers then movers:Register("quests.arrow", arrow, L.QUESTS_ARROW) end
 end

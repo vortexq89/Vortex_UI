@@ -124,7 +124,7 @@ local schema = {
 
 Config:RegisterPage("diagnostics", function(parent)
     local p = Config.BuildSchemaPage(parent, page, schema)
-    p:HookScript("OnShow", update)
+    ns.HookScript(p, "OnShow", update)
     ns.Events:Listen("VUI_DIAG_DONE", p, function() if p:IsShown() then update(); p:Refresh() end end)
     update()
     return p

@@ -42,7 +42,7 @@ end
 
 -- the mouse on f moves window
 local function grab(f, window)
-    f:HookScript("OnMouseDown", function(_, button)
+    ns.HookScript(f, "OnMouseDown", function(_, button)
         if button ~= "LeftButton" or not cfg.enabled() or not canTouch(window) then return end
         local shift, ctrl = IsShiftKeyDown(), IsControlKeyDown()
         if not (shift or ctrl) then return end
@@ -52,7 +52,7 @@ local function grab(f, window)
         window:StartMoving()
         moving[window] = true
     end)
-    f:HookScript("OnMouseUp", function()
+    ns.HookScript(f, "OnMouseUp", function()
         if not moving[window] then return end
         moving[window] = nil
         window:StopMovingOrSizing()
@@ -65,7 +65,7 @@ local function hook(f, name)
     if hooked[f] or not f.HookScript then return end
     hooked[f] = name
     grab(f, f)
-    f:HookScript("OnShow", place)
+    ns.HookScript(f, "OnShow", place)
 end
 
 -- Pages with a name of their own that fill another window: they move that window, and never themselves.
@@ -91,7 +91,7 @@ end
 function D:Watch()
     if self.panelHooked or not UpdateUIPanelPositions then return end
     self.panelHooked = true
-    hooksecurefunc("UpdateUIPanelPositions", function()
+    ns.Hook("UpdateUIPanelPositions", function()
         for f in pairs(hooked) do place(f) end
     end)
 end

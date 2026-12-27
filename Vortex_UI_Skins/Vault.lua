@@ -68,7 +68,7 @@ function M:SetupVault()
     local root = _G.WeeklyRewardsFrame
     if vaultHooked or not root then return end
     vaultHooked = true
-    root:HookScript("OnShow", function() M:SkinVault() end)
+    ns.HookScript(root, "OnShow", function() M:SkinVault() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupVault"
 M.RESKINS[#M.RESKINS + 1] = "SkinVault"

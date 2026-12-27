@@ -323,9 +323,9 @@ function M:EnablePanel()
         local search = LFGListFrame and LFGListFrame.SearchPanel
         if hooked or not search then return end
         hooked = true
-        search:HookScript("OnShow", function() if M:IsEnabled() then M:ShowPanel(true) end end)
-        search:HookScript("OnHide", function() M:ShowPanel(false) end)
-        if LFGListSearchPanel_EvaluateTutorial then hooksecurefunc("LFGListSearchPanel_EvaluateTutorial", hideTip) end
+        ns.HookScript(search, "OnShow", function() if M:IsEnabled() then M:ShowPanel(true) end end)
+        ns.HookScript(search, "OnHide", function() M:ShowPanel(false) end)
+        if LFGListSearchPanel_EvaluateTutorial then ns.Hook("LFGListSearchPanel_EvaluateTutorial", hideTip) end
         if search:IsVisible() then M:ShowPanel(true) end
     end
     attach()

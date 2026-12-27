@@ -214,7 +214,7 @@ local function attachTools(row, page, m, item)
         row.cog = W:IconButton(row, "chevron-right", 22, L.OPEN_IN_MODULE, L[ns.modules[item.link.key].label])
         row.cog.onClick = function()
             local target = Config:Show(item.link.key)
-            if target.Focus then C_Timer.After(0.05, function() target:Focus(item.link.item) end) end
+            if target.Focus then ns.After(0.05, function() target:Focus(item.link.item) end) end
         end
     end
     if isScoped(page, item) then

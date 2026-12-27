@@ -92,7 +92,7 @@ function M:SetupZoneLevels()
     if hooked or not WorldMapFrame then return end
     hooked = true
     local function draw() ns.SafeCall(M.DrawZoneLevels, M) end
-    hooksecurefunc(WorldMapFrame, "OnMapChanged", draw)
-    hooksecurefunc(WorldMapFrame, "OnCanvasScaleChanged", draw)
-    WorldMapFrame:HookScript("OnShow", draw)
+    ns.Hook(WorldMapFrame, "OnMapChanged", draw)
+    ns.Hook(WorldMapFrame, "OnCanvasScaleChanged", draw)
+    ns.HookScript(WorldMapFrame, "OnShow", draw)
 end

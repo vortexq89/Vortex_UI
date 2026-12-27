@@ -309,7 +309,7 @@ local function fade(uf, on)
     faded[uf] = on or nil
     if on and not hookedAlpha[uf] then
         hookedAlpha[uf] = true
-        hooksecurefunc(uf, "SetAlpha", function(self)
+        ns.Hook(uf, "SetAlpha", function(self)
             if refading or not faded[self] then return end
             refading = true
             self:SetAlpha(0)
@@ -412,7 +412,7 @@ local function highlightAll() eachPlate(function(p) M:UpdateHighlight(p); paintH
 local poll = CreateFrame("Frame")
 poll:Hide()
 poll.t = 0
-poll:SetScript("OnUpdate", function(self, elapsed)
+ns.OnUpdate(poll, function(self, elapsed)
     self.t = self.t + elapsed
     if self.t < 0.1 then return end
     self.t = 0

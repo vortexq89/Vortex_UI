@@ -241,7 +241,7 @@ function D:Begin(page, m, frame, mode, prefix, hot)
         drag.moved = drag.moved or next(vals) ~= nil and (nx ~= cx or ny ~= cy)
         return vals
     end
-    drag.ticker = C_Timer.NewTicker(self.TICK, function()
+    drag.ticker = ns.Ticker(self.TICK, function()
         if not IsMouseButtonDown("LeftButton") then D:Stop(); return end
         drag.Move(cursor(frame))
     end)

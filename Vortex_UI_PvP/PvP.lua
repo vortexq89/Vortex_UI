@@ -42,10 +42,10 @@ local function ensureTimer()
     end
     timer:SetScript("OnShow", function(self)
         if self.ticker then self.ticker:Cancel() end
-        self.ticker = C_Timer.NewTicker(0.2, tick); tick()
+        self.ticker = ns.Ticker(0.2, tick); tick()
     end)
     timer:SetScript("OnHide", function(self) if self.ticker then self.ticker:Cancel(); self.ticker = nil end end)
-    if timer:IsVisible() then timer.ticker = C_Timer.NewTicker(0.2, tick); tick() end
+    if timer:IsVisible() then timer.ticker = ns.Ticker(0.2, tick); tick() end
     return timer
 end
 
@@ -146,7 +146,7 @@ end
 function M:UpdateShadowsightTicker()
     if sightTicker or not sight then return end
     if sight:IsShown() and (sight.sample or inArena()) then
-        sightTicker = C_Timer.NewTicker(0.2, sightTick)
+        sightTicker = ns.Ticker(0.2, sightTick)
         sightTick()
     end
 end
@@ -177,7 +177,7 @@ end
 
 -- reloadOnToggle: OnEnable runs at most once per session.
 function M:OnEnable()
-    hooksecurefunc("PVPReadyDialog_Display", onDisplay)
+    ns.Hook("PVPReadyDialog_Display", onDisplay)
     RegisterNewSlashCommand(surrender, "gg", "pvpgg")
     local function deferTab() ns.Combat:Run("pvp.tab", applyTab) end
     ns.Events:On("PLAYER_ENTERING_WORLD", self, deferTab)

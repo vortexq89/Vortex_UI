@@ -53,7 +53,7 @@ function M:SetupTransmog()
     local root = _G.TransmogFrame
     if transmogHooked or not root then return end
     transmogHooked = true
-    root:HookScript("OnShow", function() M:SkinTransmog() end)
+    ns.HookScript(root, "OnShow", function() M:SkinTransmog() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupTransmog"
 M.RESKINS[#M.RESKINS + 1] = "SkinTransmog"

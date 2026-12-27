@@ -224,7 +224,7 @@ end
 local hooked
 function M:OnEnable()
     if not hooked then
-        hooksecurefunc(TalkingHeadFrame, "PlayCurrent", talkingHeadHook)
+        ns.Hook(TalkingHeadFrame, "PlayCurrent", talkingHeadHook)
         hooked = true
     end
     -- Error spam (not ready / out of range ...) is muted only while in combat.
@@ -241,7 +241,7 @@ function M:OnEnable()
         M.ShowCombatBanner(false)
     end)
     ns.Events:On("ACHIEVEMENT_EARNED", self, function()
-        if self.db.achievementScreenshot then C_Timer.After(1, Screenshot) end
+        if self.db.achievementScreenshot then ns.After(1, Screenshot) end
     end)
     -- boss fight sound: the ledger first puts back anything a fight left off (disconnect, crash, reload mid-pull)
     if not C_InstanceEncounter.IsEncounterInProgress() then self:RestoreBossSound() end

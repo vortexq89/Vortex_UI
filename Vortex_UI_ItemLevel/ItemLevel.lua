@@ -327,24 +327,24 @@ local hookedInspect
 local function hookInspect()
     if hookedInspect or type(InspectPaperDollItemSlotButton_Update) ~= "function" then return end
     hookedInspect = true
-    hooksecurefunc("InspectPaperDollItemSlotButton_Update", onInspectSlot)
+    ns.Hook("InspectPaperDollItemSlotButton_Update", onInspectSlot)
 end
 
 local function hookOptional()
-    if type(EquipmentFlyout_DisplayButton) == "function" then hooksecurefunc("EquipmentFlyout_DisplayButton", onFlyout) end
+    if type(EquipmentFlyout_DisplayButton) == "function" then ns.Hook("EquipmentFlyout_DisplayButton", onFlyout) end
     if type(MerchantFrame_UpdateMerchantInfo) == "function" then
-        hooksecurefunc("MerchantFrame_UpdateMerchantInfo", onMerchant)
+        ns.Hook("MerchantFrame_UpdateMerchantInfo", onMerchant)
     end
-    if LootFrame and LootFrame.Open then hooksecurefunc(LootFrame, "Open", onLoot) end
+    if LootFrame and LootFrame.Open then ns.Hook(LootFrame, "Open", onLoot) end
     for i = 1, 4 do
         local f = _G["GroupLootFrame" .. i]
-        if f and f.HookScript then f:HookScript("OnShow", onRoll) end
+        if f and f.HookScript then ns.HookScript(f, "OnShow", onRoll) end
     end
-    if type(PaperDollFrame_SetItemLevel) == "function" then hooksecurefunc("PaperDollFrame_SetItemLevel", onAverage) end
-    if type(PaperDollFrame_UpdateStats) == "function" then hooksecurefunc("PaperDollFrame_UpdateStats", M.StyleStats) end
+    if type(PaperDollFrame_SetItemLevel) == "function" then ns.Hook("PaperDollFrame_SetItemLevel", onAverage) end
+    if type(PaperDollFrame_UpdateStats) == "function" then ns.Hook("PaperDollFrame_UpdateStats", M.StyleStats) end
     for _, name in ipairs(STAT_LISTS) do
         local box = _G[name] and _G[name].ScrollBox
-        if box and type(box.Update) == "function" then hooksecurefunc(box, "Update", M.StyleStats) end
+        if box and type(box.Update) == "function" then ns.Hook(box, "Update", M.StyleStats) end
     end
     hookInspect()
     if M.SetupStatDR then M:SetupStatDR() end -- StatDR.lua
@@ -357,8 +357,8 @@ function M:OnEnable()
     ns.Events:On("PLAYER_EQUIPMENT_CHANGED", self, function() if M.RefreshUpgrades then M:RefreshUpgrades() end end)
     if hooked then self:Refresh(); return end
     hooked = true
-    hooksecurefunc("PaperDollItemSlotButton_Update", onSlotUpdate)
-    eachBag(function(frame) hooksecurefunc(frame, "UpdateItems", onBagUpdate) end)
+    ns.Hook("PaperDollItemSlotButton_Update", onSlotUpdate)
+    eachBag(function(frame) ns.Hook(frame, "UpdateItems", onBagUpdate) end)
     hookOptional()
 end
 

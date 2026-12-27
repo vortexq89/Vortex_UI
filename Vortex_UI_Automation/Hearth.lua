@@ -39,6 +39,6 @@ end
 
 function M:SetupHearth()
     ns.Events:On("PLAYER_ENTERING_WORLD", OWNER, function()
-        C_Timer.After(5, function() ns.Combat:Run("auto.hearth", another) end)
+        ns.After(5, function() ns.Combat:Run("auto.hearth", another) end)
     end)
 end

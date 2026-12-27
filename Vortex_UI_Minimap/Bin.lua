@@ -153,7 +153,7 @@ local pending
 local function layoutSoon()
     if placing or pending or not M.db.bin then return end
     pending = true
-    C_Timer.After(0, function() pending = nil; layout() end)
+    ns.After(0, function() pending = nil; layout() end)
 end
 
 local function collect(name, button)
@@ -162,7 +162,7 @@ local function collect(name, button)
     bin.list[#bin.list + 1] = button
     -- the library and the addons place a button again on a drag, on show and on a refresh: back into its cell
     for _, method in ipairs({ "SetPoint", "Show", "Hide", "SetShown" }) do
-        if button[method] then hooksecurefunc(button, method, layoutSoon) end
+        if button[method] then ns.Hook(button, method, layoutSoon) end
     end
     button:RegisterForDrag() -- dragging around the minimap edge makes no sense inside the bin
 end
@@ -213,7 +213,7 @@ local scanning
 function M.ScanBinSoon()
     if scanning then return end
     scanning = true
-    C_Timer.After(0.5, function() scanning = nil; scan() end)
+    ns.After(0.5, function() scanning = nil; scan() end)
 end
 
 -- The addon buttons Vortex knows (in the bin or kept out of it), sorted: the settings page offers them as chips.
@@ -263,12 +263,12 @@ local function build()
         if not M.db.binMouseover then glyph:SetAlpha(1); return end
         glyph:SetAlpha((Minimap:IsMouseOver() or glyph:IsMouseOver() or f:IsShown()) and 1 or 0)
     end
-    Minimap:HookScript("OnEnter", hover)
-    Minimap:HookScript("OnLeave", function() C_Timer.After(0.2, hover) end)
-    t:HookScript("OnLeave", function() C_Timer.After(0.2, hover) end)
-    f:HookScript("OnHide", hover)
+    ns.HookScript(Minimap, "OnEnter", hover)
+    ns.HookScript(Minimap, "OnLeave", function() ns.After(0.2, hover) end)
+    ns.HookScript(t, "OnLeave", function() ns.After(0.2, hover) end)
+    ns.HookScript(f, "OnHide", hover)
     -- bar mode keeps the strip up (Escape and other closers only hide the flyout)
-    f:HookScript("OnHide", function() if M.db.binMode == "bar" then layoutSoon() end end)
+    ns.HookScript(f, "OnHide", function() if M.db.binMode == "bar" then layoutSoon() end end)
     bin.toggle, bin.flyout = glyph, f
 end
 

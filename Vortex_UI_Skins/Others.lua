@@ -69,7 +69,7 @@ function M:SetupOthers()
         local window = _G[name]
         if window and not hooked[name] then
             hooked[name] = true
-            window:HookScript("OnShow", function() M:SkinOthers() end)
+            ns.HookScript(window, "OnShow", function() M:SkinOthers() end)
         end
     end
 end

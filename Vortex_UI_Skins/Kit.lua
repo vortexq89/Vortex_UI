@@ -48,7 +48,7 @@ local function marks(row, d)
         local r = row[k]
         if type(r) == "table" and r.GetObjectType and r:GetObjectType() == "Texture" then
             list[#list + 1] = r
-            for _, fn in ipairs({ "Show", "Hide", "SetShown" }) do hooksecurefunc(r, fn, function() paintRow(row) end) end
+            for _, fn in ipairs({ "Show", "Hide", "SetShown" }) do ns.Hook(r, fn, function() paintRow(row) end) end
         end
     end
     for _, k in ipairs(OVERS) do if type(row[k]) == "table" and row[k].GetObjectType then list[#list + 1] = row[k] end end
@@ -86,8 +86,8 @@ function M.KitRow(row, on, opts)
         rows[row] = d
         marks(row, d)
         if row.HookScript then
-            row:HookScript("OnEnter", function(self) if rows[self] then rows[self].hover = true; paintRow(self) end end)
-            row:HookScript("OnLeave", function(self) if rows[self] then rows[self].hover = false; paintRow(self) end end)
+            ns.HookScript(row, "OnEnter", function(self) if rows[self] then rows[self].hover = true; paintRow(self) end end)
+            ns.HookScript(row, "OnLeave", function(self) if rows[self] then rows[self].hover = false; paintRow(self) end end)
         end
     end
     d.alpha, d.bar, d.barColor, d.selected, d.bare = opts.alpha or 0.5, opts.bar, opts.barColor, opts.selected, opts.bare
@@ -112,7 +112,7 @@ function M.KitPage(row, on, live)
     end
     if not pages[row] and type(row.UpdateStateInternal) == "function" then
         pages[row] = true
-        hooksecurefunc(row, "UpdateStateInternal", function(self) if live() then M.KitPage(self, true, live) end end)
+        ns.Hook(row, "UpdateStateInternal", function(self) if live() then M.KitPage(self, true, live) end end)
     end
 end
 
@@ -158,7 +158,7 @@ function M.KitScrollBox(box, isOn, fn)
     local function run(b) local on = isOn(); b:ForEachFrame(function(row) fn(row, on) end) end
     if not hookedBoxes[box] and box.Update then
         hookedBoxes[box] = true
-        hooksecurefunc(box, "Update", run)
+        ns.Hook(box, "Update", run)
     end
     run(box)
 end

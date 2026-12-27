@@ -12,7 +12,7 @@ local frame = CreateFrame("Frame")
 local handlers = {}      -- event -> { [owner] = fn }
 local unitFrames = {}    -- owner -> { [unitKey] = frame }, frame.handlers[event] = fn
 local listeners = {}     -- message -> { [owner] = fn }
-local safecall = ns.SafeCall
+local call = ns.Perf.Call
 
 -- Midnight: registering the combat log errors for addons (Patch 12.0.0 API changes).
 local function assertAllowed(event)
@@ -28,6 +28,7 @@ local warned = {} -- events that failed to register, warned once in debug mode
 local finals = {}
 
 local function add(list, owner, fn)
+    ns.Perf.Remember(fn)
     if busy[list] and list[owner] == nil then
         pending[#pending + 1] = { list, owner, fn }
     else
@@ -40,10 +41,10 @@ local function dispatch(map, name, ...)
     if not list then return end
     busy[list] = (busy[list] or 0) + 1
     for owner, fn in pairs(list) do
-        safecall(fn, owner, name, ...)
+        call(nil, name, fn, owner, name, ...)
     end
     busy[list] = busy[list] > 1 and busy[list] - 1 or nil
-    for _, fn in ipairs(finals[name] or {}) do safecall(fn, nil, name, ...) end
+    for _, fn in ipairs(finals[name] or {}) do call(nil, name, fn, nil, name, ...) end
     if #pending > 0 and next(busy) == nil then
         for i = 1, #pending do
             local p = pending[i]
@@ -59,7 +60,7 @@ end)
 
 local function onUnitEvent(self, event, ...)
     local fn = self.handlers[event]
-    if fn then safecall(fn, self.owner, event, ...) end
+    if fn then call(nil, event, fn, self.owner, event, ...) end
 end
 
 -- fn runs once every handler registered with On for this event has run (the saved settings are cleaned at logout
@@ -110,6 +111,7 @@ function E:OnUnit(event, owner, fn, unit1, unit2)
         frames[key] = f
     end
     f.handlers[event] = fn
+    ns.Perf.Remember(fn)
     if unit2 then f:RegisterUnitEvent(event, unit1, unit2) else f:RegisterUnitEvent(event, unit1) end
 end
 

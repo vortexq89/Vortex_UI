@@ -52,11 +52,11 @@ function W:SearchField(parent, width, placeholder, onText)
     e.empty = W:IconButton(e, "close", 18)
     e.empty:SetPoint("RIGHT", -4, 0)
     e.empty:Hide()
-    e:HookScript("OnTextChanged", function(self) self.empty:SetShown(self:GetText() ~= "") end)
+    ns.HookScript(e, "OnTextChanged", function(self) self.empty:SetShown(self:GetText() ~= "") end)
     e.onTextChanged = function(_, text) onText(text) end
     local function clear() e:SetValue(""); onText("") end
     e.empty.onClick = function() clear(); e:ClearFocus() end
-    e:HookScript("OnEscapePressed", clear)
+    ns.HookScript(e, "OnEscapePressed", clear)
     return e
 end
 
@@ -70,8 +70,8 @@ function W:CopyField(parent, value, icon, tipTitle)
     e:SetPoint("LEFT", holder.icon, "RIGHT", 10, 0)
     holder.edit, holder.value = e, value
     e:SetValue(value)
-    e:HookScript("OnEditFocusGained", function(self) self:HighlightText() end)
-    e:HookScript("OnTextChanged", function(self, user) if user then self:SetText(holder.value); self:HighlightText() end end)
+    ns.HookScript(e, "OnEditFocusGained", function(self) self:HighlightText() end)
+    ns.HookScript(e, "OnTextChanged", function(self, user) if user then self:SetText(holder.value); self:HighlightText() end end)
     local copy = W:IconButton(holder, "copy", 28, tipTitle or ns.L.CHAT_COPY_URL, ns.L.CHAT_COPY_DESC)
     copy:SetPoint("LEFT", e, "RIGHT", 6, 0)
     copy.onClick = function()

@@ -103,7 +103,7 @@ local function paint(f)
 end
 G.Paint = paint
 
-driver:SetScript("OnUpdate", function(_, elapsed)
+ns.OnUpdate(driver, function(_, elapsed)
     local any = false
     for f in pairs(active) do
         if f:IsShown() then

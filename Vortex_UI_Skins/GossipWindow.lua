@@ -128,7 +128,7 @@ end
 
 local function build(rr)
     r = rr
-    r.win:HookScript("OnHide", M.ReleaseDialogKeys)
+    ns.HookScript(r.win, "OnHide", M.ReleaseDialogKeys)
     r.portrait = r.body:CreateTexture(nil, "ARTWORK")
     r.portrait:SetSize(50, 50)
     r.portrait:SetPoint("TOPLEFT", 0, 0)

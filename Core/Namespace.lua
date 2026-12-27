@@ -34,6 +34,4 @@ function ns.ErrorHandler(err)
     return geterrorhandler()(err)
 end
 
-function ns.SafeCall(fn, ...)
-    return xpcall(fn, ns.ErrorHandler, ...)
-end
+-- ns.SafeCall(fn, ...): Core/Perf.lua, which also times it.

@@ -57,7 +57,7 @@ function M:SetupGossip()
     local root = _G.GossipFrame
     if gossipHooked or not root then return end
     gossipHooked = true
-    root:HookScript("OnShow", function() M:SkinGossip() end)
+    ns.HookScript(root, "OnShow", function() M:SkinGossip() end)
     ns.Events:On("CVAR_UPDATE", self, function(_, _, name, value)
         if type(name) ~= "string" or name:lower() ~= CVAR:lower() then return end
         if wantsDark() and tostring(value) ~= DARK then -- (the player's own choice, made in Blizzard's settings)

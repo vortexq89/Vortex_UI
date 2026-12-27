@@ -39,7 +39,7 @@ local function parkBlizzard()
         if type(fr) == "table" and fr.Hide and not fr:IsForbidden() then
             fr:UnregisterAllEvents()
             fr:Hide()
-            fr:HookScript("OnShow", keepHidden)
+            ns.HookScript(fr, "OnShow", keepHidden)
         end
     end
 end
@@ -74,8 +74,8 @@ function M:Dress(b, kind, native)
     b.Duration = over:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     b.Count = over:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     if not native then
-        b:HookScript("OnEnter", function(self) M:Tooltip(self) end)
-        b:HookScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.HookScript(b, "OnEnter", function(self) M:Tooltip(self) end)
+        ns.HookScript(b, "OnLeave", function() GameTooltip:Hide() end)
     end
     buttons[b] = kind
     self:Style(b)

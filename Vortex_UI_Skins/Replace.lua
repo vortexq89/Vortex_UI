@@ -71,7 +71,7 @@ function M.Replacement(opts)
     function r:Soon()
         if pending then return end
         pending = true
-        C_Timer.After(0.05, function() pending = nil; r:Layout() end)
+        ns.After(0.05, function() pending = nil; r:Layout() end)
     end
 
     function r:Sync()
@@ -92,7 +92,7 @@ function M.Replacement(opts)
     end
 
     -- Call when the Blizzard window opens (resets the this-visit arrow) and closes.
-    function r:Opened() r.visit = false; C_Timer.After(0, function() r:Sync() end) end
+    function r:Opened() r.visit = false; ns.After(0, function() r:Sync() end) end
     function r:Closed() r.visit = false; r:Sync() end
     -- Open without Blizzard's window (WoW Forever has no Adventure Guide frame); the close button ends it.
     function r:OpenStandalone() r.standalone, r.visit = true, false; r:Sync() end
@@ -133,8 +133,8 @@ function M.ReplacementHook(r)
     local f = r.Blizzard()
     if not f or r.hooked then return f ~= nil end
     r.hooked = true
-    f:HookScript("OnShow", function() if r.onOpen then r.onOpen() end; r:Opened() end)
-    f:HookScript("OnHide", function() r:Closed() end)
+    ns.HookScript(f, "OnShow", function() if r.onOpen then r.onOpen() end; r:Opened() end)
+    ns.HookScript(f, "OnHide", function() r:Closed() end)
     ns.Events:On("PLAYER_REGEN_ENABLED", r, function() r:Sync() end)
     return true
 end
@@ -298,7 +298,7 @@ function M.Overlay(opts)
     function o:Soon()
         if pending then return end
         pending = true
-        C_Timer.After(0.05, function() pending = nil; o:Layout() end)
+        ns.After(0.05, function() pending = nil; o:Layout() end)
     end
     function o:Sync()
         local host = opts.host()
@@ -319,8 +319,8 @@ function M.Overlay(opts)
         local host = opts.host()
         if not host or o.hooked then return host ~= nil end
         o.hooked = true
-        host:HookScript("OnShow", function() o.visit = false; C_Timer.After(0, function() o:Sync() end) end)
-        host:HookScript("OnHide", function() o.visit = false; o:Sync() end)
+        ns.HookScript(host, "OnShow", function() o.visit = false; ns.After(0, function() o:Sync() end) end)
+        ns.HookScript(host, "OnHide", function() o.visit = false; o:Sync() end)
         ns.Events:On("PLAYER_REGEN_ENABLED", o, function() o:Sync() end)
         return true
     end

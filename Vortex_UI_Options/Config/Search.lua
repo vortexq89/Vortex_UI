@@ -196,7 +196,7 @@ function Config:OpenResult(e)
     self.frame.header.search:SetValue("")
     self:Search("")
     local page = self:Show(e.key)
-    if e.item and page.Focus then C_Timer.After(0.05, function() page:Focus(e.item) end) end
+    if e.item and page.Focus then ns.After(0.05, function() page:Focus(e.item) end) end
 end
 
 -- The words typed, shown in the accent colour inside a result's label (plain, case-blind match).

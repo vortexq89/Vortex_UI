@@ -28,7 +28,7 @@ local function step(_, elapsed)
         finished[i] = nil
         fn()
     end
-    if count <= 0 then count = 0; driver:SetScript("OnUpdate", nil) end
+    if count <= 0 then count = 0; ns.OnUpdate(driver, nil) end
 end
 
 function A:ReduceMotion()
@@ -51,7 +51,7 @@ function A:Tween(key, duration, from, to, set, done)
     end
     tweens[key] = { t = 0, d = duration, from = from, to = to, set = set, done = done }
     count = count + 1
-    driver:SetScript("OnUpdate", step)
+    ns.OnUpdate(driver, step)
 end
 
 function A:FadeIn(frame, duration)

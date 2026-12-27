@@ -31,7 +31,7 @@ function M:SetupTrade()
     local root = _G.TradeFrame
     if tradeHooked or not root then return end
     tradeHooked = true
-    root:HookScript("OnShow", function() M:SkinTrade() end)
+    ns.HookScript(root, "OnShow", function() M:SkinTrade() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupTrade"
 M.RESKINS[#M.RESKINS + 1] = "SkinTrade"

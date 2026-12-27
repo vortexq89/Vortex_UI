@@ -198,7 +198,7 @@ end
 ns.Events:OnUnit("UNIT_SPELLCAST_SUCCEEDED", watched, function(_, _, _, _, spellID)
     if InCombatLockdown() or not next(watched) or Secret.IsSecret(spellID) then return end
     local name = nameOf(spellID)
-    if name and watched[name] then C_Timer.After(0.3, function() learn(name, spellID) end) end
+    if name and watched[name] then ns.After(0.3, function() learn(name, spellID) end) end
 end, "player")
 
 -- The lists as they are now: talents, a new rank, another specialization, or a buff hidden in the Cooldown Manager.
@@ -215,7 +215,7 @@ end
 local function changed()
     if asked or not (groupSpells or book) then return end -- (nobody asked for a list yet)
     asked = true
-    C_Timer.After(0.5, lookAgain)
+    ns.After(0.5, lookAgain)
 end
 for _, ev in ipairs({ "SPELLS_CHANGED", "PLAYER_SPECIALIZATION_CHANGED", "COOLDOWN_VIEWER_DATA_LOADED",
     "COOLDOWN_VIEWER_TABLE_HOTFIXED" }) do ns.Events:On(ev, watched, changed) end

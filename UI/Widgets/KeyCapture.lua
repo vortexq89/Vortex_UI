@@ -77,12 +77,12 @@ function W:KeyCapture(parent, width)
     b:SetScript("OnMouseWheel", function(self, delta)
         if self.listening then commit(W.KeyString(delta > 0 and "MOUSEWHEELUP" or "MOUSEWHEELDOWN")) end
     end)
-    b:HookScript("OnMouseDown", function(self, button)
+    ns.HookScript(b, "OnMouseDown", function(self, button)
         if self.listening and MOUSE[button] then commit(W.KeyString(MOUSE[button])) end
     end)
-    b:HookScript("OnHide", function(self) if self.listening then stop() end end)
+    ns.HookScript(b, "OnHide", function(self) if self.listening then stop() end end)
     -- (it stopped in a fight, where the keyboard cannot be given back: it is given back the next time it shows)
-    b:HookScript("OnShow", function(self) if not self.listening and not InCombatLockdown() then self:EnableKeyboard(false) end end)
+    ns.HookScript(b, "OnShow", function(self) if not self.listening and not InCombatLockdown() then self:EnableKeyboard(false) end end)
     b.onClick = function(_, button)
         if button == "RightButton" then commit(""); return end
         if b.listening then stop() else start() end

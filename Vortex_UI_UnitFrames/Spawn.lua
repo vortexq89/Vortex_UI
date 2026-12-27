@@ -117,7 +117,7 @@ local function lendSpellbars()
                 anchor.powerBarAlt = anchor.powerBarAlt or anchor
                 if not hookedBar[bar] then
                     hookedBar[bar] = true
-                    hooksecurefunc(bar, "AdjustPosition", anchorSpellbar)
+                    ns.Hook(bar, "AdjustPosition", anchorSpellbar)
                 end
                 homeOf[bar] = homeOf[bar] or bar:GetParent()
                 lent[bar] = f
@@ -185,7 +185,7 @@ local function spawnKey(key)
         frames[key][i] = f
         byToken[t] = f
         f.ev = {}
-        f:HookScript("OnShow", function(self) M:UpdateAll(self) end)
+        ns.HookScript(f, "OnShow", function(self) M:UpdateAll(self) end)
     end
     local movers = ns:GetModule("Movers")
     if movers then movers:Register("uf." .. key, holder, L["UF_" .. key:upper()], store(key)) end
@@ -370,7 +370,7 @@ local function registerEvents()
         if f:IsVisible() then M:UpdateIndicators(f, M:SourceOf(f)); M:UpdateRange(f, M:SourceOf(f)) end end) end)
     E:On("READY_CHECK", M, updateAll)
     E:On("READY_CHECK_CONFIRM", M, updateAll)
-    E:On("READY_CHECK_FINISHED", M, function() C_Timer.After(6, updateAll) end)
+    E:On("READY_CHECK_FINISHED", M, function() ns.After(6, updateAll) end)
     E:On("INCOMING_RESURRECT_CHANGED", M, updateAll)
     E:On("INCOMING_SUMMON_CHANGED", M, updateAll)
     E:On("RUNE_POWER_UPDATE", M, function() updateKey("player") end)
@@ -383,7 +383,7 @@ local function registerEvents()
         M.ResetAuras()
         eachFrame(function(f) M:LayoutAuras(f, M:Unit(f.unitKey)); M:UpdateAuras(f) end)
     end)
-    if not tickers then tickers = C_Timer.NewTicker(0.2, function() ns.SafeCall(tick) end) end
+    if not tickers then tickers = ns.Ticker(0.2, function() ns.SafeCall(tick) end) end
 end
 
 ---------------------------------------------------------------- totems
@@ -414,9 +414,9 @@ local function adoptTotems()
     if not totemHooked then
         totemHooked = true
         local function again() if not totemPlacing and M:IsEnabled() then placeTotems() end end
-        hooksecurefunc(TotemFrame, "SetPoint", again)
-        hooksecurefunc(TotemFrame, "SetParent", again)
-        TotemFrame:HookScript("OnShow", again)
+        ns.Hook(TotemFrame, "SetPoint", again)
+        ns.Hook(TotemFrame, "SetParent", again)
+        ns.HookScript(TotemFrame, "OnShow", again)
     end
 end
 

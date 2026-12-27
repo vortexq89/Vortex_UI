@@ -184,7 +184,7 @@ function M:ApplyLootFeed()
     end
     feed:Show()
     if #cards > 0 and not ticker then
-        ticker = C_Timer.NewTicker(0.2, function() ns.SafeCall(M.LootFeedTick, M) end)
+        ticker = ns.Ticker(0.2, function() ns.SafeCall(M.LootFeedTick, M) end)
     end
 end
 

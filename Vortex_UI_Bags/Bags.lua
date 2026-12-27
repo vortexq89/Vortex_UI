@@ -110,7 +110,7 @@ local function decoFor(button)
     d.glow:SetAllPoints()
     d.glow:SetFrameLevel(button:GetFrameLevel() + 2)
     d.glow:Hide()
-    button:HookScript("OnClick", function(self, mouse) if mouse == "LeftButton" and IsAltKeyDown() then M.ToggleKeep(self) end end)
+    ns.HookScript(button, "OnClick", function(self, mouse) if mouse == "LeftButton" and IsAltKeyDown() then M.ToggleKeep(self) end end)
     deco[button] = d
     return d
 end
@@ -323,7 +323,7 @@ function M:OnEnable()
     ns.Events:Listen("VUI_MARKS_CHANGED", self, self.Refresh)
     -- (a kept item is not sold by a click: its slot looks at whether the merchant is there once his window is)
     for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do
-        ns.Events:On(event, self, function() C_Timer.After(0, paintBags) end)
+        ns.Events:On(event, self, function() ns.After(0, paintBags) end)
     end
     ns.Events:On("AUCTION_HOUSE_SHOW", self, function() if M.db.openAuction then OpenAllBags() end end)
     ns.Events:On("TRADE_SHOW", self, function() if M.db.openTrade then OpenAllBags() end end)
@@ -334,10 +334,10 @@ function M:OnEnable()
     if self.RefreshCharacters then self:RefreshCharacters() end -- Characters.lua
     if hooked then self:Refresh(); return end
     hooked = true
-    eachBag(function(frame) hooksecurefunc(frame, "UpdateItems", onUpdateItems) end)
+    eachBag(function(frame) ns.Hook(frame, "UpdateItems", onUpdateItems) end)
     if BankPanel then
-        hooksecurefunc(BankPanel, "GenerateItemSlotsForSelectedTab", onBankItems)
-        hooksecurefunc(BankPanel, "RefreshAllItemsForSelectedTab", onBankItems)
+        ns.Hook(BankPanel, "GenerateItemSlotsForSelectedTab", onBankItems)
+        ns.Hook(BankPanel, "RefreshAllItemsForSelectedTab", onBankItems)
     end
 end
 

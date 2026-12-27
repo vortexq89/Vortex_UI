@@ -60,7 +60,7 @@ local pending = false
 local function queue()
     if pending then return end
     pending = true
-    C_Timer.After(1, function()
+    ns.After(1, function()
         pending = false
         ns.SafeCall(M.UpdateAutoLog, M)
     end)

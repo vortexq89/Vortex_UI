@@ -49,7 +49,7 @@ function M:ApplyBubbles()
         return
     end
     for _, e in ipairs(SPEECH) do
-        ns.Events:On(e, OWNER, function() C_Timer.After(0, function() ns.SafeCall(look) end) end) -- (made after the message)
+        ns.Events:On(e, OWNER, function() ns.After(0, function() ns.SafeCall(look) end) end) -- (made after the message)
     end
     look()
 end

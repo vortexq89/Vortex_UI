@@ -61,7 +61,7 @@ function M:SpawnOnMe()
     for i = 1, MAX do
         local f = M:BuildBar(holder, KEY, { name = "VortexUI_CB_onme" .. i })
         f.index, f.ev = i, {}
-        f:SetScript("OnUpdate", M.OnBarUpdate)
+        ns.OnUpdate(f, M.OnBarUpdate)
         f:Hide()
         M.bars[KEY][i] = f
     end

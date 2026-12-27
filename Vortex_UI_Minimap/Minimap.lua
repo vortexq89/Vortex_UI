@@ -225,7 +225,7 @@ local function setupCoords(self)
     -- Polls only while the minimap is on screen (the position has no event).
     if self.db.coords and Minimap:IsVisible() then
         updateCoords()
-        ticker = C_Timer.NewTicker(0.25, updateCoords)
+        ticker = ns.Ticker(0.25, updateCoords)
     end
 end
 
@@ -314,7 +314,7 @@ local function setupMapCoords()
         mapCoords.text = mapCoords:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
         mapCoords.text:SetPoint("CENTER")
         local elapsed = 0
-        mapCoords:SetScript("OnUpdate", function(_, dt)
+        ns.OnUpdate(mapCoords, function(_, dt)
             elapsed = elapsed + dt
             if elapsed > 0.1 then elapsed = 0; updateMapCoords() end
         end)
@@ -341,7 +341,7 @@ local mapHooked = false
 local function hookMapScale()
     if mapHooked or not WorldMapFrame then return end
     mapHooked = true
-    WorldMapFrame:HookScript("OnShow", applyMapScale)
+    ns.HookScript(WorldMapFrame, "OnShow", applyMapScale)
     EventRegistry:RegisterCallback("WorldMapMinimized", applyMapScale, M)
     EventRegistry:RegisterCallback("WorldMapMaximized", applyMapScale, M)
 end
@@ -359,10 +359,10 @@ function M:OnEnable()
     Skin:Register(MinimapZoneText, styleZone)
     if not self.hooked then
         self.hooked = true
-        Minimap:HookScript("OnShow", function() if M:IsEnabled() then setupCoords(M) end end)
-        Minimap:HookScript("OnHide", function() if ticker then ticker:Cancel(); ticker = nil end end)
-        Minimap:HookScript("OnSizeChanged", function() if M:IsEnabled() then styleBorder() end end)
-        if Minimap_Update then hooksecurefunc("Minimap_Update", styleZone) end
+        ns.HookScript(Minimap, "OnShow", function() if M:IsEnabled() then setupCoords(M) end end)
+        ns.HookScript(Minimap, "OnHide", function() if ticker then ticker:Cancel(); ticker = nil end end)
+        ns.HookScript(Minimap, "OnSizeChanged", function() if M:IsEnabled() then styleBorder() end end)
+        if Minimap_Update then ns.Hook("Minimap_Update", styleZone) end
     end
     if self.db.bin then self:StartBin() end
     ns.Events:On("PLAYER_ENTERING_WORLD", self, function() if M.db.bin then M.ScanBinSoon() end; M:ApplyElements() end)

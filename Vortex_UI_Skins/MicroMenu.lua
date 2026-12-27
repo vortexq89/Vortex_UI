@@ -82,10 +82,10 @@ function M.SkinMicroButton(button, glyph)
     t.glyph = W.Icon(t, glyph, 16, "text.secondary", "ARTWORK")
     t.glyph:SetPoint("CENTER")
     tiles[button] = t
-    button:HookScript("OnEnter", function(self) tiles[self].hover = true; fade(self); paintTile(self) end)
-    button:HookScript("OnLeave", function(self) tiles[self].hover = false; fade(self); paintTile(self) end)
+    ns.HookScript(button, "OnEnter", function(self) tiles[self].hover = true; fade(self); paintTile(self) end)
+    ns.HookScript(button, "OnLeave", function(self) tiles[self].hover = false; fade(self); paintTile(self) end)
     for _, fn in ipairs(REFADE) do
-        if type(button[fn]) == "function" then hooksecurefunc(button, fn, function(self) fade(self); paintTile(self) end) end
+        if type(button[fn]) == "function" then ns.Hook(button, fn, function(self) fade(self); paintTile(self) end) end
     end
     Skin:Register(button, paintTile)
     paintTile(button)
@@ -150,13 +150,13 @@ function M:SkinMicroMenu()
         local function soon()
             if queued then return end
             queued = true
-            C_Timer.After(0, function() queued = nil; again() end)
+            ns.After(0, function() queued = nil; again() end)
         end
-        ns.Events:On("PLAYER_ENTERING_WORLD", self, function() again(); C_Timer.After(1, again) end)
+        ns.Events:On("PLAYER_ENTERING_WORLD", self, function() again(); ns.After(1, again) end)
         ns.Events:On("EDIT_MODE_LAYOUTS_UPDATED", self, soon)
         for _, bar in ipairs({ _G.MicroMenu, _G.MicroMenuContainer, _G.BagsBar }) do
-            if type(bar) == "table" and type(bar.Layout) == "function" then hooksecurefunc(bar, "Layout", soon) end
+            if type(bar) == "table" and type(bar.Layout) == "function" then ns.Hook(bar, "Layout", soon) end
         end
-        if type(_G.UpdateMicroButtons) == "function" then hooksecurefunc("UpdateMicroButtons", soon) end
+        if type(_G.UpdateMicroButtons) == "function" then ns.Hook("UpdateMicroButtons", soon) end
     end
 end

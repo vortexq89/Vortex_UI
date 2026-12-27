@@ -346,7 +346,7 @@ local sizeHooked
 function M:HookSize()
     if sizeHooked or not (NamePlateDriverFrame and NamePlateDriverFrame.UpdateNamePlateSize) then return end
     sizeHooked = true
-    hooksecurefunc(NamePlateDriverFrame, "UpdateNamePlateSize", function() M.ApplySize() end)
+    ns.Hook(NamePlateDriverFrame, "UpdateNamePlateSize", function() M.ApplySize() end)
 end
 
 ---------------------------------------------------------------- contexts (out of combat CVars)

@@ -10,7 +10,7 @@ local queue, order = {}, {}
 -- Run fn now if allowed, otherwise once after combat. Same key = latest fn wins (de-duplicated).
 function C:Run(key, fn, ...)
     if not InCombatLockdown() then
-        return ns.SafeCall(fn, ...)
+        return ns.Perf.Call(nil, key, fn, ...)
     end
     if not queue[key] then order[#order + 1] = key end
     queue[key] = { fn = fn, n = select("#", ...), ... }
@@ -23,7 +23,7 @@ ns.Events:On("PLAYER_REGEN_ENABLED", C, function()
     for i = 1, #keys do
         local job = queue[keys[i]]
         queue[keys[i]] = nil
-        if job then ns.SafeCall(job.fn, unpack(job, 1, job.n)) end
+        if job then ns.Perf.Call(nil, keys[i], job.fn, unpack(job, 1, job.n)) end
     end
     ns.Events:Fire("VUI_COMBAT_END")
 end)

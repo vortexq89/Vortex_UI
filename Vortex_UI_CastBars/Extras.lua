@@ -68,7 +68,7 @@ local function buildGCD()
     local movers = ns:GetModule("Movers")
     if movers then movers:Register("cb.gcd", g.free, L.CB_GCD, gcdStore()) end
     g.elapsed = 0
-    g:SetScript("OnUpdate", function(self, e)
+    ns.OnUpdate(g, function(self, e)
         self.elapsed = self.elapsed + e
         if self.elapsed < 0.1 then return end
         self.elapsed = 0
@@ -164,7 +164,7 @@ function M:StyleGCDSample(bar) look(bar, "text.secondary", "gcd") end
 
 local function buildSwing()
     local s = M:BuildSwingFrame(UIParent, "VortexUI_CB_swing")
-    s:SetScript("OnUpdate", swingTick)
+    ns.OnUpdate(s, swingTick)
     s:Hide()
     extras.swing = s
     local movers = ns:GetModule("Movers")

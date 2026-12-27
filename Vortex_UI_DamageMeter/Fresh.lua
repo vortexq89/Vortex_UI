@@ -46,7 +46,7 @@ local function entered(_, _, login, reload)
     end
     local new = not (login or reload) and M.IsNewRun(g.run, key, kind, time())
     g.run = { key = key, done = not new and type(g.run) == "table" and g.run.done or nil }
-    if new then C_Timer.After(2, function() M:AskNewRun() end) end -- (after the loading screen)
+    if new then ns.After(2, function() M:AskNewRun() end) end -- (after the loading screen)
 end
 
 local function finished() if type(M.global.run) == "table" then M.global.run.done = true end end

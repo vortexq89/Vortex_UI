@@ -374,7 +374,7 @@ local function stepOpenAll()
     local nxt = M.MailNextTake(count(), M.MailHeader, itemAt)
     if not nxt or (nxt.kind == "item" and bagsFull()) then openingAll = nil; M:LayoutMail(); return end
     if nxt.kind == "money" then TakeInboxMoney(nxt.index) else TakeInboxItem(nxt.index, nxt.slot) end
-    C_Timer.After(0.35, stepOpenAll)
+    ns.After(0.35, stepOpenAll)
 end
 function M:MailOpenAll()
     if openingAll then return end
@@ -408,7 +408,7 @@ function M:SetupMailWindow()
     local owner = {}
     ns.Events:On("MAIL_SHOW", owner, function()
         visitBlizzard, selected, offset, codArmed, tab = false, nil, 0, nil, "inbox"
-        C_Timer.After(0, function() M:SyncMail() end)
+        ns.After(0, function() M:SyncMail() end)
     end)
     ns.Events:On("MAIL_CLOSED", owner, function() visitBlizzard = false; M:SyncMail() end)
     ns.Events:On("PLAYER_REGEN_ENABLED", owner, function() M:SyncMail() end)

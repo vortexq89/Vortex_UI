@@ -67,8 +67,8 @@ function D.host(frame)
         g:SetFrameStrata(frame:GetFrameStrata()); g:SetFrameLevel(frame:GetFrameLevel())
         g:Show()
     end
-    frame:HookScript("OnShow", show)
-    frame:HookScript("OnHide", function() g:Hide() end)
+    ns.HookScript(frame, "OnShow", show)
+    ns.HookScript(frame, "OnHide", function() g:Hide() end)
     if frame:IsVisible() then show() else g:Hide() end
     hosts[frame] = g
     return g

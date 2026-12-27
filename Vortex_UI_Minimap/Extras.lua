@@ -126,7 +126,7 @@ local function setupInfo(self)
     info:SetPoint(anchor, band, anchor, x, y)
     info:SetShown(spec.show ~= false)
     updateInfo()
-    infoTicker = C_Timer.NewTicker(math.max(1, tonumber(self.db.infoInterval) or 2), function()
+    infoTicker = ns.Ticker(math.max(1, tonumber(self.db.infoInterval) or 2), function()
         if info:IsVisible() then updateInfo() end
     end)
 end
@@ -163,7 +163,7 @@ local function updateVault()
             if InCombatLockdown() then ns:Print(L.DM_AFTER_COMBAT); return end
             if WeeklyRewards_ShowUI then WeeklyRewards_ShowUI() end
         end
-        vault:HookScript("OnEnter", function(f)
+        ns.HookScript(vault, "OnEnter", function(f)
             GameTooltip:SetOwner(f, "ANCHOR_BOTTOMLEFT")
             GameTooltip:AddLine(L.MINIMAP_VAULT)
             if vaultReady() then GameTooltip:AddLine(L.MINIMAP_VAULT_READY, Theme:Color("state.success")) end
@@ -171,7 +171,7 @@ local function updateVault()
             GameTooltip:AddLine(L.MINIMAP_VAULT_CLICK, Theme:Color("text.muted"))
             GameTooltip:Show()
         end)
-        vault:HookScript("OnLeave", function() GameTooltip:Hide() end)
+        ns.HookScript(vault, "OnLeave", function() GameTooltip:Hide() end)
         Skin:Register(vault, function(self) Skin:Panel(self, "raised", { border = "border.strong" }) end)
     end
     vault:ClearAllPoints()
@@ -249,9 +249,9 @@ local hooked = false
 function M:SetupExtras()
     if not hooked then
         hooked = true
-        Minimap:HookScript("OnMouseUp", onMouseUp)
-        Minimap:HookScript("OnEnter", applyFade)
-        Minimap:HookScript("OnLeave", function() C_Timer.After(0.1, applyFade) end)
+        ns.HookScript(Minimap, "OnMouseUp", onMouseUp)
+        ns.HookScript(Minimap, "OnEnter", applyFade)
+        ns.HookScript(Minimap, "OnLeave", function() ns.After(0.1, applyFade) end)
         if TimeManagerClockButton then self:HookClockTip() end
     end
     setupInfo(self)
@@ -264,7 +264,7 @@ function M:SetupExtras()
     end
     ns.Events:On("WEEKLY_REWARDS_UPDATE", M.Extras, updateVault)
     for _, ev in ipairs({ "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED", "PLAYER_MOUNT_DISPLAY_CHANGED" }) do
-        ns.Events:On(ev, M.Extras, function() C_Timer.After(0, applyFade) end)
+        ns.Events:On(ev, M.Extras, function() ns.After(0, applyFade) end)
     end
 end
 M.Extras = M.Extras or {}
@@ -274,7 +274,7 @@ local clockHooked = false
 function M:HookClockTip()
     if clockHooked or not TimeManagerClockButton then return end
     clockHooked = true
-    TimeManagerClockButton:HookScript("OnEnter", function()
+    ns.HookScript(TimeManagerClockButton, "OnEnter", function()
         if not (M:IsEnabled() and M.db.clockTip) or GameTooltip:GetOwner() ~= TimeManagerClockButton then return end
         GameTooltip:AddLine(" ")
         addWeeklyLines(GameTooltip)

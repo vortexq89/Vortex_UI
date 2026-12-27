@@ -20,6 +20,6 @@ ns:RegisterOptions("AFK", {
       func = function(m)
           ns.Config.frame:Hide()
           m:Show(true)
-          C_Timer.After(6, function() if not UnitIsAFK("player") then m:Hide() end end)
+          ns.After(6, function() if not UnitIsAFK("player") then m:Hide() end end)
       end },
 })

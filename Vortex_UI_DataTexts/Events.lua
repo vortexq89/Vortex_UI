@@ -115,7 +115,7 @@ end
 function M:SyncEvents()
     local want = self:IsEnabled() and self.db.events
     if want and not ticker then
-        ticker = C_Timer.NewTicker(RESCAN, rescan)
+        ticker = ns.Ticker(RESCAN, rescan)
         for _, event in ipairs(EVENTS) do ns.Events:On(event, owner, rescan) end
         -- the calendar only has holiday data once it was asked for it (the game's calendar does the same on open)
         if self.db.eventsHolidays and not asked and not InCombatLockdown() then asked = true; C_Calendar.OpenCalendar() end

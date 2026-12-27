@@ -71,10 +71,10 @@ function M:SetupMail()
     local root = _G.MailFrame
     if not root or hooked == root then return end
     hooked = root
-    root:HookScript("OnShow", function() M:SkinMail() end)
+    ns.HookScript(root, "OnShow", function() M:SkinMail() end)
     -- page turns and buyback refill the same rows: repaint after Blizzard's own update
     local inbox = _G.InboxFrame
-    if inbox and inbox.Update then hooksecurefunc(inbox, "Update", function() M:SkinMail() end) end
+    if inbox and inbox.Update then ns.Hook(inbox, "Update", function() M:SkinMail() end) end
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupMail"
 M.RESKINS[#M.RESKINS + 1] = "SkinMail"

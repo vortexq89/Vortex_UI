@@ -815,14 +815,14 @@ end
 function M:QueueMeter()
     if self.dirty then return end
     self.dirty = true
-    C_Timer.After(self.db.meter.rate, function() if M.dirty then ns.SafeCall(M.RefreshMeter, M) end end)
+    ns.After(self.db.meter.rate, function() if M.dirty then ns.SafeCall(M.RefreshMeter, M) end end)
 end
 
 function M:UpdateClockTicker()
     local db = self.db.meter
     local want = self:UsesVortexMeter() and (db.clock or db.bigTimer.enabled) and inCombat()
     if want and not self.clockTicker then
-        self.clockTicker = C_Timer.NewTicker(1, function()
+        self.clockTicker = ns.Ticker(1, function()
             for i, win in pairs(wins) do
                 if win:IsShown() and M.db.meter.clock then win.clock:SetText(M.Clock(duration(cfgOf(i))) or "") end
             end

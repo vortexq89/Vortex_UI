@@ -131,7 +131,7 @@ local function openAgain()
     for set in pairs(waiting) do restyle(set) end
 end
 for _, ev in ipairs({ "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "ADDON_RESTRICTION_STATE_CHANGED" }) do
-    ns.Events:On(ev, waiting, function() if next(waiting) then C_Timer.After(0, openAgain) end end)
+    ns.Events:On(ev, waiting, function() if next(waiting) then ns.After(0, openAgain) end end)
 end
 
 local function container(set)
@@ -290,7 +290,7 @@ local function build(set)
     builder:Show()
 end
 
-builder:SetScript("OnUpdate", function(self)
+ns.OnUpdate(builder, function(self)
     spent = 0
     while queue[1] and spent < ENOUGH do
         local set = table.remove(queue, 1)

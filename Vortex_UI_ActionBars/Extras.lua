@@ -52,7 +52,7 @@ local function extras()
     end
     if ZoneAbilityFrame and not hookedZone and ZoneAbilityFrame.UpdateDisplayedZoneAbilities then
         hookedZone = true
-        hooksecurefunc(ZoneAbilityFrame, "UpdateDisplayedZoneAbilities", zoneButtons)
+        ns.Hook(ZoneAbilityFrame, "UpdateDisplayedZoneAbilities", zoneButtons)
     end
     zoneButtons()
     ns.Combat:Run("ab.extraScale", scaleExtras)
@@ -145,7 +145,7 @@ local function menus()
         end
     end
     if any and not menuTicker then
-        menuTicker = C_Timer.NewTicker(0.15, function()
+        menuTicker = ns.Ticker(0.15, function()
             for key, get in pairs(MENUS) do
                 local f = get()
                 if f and M.db[key] == "mouseover" then f:SetAlpha(f:IsMouseOver(8, -8, -8, 8) and 1 or 0) end
@@ -297,7 +297,7 @@ function M:EnableExtras()
         local function soon()
             if pending then return end
             pending = true
-            C_Timer.After(0.3, function() pending = nil; self:RefreshItems() end)
+            ns.After(0.3, function() pending = nil; self:RefreshItems() end)
         end
         ns.Events:On("BAG_UPDATE_DELAYED", self, soon)
         ns.Events:On("QUEST_ACCEPTED", self, soon)

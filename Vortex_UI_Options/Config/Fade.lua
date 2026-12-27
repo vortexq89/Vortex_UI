@@ -76,7 +76,7 @@ function F:Look(preset)
     if want == preset then return end
     want, ask = preset, ask + 1
     local mine = ask
-    C_Timer.After(0.12, function()
+    ns.After(0.12, function()
         if mine == ask then F:To(want and Theme:TokensFor(want) or nil) end
     end)
 end

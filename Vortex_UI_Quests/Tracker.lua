@@ -259,13 +259,13 @@ function M:EnableTracker()
             local module = _G[name]
             if type(module) == "table" and module.EndLayout then
                 nameOf[module] = name
-                hooksecurefunc(module, "EndLayout", dressModule)
+                ns.Hook(module, "EndLayout", dressModule)
                 if QUEST_MODULES[name] and module.OnBlockHeaderClick then
-                    hooksecurefunc(module, "OnBlockHeaderClick", onHeaderClick)
+                    ns.Hook(module, "OnBlockHeaderClick", onHeaderClick)
                 end
             end
         end
-        if ObjectiveTrackerFrame.UpdateHeight then hooksecurefunc(ObjectiveTrackerFrame, "UpdateHeight", applySize) end
+        if ObjectiveTrackerFrame.UpdateHeight then ns.Hook(ObjectiveTrackerFrame, "UpdateHeight", applySize) end
     end
     ns.Events:On("PLAYER_REGEN_DISABLED", self, onCombat)
     ns.Events:On("ENCOUNTER_START", self, onCombat)

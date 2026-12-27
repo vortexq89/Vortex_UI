@@ -36,7 +36,7 @@ end
 
 function M:EnableBlizzard()
     for _, frame in ipairs({ BuffFrame, DebuffFrame }) do
-        hooksecurefunc(frame, "UpdateAuraButtons", onUpdate)
+        ns.Hook(frame, "UpdateAuraButtons", onUpdate)
         onUpdate(frame)
     end
 end

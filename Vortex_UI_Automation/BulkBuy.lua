@@ -70,9 +70,9 @@ function M:OpenBulkBuy(index)
             if n and n > 0 then M:BulkBuy(popup.index, math.min(n, 10000)) end
             popup:Hide()
         end
-        popup.input:HookScript("OnEnterPressed", function() popup.buy.onClick() end)
-        popup.input:HookScript("OnEscapePressed", function() popup:Hide() end)
-        if MerchantFrame then MerchantFrame:HookScript("OnHide", function() popup:Hide() end) end
+        ns.HookScript(popup.input, "OnEnterPressed", function() popup.buy.onClick() end)
+        ns.HookScript(popup.input, "OnEscapePressed", function() popup:Hide() end)
+        if MerchantFrame then ns.HookScript(MerchantFrame, "OnHide", function() popup:Hide() end) end
     end
     popup.index = index
     popup.label:SetText(name)
@@ -85,7 +85,7 @@ end
 function M:SetupBulkBuy()
     if self.bulkHooked or type(MerchantItemButton_OnModifiedClick) ~= "function" then return end
     self.bulkHooked = true
-    hooksecurefunc("MerchantItemButton_OnModifiedClick", function(button)
+    ns.Hook("MerchantItemButton_OnModifiedClick", function(button)
         if not (M:IsEnabled() and M.db.bulkBuy and IsAltKeyDown()) then return end
         if MerchantFrame and MerchantFrame.selectedTab ~= 1 then return end -- buy tab only, not buyback
         local id = button and button.GetID and button:GetID()

@@ -170,7 +170,7 @@ function M:ApplyRaid()
     else set:SetUnit(nil) end
     if d.battleRes then
         paintRes()
-        ticker = ticker or C_Timer.NewTicker(1, function() ns.SafeCall(paintRes) end)
+        ticker = ticker or ns.Ticker(1, function() ns.SafeCall(paintRes) end)
     elseif ticker then ticker:Cancel(); ticker = nil end
 end
 

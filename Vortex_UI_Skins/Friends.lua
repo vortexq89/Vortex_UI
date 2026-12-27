@@ -31,7 +31,7 @@ function M:SetupFriends()
     local ff = _G.FriendsFrame
     if friendsHooked or not ff then return end
     friendsHooked = true
-    ff:HookScript("OnShow", function() M:SkinFriends() end)
+    ns.HookScript(ff, "OnShow", function() M:SkinFriends() end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupFriends"
 M.RESKINS[#M.RESKINS + 1] = "SkinFriends"
