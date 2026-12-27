@@ -251,7 +251,10 @@ local function build()
     f:Hide()
     Skin:Register(f, function(self) Skin:Panel(self, "raised", { border = "border.strong", shadow = true }) end)
     tinsert(UISpecialFrames, "VortexUIMinimapBin") -- Escape closes it
-    t.onClick = function() f:SetShown(not f:IsShown()) end
+    t.onClick = function()
+        f:SetShown(not f:IsShown())
+        W.HideTooltip() -- (the button's own would lie over what it opens)
+    end
     local function state(open) t.active = open; ns.Icons:SetState(t.icon, open and "active" or nil) end
     f:SetScript("OnShow", function() state(true) end)
     f:SetScript("OnHide", function() state(false) end)

@@ -188,3 +188,15 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   hour, daily backups, chat bubbles. 53 new icons: 20 sections had worn the letters Aa, 15 a person, 11 a heart. Belongs in the setup
   (backlog 3): raid cooldowns and alerts by role, cursor ring, stats, skyriding bar, dialog keys. **To look at in the game**: vigor as the
   charges of Surge Forward, Rebirth's charges in a real key, bubbles in the open world, the summary after a real key.
+- **27 Dec 2026, turn 89 (2.1.0; the game is the judge)**: the owner asked for four meter windows, spec icons of our own and one button
+  for all addon buttons, and for testing in the running game instead of in previews. **Built**: five meter windows (dragged by the
+  header, sized at the corner, a size of their own, opening beside the one the player placed), spec badges (`tools/media/gen_spec_badges.py`:
+  40 specs and 13 classes, each size drawn for itself; symbols from game-icons.net, CC BY 3.0), the bin gathers buttons made without
+  LibDBIcon too (`Vortex_UI_Minimap/Bin.lua`; `issecurevariable` tells who made a button).
+  **`/vortex dev selftest settings`** tries every setting in the running game and puts it back: 1809 settings in two and a half
+  minutes. The first run **closed the game**: an edit box has a nameless font of its own, and handing that back to the box makes the font
+  its own parent (`Skin.GivenFont`). Switching the look of the world map off did it to any player of 2.0.0. The offline tests know these
+  now: a text without a font refuses words, a third word for `CreateTexture` is a template, `SetVertexColor` brings an alpha.
+  **Lessons**: type a command only when a picture shows the open chat line (a reload eats the Enter, and the next key is a key of the
+  game: the character mounted); a `/run` line ends at 255 characters. Belongs in the setup (backlog 3): number of meter windows by role.
+  **To look at in the game**: badges in a real fight in an instance (the class's stands in), the bin with many addons on.
