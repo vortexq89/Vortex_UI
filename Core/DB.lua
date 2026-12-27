@@ -376,7 +376,7 @@ end
 function DB:Set(module, path, value)
     assert(not issecretvalue(value), "Vortex_UI: secret values cannot be saved")
     U.SetPath(module.db, path, value)
-    if module.OnSettingChanged then ns.SafeCall(module.OnSettingChanged, module, path, value) end
+    if module.OnSettingChanged then ns.Perf.Call(nil, path, module.OnSettingChanged, module, path, value) end
     ns.Events:Fire("VUI_SETTING_CHANGED", module.key, path, value)
 end
 

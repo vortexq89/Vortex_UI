@@ -497,10 +497,15 @@ function M:Redress()
     hookTabs()
     local list = {}
     for frame in pairs(winOn) do list[#list + 1] = frame end
-    for _, frame in ipairs(list) do
+    local function again(frame)
+        if not winOn[frame] then return end
         local dialog = winDialog[frame]
         unwindow(frame)
         window(frame, dialog)
+    end
+    -- (an open window at once, the closed ones a few at a time)
+    for _, frame in ipairs(list) do
+        if frame:IsVisible() then again(frame) else ns.Spread(again, frame) end
     end
     Skin:Reapply()
     return #list

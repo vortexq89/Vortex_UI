@@ -378,6 +378,27 @@ local function opening(pages)
     return ("%d pages open in %d ms, the slowest: %s"):format(#pages, all, table.concat(slowest, ", "))
 end
 
+-- What the self-test found, added to the lines of the report.
+local function selfTestLines(lines)
+    local st = db().selftest
+    if not (st and st.pages and next(st.pages)) then return end
+    report.selftest = { loops = st.loops, started = st.started, stopReason = st.stopReason, pages = st.pages }
+    lines[#lines + 1] = ""
+    lines[#lines + 1] = ("Self-test: %d loops, stop: %s"):format(st.loops or 0, tostring(st.stopReason or "running"))
+        .. (st.tried and (", %d settings tried, not put back by themselves: %d"):format(st.tried, #st.changed) or "")
+    if st.pace then lines[#lines + 1] = "  " .. st.pace .. "; the slowest: " .. table.concat(st.slow or {}, ", ") end
+    local keys = {}
+    for k in pairs(st.pages) do keys[#keys + 1] = k end
+    table.sort(keys)
+    for _, k in ipairs(keys) do
+        local r = st.pages[k]
+        lines[#lines + 1] = ("  %-22s steps %d  issues %d  errors %d"):format(k, r.steps or 0, r.count or 0, r.errors or 0)
+        for _, x in ipairs(r.issues or {}) do
+            lines[#lines + 1] = ("    [%s] %s %s  %s"):format(SEV[x.sev] or "?", tostring(x.kind), tostring(x.what), tostring(x.detail))
+        end
+    end
+end
+
 local function finish()
     table.sort(report.issues, function(a, b)
         if a.sev ~= b.sev then return a.sev < b.sev end
@@ -405,23 +426,7 @@ local function finish()
         lines[#lines + 1] = "Spells the game lists for you:"
         for _, s in ipairs(report.spells) do lines[#lines + 1] = "  " .. s end
     end
-    local st = db().selftest
-    if st and st.pages and next(st.pages) then
-        report.selftest = { loops = st.loops, started = st.started, stopReason = st.stopReason, pages = st.pages }
-        lines[#lines + 1] = ""
-        lines[#lines + 1] = ("Self-test: %d loops, stop: %s"):format(st.loops or 0, tostring(st.stopReason or "running"))
-            .. (st.tried and (", %d settings tried, not put back by themselves: %d"):format(st.tried, #st.changed) or "")
-        local keys = {}
-        for k in pairs(st.pages) do keys[#keys + 1] = k end
-        table.sort(keys)
-        for _, k in ipairs(keys) do
-            local r = st.pages[k]
-            lines[#lines + 1] = ("  %-22s steps %d  issues %d  errors %d"):format(k, r.steps or 0, r.count or 0, r.errors or 0)
-            for _, x in ipairs(r.issues or {}) do
-                lines[#lines + 1] = ("    [%s] %s %s  %s"):format(SEV[x.sev] or "?", tostring(x.kind), tostring(x.what), tostring(x.detail))
-            end
-        end
-    end
+    selfTestLines(lines)
     lines[#lines + 1] = ""
     for _, line in ipairs(ns.Perf:Lines()) do lines[#lines + 1] = line end
     report.text = table.concat(lines, "\n")
@@ -569,6 +574,24 @@ ns.Events:Listen("VUI_SETTING_CHANGED", ST, function(_, _, _, path)
     if ST.settings and type(path) == "string" then ST.touched[path:match("^[^.]+")] = true end
 end)
 
+-- pcall of one change, timed: how long the game stands still when a player moves that setting.
+local function change(label, ...)
+    local from = GetTimePreciseSec()
+    local ok, err = pcall(ns.Config.SetRowValue, ...)
+    local ms = (GetTimePreciseSec() - from) * 1000
+    ST.changes, ST.changesMs = ST.changes + 1, ST.changesMs + ms
+    if ms > (ST.slow[label] or 5) then ST.slow[label] = ms end
+    return ok, err
+end
+-- "61 ms UnitFrames colors.health", the slowest first
+local function slowSettings(max)
+    local list, out = {}, {}
+    for label, ms in pairs(ST.slow) do list[#list + 1] = { label, ms } end
+    table.sort(list, function(a, b) return a[2] > b[2] end)
+    for i = 1, math.min(max, #list) do out[i] = ("%d ms %s"):format(list[i][2], list[i][1]) end
+    return out
+end
+
 local function trySetting(page, m, item)
     if not item.key then return end -- (a button, words)
     local C, U = ns.Config, ns.Util
@@ -580,10 +603,10 @@ local function trySetting(page, m, item)
     if not values or was == nil then return end
     local label, bad = m.key .. " " .. tostring(item.key), errorsSoFar()
     for _, v in ipairs(values) do
-        local ok, err = pcall(C.SetRowValue, page, owner, item, v)
+        local ok, err = change(label, page, owner, item, v)
         if not ok then blame(label .. " = " .. tostring(v), err) end
     end
-    local ok, err = pcall(C.SetRowValue, page, owner, item, was)
+    local ok, err = change(label, page, owner, item, was)
     if not ok then blame(label .. " back to " .. tostring(was), err) end
     -- a setting may bring others along (a look its usual place): those go back too
     local keep = ST.keep[owner.key]
@@ -728,6 +751,8 @@ function ST:Stop(why)
     local st = store()
     if self.settings then
         st.tried, st.changed = self.tried or 0, checkProfile()
+        st.pace = ("one change takes %.1f ms on average"):format(self.changesMs / math.max(1, self.changes))
+        st.slow = slowSettings(60)
         self.settings = nil
         ns:Print(("self-test: %d settings tried, %s"):format(st.tried, #st.changed == 0 and "the profile is as it was"
             or "put back: " .. table.concat(st.changed, ", ")))
@@ -813,6 +838,7 @@ function ST:Start(settings)
     local st = store()
     st.started, st.loops, st.pages, st.stopReason = time(), 0, {}, nil
     self.settings, self.tried = settings, 0
+    self.changes, self.changesMs, self.slow = 0, 0, {}
     self.waitUntil, self.shotDue = nil, nil -- (one that was stopped in its pause must not hand it on)
     if settings then
         ns.SafeCall(ns.Backups.Make, ns.Backups, true)

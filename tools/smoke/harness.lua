@@ -363,7 +363,8 @@ local api = {
                   end, SetPoint = function() end,
                   GetPixelToUIUnitFactor = function() return 768 / 2160 end, -- 4K panel
                   SetSize = function() end, SetWidth = function() end, SetHeight = function() end },
-    C_AddOns = { GetAddOnMetadata = function() return "@project-version@" end, IsAddOnLoaded = function() return false end },
+    C_AddOns = { GetAddOnMetadata = function() return "@project-version@" end, IsAddOnLoaded = function() return false end,
+        GetNumAddOns = function() return 0 end },
     C_Timer = { After = function() end, NewTicker = function() return { Cancel = function() end } end,
                 NewTimer = function() return { Cancel = function() end } end },
     C_CVar = { GetCVar = function() return "1" end, GetCVarBool = function() return true end, SetCVar = function() end,
