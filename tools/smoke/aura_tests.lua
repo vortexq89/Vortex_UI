@@ -166,7 +166,7 @@ return function(T)
         world(function(w)
             local clock, made, frame, builder = 0, 0, nil, nil
             for f, on in pairs(T.scripts) do
-                if on.OnUpdate and debug.getinfo(on.OnUpdate, "S").source:find("UI/Auras/Set.lua", 1, true) then frame, builder = f, on.OnUpdate end
+                if on.OnUpdate and T.madeIn(on.OnUpdate, "UI/Auras/Set.lua") then frame, builder = f, on.OnUpdate end
             end
             builder(frame) -- (the picture after whatever came before)
             local was = { rawget(env, "GetTimePreciseSec"), rawget(env, "CreateFrame") }
@@ -207,7 +207,7 @@ return function(T)
         world(function(w)
             local clock, frame, builder = 0, nil, nil
             for f, on in pairs(T.scripts) do
-                if on.OnUpdate and debug.getinfo(on.OnUpdate, "S").source:find("UI/Auras/Set.lua", 1, true) then frame, builder = f, on.OnUpdate end
+                if on.OnUpdate and T.madeIn(on.OnUpdate, "UI/Auras/Set.lua") then frame, builder = f, on.OnUpdate end
             end
             builder(frame)
             local was = rawget(env, "GetTimePreciseSec")

@@ -253,7 +253,9 @@ local function storm(rounds)
     end end
     table.sort(list)
     for _ = 1, rounds do
-        for _, ev in ipairs(list) do fire(ev, "player"); fire(ev, "target") end
+        for _, ev in ipairs(list) do
+            if ev == "ACTIONBAR_SLOT_CHANGED" then fire(ev, 1); fire(ev, 13) else fire(ev, "player"); fire(ev, "target") end
+        end
         for f, s in pairs(J.scripts) do
             if s.OnUpdate and visible(f) then
                 local ok, e = pcall(s.OnUpdate, f, 0.1)

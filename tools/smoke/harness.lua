@@ -576,6 +576,7 @@ if World then World.regionMethods = regionMethods; World.Before(env, frameMethod
 -- tools/windows.py: Blizzard's shared window code is there before any addon, as in the game
 local Blizzard = Shot and os.getenv("VUI_SHOT_BLIZZARD") and dofile(ROOT .. "/tools/smoke/blizzard.lua")
 if Blizzard then Blizzard.Load({ ns = ns, env = env, Geo = Geo, regions = regions, regionMethods = regionMethods, frameMethods = frameMethods, scripts = scripts }) end
+rawset(env, "C_CurrencyInfo", setmetatable({ GetBackpackCurrencyInfo = function() end }, { __index = env.C_CurrencyInfo }))
 fire("ADDON_LOADED", NAME)
 fire("PLAYER_LOGIN")
 fire("PLAYER_ENTERING_WORLD", true, false)
@@ -2773,13 +2774,13 @@ end)
 try("a long page opens in slices", function()
     local C = ns.Config
     local kept, queue, after = C.pages.GroupFrames, {}, env.C_Timer.After
+    local lastTab = ns.DB.sv.global.ui.lastTab
     if kept then kept:Hide() end
-    C.pages.GroupFrames = nil
+    C.pages.GroupFrames, ns.DB.sv.global.ui.lastTab = nil, {}
     env.C_Timer.After = function(_, fn) queue[#queue + 1] = fn end
     -- (every look at the clock takes a millisecond)
-    local precise = getmetatable(fakeClock)
-    setmetatable(fakeClock, { __index = function(t, k) if k == "precise" then t.now = (rawget(t, "now") or 0) + 0.001; return t.now end end })
-    fakeClock.precise = nil
+    local precise, now = rawget(env, "GetTimePreciseSec"), 0
+    rawset(env, "GetTimePreciseSec", function() now = now + 0.001; return now end)
     local ok, err = pcall(function()
         local page = lazyShow(C, "GroupFrames")
         page.IsVisible = page.IsShown
@@ -2802,10 +2803,10 @@ try("a long page opens in slices", function()
         for _, e in ipairs(page.items) do if e.tab == page.tab and e.item.type ~= "group" then last = e end end
         assert(not last.row and page:RowOf(last), "a row that is not there yet is not made when asked for")
     end)
-    setmetatable(fakeClock, precise)
-    fakeClock.now, fakeClock.precise, env.C_Timer.After = nil, 0, after
+    rawset(env, "GetTimePreciseSec", precise)
+    env.C_Timer.After = after
     if C.pages.GroupFrames then C.pages.GroupFrames:Hide() end
-    C.pages.GroupFrames = kept
+    C.pages.GroupFrames, ns.DB.sv.global.ui.lastTab = kept, lastTab
     C:Show("General")
     assert(ok, err)
 end)
@@ -5227,7 +5228,15 @@ end)
 do -- auras by spell, against the game's own aura container (needs the reference checkouts)
     local ref = os.getenv("VUI_REF")
     if ref and ref ~= "" then
-        local T = { env = env, ns = ns, try = try, fire = fire, ROOT = ROOT, Geo = Geo, scripts = scripts,
+        -- whether a frame's script was written in that file (ns.OnUpdate wraps it: the function itself is one of its upvalues)
+        local function madeIn(fn, file)
+            for i = 1, 10 do
+                local name, inner = debug.getupvalue(fn, i)
+                if name == "fn" then fn = inner break end
+            end
+            return debug.getinfo(fn, "S").source:find(file, 1, true) ~= nil
+        end
+        local T = { env = env, ns = ns, try = try, fire = fire, ROOT = ROOT, Geo = Geo, scripts = scripts, madeIn = madeIn,
             ADDONS = ref .. (RETAIL and "/wow-ui-source" or "/wow-ui-source-forever") .. "/Interface/AddOns" }
         for _, file in ipairs({ "aura_world", "spot_tests", "row_tests", "aura_tests" }) do dofile(ROOT .. "/tools/smoke/" .. file .. ".lua")(T) end
     elseif not ONLY then
@@ -10843,6 +10852,7 @@ try("window skins (S13b)", function()
     f.CloseButton = env.CreateFrame("Button")
     f.Tabs = { env.CreateFrame("Button", nil, f), env.CreateFrame("Button", nil, f) }
     fire("ADDON_LOADED", "Blizzard_Collections")
+    ns.SpreadAll() -- (closed as it is it waits for its turn, or for the moment it opens)
     assert(S.IsWindowOn(f), "Collections not skinned on ADDON_LOADED")
     S.PaintTab(f.Tabs[1])
     env.CollectionsJournal = nil
@@ -10850,6 +10860,7 @@ try("window skins (S13b)", function()
     local pgf = env.CreateFrame("Frame", "PremadeGroupsFilterDialog")
     env.PremadeGroupsFilterDialog = pgf
     fire("ADDON_LOADED", "PremadeGroupsFilter")
+    ns.SpreadAll()
     assert(S.IsWindowOn(pgf), "Premade Groups Filter dialog not skinned")
     env.PremadeGroupsFilterDialog = nil
     for _, title in ipairs({ "vortex", "minimal", "blizzard" }) do
