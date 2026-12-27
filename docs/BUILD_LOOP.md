@@ -77,7 +77,7 @@ Vortex error goes before this list.
 6. **Studio for the action bars** (S6), and dragging parts whose rows are off. With it: a sample of their own for the Extra bars tab
    (the extra button, the vehicle exit, the ring: the tab shows none since 25 Dec, it showed bar 1), and a line under a bar that says
    when it hides (fade, mouseover, out of combat: quiet in the sample check until then).
-7. **Performance numbers** per release (T3-21): `/vortex dev perf` and the build times in `/vortex report full` (turn 80). Measured in the
+7. **Performance numbers** per release (T3-21): `/vortex perf` and the build times in `/vortex report full` (turn 80). Measured in the
    game on 25 Dec: 27 ms to make one frame's rows of aura icons (ten buttons to a row, each dressed at once: dress fewer, or cheaper),
    and 87 MB once every settings page was open (widgets are never given back: build a page's hidden tabs only when they are opened).
 8. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
@@ -214,3 +214,14 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   profiler**: it counts what runs for a frame of the addon's own; a timer or hook set off by the game's code is billed to the game.
   `/vortex dev selftest settings` now also lists how long each change takes (17 ms on average, the slowest first). **Not seen yet**: a
   raid or a key; the owner's next evening of play writes the log by itself, and it is read first in the next turn.
+- **27 Dec 2026, turn 91 (no lag, second round; 2.1.1 in work)**: 2.1.0 is out (GitHub, Discord, website). The log of turn 90 said where to
+  go on, and after each fix it named the next one. **Before -> after, in the game**: picking a theme about 250 -> 50 to 64 ms in the frame of
+  the click (`ns.InTurn`, `ns.Events:ListenInTurn`: the modules answer one after the other, 8 ms a frame, all of them before a fight locks the
+  frames); the group frames laid out all their buttons in one frame, 73 ms with nobody in a group (`dressButtons`, the visible ones first;
+  this took their login from 57 to 20 ms as well); opening the settings 228 -> 60 ms (the search hint counted every setting, although the
+  search reads them in pieces: the number comes from that now); the search's longest piece 43 -> 20 ms (the pages Fonts, Textures and Glows go
+  through every module's settings). Every unit frame that was placed placed all cast bars again, nine times for one change
+  (`VUI_UF_LAYOUT` names the unit). Longest frame of a session with the same steps: 283 -> 95 ms. **New**: `/vortex <words>` opens the page of
+  that name or the settings that match. **Left**: the search's 20 ms, the click on a theme (Skin and Icons repaint what is visible at once), a real
+  raid or key. This build was looked at in Retail; Forever offline only. In the setup: nothing new. **Learned**: a game that stands idle
+  for hours is signed out; it has to be started from Battle.net again, never by typing a password.
