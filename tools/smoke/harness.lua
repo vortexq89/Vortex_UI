@@ -12983,6 +12983,7 @@ try("spec badges", function()
     local tex, alpha = f:CreateTexture(), 1
     tex:SetSize(17, 17)
     rawset(tex, "SetAlpha", function(_, a) alpha = a end)
+    rawset(tex, "SetVertexColor", function(_, _, _, _, a) alpha = a or 1 end) -- (as in the game: a colour brings its alpha)
     rawset(tex, "GetHeight", function() return 17 end)
     SI:Apply(tex, "vortex", "SECRET", 9001)
     ns.Secret.IsSecret = was

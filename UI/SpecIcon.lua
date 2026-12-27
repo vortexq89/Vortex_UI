@@ -139,11 +139,11 @@ function SI:Apply(tex, style, class, icon)
         st.edge = CreateFrame("Frame", nil, parent)
         st.edge:SetAllPoints(tex)
     end
-    paintBadge(st, parent, badge)
     local z = s.zoom or 0
     tex:SetTexCoord(z, 1 - z, z, 1 - z)
     tex:SetDesaturated(s.desaturate and true or false)
     if s.tint then tex:SetVertexColor(colorOf("class", class)) else tex:SetVertexColor(1, 1, 1, 1) end
+    paintBadge(st, parent, badge) -- (after the colour, which brings an alpha of its own)
     -- mask + ring
     if s.mask then
         if not st.mask then st.mask = parent:CreateMaskTexture(nil, "ARTWORK"); st.mask:SetAllPoints(tex) end

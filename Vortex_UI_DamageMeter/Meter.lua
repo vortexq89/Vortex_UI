@@ -976,7 +976,7 @@ local function standing(i)
     local sw, sh = UIParent:GetSize()
     local x = cfg.point:find("LEFT") and cfg.x or cfg.point:find("RIGHT") and sw + cfg.x - w or sw / 2 + cfg.x - w / 2
     local y = cfg.point:find("BOTTOM") and cfg.y or cfg.point:find("TOP") and sh + cfg.y - h or sh / 2 + cfg.y - h / 2
-    return x, y, w, h
+    return math.max(0, math.min(x, sw - w)), math.max(0, math.min(y, sh - h)), w, h -- (the screen's edge holds it)
 end
 local function usual(i)
     local cfg, d = cfgOf(i), M.defaults.meter["win" .. i]
