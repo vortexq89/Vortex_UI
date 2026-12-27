@@ -90,6 +90,14 @@ local function updateButton(b, rec)
 end
 M.UpdateItemButton = updateButton
 
+-- Makes and paints the buttons of these slots ahead of time, as a job of ns.Spread: over a hundred of them are a long frame.
+function Grid:Warm(slots)
+    for _, rec in ipairs(slots) do
+        updateButton(buttonFor(self, rec.bag, rec.slot), rec)
+        ns.Pause()
+    end
+end
+
 function Grid:EachShown(fn)
     for _, list in pairs(self.buttons) do for _, b in pairs(list) do if b:IsShown() then fn(b) end end end
 end

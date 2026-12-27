@@ -366,7 +366,10 @@ local function soonLayout()
     pending = true
     ns.After(0.05, function()
         pending = nil
-        M:Layout(win and not win:IsShown() and warmed ~= slotTotal())
+        if not win or win:IsShown() then return M:Layout() end
+        if warmed == slotTotal() then return end
+        warmed = slotTotal()
+        ns.Spread(function() grid:Warm(M:ReadSlots()); M:Layout(true) end)
     end)
 end
 
