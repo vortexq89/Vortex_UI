@@ -1350,6 +1350,43 @@ try("unit frames refresh one kind after the other", function()
     UF.Place, ns.InTurn = place, override
     assert(before == 0 and placed == #UF.UNITS, ("%d at once, %d in all"):format(before, placed))
 end)
+-- Forty group buttons: the ones on the screen first, a few milliseconds a frame, and one that gets its player early is ready then.
+try("group buttons are dressed in parts", function()
+    local GF, UF, override = ns.modules.GroupFrames, ns.modules.UnitFrames, ns.InTurn
+    if not (GF:IsVortex() and GF:IsSpawned()) then return error("the group frames are not there") end
+    local header, had, hers = GF.headers.g1, #GF.buttons, #GF.headers.g1.buttons
+    for i = 1, 8 do -- (made by restricted code in the game)
+        local name = "VortexUI_TestParts" .. i
+        local b = CreateFrame("Button", name, header, "SecureUnitButtonTemplate")
+        rawset(env, name, b)
+        b.GetAttribute = function() end
+        header.VortexInit(header, name)
+        rawset(env, name, nil)
+    end
+    assert(#GF.buttons == had + 8, "no buttons to dress")
+    ns.SpreadAll()
+    local layout, done = UF.Layout, {}
+    UF.Layout = function(m, f, ...)
+        if f.groupHeader then done[#done + 1] = f; fakeClock.precise = fakeClock.precise + 0.004 end
+        return layout(m, f, ...)
+    end
+    ns.InTurn = inTurn
+    local last = GF.buttons[#GF.buttons]
+    local visible = rawget(last, "IsVisible")
+    last.IsVisible = function() return true end
+    GF:RefreshVortex()
+    local driver
+    for f, s in pairs(scripts) do if f == ns.SpreadDriver and s.OnUpdate then driver = f end end
+    assert(#done == 0, "the layout dressed " .. #done .. " buttons in its own frame")
+    scripts[driver].OnUpdate(driver, 0.01)
+    assert(#done >= 2 and #done <= 6 and done[1] == last, ("%d at once, the one on the screen first: %s"):format(#done, tostring(done[1] == last)))
+    ns.SpreadAll()
+    ns.InTurn, UF.Layout, last.IsVisible = override, layout, visible
+    assert(#done == #GF.buttons, ("%d of %d buttons were dressed"):format(#done, #GF.buttons))
+    for _, b in ipairs(GF.buttons) do assert(b.layoutDone and not b.stale, "a button was left out") end
+    for i = #GF.buttons, had + 1, -1 do table.remove(GF.buttons, i) end
+    for i = #header.buttons, hers + 1, -1 do table.remove(header.buttons, i) end
+end)
 -- The words of the settings are read a few rows at a time; whoever types meanwhile gets all of them, and each only once.
 try("the search is read in pieces", function()
     local C = ns.Config
@@ -8299,7 +8336,13 @@ try("search count", function()
     C:InvalidateSearch()
     local n = C:SearchCount()
     assert(n > 300, "search reaches only " .. n .. " settings")
-    C:UpdateSearchHint()
+    local text = C.frame.header.search.placeholder
+    text:SetText("")
+    ns.SpreadAll()
+    C:InvalidateSearch()
+    assert((text:GetText() or "") == "", "opening the window reads every setting at once: " .. tostring(text:GetText()))
+    ns.SpreadAll()
+    assert(text:GetText() == ns.L.SEARCH_PLACEHOLDER_N:format(n), "the number of settings never came: " .. tostring(text:GetText()))
 end)
 -- profiles: export chosen modules, preview an import's changes, merge into the active profile
 try("profiles v2", function()

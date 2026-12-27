@@ -183,7 +183,24 @@ local function corner(p) return M.Corner(p.growth, p.groupGrowth) end
 local SHIFT = { RIGHT = { "LEFT", "RIGHT", 1, 0 }, LEFT = { "RIGHT", "LEFT", -1, 0 }, DOWN = { "TOP", "BOTTOM", 0, -1 },
     UP = { "BOTTOM", "TOP", 0, 1 } }
 
--- Sizes, attributes, places and shows one header (out of combat).
+-- The inside of the buttons a layout touched, the ones on the screen first and a few milliseconds of them per frame: up to forty
+-- were a long frame. One that shows or gets a player before its turn does it by itself (UpdateButton).
+local SHARE = 0.006 -- s per frame
+local function dressButtons()
+    local start = GetTimePreciseSec()
+    for _, seen in ipairs({ true, false }) do
+        for _, b in ipairs(buttons) do
+            if b.stale and (not seen or b:IsVisible()) then
+                b.stale = nil
+                if not b.layoutDone then UF:Layout(b) end
+                if b:IsShown() then M:UpdateButton(b) end
+                if GetTimePreciseSec() - start >= SHARE then return ns.InTurn("gf.buttons", dressButtons) end
+            end
+        end
+    end
+end
+
+-- Sizes, attributes, places and shows one header (out of combat). What is inside its buttons follows (dressButtons).
 local function applyHeader(h, p, attrs, shown)
     local key = keyOf(h.hkey)
     local w, hgt = sizeOf(h.hkey)
@@ -202,10 +219,7 @@ local function applyHeader(h, p, attrs, shown)
         h:Show()
         precreate(h, NEED[h.hkey])
     end
-    for _, b in ipairs(h.buttons) do
-        if not b.layoutDone then UF:Layout(b) end
-        if b:IsShown() then M:UpdateButton(b) end
-    end
+    for _, b in ipairs(h.buttons) do b.stale = true end
 end
 
 local function placeHolder(holder, p, w, hgt)
@@ -318,6 +332,7 @@ local function layoutNow()
         local hgt = vertical and (n * own.height + (n - 1) * own.spacing) or own.height
         placeHolder(holders[hkey], own, w, hgt)
     end
+    ns.InTurn("gf.buttons", dressButtons)
     ns.Events:Fire("VUI_GF_LAYOUT")
 end
 

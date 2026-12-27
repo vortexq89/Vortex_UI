@@ -6,7 +6,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 
 ### Changed
 - **A new theme, colour or font without a hitch** (27 Dec): what you look at changes at once, and the parts of Vortex follow one after the other within a moment instead of all in one long frame.
-- **Smoother background work** (27 Dec): the bags get ready and the settings search is read in smaller pieces.
+- **Smoother background work** (27 Dec): the bags get ready and the settings search is read in smaller pieces, and opening the settings no longer counts all of them first.
+- **Raid and party frames** (27 Dec) take a new look a few players per frame, whoever you see first.
 - **Cast bars under unit frames** (27 Dec) are placed once when a unit frame changes, not once for every frame there is.
 
 ## 2.1.0 (27 Dec 2026)

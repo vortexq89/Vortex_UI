@@ -37,16 +37,16 @@ local function matches(haystack, word)
     return false
 end
 
--- Every page (module or built-in) with its schema: modules first in sidebar order, then built-in pages.
+-- Every page (module or built-in), modules first in sidebar order, then built-in pages. Its schema is asked for when its turn comes.
 local function sources()
     local out = {}
     for _, g in ipairs(Config:Groups()) do
         for _, key in ipairs(g.entries) do
             local m, info = ns.modules[key], Config.pageInfo[key]
             if m then
-                out[#out + 1] = { key = key, object = m, schema = ns.options[key] or {}, group = g }
+                out[#out + 1] = { key = key, object = m, group = g }
             elseif info then
-                out[#out + 1] = { key = key, object = info.object or info, schema = Config:SchemaOf(key) or {}, group = g }
+                out[#out + 1] = { key = key, object = info.object or info, group = g, own = true }
             end
         end
     end
@@ -80,7 +80,7 @@ local function readPage(src)
         haystack = (mLabel .. " " .. mDesc .. " " .. rail):lower() }
     local section = mLabel
     local tab
-    eachItem(src.schema, function(item, parent)
+    eachItem(src.own and Config:SchemaOf(src.key) or ns.options[src.key] or {}, function(item, parent)
         local where = parent and (section .. "  ›  " .. (L[parent.label] or parent.label)) or section
         local label = L[item.label] or item.label
         local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")
@@ -97,6 +97,7 @@ local function readPage(src)
     return out
 end
 
+local settings -- how many settings the search reaches; the number stays while the index is read anew
 local function buildIndex()
     if not index then
         index, unread = {}, sources()
@@ -108,6 +109,11 @@ local function buildIndex()
         if index and unread[1] == src then -- (otherwise somebody typed meanwhile, and all of it was read at once)
             table.remove(unread, 1)
             for _, row in ipairs(rows) do index[#index + 1] = row end
+            if not unread[1] then
+                settings = 0
+                for _, row in ipairs(index) do if row.item then settings = settings + 1 end end
+                Config:UpdateSearchHint()
+            end
         end
     end
 end
@@ -117,17 +123,17 @@ function Config:InvalidateSearch()
     ns.Spread(buildIndex)
 end
 
--- Settings the search reaches (rows, not pages), for the placeholder: "Search 455 settings…".
+-- Settings the search reaches (rows, not pages).
 function Config:SearchCount()
-    local n = 0
-    local function count() n = n + 1 end
-    for _, src in ipairs(sources()) do eachItem(src.schema, count) end
-    return n
+    buildIndex()
+    return settings
 end
 
+-- "Search 455 settings…", without the number until they have been read once.
 function Config:UpdateSearchHint()
     local box = self.frame and self.frame.header.search
-    if box and box.placeholder then box.placeholder:SetText(L.SEARCH_PLACEHOLDER_N:format(self:SearchCount())) end
+    if not (box and box.placeholder) then return end
+    box.placeholder:SetText(settings and L.SEARCH_PLACEHOLDER_N:format(settings) or L.SEARCH_PLACEHOLDER)
 end
 
 local function resultRow(parent, i)
