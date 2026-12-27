@@ -227,7 +227,7 @@ end
 function M:OnEnable()
     if not hooked then hookAll() end
     buildCurve()
-    ns.Events:Listen("VUI_THEME_CHANGED", self, function() self:Refresh() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() self:Refresh() end)
 end
 
 function M:OnDisable()

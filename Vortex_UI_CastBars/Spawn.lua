@@ -173,8 +173,8 @@ local function registerEvents()
     E:On("PLAYER_ENTERING_WORLD", M, function() vehicleSwap(); for _, key in ipairs(M.KEYS) do resync(key) end end)
     E:On("UNIT_ENTERED_VEHICLE", M, function(_, _, unit) if unit == "player" then vehicleSwap() end end)
     E:On("UNIT_EXITED_VEHICLE", M, function(_, _, unit) if unit == "player" then vehicleSwap() end end)
-    -- the unit frames moved or resized their cast bar anchors
-    E:Listen("VUI_UF_LAYOUT", M, function() for key in pairs(M.ATTACHABLE) do placeKey(key) end end)
+    -- the unit frames moved or resized the cast bar anchors of one unit
+    E:Listen("VUI_UF_LAYOUT", M, function(_, _, key) if M.ATTACHABLE[key] then placeKey(key) end end)
 end
 
 ---------------------------------------------------------------- spawning

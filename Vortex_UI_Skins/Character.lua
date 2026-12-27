@@ -113,5 +113,5 @@ function M:SetupCharacter()
     end
     if _G.PaperDollFrame_UpdateSidebarTabs then ns.Hook("PaperDollFrame_UpdateSidebarTabs", function() M:SidebarTabs() end) end
     if _G.CharacterFrame then ns.HookScript(_G.CharacterFrame, "OnShow", function() M:SidebarTabs() end) end
-    ns.Events:Listen("VUI_THEME_CHANGED", M.PAPERDOLL_SLOTS, function() M:SkinCharacterSlots(); M:SidebarTabs() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", M.PAPERDOLL_SLOTS, function() M:SkinCharacterSlots(); M:SidebarTabs() end)
 end

@@ -369,7 +369,13 @@ local function soonLayout()
         if not win or win:IsShown() then return M:Layout() end
         if warmed == slotTotal() then return end
         warmed = slotTotal()
-        ns.Spread(function() grid:Warm(M:ReadSlots()); M:Layout(true) end)
+        ns.Spread(function()
+            local slots = M:ReadSlots()
+            ns.Pause()
+            grid:Warm(slots)
+            ns.Pause()
+            M:Layout(true)
+        end)
     end)
 end
 

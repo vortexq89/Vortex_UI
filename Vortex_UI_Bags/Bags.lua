@@ -319,7 +319,7 @@ function M:OnEnable()
     ns.Events:On("PLAYER_EQUIPMENT_CHANGED", self, function() readEquipped(); M:Refresh() end)
     ns.Events:On("PLAYER_LEVEL_UP", self, function() M:Refresh() end)
     ns.Events:Listen("VUI_SIM_RESULTS", self, self.Refresh)
-    ns.Events:Listen("VUI_THEME_CHANGED", self, self.Refresh)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, self.Refresh)
     ns.Events:Listen("VUI_MARKS_CHANGED", self, self.Refresh)
     -- (a kept item is not sold by a click: its slot looks at whether the merchant is there once his window is)
     for _, event in ipairs({ "MERCHANT_SHOW", "MERCHANT_CLOSED" }) do

@@ -40,7 +40,7 @@ function M.OwnLook() return M.db.titleStyle ~= "blizzard" end
 -- safe to call again), RESKINS run on every settings change (live on / off) and with every theme.
 M.SETUPS, M.RESKINS = {}, {}
 function M:RunSetups() for _, fn in ipairs(self.SETUPS) do ns.SafeCall(self[fn], self) end end
-function M:RunReskins() for _, fn in ipairs(self.RESKINS) do ns.SafeCall(self[fn], self) end end
+function M:RunReskins() for _, fn in ipairs(self.RESKINS) do ns.InTurn("skins." .. fn, self[fn], self) end end
 
 -- key -> frames (global names), the Blizzard addon that creates them (nil = always loaded), dialog = small
 -- panel look (no title strip), still = never moved (the game stacks its bags by itself), feature = client gate (ns:Supports).

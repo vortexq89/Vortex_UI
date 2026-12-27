@@ -272,7 +272,7 @@ function M:OnEnable()
         if M.testShown then M:ShowTest(false) end
         onState()
     end)
-    ns.Events:Listen("VUI_THEME_CHANGED", self, self.Refresh)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, self.Refresh)
     self:Refresh()
 end
 

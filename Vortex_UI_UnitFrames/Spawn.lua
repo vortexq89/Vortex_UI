@@ -378,7 +378,7 @@ local function registerEvents()
     E:On("PLAYER_SPECIALIZATION_CHANGED", M, function() updateKey("player") end)
     E:On("UNIT_ENTERED_VEHICLE", M, function(_, _, unit) if unit == "player" then vehicleSwap() end end)
     E:On("UNIT_EXITED_VEHICLE", M, function(_, _, unit) if unit == "player" then vehicleSwap() end end)
-    E:Listen("VUI_THEME_CHANGED", M, M.Refresh)
+    E:ListenInTurn("VUI_THEME_CHANGED", M, M.Refresh)
     E:Listen("VUI_AURA_IDS", M, function()
         M.ResetAuras()
         eachFrame(function(f) M:LayoutAuras(f, M:Unit(f.unitKey)); M:UpdateAuras(f) end)
@@ -456,14 +456,22 @@ function M:RefreshUnit(key)
     end
 end
 
-function M:RefreshVortex()
-    if not spawned then return end
-    for _, key in ipairs(M.UNITS) do self:Place(key) end
+local function refreshRest()
     ns.Combat:Run("uf.spellbars", lendSpellbars)
     ns.Combat:Run("uf.totems", placeTotems)
     ns.Combat:Run("uf.clicks", M.ApplyAllClicks)
     M:RefreshArena()
     M:RefreshResources()
+end
+-- One kind of frame after the other: all of them at once are a long frame. Test frames are filled right after, so they do not wait.
+function M:RefreshVortex()
+    if not spawned then return end
+    if self.testShown then
+        for _, key in ipairs(M.UNITS) do self:Place(key) end
+        return refreshRest()
+    end
+    for _, key in ipairs(M.UNITS) do ns.InTurn("uf.refresh." .. key, M.Place, self, key) end
+    ns.InTurn("uf.refresh.rest", refreshRest)
 end
 
 ---------------------------------------------------------------- Test frames

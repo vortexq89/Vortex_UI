@@ -290,7 +290,7 @@ function M:OnEnable()
     else
         self:EnableBlizzard() -- Blizzard.lua
     end
-    ns.Events:Listen("VUI_THEME_CHANGED", self, function() M:Refresh() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() M:Refresh() end)
     ns.Events:On("SPELLS_CHANGED", self, function() M:ResetKick() end)
     ns.Events:On("PLAYER_SPECIALIZATION_CHANGED", self, function() M:ResetKick() end)
 end

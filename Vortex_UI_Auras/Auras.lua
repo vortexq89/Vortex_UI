@@ -162,7 +162,7 @@ function M:OnEnable()
     end
     self:EnableSounds()
     -- borders that follow Appearance & General restyle with it
-    ns.Events:Listen("VUI_THEME_CHANGED", self, function() M:Refresh() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() M:Refresh() end)
 end
 
 function M:OnDisable()

@@ -4,7 +4,8 @@ local _, ns = ...
     On(event, owner, fn)              fn(owner, event, ...)
     OnUnit(event, owner, fn, u1, u2)  unit-filtered (RegisterUnitEvent), one frame per owner and unit pair
     Off(event, owner) / OffAll(owner)
-    Listen(msg, owner, fn) / Fire(msg, ...)   internal VUI_* messages: fn(owner, msg, ...) ]]
+    Listen(msg, owner, fn) / Fire(msg, ...)   internal VUI_* messages: fn(owner, msg, ...)
+    ListenInTurn(msg, owner, fn)              the same, one owner after the other in the next frames (ns.InTurn) ]]
 local E = {}
 ns.Events = E
 
@@ -146,6 +147,17 @@ end
 function E:Listen(message, owner, fn)
     listeners[message] = listeners[message] or {}
     add(listeners[message], owner, fn)
+end
+
+-- For messages every module answers with a refresh of all it has. Without arguments: several of them are answered once.
+function E:ListenInTurn(message, owner, fn)
+    local ask
+    local function answer(who)
+        if listeners[message][who] == ask then return fn(who, message) end -- (switched off while it waited: no longer)
+    end
+    ns.Perf.Remember(answer)
+    function ask(who) ns.InTurn(message, answer, who) end
+    self:Listen(message, owner, ask)
 end
 
 function E:Fire(message, ...)

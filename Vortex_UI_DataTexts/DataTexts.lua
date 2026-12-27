@@ -695,7 +695,7 @@ function M:OnEnable()
     if ns:Supports("mythicplus") then
         ns.Events:On("CHALLENGE_MODE_MAPS_UPDATE", self, soon)
     end
-    ns.Events:Listen("VUI_THEME_CHANGED", self, self.Refresh)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, self.Refresh)
     ns.Events:Listen("VUI_BUG", self, function(_, _, _report, isNew)
         update()
         local b = bugsModule()

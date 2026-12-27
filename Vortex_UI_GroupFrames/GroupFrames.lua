@@ -291,7 +291,7 @@ function M:OnEnable()
         self:EnableBlizzard() -- Blizzard.lua
     end
     self:EnableMarkers() -- Markers.lua
-    ns.Events:Listen("VUI_THEME_CHANGED", self, function() M:Refresh() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() M:Refresh() end)
     ns.Events:On("PLAYER_REGEN_DISABLED", self, function() if M.testShown then M:ShowTest(false) end end)
 end
 

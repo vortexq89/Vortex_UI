@@ -375,7 +375,7 @@ function M:OnEnable()
     else
         self:EnableBlizzard() -- Blizzard.lua
     end
-    ns.Events:Listen("VUI_THEME_CHANGED", self, function() M:Refresh() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() M:Refresh() end)
     ns.Events:Listen("VUI_AURA_IDS", self, function() M:Refresh() end)
 end
 

@@ -115,7 +115,10 @@ Rules:
 A step of 2 ms or more is kept with its module, cause, file and line, and a tree of what ran inside. A frame over 50 ms and
 2.5 times the usual one is a stutter; `C_AddOnProfiler` says whose it was. `/vortex perf` shows the worst, `/vortex report`
 saves everything in `VortexUIBugsDB.perf` (the last three sessions). `ns.Spread(fn, ...)` runs work nobody waits for, 3 ms per
-frame, not in a fight.
+frame, not in a fight. `ns.InTurn(what, fn, ...)` is for what somebody does wait for but not in this very frame: 8 ms per frame,
+before anything spread, the same work asked for twice done once with the newest arguments, at once in a fight. Modules answer
+`VUI_THEME_CHANGED` through it (`ns.Events:ListenInTurn`); only the widgets themselves (Skin, Icons, Fonts) and the open settings
+page repaint in the frame of the change.
 
 ---
 

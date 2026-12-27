@@ -290,7 +290,7 @@ function M:OnEnable()
     ns.Events:On("CANCEL_PLAYER_COUNTDOWN", self, onCancelCountdown)
     ns.Events:On("START_TIMER", self, onStartTimer)
     ns.Events:On("CHAT_MSG_ADDON", self, onAddonMessage)
-    ns.Events:Listen("VUI_THEME_CHANGED", self, self.Restyle)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, self.Restyle)
     if self.Bars then self.Bars:Enable() end
     if self.Warnings then self.Warnings:Enable() end
     if self.BigWigs then self.BigWigs:Enable() end

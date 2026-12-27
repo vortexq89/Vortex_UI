@@ -197,6 +197,6 @@ function M.MissingSkinFrames()
 end
 
 -- Repaint every kit row on theme change (one listener for the kit).
-ns.Events:Listen("VUI_THEME_CHANGED", rows, function()
+ns.Events:ListenInTurn("VUI_THEME_CHANGED", rows, function()
     for row in pairs(rows) do if rows[row]:IsShown() then paintRow(row) end end
 end)

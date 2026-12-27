@@ -69,13 +69,14 @@ local function eachItem(schema, add, heading)
         end
     end
 end
+-- A page of many settings is left in the middle (ns.Pause), so what it gives is put into the index only once it is whole.
 local function readPage(src)
-    local m = src.object
+    local m, out = src.object, {}
     local mLabel = L[m.label] or m.label
     local rail = L[src.group.label] or ""
     local root = (src.group.entries[2] and rail ~= mLabel) and (rail .. "  ›  " .. mLabel) or mLabel
     local mDesc = m.desc and L[m.desc] or ""
-    index[#index + 1] = { key = src.key, icon = m.icon, label = mLabel, path = root,
+    out[1] = { key = src.key, icon = m.icon, label = mLabel, path = root,
         haystack = (mLabel .. " " .. mDesc .. " " .. rail):lower() }
     local section = mLabel
     local tab
@@ -83,28 +84,37 @@ local function readPage(src)
         local where = parent and (section .. "  ›  " .. (L[parent.label] or parent.label)) or section
         local label = L[item.label] or item.label
         local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")
-        index[#index + 1] = {
+        out[#out + 1] = {
             key = src.key, icon = m.icon, item = item, label = label, path = root .. "  ›  " .. where,
             haystack = hay:lower(),
         }
+        ns.Pause()
     end, function(item)
         local label = L[item.label] or item.label
         if item.type == "tab" then tab = label end
         section = tab and item.type == "header" and (tab .. "  ›  " .. label) or label
     end)
+    return out
 end
 
-local function buildIndex(part)
-    if not index then index, unread = {}, sources() end
-    while unread[1] do
-        readPage(table.remove(unread, 1))
-        if part then ns.Pause() end
+local function buildIndex()
+    if not index then
+        index, unread = {}, sources()
+        ns.Pause()
+    end
+    while index and unread[1] do -- (no index: the window was opened anew meanwhile, and the next job reads everything)
+        local src = unread[1]
+        local rows = readPage(src)
+        if index and unread[1] == src then -- (otherwise somebody typed meanwhile, and all of it was read at once)
+            table.remove(unread, 1)
+            for _, row in ipairs(rows) do index[#index + 1] = row end
+        end
     end
 end
 
 function Config:InvalidateSearch()
     index = nil
-    ns.Spread(buildIndex, true)
+    ns.Spread(buildIndex)
 end
 
 -- Settings the search reaches (rows, not pages), for the placeholder: "Search 455 settings…".

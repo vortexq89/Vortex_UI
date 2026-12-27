@@ -238,7 +238,7 @@ function M:EnableBlizzard()
     ns.Hook("UnitFrameManaBar_UpdateType", onManaType)
     ns.Hook("UnitFramePortrait_Update", onPortrait)
     self:RefreshBlizzard()
-    ns.Events:Listen("VUI_THEME_CHANGED", self, self.Refresh)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, self.Refresh)
 end
 
 function M:DisableBlizzard()

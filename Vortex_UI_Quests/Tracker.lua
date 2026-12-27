@@ -272,7 +272,7 @@ function M:EnableTracker()
     ns.Events:On("ENCOUNTER_END", self, onCombat)
     ns.Events:On("PLAYER_REGEN_ENABLED", self, function(...) onCombat(...); applySize() end)
     ns.Events:On("PLAYER_ENTERING_WORLD", self, function() self:ApplyCollapse() end)
-    ns.Events:Listen("VUI_THEME_CHANGED", self, function() self:RefreshTracker() end) -- header ticks follow the accent
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() self:RefreshTracker() end) -- header ticks follow the accent
     self:RefreshTracker()
 end
 

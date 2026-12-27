@@ -583,8 +583,10 @@ fire("PLAYER_ENTERING_WORLD", true, false)
 ns.SpreadAll()
 -- Nothing is visible to the stubs, and most tests look at what is not on a screen: a new look reaches everything at once here.
 -- "a new look reaches the screen first" tests the real thing.
-local seenFirst = ns.SeenFirst
+-- The same for what modules do one after the other ("a change reaches the modules in turn").
+local seenFirst, inTurn = ns.SeenFirst, ns.InTurn
 function ns.SeenFirst(...) seenFirst(...); ns.SpreadAll() end
+function ns.InTurn(what, fn, ...) return ns.Perf.Call(nil, what, fn, ...) end
 if Shot then
     Shot.Run({ errors = errors, World = World, Blizzard = Blizzard, fire = fire, frameMethods = frameMethods, regionMethods = regionMethods, ns = ns, Geo = Geo, frames = frames, regions = regions, scripts = scripts, env = env, slashes = slashes, out = SHOT })
     local said = {}
@@ -1293,6 +1295,89 @@ try("a new look reaches the screen first", function()
     seenFirst(map, paint)
     env.InCombatLockdown = lock
     assert(did[hidden] == 4, "in a fight a hidden frame waits for its look")
+end)
+-- A change every module answers: one after the other, asked twice done once, before what can wait, and nobody left out by a fight.
+try("a change reaches the modules in turn", function()
+    ns.SpreadAll()
+    local override, lock = ns.InTurn, env.InCombatLockdown
+    ns.InTurn = inTurn
+    local driver
+    for f, s in pairs(scripts) do if f == ns.SpreadDriver and s.OnUpdate then driver = f end end
+    local function frame() if driver:IsShown() then scripts[driver].OnUpdate(driver, 0.01) end end
+    local did, owners = {}, {}
+    local function work(who, message) fakeClock.precise = fakeClock.precise + 0.005; did[#did + 1] = who.name; assert(message == "VUI_TEST_TURN") end
+    for i = 1, 4 do owners[i] = { name = i }; ns.Events:ListenInTurn("VUI_TEST_TURN", owners[i], work) end
+    ns.Spread(function() did[#did + 1] = "later" end)
+    ns.Events:Fire("VUI_TEST_TURN"); ns.Events:Fire("VUI_TEST_TURN")
+    assert(#did == 0, "the frame that asked did the work")
+    frame()
+    assert(#did == 2, "more or less than a frame's share: " .. #did)
+    ns.Events:OffAll(owners[1]); ns.Events:OffAll(owners[2]); ns.Events:OffAll(owners[3]); ns.Events:OffAll(owners[4])
+    frame(); frame()
+    assert(#did == 3 and did[3] == "later", "a module that was switched off still answered, or what can wait never came: " .. #did)
+    -- the newest arguments, in the place of the first
+    local got = {}
+    local function put(v) got[#got + 1] = v end
+    ns.InTurn("a", put, 1); ns.InTurn("b", put, 2); ns.InTurn("a", put, 3)
+    frame()
+    assert(#got == 2 and got[1] == 3 and got[2] == 2, "asked twice is not done once, with the newest")
+    -- a fight begins: what waits is done before the frames are locked; in the fight nothing waits
+    ns.InTurn("a", put, 4)
+    fire("PLAYER_REGEN_DISABLED")
+    assert(got[3] == 4, "a fight began and the change never came")
+    env.InCombatLockdown = function() return true end
+    ns.InTurn("a", put, 5)
+    env.InCombatLockdown = lock
+    assert(got[4] == 5, "a change in a fight waited")
+    ns.InTurn = override
+    ns.SpreadAll()
+end)
+-- The unit frames after a theme change: the same in the end as all at once, and one unit's place moves one unit's cast bar.
+try("unit frames refresh one kind after the other", function()
+    local UF, CB, override = ns.modules.UnitFrames, ns.modules.CastBars, ns.InTurn
+    local n, layout = {}, CB.LayoutBar
+    CB.LayoutBar = function(m, bar, ...) n[bar] = (n[bar] or 0) + 1; return layout(m, bar, ...) end
+    UF:Refresh()
+    CB.LayoutBar = layout
+    assert(next(n), "no cast bar followed its unit frame")
+    for bar, times in pairs(n) do assert(times == 1, ("%s was laid out %d times"):format(tostring(bar:GetName()), times)) end
+    ns.InTurn = inTurn
+    local place, placed = UF.Place, 0
+    UF.Place = function(...) placed = placed + 1; return place(...) end
+    UF:Refresh()
+    local before = placed
+    ns.SpreadAll()
+    UF.Place, ns.InTurn = place, override
+    assert(before == 0 and placed == #UF.UNITS, ("%d at once, %d in all"):format(before, placed))
+end)
+-- The words of the settings are read a few rows at a time; whoever types meanwhile gets all of them, and each only once.
+try("the search is read in pieces", function()
+    local C = ns.Config
+    C:Show("General"); ns.SpreadAll()
+    local driver
+    for f, s in pairs(scripts) do if f == ns.SpreadDriver and s.OnUpdate then driver = f end end
+    local clock, frames = rawget(env, "GetTimePreciseSec"), 0
+    local function size()
+        for i = 1, 20 do
+            local name, value = debug.getupvalue(C.InvalidateSearch, i)
+            if name == "index" then return value and #value or 0 end
+        end
+    end
+    C:InvalidateSearch()
+    rawset(env, "GetTimePreciseSec", function() fakeClock.precise = fakeClock.precise + 0.0002; return fakeClock.precise end)
+    while driver:IsShown() and frames < 5000 do scripts[driver].OnUpdate(driver, 0.01); frames = frames + 1 end
+    assert(frames > 40 and frames < 5000, "the pages were not read in pieces: " .. frames)
+    local whole = size()
+    C:InvalidateSearch()
+    for _ = 1, 20 do scripts[driver].OnUpdate(driver, 0.01) end
+    C:Search("health")
+    assert(size() == whole, "typing early gave another list")
+    for _ = 1, 20 do scripts[driver].OnUpdate(driver, 0.01) end
+    C:InvalidateSearch() -- (opened anew in the middle of it)
+    ns.SpreadAll()
+    rawset(env, "GetTimePreciseSec", clock)
+    assert(size() == whole, ("rows twice or missing: %d of %d"):format(size(), whole))
+    C:Search("")
 end)
 -- The channel sounds play on: nothing is painted again for it, and the aura sounds the game holds are asked for anew.
 try("the sound channel repaints nothing", function()

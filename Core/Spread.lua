@@ -6,6 +6,7 @@ local _, ns = ...
     earlier and done by then. ns.Perf times each one under the file that handed it in, and with the name of the frame it
     is about. A long job says ns.Pause() where it can be left and taken up again: the rest follows in the next frames. ]]
 local ENOUGH = 3 -- ms per frame
+local TURNS = 8  -- ms per frame for what somebody is looking at (ns.InTurn)
 
 local jobs, first, last = {}, 1, 0
 local driver = CreateFrame("Frame")
@@ -42,7 +43,37 @@ local function work()
     if first > last then first, last = 1, 0; driver:Hide() end
 end
 
-ns.OnUpdate(driver, function() if not InCombatLockdown() then work() end end)
+--[[ ns.InTurn(what, fn, ...): fn(...) in one of the next frames, before anything of ns.Spread: a change that every module answers
+    (another colour, font or corner) reaches them one after the other instead of all in one long frame. The same work asked for
+    again while it waits is done once, with the newest arguments. what: its name in /vortex perf. At once in a fight, where
+    protected work goes to the queue of ns.Combat anyway, and while the world loads. ]]
+local turns = {}
+function ns.InTurn(what, fn, ...)
+    if InCombatLockdown() or not IsPlayerInWorld() then return ns.Perf.Call(nil, what, fn, ...) end
+    local turn
+    for _, t in ipairs(turns) do if t.fn == fn and t.what == what then turn = t break end end
+    if not turn then
+        turn = { what = what, fn = fn }
+        turns[#turns + 1] = turn
+    end
+    turn.args = { n = select("#", ...), ... }
+    driver:Show()
+end
+local function takeTurns(all)
+    from = GetTimePreciseSec()
+    repeat
+        local turn = table.remove(turns, 1)
+        ns.Perf.Call(nil, turn.what, turn.fn, unpack(turn.args, 1, turn.args.n))
+    until not turns[1] or not all and (GetTimePreciseSec() - from) * 1000 >= TURNS
+    if not turns[1] and first > last then driver:Hide() end
+end
+-- (the last moment before a fight in which a protected frame may still be laid out)
+ns.Events:On("PLAYER_REGEN_DISABLED", driver, function() if turns[1] then takeTurns(true) end end)
+
+ns.OnUpdate(driver, function()
+    if InCombatLockdown() then return end
+    if turns[1] then takeTurns() else work() end
+end)
 
 function ns.Spread(fn, ...)
     last = last + 1
@@ -55,7 +86,9 @@ ns.Events:On("PLAYER_ENTERING_WORLD", driver, function() if first <= last then d
 
 -- Everything that waits, now (tests, and the settings window before it measures).
 function ns.SpreadAll()
-    while first <= last do work() end
+    while turns[1] or first <= last do
+        if turns[1] then takeTurns(true) else work() end
+    end
 end
 
 --[[ ns.SeenFirst(map, fn): fn(object, map[object]) for every widget in map after something changed the look of all of them. What

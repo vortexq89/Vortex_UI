@@ -88,5 +88,5 @@ function M:SetupCharacterLists()
         if box and box.Update then ns.Hook(box, "Update", function(b) dressList(b, kind) end) end
         if frame then ns.HookScript(frame, "OnShow", function() M:SkinCharacterLists() end) end
     end
-    ns.Events:Listen("VUI_THEME_CHANGED", rowDeco, function() M:SkinCharacterLists() end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", rowDeco, function() M:SkinCharacterLists() end)
 end

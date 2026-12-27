@@ -352,7 +352,7 @@ end
 
 local hooked
 function M:OnEnable()
-    ns.Events:Listen("VUI_THEME_CHANGED", self, self.Refresh)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, self.Refresh)
     ns.Events:On("ADDON_LOADED", self, hookInspect) -- Blizzard_InspectUI loads on demand
     ns.Events:On("PLAYER_EQUIPMENT_CHANGED", self, function() if M.RefreshUpgrades then M:RefreshUpgrades() end end)
     if hooked then self:Refresh(); return end

@@ -156,7 +156,7 @@ function M:SetupTalents()
     end
     ns.Events:On("TRAIT_CONFIG_UPDATED", self, later)
     ns.Events:On("TRAIT_NODE_CHANGED", self, later)
-    ns.Events:Listen("VUI_THEME_CHANGED", rings, function() if psf:IsShown() then M:SkinTalents() end end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", rings, function() if psf:IsShown() then M:SkinTalents() end end)
 end
 M.SETUPS[#M.SETUPS + 1] = "SetupTalents"
 M.RESKINS[#M.RESKINS + 1] = "SkinTalents"
