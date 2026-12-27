@@ -7,9 +7,9 @@ ns.CHANGELOG = {
             { "27 Dec", "A new theme, colour or font without a hitch", "What you look at changes at once, and the parts of Vortex follow one after the other within a moment instead of all in one long frame" },
             { "27 Dec", "Smoother background work", "The bags get ready and the settings search is read in smaller pieces, and opening the settings no longer counts all of them first" },
             { "27 Dec", "Raid and party frames", "Take a new look a few players per frame, whoever you see first" },
-            { "27 Dec", "Cast bars under unit frames", "Are placed once when a unit frame changes, not once for every frame there is" },
         },
         fixed = {
+            { "27 Dec", "Cast bars under unit frames", "Were placed nine times over for every change of the unit frames" },
         },
     },
     { version = "2.1.0",
