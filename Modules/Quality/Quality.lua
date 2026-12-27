@@ -1,11 +1,11 @@
 local _, ns = ...
-local L = ns.L
-local Theme, Skin, Media = ns.Theme, ns.Skin, ns.Media
+local L, Style = ns.L, ns.Style
 
 --[[ Quality of life: small, independent tweaks of Blizzard behaviour.
     * hide zone text and the boss kill banner: their own events are unregistered (as UIErrorsFrame's error
       event already is in combat) and registered back when the option goes off; nothing else is touched;
-    * a cursor ring (our frame following GetCursorPosition), a combat enter / leave banner and sound;
+    * helpers on the screen, a file each: cursor ring, alerts, raid cooldowns, stats, crosshair, skyriding bar, flight timer
+      and loot feed;
     * an "already known" tint on merchant items (tooltip data line ITEM_SPELL_KNOWN), icon vertex colour only.
     Camera distance and the safe CVars live on the page as CVar rows (account settings). ]]
 local M = ns:NewModule("Quality", {
@@ -16,8 +16,25 @@ local M = ns:NewModule("Quality", {
         quietList = {}, -- instanceID -> instance name, for hideWhere = "listed"
         -- boss fights: mute these sound channels from pull to kill or wipe (inside the quiet scope)
         muteMusic = false, muteAmbience = false, muteSfx = false, muteErrorSpeech = false,
-        cursorRing = false, ringSize = 48, ringCombatOnly = false,
+        -- cursor ring (Cursor.lua); width: Thin | Normal | Bold
+        cursorRing = false, ringSize = 48, ringCombatOnly = false, ringWidth = "Normal", ringAlpha = 0.9, ringColor = false,
+        ringDot = false, ringTrail = false, ringGcd = true, ringCast = true, ringCastColor = false,
+        -- one place for the short lines (Alerts.lua); entering and leaving combat keeps its own two settings
         combatAlert = false, combatSound = "",
+        alerts = { deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
+            duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -190 },
+        -- the group's battle resurrections and Bloodlust (RaidCooldowns.lua)
+        raid = { battleRes = false, lust = false, where = "instances", size = 38, spacing = 6,
+            text = Style.Text(15, { outline = "OUTLINE" }), border = Style.Border(), point = "TOP", x = -230, y = -40 },
+        -- your stats (Stats.lua)
+        stats = { enabled = false, crit = true, haste = true, mastery = true, versatility = true, leech = false, avoidance = false,
+            speed = false, dodge = false, parry = false, block = false, labels = true, colors = true, side = "LEFT",
+            text = Style.Text(13), spacing = 3, point = "LEFT", x = 24, y = -120 },
+        crosshair = { enabled = false, style = "cross", size = 22, width = 2, gap = 5, color = false, alpha = 0.9, outline = true,
+            combatOnly = false, point = "CENTER", x = 0, y = 0 },
+        -- vigor, speed, Second Wind and Whirling Surge (Skyriding.lua)
+        skyriding = { enabled = false, speed = true, secondWind = true, surge = true, hideGround = false, width = 240, height = 12,
+            color = false, text = Style.Text(13), point = "BOTTOM", x = 0, y = 260 },
         -- flight timer (Flight.lua)
         flight = { enabled = true, mapTimes = true, land = true, width = 260, point = "TOP", x = 0, y = -170 },
         -- loot feed (LootFeed.lua)
@@ -147,53 +164,61 @@ function M:RestoreBossSound()
     return n
 end
 
----------------------------------------------------------------- cursor ring
-local ring
-function M:ApplyRing()
-    local db = self.db
-    local want = self:IsEnabled() and db.cursorRing
-    if not want then if ring then ring:Hide() end return end
-    if not ring then
-        ring = CreateFrame("Frame", nil, UIParent)
-        ring:SetFrameStrata("TOOLTIP")
-        ring:EnableMouse(false)
-        ring.tex = ring:CreateTexture(nil, "OVERLAY")
-        ring.tex:SetAllPoints()
-        ring.tex:SetTexture(Media.textures.RING_CIRCLE)
-        ring:SetScript("OnUpdate", function(self)
-            if M.db.ringCombatOnly and not InCombatLockdown() then self.tex:Hide(); return end
-            self.tex:Show()
-            local x, y = GetCursorPosition()
-            local s = UIParent:GetEffectiveScale()
-            self:ClearAllPoints()
-            self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x / s, y / s)
-        end)
-    end
-    ring:SetSize(db.ringSize, db.ringSize)
-    ring.tex:SetVertexColor(Theme:Color("accent.primary"))
-    ring:Show()
+---------------------------------------------------------------- helpers on the screen
+-- What the helpers in the other files of this folder share. Each keeps its place in db[name] (point, x, y) and is placed in
+-- Layout mode; there, and while "Show on screen" is on, those you use stand on the screen with sample content.
+function M:ShowsSamples()
+    local movers = ns:GetModule("Movers")
+    return self.testShown or (movers and movers:IsUnlocked()) or false
 end
 
----------------------------------------------------------------- combat banner
-local banner
-local function showBanner(entering)
-    if not (M:IsEnabled() and M.db.combatAlert) then return end
-    if not banner then
-        banner = CreateFrame("Frame", nil, UIParent)
-        banner:SetSize(420, 40)
-        banner:SetPoint("TOP", 0, -190)
-        banner:SetFrameStrata("HIGH")
-        banner.text = banner:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-        banner.text:SetPoint("CENTER")
-        banner:Hide()
-    end
-    Skin:Text(banner.text, "title", entering and "state.danger" or "state.success", 22, "OUTLINE")
-    banner.text:SetText(entering and L.QUALITY_COMBAT_IN or L.QUALITY_COMBAT_OUT)
-    ns.Anim:FadeIn(banner, 0.15)
-    C_Timer.After(1.4, function() if banner:IsShown() then ns.Anim:FadeOut(banner, 0.4) end end)
-    if M.db.combatSound ~= "" then Media:PlaySound(M.db.combatSound) end
+function M.Put(frame, d)
+    frame:ClearAllPoints()
+    frame:SetPoint(d.point, UIParent, d.point, d.x, d.y)
 end
-M.ShowCombatBanner = showBanner
+
+function M:Movable(key, frame, label, name, apply)
+    local movers = ns:GetModule("Movers")
+    if not movers then return end
+    movers:Register(key, frame, label, {
+        active = function() return M:IsEnabled() and frame:IsShown() end,
+        get = function() local d = M.db[name]; return { point = d.point, x = d.x, y = d.y } end,
+        set = function(v) local d = M.db[name]; d.point, d.x, d.y = v.point or d.point, v.x or d.x, v.y or d.y end,
+        apply = apply, preview = apply,
+        reset = function()
+            local d, own = M.defaults[name], M.db[name]
+            own.point, own.x, own.y = d.point, d.x, d.y
+            apply()
+        end,
+    })
+end
+
+-- Known to Layout mode before they are made: its first look at them (preview) makes those you use, which then take their place.
+function M:SetupMovers()
+    local none = CreateFrame("Frame", nil, UIParent)
+    none:Hide()
+    for _, h in ipairs({ { "alerts", L.QUALITY_ALERTS, "ApplyAlerts" }, { "raid", L.QUALITY_RAID, "ApplyRaid", "raidCooldowns" },
+        { "stats", L.QUALITY_STATS, "ApplyStats" }, { "crosshair", L.QUALITY_CROSSHAIR, "ApplyCrosshair" },
+        { "skyriding", L.QUALITY_SKYRIDING, "ApplySkyriding", "skyriding" } }) do
+        if ns:Supports(h[4]) then self:Movable("quality." .. h[1], none, h[2], h[1], function() M[h[3]](M) end) end
+    end
+end
+
+function M:ApplyHelpers()
+    self:ApplyRing()       -- Cursor.lua
+    self:ApplyAlerts()     -- Alerts.lua
+    self:ListenAlerts()
+    self:ApplyRaid()       -- RaidCooldowns.lua
+    self:ApplyStats()      -- Stats.lua
+    self:ApplyCrosshair()  -- Crosshair.lua
+    self:ApplySkyriding()  -- Skyriding.lua
+end
+
+function M:ShowTest(show)
+    self.testShown = show and self:IsEnabled() or nil
+    self:ApplyHelpers()
+    return true
+end
 
 ---------------------------------------------------------------- lifecycle
 local hooked
@@ -209,11 +234,11 @@ function M:OnEnable()
             UIErrorsFrame:UnregisterEvent("UI_ERROR_MESSAGE")
             self.mutedErrors = true
         end
-        showBanner(true)
+        M.ShowCombatBanner(true)
     end)
     ns.Events:On("PLAYER_REGEN_ENABLED", self, function()
         if self.mutedErrors then UIErrorsFrame:RegisterEvent("UI_ERROR_MESSAGE"); self.mutedErrors = nil end
-        showBanner(false)
+        M.ShowCombatBanner(false)
     end)
     ns.Events:On("ACHIEVEMENT_EARNED", self, function()
         if self.db.achievementScreenshot then C_Timer.After(1, Screenshot) end
@@ -227,12 +252,17 @@ function M:OnEnable()
     ns.Events:On("ZONE_CHANGED_NEW_AREA", self, function() self:ApplyBanners() end)
     self:SetupFlight() -- Flight.lua
     self:SetupLootFeed() -- LootFeed.lua
+    self:SetupMovers()
+    self:SetupRaid()
+    self:SetupStats()
+    self:SetupSkyriding()
+    ns.Events:Listen("VUI_MOVERS", self, function() self:ApplyHelpers() end)
     self:Refresh()
 end
 
 function M:Refresh()
     self:ApplyBanners()
-    self:ApplyRing()
+    self:ApplyHelpers()
     if self.ApplyFlight then self:ApplyFlight() end
     if self.ApplyLootFeed then self:ApplyLootFeed() end
 end
@@ -240,5 +270,7 @@ end
 function M:OnDisable()
     if self.mutedErrors then UIErrorsFrame:RegisterEvent("UI_ERROR_MESSAGE"); self.mutedErrors = nil end
     self:RestoreBossSound()
+    ns.Events:OffAll(self)
+    self.testShown = nil
     self:Refresh()
 end

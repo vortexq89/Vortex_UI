@@ -53,6 +53,11 @@ local QUIET = {
         { "indicators%.%d%.mine$", why = "goes by who cast it" },
         { "%.showSolo$", "%.mythicGroups$", "^markers%.where$", why = "when it is there at all" }, { "%.roleCombat$", why = "in a fight only" },
     },
+    Quality = {
+        { "^QUALITY_", "^hide", "^mute", "^filterErrors$", "^achievementScreenshot$", why = "the game's own frames and settings" },
+        { "^flight%.", "^feed%.", why = "stand on the screen when there is something to show" }, { "^ringTrail$", why = "in motion only" },
+        { "%.where$", "[cC]ombatOnly$", "%.hideGround$", "%.duration$", "%.durabilityAt$", why = "when it is there at all" },
+    },
     Tracker = {
         { "^viewers%.@%.enabled$", why = "when it is there at all" }, { "%.tooltips$", why = "what the pointer does" },
         { "%.hideGCD$", "%.readyTime$", why = "in motion only" }, { "%.position%.mode$", why = "a place on the screen" },
@@ -66,7 +71,7 @@ local QUIET = {
         { "%.click%.%l+$", why = "what a click does" }, { "%.dr%.mineOnly$", why = "goes by who cast it" },
         { "%.attach$", why = "what it hangs on" }, { "^units%.@%.layout$", why = "writes the settings of a ready-made look" },
     },
-    MythicPlus = { { "^autoInsert$", "^reportKey$", "^kicks%.where$", why = "what it does, and where" } },
+    MythicPlus = { { "^autoInsert$", "^reportKey$", "^summary$", "^kicks%.where$", why = "what it does, and where" } },
     NamePlates = {
         { "^click%.", why = "where a click counts" }, { "indicators%.%d%.flash$", why = "in motion only" },
         { "indicators%.%d%.mine$", "auras%.hide$", why = "goes by what it is and who cast it" },

@@ -106,6 +106,7 @@ local function finish()
     local info = C_ChallengeMode.GetChallengeCompletionInfo()
     if not (run and info and info.time and info.time > 0) then return end
     run.finished, run.elapsed, run.onTime = true, info.time / 1000, info.onTime
+    M:KeyFinished(run, info) -- (Summary.lua)
     if info.practiceRun then return end
     local best = M.global.best
     local key = bestKey(run)

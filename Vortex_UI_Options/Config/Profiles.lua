@@ -64,6 +64,7 @@ local function profileValues(includeNone, excludeActive)
 end
 
 local deleteTarget
+local backupPick = 1
 local exportBox, importBox, importStatus, importName, pending, exportChips, exportTitle, exportInfo
 local applyChips, modeChips, detailText
 local shareWhat = "look" -- what the Share tab makes: "look" | "all" | "modules"
@@ -287,6 +288,34 @@ local function buildSchema()
         end }
     end
 
+    -- the copies made by themselves (Core/Backups.lua)
+    schema[#schema + 1] = { type = "header", label = "BACKUPS", icon = "backup", desc = "BACKUPS_DESC" }
+    schema[#schema + 1] = { type = "custom", label = "BACKUPS_NOW", keywords = "save copy safety restore", build = function(row)
+        local b = W:Button(row, L.BACKUPS_NOW_BUTTON, "secondary", "backup", ACTION_W)
+        b.onClick = function()
+            local made = ns.Backups:Make(true)
+            backupPick = 1
+            Config.RefreshPage()
+            Config:SetStatus(made and L.BACKUPS_MADE or L.BACKUPS_SAME, "state.success")
+        end
+        return b
+    end }
+    schema[#schema + 1] = { type = "select", label = "BACKUPS_LIST", keywords = "restore copy older settings",
+        values = function()
+            local out = {}
+            for i, e in ipairs(ns.Backups:List()) do out[i] = { value = i, label = ns.Backups.Label(e) } end
+            return out
+        end,
+        hidden = function() return #ns.Backups:List() == 0 end,
+        get = function() return backupPick end, set = function(_, v) backupPick = v end }
+    schema[#schema + 1] = { type = "custom", label = "BACKUPS_RESTORE", desc = "BACKUPS_RESTORE_DESC", combat = true,
+        hidden = function() return #ns.Backups:List() == 0 end, build = function(row)
+            return confirmButton(row, L.BACKUPS_RESTORE_BUTTON, function()
+                local name, err = ns.Backups:Restore(backupPick)
+                Config:SetStatus(name and L.IMPORT_DONE:format(name) or L[err], name and "state.success" or "state.danger")
+            end, "reset")
+        end }
+
     -- which profile every character of the account loads (this one switches now, the others on their next login)
     schema[#schema + 1] = { type = "tab", label = "PROFILES_TAB_AUTO" }
     local chars = DB:GetCharacters()
@@ -325,7 +354,7 @@ local function buildSchema()
     end
 
     -- profiles per place (DB:ApplyAutoProfile), over the spec ones
-    schema[#schema + 1] = { type = "header", label = "CONTEXT_PROFILES", icon = "spec" }
+    schema[#schema + 1] = { type = "header", label = "CONTEXT_PROFILES", icon = "map-pin" }
     schema[#schema + 1] = { type = "toggle", label = "CONTEXT_PROFILES_ENABLE", desc = "CONTEXT_PROFILES_ENABLE_DESC",
       descWithout = { feature = "arena", desc = "CONTEXT_PROFILES_ENABLE_DESC_PLAIN" },
         keywords = "conditional override instance dungeon raid arena battleground zone",

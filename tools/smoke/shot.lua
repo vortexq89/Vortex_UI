@@ -779,6 +779,27 @@ function S.Run(ctx)
         E:Record("error", "Core/Fonts.lua:113: FontString:SetFont(): Invalid font height (0.000000): height must be > 0", stack, "size = 0")
         E:Record("taint", "Interface action failed because of an AddOn", stack, "", "Vortex_UI_Skins", 12)
         local bugs = ns.modules.Bugs:GetViewer(); bugs:Open(); scene("bugs", bugs); bugs:Hide()
+        -- the windows of a key: what happened in it, and this season's dungeons
+        local K = ns.flavor == "retail" and ns.modules.MythicPlus
+        if K then
+            local sum = K:SampleSummary(); scene("summary", sum); sum:Hide()
+            K.TeleportList = function()
+                local out = {}
+                for i, name in ipairs({ "Magisters' Terrace", "Maisara Caverns", "Nexus-Point Xenas", "Windrunner Spire", "Algeth'ar Academy",
+                    "Pit of Saron", "Seat of the Triumvirate", "Skyreach" }) do
+                    out[i] = { name = name, texture = 135733 + i, best = i ~= 3 and 8 + i or nil, spell = i ~= 5 and i ~= 7 and { id = 445424 } or nil }
+                end
+                return out
+            end
+            local tp = K:ShowTeleports(); if tp then scene("teleports", tp); tp:Hide() end
+        end
+        -- the helpers of Quality of Life with everything on
+        local Q = ns.modules.Quality
+        local d = Q.db
+        d.cursorRing, d.ringDot, d.combatAlert, d.alerts.deaths, d.raid.battleRes, d.raid.lust = true, true, true, true, true, true
+        d.stats.enabled, d.crosshair.enabled, d.skyriding.enabled = true, true, true
+        local help = C:Show("Quality")
+        help:SetAlpha(1); arrange(help); scene("helpers", window)
         -- what was searched for, over a page with a title, tabs and a sample (25 Dec, Retail: all three showed through)
         local under = C:Show("GroupFrames")
         under:SetAlpha(1); arrange(under); sizeTexts(); settle()

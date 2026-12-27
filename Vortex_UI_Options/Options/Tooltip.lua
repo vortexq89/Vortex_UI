@@ -37,7 +37,7 @@ ns:RegisterOptions("Tooltip", {
     Opt.Text("header", "TOOLTIP_HEADER_FONT", { max = 24, colorless = true, row = { disabled = noFonts } }),
     Opt.Text("body", "TOOLTIP_BODY_FONT", { max = 20, colorless = true, row = { disabled = noFonts } }),
     { type = "tab", label = "TAB_CONTENT" },
-    { type = "header", label = "TOOLTIP_BEHAVIOUR", icon = "cog" },
+    { type = "header", label = "TOOLTIP_BEHAVIOUR", icon = "sliders" },
     { type = "select", key = "anchor", label = "TOOLTIP_ANCHOR", desc = "TOOLTIP_ANCHOR_DESC", values = {
         { value = "DEFAULT", label = "TOOLTIP_ANCHOR_DEFAULT" }, { value = "CURSOR", label = "TOOLTIP_ANCHOR_CURSOR" },
         { value = "CURSOR_LEFT", label = "TOOLTIP_ANCHOR_CURSOR_LEFT" },
@@ -58,7 +58,7 @@ ns:RegisterOptions("Tooltip", {
       disabled = noCombat, values = {
         { value = "units", label = "TOOLTIP_SCOPE_UNITS" }, { value = "all", label = "TOOLTIP_SCOPE_ALL" },
     } },
-    { type = "header", label = "TOOLTIP_UNITS", icon = "heart" },
+    { type = "header", label = "TOOLTIP_UNITS", icon = "name" },
     { type = "toggle", key = "classNames", label = "TOOLTIP_CLASS_NAMES", desc = "TOOLTIP_CLASS_NAMES_DESC" },
     { type = "toggle", key = "reactionNames", label = "TOOLTIP_REACTION_NAMES", desc = "TOOLTIP_REACTION_NAMES_DESC" },
     { type = "toggle", key = "guildRank", label = "TOOLTIP_GUILD_RANK", desc = "TOOLTIP_GUILD_RANK_DESC" },

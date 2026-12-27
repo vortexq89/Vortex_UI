@@ -71,6 +71,10 @@ local COMMANDS = {
         local groups = ns:GetModule("GroupFrames")
         if groups and groups.PinTarget and groups:IsEnabled() then groups:PinTarget() else ns.Config:Show("GroupFrames") end
     end,
+    tp = function() -- (Vortex_UI_MythicPlus/Teleports.lua)
+        local keys = ns:GetModule("MythicPlus")
+        if keys and keys.ToggleTeleports and keys:IsEnabled() then keys:ToggleTeleports() end
+    end,
     testerror = function() ns.RaiseTestError() end,
     report = function(what) Init.Report(what:lower() == "full") end,
     install = function() ns.Config:RunSetupWizard() end,

@@ -137,21 +137,7 @@ local function build()
         self.fill:SetStatusBarTexture(Theme:Bar())
         self.fill:SetStatusBarColor(Theme:Color("accent.primary"))
     end)
-    local movers = ns:GetModule("Movers")
-    if movers then
-        movers:Register("quality.flight", bar, L.QUALITY_FLIGHT, {
-            active = function() return M:IsEnabled() and M.db.flight.enabled end,
-            get = function() local f = M.db.flight; return { point = f.point, x = f.x, y = f.y } end,
-            set = function(v) local f = M.db.flight; f.point, f.x, f.y = v.point or f.point, v.x or f.x, v.y or f.y end,
-            apply = function() M:ApplyFlight() end,
-            preview = function() M:ApplyFlight() end,
-            reset = function()
-                local d, f = M.defaults.flight, M.db.flight
-                f.point, f.x, f.y = d.point, d.x, d.y
-                M:ApplyFlight()
-            end,
-        })
-    end
+    M:Movable("quality.flight", bar, L.QUALITY_FLIGHT, "flight", function() M:ApplyFlight() end)
 end
 
 local function paint()

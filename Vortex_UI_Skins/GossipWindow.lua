@@ -72,11 +72,11 @@ local function paint(b, row)
     local info = row.info
     if row.kind == "option" then
         b.icon:SetTexture(info.overrideIconID or info.icon)
-        b.title:SetText(M.GossipOptionText(info))
+        b.title:SetText(M.DialogNumber(row.n) .. M.GossipOptionText(info))
         return
     end
     M.QuestIcon(b.icon, row.kind == "active", info)
-    b.title:SetText(tostring(info.title or ""))
+    b.title:SetText(M.DialogNumber(row.n) .. tostring(info.title or ""))
     if info.isIgnored or info.isTrivial then
         Skin:Text(b.title, "body", "text.muted")
         b.icon:SetVertexColor(0.5, 0.5, 0.5, 1)
@@ -97,8 +97,15 @@ local function onEnter(row, b)
 end
 
 local function layout()
-    local rows = M.GossipRows()
+    local rows, picks = M.GossipRows(), {}
+    for _, row in ipairs(rows) do
+        if row.kind ~= "header" then
+            row.n = #picks + 1
+            picks[row.n] = function() M:GossipPick(row) end
+        end
+    end
     r.list.Set(rows, paint)
+    M.TakeDialogKeys(picks)
     -- The NPC's name may be secret: then it only goes to SetText, never tested.
     local name = UnitName and UnitName("npc")
     if ns.Secret.IsSecret and ns.Secret.IsSecret(name) then r.win.title:SetText(name)
@@ -121,6 +128,7 @@ end
 
 local function build(rr)
     r = rr
+    r.win:HookScript("OnHide", M.ReleaseDialogKeys)
     r.portrait = r.body:CreateTexture(nil, "ARTWORK")
     r.portrait:SetSize(50, 50)
     r.portrait:SetPoint("TOPLEFT", 0, 0)

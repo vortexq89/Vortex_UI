@@ -5,44 +5,13 @@ local M = ns:GetModule("GroupFinder")
 
 --[[ Teleport prompt. When you join a premade group for a dungeon whose
     teleport you know, a small Vortex popup offers it: one secure spell button with the spell's own icon and
-    cooldown. Nothing is shipped as data: the teleports are the known spells in your spellbook's flyouts, and a
-    teleport belongs to a dungeon when its description names the dungeon (GetRealZoneText of the activity's
-    map, so it works in every client language). The button is set up out of combat only and every cast is your
+    cooldown. The teleport is found by the dungeon's name (GetRealZoneText of the activity's map,
+    Core/Teleports.lua). The button is set up out of combat only and every cast is your
     click. It closes on its own after a minute, when you zone in, or when you leave the group. ]]
 
 local OWNER = {} -- the module's own PLAYER_REGEN_ENABLED handler belongs to Helpers.lua
 local TIMEOUT = 60
 local popup, pending
-
--- Every known flyout spell: { id, name, desc } (descriptions are plain spell text).
-function M.KnownFlyoutSpells()
-    local out = {}
-    if type(GetNumFlyouts) ~= "function" then return out end
-    for i = 1, GetNumFlyouts() or 0 do
-        local flyoutID = GetFlyoutID(i)
-        local _, _, numSlots, known = GetFlyoutInfo(flyoutID)
-        if known and type(numSlots) == "number" then
-            for slot = 1, numSlots do
-                local spellID, _, slotKnown, name = GetFlyoutSlotInfo(flyoutID, slot)
-                if slotKnown and type(spellID) == "number" then
-                    local desc = C_Spell.GetSpellDescription(spellID)
-                    out[#out + 1] = { id = spellID, name = name, desc = type(desc) == "string" and desc or "" }
-                end
-            end
-        end
-    end
-    return out
-end
-
--- The teleport whose description names `place` (plain find, case-insensitive), or nil.
-function M.TeleportFor(place, spells)
-    if type(place) ~= "string" or #place < 3 then return nil end
-    local want = place:lower()
-    for _, s in ipairs(spells) do
-        if s.desc:lower():find(want, 1, true) then return s end
-    end
-    return nil
-end
 
 -- The dungeon name of an activity: the instance map's own name, else the activity's short name.
 local function placeOf(activityID)
@@ -113,10 +82,10 @@ function M:OnJoinedGroup(searchResultID)
     if not (self:IsEnabled() and self.db.teleport) or Secret.IsSecret(searchResultID) then return end
     local ok, info = pcall(C_LFGList.GetSearchResultInfo, searchResultID)
     if not ok or type(info) ~= "table" or type(info.activityIDs) ~= "table" then return end
-    local spells = M.KnownFlyoutSpells()
+    local spells = ns.Teleports.Known()
     for _, activityID in ipairs(info.activityIDs) do
         local place = placeOf(activityID)
-        local spell = place and M.TeleportFor(place, spells)
+        local spell = place and ns.Teleports.For(place, spells)
         if spell then return self:ShowTeleport(place, spell) end
     end
 end

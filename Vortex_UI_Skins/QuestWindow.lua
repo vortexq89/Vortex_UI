@@ -204,12 +204,21 @@ local function line(cur, fs, text)
     cur.y = cur.y - math.ceil(fs:GetStringHeight() or 0) - 6
 end
 
+-- The number keys pick a quest of the greeting or a reward, Space presses the main button (DialogKeys.lua).
+local keyed = {}
+local function number(c, d, pick)
+    keyed[#keyed + 1] = pick
+    d.n = #keyed
+    c.name:SetText(M.DialogNumber(d.n) .. (c.name:GetText() or ""))
+end
+
 local function plainPaint(c, d) c.border = "border.subtle"; c.mark:Hide(); M.PaintCard(c, d) end
 
 local function paintQuest(c, d)
     plainPaint(c, d)
     M.QuestIcon(c.icon, d.active, d)
     if d.trivial then Skin:Text(c.name, "body", "text.muted") end
+    number(c, d, function() cardClick(c) end)
 end
 
 -- The greeting page's quests: in progress first, then new ones.
@@ -263,6 +272,7 @@ local function rewardsPage(cur, o, page)
             M.PaintCard(c, d, c.border)
             if picked then Skin:SetPanelColor(c, "bg.hover") end
             c.mark:SetShown(best == d.index)
+            if page == "reward" and count > 1 then number(c, d, function() cardClick(c) end) end
         end)
     end
     local extra = extrasText(o)
@@ -298,6 +308,7 @@ local function layout()
     for _, c in ipairs(r.cards) do c:Hide() end
     r.obj:Hide(); r.extra:Hide()
     local page, o, cur = M.QuestPage(), M.QuestOffer(), cursor()
+    keyed = {}
     local textFn = page and _G[PAGE_TEXT[page]]
     r.text:SetText(textFn and textFn() or "")
     cur.y = -(math.ceil(r.text:GetStringHeight() or 0) + 6)
@@ -313,10 +324,13 @@ local function layout()
     r.child:SetHeight(math.max(1, -cur.y))
     r.scroll:UpdateScrollChildRect()
     footer(page, o)
+    if page ~= "greeting" then keyed.space = function() M:QuestPrimary() end end
+    M.TakeDialogKeys(keyed)
 end
 
 local function build(rr)
     r = rr
+    r.win:HookScript("OnHide", M.ReleaseDialogKeys)
     r.headers, r.cards = {}, {}
     r.scroll = CreateFrame("ScrollFrame", nil, r.body)
     r.scroll:SetPoint("TOPLEFT", 0, 0)

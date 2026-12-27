@@ -15,6 +15,7 @@ Outputs (run from the repo root: python3 tools/media/gen_shapes.py):
                               sliced mask (Core/Corners.lua)
   Media/Textures/Edge<t>_<r>.tga  the edge of a tooltip the game draws itself: t px thick, with r px corners
   Media/Textures/MapRing.tga  the round minimap's frame
+  Media/Textures/Cursor*.tga  the cursor rings: thin, normal and bold at three sizes
   Media/Textures/RoundSwipe.tga  the same for a cooldown's sweep, which the game can only stretch whole"""
 import pathlib
 
@@ -90,7 +91,24 @@ def map_ring(n=256, r=112):
     Image.merge("RGBA", (g, g, g, a)).save(ROOT / "Media" / "Textures" / "MapRing.tga", compression=None)
 
 
+# The rings around the cursor and the round crosshair, at the sizes they are drawn at: CursorThin_64, …
+RINGS = {"Thin": 0.045, "Normal": 0.08, "Bold": 0.13}
+
+
+def cursor_rings():
+    for name, part in RINGS.items():
+        for n in (64, 128, 256):
+            ys, xs = np.mgrid[0:n, 0:n]
+            d = np.hypot(xs + 0.5 - n / 2, ys + 0.5 - n / 2)
+            out, width = n / 2 - 1, max(1.5, n * part)
+            alpha = np.clip(out - d + 0.5, 0, 1) * np.clip(d - (out - width) + 0.5, 0, 1)
+            a = Image.fromarray((alpha * 255 + 0.5).astype(np.uint8))
+            w = Image.new("L", a.size, 255)
+            Image.merge("RGBA", (w, w, w, a)).save(ROOT / "Media" / "Textures" / ("Cursor%s_%d.tga" % (name, n)), compression=None)
+
+
 def main():
+    cursor_rings()
     jobs = [(("fill", r), corner(r)) for r in range(1, MAX_R + 1)]
     for t in (1, 2, 3):
         jobs += [(("ring%d" % t, r), corner(r, t)) for r in range(1, MAX_R + 1)]

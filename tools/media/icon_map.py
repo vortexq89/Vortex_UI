@@ -56,4 +56,21 @@ ICONS = [
     ("grow", "arrows-out-simple"), ("shrink", "arrows-in-simple"),
     # bags and bank: clean up, process
     ("sort", "sort-ascending"), ("process", "hammer"),
+    # one meaning, one icon: sections that shared a heart, a backpack or the letters Aa, and the on-screen helpers
+    ("power-bar", "drop"), ("bolt", "lightning"), ("credits", "hand-heart"), ("pet", "paw-print"),
+    ("pin", "push-pin"), ("blessing", "hands-praying"), ("loot", "treasure-chest"), ("gear", "t-shirt"),
+    ("recipe", "scroll"), ("train", "graduation-cap"), ("council", "gavel"), ("mount", "horse"),
+    ("fish", "fish"), ("party", "confetti"), ("announce", "megaphone"), ("vendor", "storefront"),
+    ("talk", "chats-circle"), ("access", "person-simple-circle"), ("log", "notebook"),
+    ("sliders", "sliders-horizontal"), ("gamepad", "game-controller"), ("pull", "flag"),
+    ("journal", "book-open"), ("portrait", "user-focus"), ("threat", "flame"), ("level", "trend-up"),
+    ("waypoint", "navigation-arrow"), ("map-pin", "map-pin"), ("camera", "video-camera"), ("size", "ruler"),
+    ("absorb", "shield-plus"), ("defensive", "shield-check"), ("dispel", "bandaids"), ("trophy", "trophy"),
+    ("interrupt", "hand-palm"), ("totem", "tree"), ("ring", "circle-dashed"), ("marker", "star"),
+    ("specicon", "diamond"), ("name", "identification-card"), ("spell", "magic-wand"),
+    ("numbers", "number-circle-nine"), ("battleres", "first-aid-kit"), ("stats", "chart-donut"),
+    ("crosshair", "crosshair-simple"), ("cursor", "cursor"), ("skyriding", "wind"), ("portal", "door-open"),
+    ("backup", "archive"), ("bubble", "chat-teardrop-text"),
+    ("quest", "seal-question"), ("target", "target"), ("hearth", "house-line"), ("mouse", "mouse-left-click"),
+    ("window", "browser"), ("eye", "eye"), ("imbue", "fire-simple"),
 ]

@@ -36,7 +36,7 @@ ns:RegisterOptions("ItemLevel", {
     { type = "header", label = "ITEMLEVEL_STYLE", icon = "fonts" },
     { type = "toggle", key = "qualityColor", label = "ITEMLEVEL_QUALITY", desc = "ITEMLEVEL_QUALITY_DESC" },
     textRow(),
-    { type = "header", label = "ITEMLEVEL_DETAILS", icon = "items" },
+    { type = "header", label = "ITEMLEVEL_DETAILS", icon = "gear" },
     { feature = "crests", type = "toggle", key = "track", label = "ITEMLEVEL_TRACK", desc = "ITEMLEVEL_TRACK_DESC",
       keywords = "upgrade track hero myth champion crest" },
     { type = "toggle", key = "enchant", label = "ITEMLEVEL_ENCHANT", desc = "ITEMLEVEL_ENCHANT_DESC", keywords = "enchant text slot" },

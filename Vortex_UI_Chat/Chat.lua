@@ -19,6 +19,7 @@ local M = ns:NewModule("Chat", {
     defaults = {
         urls = true, copyButton = true, armoryLink = true, linkHover = true, arrowKeys = true, keepHistory = true, fastScroll = true,
         tabFlash = true, whisperTabs = true,
+        bubbles = false, bubbleText = Style.Text(13), -- (Bubbles.lua)
         urlColor = false,                                  -- false = the theme's info colour
         styleText = false,
         messages = Style.Text(14, { outline = "NONE", shadow = true }),  -- size stays the chat window's own
@@ -300,9 +301,11 @@ function M:OnDisable()
     self:RestoreWindows()
     if self.RefreshPills then self:RefreshPills() end -- IsEnabled is false here: pills and bars come off
     self:HideBar()
+    self:ApplyBubbles()
 end
 
 function M:Refresh()
+    self:ApplyBubbles()
     self:ApplyTimestampColor()
     ChatFrameUtil.ForEachChatFrame(function(chatFrame)
         copyButton(chatFrame):SetShown(self.db.copyButton)

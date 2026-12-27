@@ -203,14 +203,35 @@
   "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew": {
    "fileDataID": 357854
   },
+  "Interface\\Icons\\Ability_Druid_FlightForm": {
+   "fileDataID": 132128
+  },
+  "Interface\\Icons\\Ability_EyeOfTheOwl": {
+   "fileDataID": 132150
+  },
   "Interface\\Icons\\Ability_Hunter_BeastCall": {
    "fileDataID": 132161
   },
   "Interface\\Icons\\Ability_Hunter_MarkedForDeath": {
    "fileDataID": 236188
   },
+  "Interface\\Icons\\Ability_Hunter_MasterMarksman": {
+   "fileDataID": 132177
+  },
+  "Interface\\Icons\\Ability_Hunter_SniperShot": {
+   "fileDataID": 132212
+  },
+  "Interface\\Icons\\Ability_Kick": {
+   "fileDataID": 132219
+  },
   "Interface\\Icons\\Ability_Mage_LivingBomb": {
    "fileDataID": 236220
+  },
+  "Interface\\Icons\\Ability_Mount_RidingHorse": {
+   "fileDataID": 132261
+  },
+  "Interface\\Icons\\Ability_Physical_Taunt": {
+   "fileDataID": 132270
   },
   "Interface\\Icons\\Ability_Rogue_DualWeild": {
    "fileDataID": 132290
@@ -239,6 +260,15 @@
   "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend": {
    "fileDataID": 442272
   },
+  "Interface\\Icons\\INV_BannerPVP_02": {
+   "fileDataID": 132486
+  },
+  "Interface\\Icons\\INV_Box_01": {
+   "fileDataID": 132594
+  },
+  "Interface\\Icons\\INV_Box_02": {
+   "fileDataID": 132595
+  },
   "Interface\\Icons\\INV_Chest_Plate04": {
    "fileDataID": 132739
   },
@@ -251,14 +281,29 @@
   "Interface\\Icons\\INV_Fabric_Silk_02": {
    "fileDataID": 132906
   },
+  "Interface\\Icons\\INV_Gizmo_01": {
+   "fileDataID": 132995
+  },
   "Interface\\Icons\\INV_Gizmo_02": {
    "fileDataID": 132996
+  },
+  "Interface\\Icons\\INV_Hammer_01": {
+   "fileDataID": 133038
   },
   "Interface\\Icons\\INV_Inscription_Scroll": {
    "fileDataID": 237162
   },
+  "Interface\\Icons\\INV_Jewelry_Ring_01": {
+   "fileDataID": 133343
+  },
+  "Interface\\Icons\\INV_Letter_05": {
+   "fileDataID": 133461
+  },
   "Interface\\Icons\\INV_Letter_15": {
    "fileDataID": 133471
+  },
+  "Interface\\Icons\\INV_Misc_Bag_10": {
+   "fileDataID": 133639
   },
   "Interface\\Icons\\INV_Misc_Bell_01": {
    "fileDataID": 133706
@@ -278,6 +323,9 @@
   "Interface\\Icons\\INV_Misc_EngGizmos_30": {
    "fileDataID": 237293
   },
+  "Interface\\Icons\\INV_Misc_Fish_02": {
+   "fileDataID": 133888
+  },
   "Interface\\Icons\\INV_Misc_Food_15": {
    "fileDataID": 133971
   },
@@ -293,11 +341,20 @@
   "Interface\\Icons\\INV_Misc_Map_01": {
    "fileDataID": 134269
   },
+  "Interface\\Icons\\INV_Misc_MissileLarge_Red": {
+   "fileDataID": 134273
+  },
   "Interface\\Icons\\INV_Misc_Note_01": {
    "fileDataID": 134327
   },
+  "Interface\\Icons\\INV_Misc_Note_02": {
+   "fileDataID": 134328
+  },
   "Interface\\Icons\\INV_Misc_Note_05": {
    "fileDataID": 134331
+  },
+  "Interface\\Icons\\INV_Misc_Note_06": {
+   "fileDataID": 134332
   },
   "Interface\\Icons\\INV_Misc_PocketWatch_01": {
    "fileDataID": 134376
@@ -308,8 +365,14 @@
   "Interface\\Icons\\INV_Misc_Rune_01": {
    "fileDataID": 134414
   },
+  "Interface\\Icons\\INV_Misc_Spyglass_02": {
+   "fileDataID": 134441
+  },
   "Interface\\Icons\\INV_Misc_Spyglass_03": {
    "fileDataID": 134442
+  },
+  "Interface\\Icons\\INV_Misc_Trophy_Argent": {
+   "fileDataID": 311945
   },
   "Interface\\Icons\\INV_Potion_100": {
    "fileDataID": 134722
@@ -323,11 +386,26 @@
   "Interface\\Icons\\INV_Relics_Hourglass": {
    "fileDataID": 525134
   },
+  "Interface\\Icons\\INV_Scroll_03": {
+   "fileDataID": 134939
+  },
+  "Interface\\Icons\\INV_Shield_04": {
+   "fileDataID": 134950
+  },
   "Interface\\Icons\\INV_Stone_04": {
    "fileDataID": 135230
   },
+  "Interface\\Icons\\INV_ValentinesCandy": {
+   "fileDataID": 135451
+  },
+  "Interface\\Icons\\Spell_Arcane_PortalDalaran": {
+   "fileDataID": 237508
+  },
   "Interface\\Icons\\Spell_Arcane_TeleportDalaran": {
    "fileDataID": 237509
+  },
+  "Interface\\Icons\\Spell_ChargePositive": {
+   "fileDataID": 135769
   },
   "Interface\\Icons\\Spell_Fire_Fireball02": {
    "fileDataID": 135808
@@ -350,6 +428,12 @@
   "Interface\\Icons\\Spell_Holy_DevotionAura": {
    "fileDataID": 135893
   },
+  "Interface\\Icons\\Spell_Holy_DispelMagic": {
+   "fileDataID": 135894
+  },
+  "Interface\\Icons\\Spell_Holy_GreaterBlessingofKings": {
+   "fileDataID": 135908
+  },
   "Interface\\Icons\\Spell_Holy_MagicalSentry": {
    "fileDataID": 135932
   },
@@ -368,6 +452,9 @@
   "Interface\\Icons\\Spell_Nature_Polymorph": {
    "fileDataID": 136071
   },
+  "Interface\\Icons\\Spell_Nature_Reincarnation": {
+   "fileDataID": 136080
+  },
   "Interface\\Icons\\Spell_Nature_Rejuvenation": {
    "fileDataID": 136081
   },
@@ -376,6 +463,9 @@
   },
   "Interface\\Icons\\Spell_Nature_Sleep": {
    "fileDataID": 136090
+  },
+  "Interface\\Icons\\Spell_Nature_StoneClawTotem": {
+   "fileDataID": 136097
   },
   "Interface\\Icons\\Spell_Shadow_AbominationExplosion": {
    "fileDataID": 136118
@@ -453,23 +543,20 @@
   "10": {
    "name": "Blizzard"
   },
+  "72": {
+   "name": "Shield Bash"
+  },
+  "75": {
+   "name": "Auto Shot"
+  },
+  "689": {
+   "name": "Drain Life"
+  },
   "1120": {
    "name": "Drain Soul"
   },
-  "12051": {
-   "name": "Evocation"
-  },
-  "15407": {
-   "name": "Mind Flay"
-  },
-  "15487": {
-   "name": "Silence"
-  },
   "1766": {
    "name": "Kick"
-  },
-  "19244": {
-   "name": "Spell Lock"
   },
   "2139": {
    "name": "Counterspell"
@@ -483,17 +570,23 @@
   "6603": {
    "name": "Attack"
   },
-  "689": {
-   "name": "Drain Life"
-  },
-  "72": {
-   "name": "Shield Bash"
-  },
-  "75": {
-   "name": "Auto Shot"
-  },
   "8042": {
    "name": "Earth Shock"
+  },
+  "12051": {
+   "name": "Evocation"
+  },
+  "15407": {
+   "name": "Mind Flay"
+  },
+  "15487": {
+   "name": "Silence"
+  },
+  "19244": {
+   "name": "Spell Lock"
+  },
+  "20484": {
+   "name": "Rebirth"
   }
  }
 }

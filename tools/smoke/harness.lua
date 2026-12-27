@@ -378,6 +378,8 @@ local api = {
                  RegisterAddOnCategory = function() end, OpenToCategory = function() end },
     -- (an enum that is not here answers 0 to every name)
     Enum = setmetatable({
+        DamageMeterType = { DamageDone = 0, Dps = 1, HealingDone = 2, Hps = 3, Absorbs = 4, Interrupts = 5, Dispels = 6, DamageTaken = 7,
+            AvoidableDamageTaken = 8, Deaths = 9, EnemyDamageTaken = 10 }, DamageMeterSessionType = { Overall = 0, Current = 1, Expired = 2 },
         ItemClass = { Consumable = 0, Container = 1, Weapon = 2, Gem = 3, Armor = 4, Reagent = 5, Tradegoods = 7, ItemEnhancement = 8, Recipe = 9,
             Questitem = 12, Key = 13, Miscellaneous = 15, Glyph = 16, Battlepet = 17, WoWToken = 18, Profession = 19 },
         BagIndex = { Accountbanktab = -3, Characterbanktab = -2, Keyring = -1, Backpack = 0, Bag_1 = 1, Bag_2 = 2, Bag_3 = 3, Bag_4 = 4, ReagentBag = 5,
@@ -410,6 +412,8 @@ do
     rawset(env, "GameMenuFrame", menu)
 end
 env._G = env
+for name, word in pairs({ CRITICAL_STRIKE = "Critical Strike", HASTE = "Haste", MASTERY = "Mastery", VERSATILITY = "Versatility", LIFESTEAL = "Leech",
+    AVOIDANCE = "Avoidance", SPEED = "Speed", DODGE = "Dodge", PARRY = "Parry", BLOCK = "Block" }) do env["STAT_" .. name] = word end
 rawset(env, "getfenv", function(n) if n == 0 then return env end return getfenv(n) end)
 rawset(env, "VortexUIDB", nil)
 
@@ -4607,12 +4611,12 @@ end)
 try("smart macros", function()
     local A = ns.modules.Automation
     local list = A.SmartMacros("Counterspell")
-    assert(#list == 3, "three macros with an interrupt")
+    assert(#list == 4, "four macros with an interrupt")
     for _, mac in ipairs(list) do
         assert(#mac.body <= 255 and #mac.name <= 16, mac.name .. " too long")
     end
-    assert(list[3].body:find("@focus,exists,harm,nodead", 1, true), "kick macro has no focus condition")
-    assert(#A.SmartMacros(nil) == 2, "kick macro without an interrupt")
+    assert(list[4].body:find("@focus,exists,harm,nodead", 1, true), "kick macro has no focus condition")
+    assert(#A.SmartMacros(nil) == 3, "kick macro without an interrupt")
     assert(A.MountMacro({}):find("SummonByID(0)", 1, true), "random favourite without rules")
     local body = A.MountMacro({ flyer = " Swift Wind ", ground = "Horse;[x]", swimmer = "" })
     assert(body:find("/cast [flyable] Swift Wind; Horsex", 1, true) and #body <= 255, "mount rules: " .. body)
@@ -4889,7 +4893,7 @@ end)
 if ns.modules.Bags then
     dofile(ROOT .. "/tools/smoke/bag_tests.lua")({ env = env, ns = ns, try = try, CreateFrame = CreateFrame, frames = frames, fire = fire })
 end
-for _, file in ipairs({ "settings_tests", "group_tests" }) do
+for _, file in ipairs({ "settings_tests", "group_tests", "helper_tests" }) do
     dofile(ROOT .. "/tools/smoke/" .. file .. ".lua")({ env = env, ns = ns, try = try, fire = fire })
 end
 try("borders are measured again on a new scale", function()
@@ -5284,10 +5288,10 @@ retailTry("teleport prompt finds the dungeon's teleport by its description", fun
     local G = ns.modules.GroupFinder
     local spells = { { id = 1, name = "Path of A", desc = "Teleport to the entrance to The Stonevault." },
         { id = 2, name = "Path of B", desc = "Teleport to the entrance to Ara-Kara, City of Echoes." } }
-    assert(G.TeleportFor("Ara-Kara, City of Echoes", spells).id == 2, "match")
-    assert(G.TeleportFor("the stonevault", spells).id == 1, "case")
-    assert(G.TeleportFor("Priory", spells) == nil and G.TeleportFor(nil, spells) == nil and G.TeleportFor("ab", spells) == nil)
-    assert(type(G.KnownFlyoutSpells()) == "table", "flyouts")
+    assert(ns.Teleports.For("Ara-Kara, City of Echoes", spells).id == 2, "match")
+    assert(ns.Teleports.For("the stonevault", spells).id == 1, "case")
+    assert(ns.Teleports.For("Priory", spells) == nil and ns.Teleports.For(nil, spells) == nil and ns.Teleports.For("ab", spells) == nil)
+    assert(type(ns.Teleports.Known()) == "table", "flyouts")
     G:OnJoinedGroup(1)
     local p = G:ShowTeleport("The Stonevault", spells[1])
     assert(p and p.spellID == 1 and p.button, "secure spell button")

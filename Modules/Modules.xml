@@ -18,4 +18,10 @@
     <Script file="Quality\Quality.lua"/>
     <Script file="Quality\Flight.lua"/>
     <Script file="Quality\LootFeed.lua"/>
+    <Script file="Quality\Cursor.lua"/>
+    <Script file="Quality\Alerts.lua"/>
+    <Script file="Quality\RaidCooldowns.lua"/>
+    <Script file="Quality\Stats.lua"/>
+    <Script file="Quality\Crosshair.lua"/>
+    <Script file="Quality\Skyriding.lua"/>
 </Ui>

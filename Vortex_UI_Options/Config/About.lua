@@ -68,7 +68,7 @@ for _, link in ipairs(LINKS) do
 end
 local tail = {
     -- every slash shortcut has its control here or on its own page (standing rule: nothing needs a typed command)
-    { type = "header", label = "ABOUT_TOOLS", icon = "terminal" },
+    { type = "header", label = "ABOUT_TOOLS", icon = "cat-utility" },
     { type = "button", label = "ABOUT_WHATS_NEW", button = "ABOUT_OPEN", icon = "bell", func = function() ns.ShowWhatsNew() end },
     { type = "button", label = "WHATS_NEW_ALL", desc = "WHATS_NEW_ALL_DESC", button = "ABOUT_OPEN", icon = "bell",
       func = function() ns.ShowChangelog() end },
@@ -102,7 +102,7 @@ local tail = {
     { type = "button", label = "ABOUT_DEV_AUDIT", button = "ABOUT_RUN", icon = "test", func = function() ns.DevDiag:Slash("audit") end },
     { type = "button", label = "ABOUT_DEV_PAGES", button = "ABOUT_RUN", icon = "test", func = function() ns.DevDiag:Slash("pages") end },
     { type = "button", label = "ABOUT_DEV_CLEAR", button = "RESET", icon = "delete", func = function() ns.DevDiag:Slash("clear") end },
-    { type = "header", label = "CREDITS", icon = "heart" },
+    { type = "header", label = "CREDITS", icon = "credits" },
     { type = "description", text = "CREDITS_TEXT" },
 }
 for _, item in ipairs(tail) do schema[#schema + 1] = item end

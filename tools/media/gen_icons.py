@@ -2,7 +2,7 @@
 """Rasterizes the Vortex icon set (Phosphor, MIT). The emblem and logo come from gen_brand.py.
 
 Outputs (run from the repo root: python3 tools/media/gen_icons.py):
-  Media/Icons/IconsSmall.tga, IconsMedium.tga, IconsLarge.tga   the glyphs, white, one block per size
+  Media/Icons/IconsSmall.tga, IconsMedium.tga, IconsLarge.tga, IconsHuge.tga   the glyphs, white, one block per size
   Media/Icons/LICENSE                                           Phosphor licence
   Core/IconData.lua                                             generated manifest (names, sizes, blocks)
 The game samples a texture once per screen pixel and does not mipmap addon TGAs, so a glyph drawn smaller than its
@@ -31,7 +31,8 @@ DUOTONE_ALPHA = 0.3  # Phosphor ships 0.2; slightly stronger so the fill reads a
 # checkbox behind a close "x" or a check mark.
 LINE_ONLY = {"close", "check", "add", "chevron-right", "chevron-down", "chevron-left", "resize", "grow", "shrink"}
 SHEETS = [("IconsSmall", 1024, (20, 19, 18, 17, 16, 15, 14, 13, 12, 11, 10, 9)),  # glyph sizes in screen pixels
-          ("IconsMedium", 1024, (32, 28, 24, 22)), ("IconsLarge", 1024, (62, 44))]
+          ("IconsMedium", 1024, (32, 28, 24, 22)),
+          ("IconsLarge", 1024, (44,)), ("IconsHuge", 1024, (62,))]
 GUTTER = 1
 BOLD_UP_TO = 20
 

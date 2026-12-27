@@ -71,6 +71,7 @@ M.textures = {
     ROUND_SWIPE = T .. "RoundSwipe", -- a cooldown's sweep with those corners
     MAP_RING = T .. "MapRing",       -- the round minimap's frame
     SHAPES = T .. "Shapes", -- corners, corner strokes and discs, one picture per size (tools/media/gen_shapes.py)
+    CURSOR = T .. "Cursor",          -- <Thin|Normal|Bold>_<size>: the ring around the cursor (Modules/Quality/Cursor.lua)
     SOFT_GLOW = T .. "SoftGlow", -- a soft pool of light (tools/media/gen_window_art.py)
 }
 

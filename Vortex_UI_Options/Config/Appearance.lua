@@ -362,13 +362,13 @@ local function soundSchema()
         schema[#schema + 1] = { type = "custom", label = s.label, desc = "SOUNDS_ALERT_DESC",
             build = function(row) return playButton(row, function() Media:PlaySound(s.key) end) end }
     end
-    schema[#schema + 1] = { type = "header", label = "SOUNDS_VOICES", icon = "tracker" }
+    schema[#schema + 1] = { type = "header", label = "SOUNDS_VOICES", icon = "talk" }
     schema[#schema + 1] = { type = "description", text = "SOUNDS_VOICES_DESC" }
     for _, v in ipairs(Media.voices) do
         schema[#schema + 1] = { type = "custom", label = v.name, desc = "SOUNDS_VOICE_DESC",
             build = function(row) return playButton(row, function() countdown(v.key, 5) end) end }
     end
-    schema[#schema + 1] = { type = "header", label = "CREDITS", icon = "heart" }
+    schema[#schema + 1] = { type = "header", label = "CREDITS", icon = "credits" }
     schema[#schema + 1] = { type = "description", text = "SOUNDS_CREDITS" }
     return schema
 end

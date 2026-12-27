@@ -27,9 +27,11 @@
     <Script file="Marks.lua"/>
     <Script file="Holdings.lua"/>
     <Script file="Profiles.lua"/>
+    <Script file="Backups.lua"/>
     <Script file="Share.lua"/>
     <Script file="ShareLink.lua"/>
     <Script file="Weekly.lua"/>
+    <Script file="Teleports.lua"/>
     <Script file="Diag.lua"/>
     <Script file="DevDiag.lua"/>
     <Script file="API.lua"/>

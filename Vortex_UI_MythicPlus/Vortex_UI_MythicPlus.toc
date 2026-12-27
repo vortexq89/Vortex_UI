@@ -20,3 +20,5 @@ MythicPlus.lua
 Timer.lua
 Kicks.lua
 Keystones.lua
+Teleports.lua
+Summary.lua

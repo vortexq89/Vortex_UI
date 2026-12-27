@@ -485,7 +485,9 @@ shared OnUpdate that only runs while something moves; Reduce motion skips it.
   banners and boss emotes (`RaidWarningFrame`'s RAID_BOSS_EMOTE / RAID_BOSS_WHISPER only) by unregistering those
   frames' own events (the UIErrorsFrame precedent) and registers back exactly the ones it removed when off or when
   the quiet scope (everywhere / dungeons and raids / raids) no longer applies; its raid markers bar is our own `SecureActionButtonTemplate` macro buttons (`/tm`, `/wm`, `/cwm`) under a
-  `[petbattle] hide; [group] show; hide` state driver, changed out of combat only; the cursor ring, combat banner
+  `[petbattle] hide; [group] show; hide` state driver, changed out of combat only; the helpers of 2.0.0 are a
+  file each (`Cursor`, `Alerts`, `RaidCooldowns`, `Stats`, `Crosshair`, `Skyriding`), share `M:Movable`, `M.Put` and
+  `M:ShowsSamples`, and give secret values only to `SetText`, `SetFormattedText`, `SetValue` and duration objects; they
   and the merchant known-item tint (`C_TooltipInfo.GetMerchantItem`, `ITEM_SPELL_KNOWN`, post-hook) are our own
   textures. Game settings on that page are CVar rows through `ns.Combat.CVarAccessors`; each CVar has one owner
   page (the smoke harness checks it) and other pages link to it. Automation adds `LOOT_READY` fast looting,
@@ -617,7 +619,7 @@ shared OnUpdate that only runs while something moves; Reduce motion skips it.
   to glyphs. The list is append-only so cells stay stable.
 * **Build:** `python3 tools/media/gen_icons.py` rasterizes white glyphs with cairosvg into three sheets (uncompressed 32-bit
   TGA, power of two, no edge over 1024 px): `IconsSmall` holds one block of glyphs for every size from 9 to 20 px (bold),
-  `IconsMedium` 22 to 32 px and `IconsLarge` 44 and 62 px (duotone). It also writes `Core/IconData.lua`.
+  `IconsMedium` 22 to 32 px and `IconsLarge` 44 and `IconsHuge` 62 px (duotone). It also writes `Core/IconData.lua`.
 * **Why one picture per size:** the game takes one bilinear sample per screen pixel and does not mipmap addon art, so a
   picture drawn smaller than itself loses pixels and breaks into steps. `ns.Icons` converts the size asked for to physical
   pixels (`size × effectiveScale ÷ PixelUtil.GetPixelToUIUnitFactor()`), takes the nearest picture and gives the texture

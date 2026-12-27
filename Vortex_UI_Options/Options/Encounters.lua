@@ -107,7 +107,7 @@ ns:RegisterOptions("Encounters", flat({
     { type = "description", text = status },
 
     { type = "tab", label = "ENC_TAB_TIMELINE", feature = "encounterTimeline", close = "timeline" },
-    { type = "header", label = "ENC_TIMELINE", icon = "encounters" },
+    { type = "header", label = "ENC_TIMELINE", icon = "clock" },
     { type = "select", key = "timeline.display", label = "ENC_TIMELINE_DISPLAY", desc = "ENC_TIMELINE_DISPLAY_DESC",
       keywords = "boss timers bars timeline bigwigs dbm", values = {
         { value = "vortex", label = "ENC_DISPLAY_VORTEX" }, { value = "blizzard", label = "ENC_DISPLAY_BLIZZARD" } } },
@@ -155,12 +155,12 @@ ns:RegisterOptions("Encounters", flat({
     Opt.Text("timeline.time", "ENC_TIME_FONT", { max = 24, row = { disabled = notBars } }),
 
     -- the emphasised stack, styled on its own (placed in Layout mode as "Emphasised bars")
-    { type = "header", label = "ENC_BIG_BARS", icon = "textures" },
+    { type = "header", label = "ENC_BIG_BARS", icon = "boss" },
     { type = "description", text = "ENC_BIG_BARS_TEXT" },
     barRows("timeline.big", noBig, "state.danger"),
 
     { type = "tab", label = "ENC_TAB_BOSSES", feature = "encounterTimeline", preview = false },
-    { type = "header", label = "ENC_BOSSES", icon = "boss" },
+    { type = "header", label = "ENC_BOSSES", icon = "journal" },
     { type = "description", text = "ENC_BOSSES_TEXT" },
     { type = "button", label = "EJW_OPEN", desc = "EJW_OPEN_DESC", button = "EJW_OPEN_BUTTON", icon = "boss",
       keywords = "journal adventure guide dungeon raid loot forever",
@@ -196,7 +196,7 @@ ns:RegisterOptions("Encounters", flat({
       values = { { value = 0, label = "ENC_SEV_LOW" }, { value = 1, label = "ENC_SEV_MEDIUM" }, { value = 2, label = "ENC_SEV_HIGH" } } },
     cvarToggle("encounterWarningsHideIfNotTargetingPlayer", { label = "ENC_WARN_TARGETED", desc = "ENC_WARN_TARGETED_DESC",
       disabled = function(m) return m.db.warnings.display ~= "blizzard" end }),
-    { type = "header", label = "ENC_BANNER", icon = "fonts" },
+    { type = "header", label = "ENC_BANNER", icon = "announce" },
     { type = "toggle", key = "warnings.icon", label = "ENC_SHOW_ICON", disabled = notBanner },
     { type = "range", key = "warnings.lines", label = "ENC_WARN_LINES", desc = "ENC_WARN_LINES_DESC", min = 1, max = 5, step = 1,
       disabled = notBanner, keywords = "lines rows stack" },
@@ -207,7 +207,7 @@ ns:RegisterOptions("Encounters", flat({
     Opt.Text("warnings.text", "ENC_WARN_FONT", { max = 40, row = { disabled = notBanner } }),
 
     { type = "tab", label = "ENC_TAB_TIMERS", close = "timers" },
-    { type = "header", label = "ENC_PULL", icon = "encounters" },
+    { type = "header", label = "ENC_PULL", icon = "pull" },
     { type = "range", key = "pull.seconds", label = "ENC_PULL_SECONDS", min = 3, max = 30, step = 1 },
     { type = "button", label = "ENC_PULL_START", desc = "ENC_PULL_START_DESC", button = "ENC_PULL_BUTTON", icon = "encounters",
       keywords = "pull timer countdown", func = function(m) m:Pull() end },
@@ -231,7 +231,7 @@ ns:RegisterOptions("Encounters", flat({
     { type = "description", text = function() return M and M.BigWigs and M.BigWigs:StatusText() or L.ENC_BW_ABSENT end },
 
     { type = "tab", label = "ENC_TAB_SOUNDS", preview = false },
-    { type = "header", label = "ENC_COUNTDOWN", icon = "sound" },
+    { type = "header", label = "ENC_COUNTDOWN", icon = "talk" },
     { type = "toggle", gate = true, key = "countdown.enabled", label = "ENC_VOICE", desc = "ENC_VOICE_DESC",
       keywords = "pull timer countdown voice sound" },
     { type = "select", key = "countdown.voice", label = "ENC_VOICE_PICK", values = voices, disabled = noVoice },

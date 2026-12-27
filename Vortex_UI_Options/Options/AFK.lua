@@ -9,7 +9,7 @@ ns:RegisterOptions("AFK", {
     { type = "range", key = "dim", label = "AFK_DIM", desc = "AFK_DIM_DESC", min = 0, max = 0.9, step = 0.05, percent = true },
     { type = "toggle", key = "showModel", label = "AFK_MODEL", desc = "AFK_MODEL_DESC", keywords = "character model" },
     { type = "toggle", key = "spin", label = "AFK_SPIN", desc = "AFK_SPIN_DESC", disabled = function(m) return not m.db.showModel end },
-    { type = "header", label = "AFK_INFO", icon = "user" },
+    { type = "header", label = "AFK_INFO", icon = "about" },
     { type = "toggle", key = "showGuild", label = "AFK_GUILD", desc = "AFK_GUILD_DESC" },
     { type = "toggle", key = "stats", label = "AFK_STATS", desc = "AFK_STATS_DESC", keywords = "item level rating vault",
       descWithout = { feature = "mythicplus", desc = "AFK_STATS_DESC_PLAIN" } },

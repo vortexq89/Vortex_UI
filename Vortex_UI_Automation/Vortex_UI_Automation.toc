@@ -21,6 +21,8 @@ BulkBuy.lua
 RareAlert.lua
 AlreadyKnown.lua
 Macros.lua
+Hearth.lua
+Containers.lua
 MacroEditor.lua
 Quickdraw.lua
 CVarEditor.lua

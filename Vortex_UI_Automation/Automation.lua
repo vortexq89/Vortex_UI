@@ -14,7 +14,8 @@ local M = ns:NewModule("Automation", {
         repair = "off", sellJunk = false, fillDelete = true, -- acting for the player starts off (audit C14)
         bulkBuy = true, rareAlert = true, alreadyKnown = true, undercut = false, declineDuels = false, acceptInvites = false,
         acceptResurrect = false, autoRelease = false, skipCinematics = false,
-        fastLoot = false, confirmBoP = false, gossip = false, declinePetDuels = false, declineGuild = false,
+        fastLoot = false, openContainers = false, -- (Containers.lua)
+        confirmBoP = false, gossip = false, declinePetDuels = false, declineGuild = false,
         lowHealth = false, lowHealthSound = "AlertOnYou",
         mountFlyer = "", mountGround = "", mountSwimmer = "", -- VUI Mount rules (Macros.lua)
         petSummon = false, petMode = "favorite", -- auto summon pet (PetSummon.lua)
@@ -138,6 +139,8 @@ function M:OnEnable()
     self:SetupPetSummon() -- PetSummon.lua
     self:SetupFishing() -- Fishing.lua
     self:SetupJunk() -- Junk.lua
+    self:SetupHearth() -- Hearth.lua
+    self:SetupContainers() -- Containers.lua
     self:SetupTraining() -- Training.lua
     self:SetupGearBar() -- GearBar.lua
     self:SetupBlessings() -- Blessings.lua

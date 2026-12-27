@@ -129,21 +129,7 @@ local function build()
     feed:SetFrameStrata("MEDIUM")
     feed:SetClampedToScreen(true)
     feed.cards = {}
-    local movers = ns:GetModule("Movers")
-    if movers then
-        movers:Register("quality.lootFeed", feed, L.QUALITY_FEED, {
-            active = function() return M:IsEnabled() and M.db.feed.enabled end,
-            get = function() local f = M.db.feed; return { point = f.point, x = f.x, y = f.y } end,
-            set = function(v) local f = M.db.feed; f.point, f.x, f.y = v.point or f.point, v.x or f.x, v.y or f.y end,
-            apply = function() M:ApplyLootFeed() end,
-            preview = function() M:ApplyLootFeed() end,
-            reset = function()
-                local d, f = M.defaults.feed, M.db.feed
-                f.point, f.x, f.y = d.point, d.x, d.y
-                M:ApplyLootFeed()
-            end,
-        })
-    end
+    M:Movable("quality.lootFeed", feed, L.QUALITY_FEED, "feed", function() M:ApplyLootFeed() end)
 end
 
 -- What Layout mode and the settings preview show: your last real gains, or a money card (the game's coin icon).

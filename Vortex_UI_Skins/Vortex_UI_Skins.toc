@@ -57,6 +57,7 @@ GuildWindow.lua
 ProfessionsWindow.lua
 QuestLogWindow.lua
 LootWindow.lua
+DialogKeys.lua
 GossipWindow.lua
 QuestWindow.lua
 InspectWindow.lua

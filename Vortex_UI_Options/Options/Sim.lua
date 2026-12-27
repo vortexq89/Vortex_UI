@@ -410,7 +410,7 @@ ns:RegisterOptions("Sim", {
     { type = "custom", label = "SIM_RUN", fullWidth = true, height = 128, get = function() return true end,
       build = function(row) return buildFooter(row) end },
 
-    { type = "header", label = "SIM_FIGHT", icon = "encounters" },
+    { type = "header", label = "SIM_FIGHT", icon = "boss" },
     { type = "select", key = "fight.style", label = "SIM_FIGHT_STYLE", desc = "SIM_FIGHT_STYLE_DESC", values = styles,
       keywords = "patchwerk dungeon slice movement cleave simc fight style" },
     { type = "range", key = "fight.targets", label = "SIM_TARGETS", min = 1, max = 10, step = 1 },
@@ -426,7 +426,7 @@ ns:RegisterOptions("Sim", {
     { type = "custom", label = "SIM_HISTORY_LIST", fullWidth = true, height = 10 * 24 + 40, get = function() return true end,
       build = function(row) return buildHistory(row) end },
 
-    { type = "header", label = "SIM_SHOW", icon = "tooltip" },
+    { type = "header", label = "SIM_SHOW", icon = "eye" },
     { type = "range", key = "maxAge", label = "SIM_MAX_AGE", desc = "SIM_MAX_AGE_DESC", min = 1, max = 14, step = 1 },
     mirror("Tooltip", "simLine", "TOOLTIP_SIM", "TOOLTIP_SIM_DESC"),
     mirror("Bags", "simArrow", "BAGS_SIM_ARROW", "BAGS_SIM_ARROW_DESC"),

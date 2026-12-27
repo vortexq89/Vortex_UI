@@ -36,6 +36,10 @@ ns.FEATURES = {
     sim = { retail = true },
     -- Skyriding (bonus bar 5 paging on bar 1): Forever's Azeroth has no dragonriding.
     skyriding = { retail = true },
+    -- Mastery, versatility, leech and avoidance: Forever's level-60 gear has none of them.
+    secondaryStats = { retail = true },
+    -- The group's shared battle resurrections and Bloodlust: Forever has no charges for the one and no spell for the other.
+    raidCooldowns = { retail = true },
     -- Swing timer: PLAYER_SWING and C_SwingTimer exist on WoW Forever only (Blizzard_SwingTimer).
     swingTimer = { forever = true },
     -- Map reveal: the shipped overlay data is Forever's (Modules/Minimap/RevealData.lua, tools/mapreveal/build.py).

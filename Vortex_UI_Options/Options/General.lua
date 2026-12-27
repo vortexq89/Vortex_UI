@@ -132,7 +132,7 @@ ns.GlobalRows = {
       classToken = true },
     { type = "range", key = "theme.shadowAlpha", label = "GEN_SHADOW_ALPHA", min = 0, max = 1, step = 0.05, percent = true,
       keywords = "shadow strength depth dark" },
-    { type = "header", label = "GEN_WINDOW_LOOK", icon = "layout" },
+    { type = "header", label = "GEN_WINDOW_LOOK", icon = "window" },
     { type = "toggle", key = "theme.windowArt", label = "WINDOW_ART", desc = "WINDOW_ART_DESC",
       keywords = "background art image design glass rounded embers forge window" },
     { type = "toggle", key = "theme.emblemFX", label = "EMBLEM_FX", desc = "EMBLEM_FX_DESC", keywords = "logo glow embers animation" },
@@ -160,7 +160,7 @@ local LAYOUT_WORDS = "edit mode layout quest tracker objective cooldown manager 
 
 local generalRows = {
     { type = "tab", label = "TAB_DISPLAY" },
-    { type = "header", label = "GEN_SCALE", icon = "layout", desc = "GEN_SCALE_HEADER_DESC" },
+    { type = "header", label = "GEN_SCALE", icon = "size", desc = "GEN_SCALE_HEADER_DESC" },
     { type = "custom", label = "GEN_FIT_SCREEN", desc = "GEN_FIT_SCREEN_DESC", height = 54, get = screenText,
       build = screenReadout, keywords = "screen resolution size units fit" },
     { type = "select", label = "GEN_SCALE_MODE", desc = "GEN_SCALE_MODE_DESC", values = SCALE_MODES, combat = true,
@@ -191,7 +191,7 @@ local generalRows = {
     { type = "button", label = "GEN_GAME_LAYOUT_BACK", desc = "GEN_GAME_LAYOUT_BACK_DESC", button = "GEN_GAME_LAYOUT_BACK",
       icon = "reset", combat = true, keywords = LAYOUT_WORDS,
       hidden = function() return not ns.EditMode:VortexLayoutActive() end, func = function() switchGameLayout(false) end },
-    { type = "header", label = "SPECICON_HEADER", icon = "user", desc = "SPECICON_HEADER_DESC",
+    { type = "header", label = "SPECICON_HEADER", icon = "specicon", desc = "SPECICON_HEADER_DESC",
       descWithout = { feature = "arena", desc = "SPECICON_HEADER_DESC_PLAIN" } },
     { type = "select", key = "specIconStyle", label = "SPECICON_STYLE", desc = "SPECICON_STYLE_DESC",
       values = ns.SpecIcon.Values(false), keywords = "spec icon round hex diamond shield glossy" },
@@ -207,7 +207,7 @@ local generalRows = {
       keywords = "sound channel master sfx volume" },
     { type = "input", key = "mute", label = "GEN_MUTE", desc = "GEN_MUTE_DESC",
       keywords = "mute sound file id silence annoying" },
-    { type = "header", label = "ACCESSIBILITY", icon = "user" },
+    { type = "header", label = "ACCESSIBILITY", icon = "access" },
     { type = "toggle", key = "theme.reduceMotion", label = "REDUCE_MOTION", desc = "REDUCE_MOTION_DESC", keywords = "animation" },
     -- clean restore: every game setting Vortex changed goes back to its value from before Vortex
     { type = "header", label = "GEN_RESTORE", icon = "reset", desc = "GEN_RESTORE_DESC" },

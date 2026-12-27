@@ -52,7 +52,7 @@ local schema = {
     { type = "toggle", key = "coords", label = "MOVERS_COORDS", desc = "MOVERS_COORDS_DESC", keywords = "coordinates position x y" },
     { type = "key", key = "unlockKey", label = "MOVERS_KEY", desc = "MOVERS_KEY_DESC", combat = true,
       keywords = "keybind hotkey shortcut unlock" },
-    { type = "header", label = "MOVERS_WINDOWS", icon = "skins" },
+    { type = "header", label = "MOVERS_WINDOWS", icon = "window" },
     -- drag and place Blizzard windows (saved by Skins: module = "Skins", so no saved setting moved)
     { type = "toggle", key = "moveWindows", module = "Skins", label = "SKINS_MOVE_WINDOWS", desc = "SKINS_MOVE_WINDOWS_DESC",
       keywords = "move drag reposition blizzard windows shifter" },

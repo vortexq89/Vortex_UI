@@ -6,7 +6,7 @@ local Config = ns.Config
     a module that is not loaded drop out. ]]
 local social = { key = "social", label = "SOCIAL", desc = "SOCIAL_DESC", icon = "user", locked = true, db = {}, defaults = {} }
 local ROWS = {
-    { type = "header", label = "SOCIAL_FRIENDS", icon = "user" },
+    { type = "header", label = "SOCIAL_FRIENDS", icon = "friends" },
     { module = "Skins", type = "toggle", key = "ownFriends", label = "FRIENDW_OWN",
       desc = "FRIENDW_OWN_DESC", keywords = "friends social own window" },
     { module = "Skins", type = "toggle", key = "friends", label = "SKINS_FRIENDS", keywords = "social who raid" },
@@ -14,7 +14,7 @@ local ROWS = {
     { module = "DataTexts", type = "toggle", key = "friends", label = "DT_FRIENDS",
       desc = "DT_FRIENDS_DESC", keywords = "battle.net online" },
     { module = "DataTexts", type = "toggle", key = "guild", label = "DT_GUILD", desc = "DT_GUILD_DESC", keywords = "members online" },
-    { type = "header", label = "AUTO_SOCIAL", icon = "user" },
+    { type = "header", label = "AUTO_SOCIAL", icon = "talk" },
     { module = "Automation", type = "toggle", key = "acceptInvites", label = "AUTO_ACCEPT_INVITES",
       desc = "AUTO_ACCEPT_INVITES_DESC", keywords = "group party" },
     { module = "Automation", type = "toggle", key = "declineDuels", label = "AUTO_DECLINE_DUELS", desc = "AUTO_DECLINE_DUELS_DESC" },

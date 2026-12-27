@@ -24,7 +24,7 @@ local M = ns:NewModule("Skins", {
         ownCalendar = false, ownVault = false, ownCollections = false, ownJournal = false,
         ownCharacter = false, ownGuild = false, ownProfessions = false, ownQuestLog = false,
         ownLoot = false, lootPlace = "blizzard", lootSort = "quality", lootPos = {},
-        ownGossip = false, gossipPlace = "blizzard", gossipPos = {}, gossipPortrait = true,
+        ownGossip = false, gossipPlace = "blizzard", gossipPos = {}, gossipPortrait = true, dialogKeys = false,
         ownQuest = false, questPlace = "blizzard", questPos = {},
         ownInspect = false,
         backdrop = Style.Background({ alpha = 0.96 }), border = Style.Border({ shadow = "soft" }),

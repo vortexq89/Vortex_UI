@@ -9,7 +9,7 @@ local M = ns:NewModule("MythicPlus", {
     defaults = {
         autoInsert = true, reportKey = true,
         timer = true, timerForces = true, timerBosses = true, timerDeaths = true, timerBest = true,
-        timerSplits = true, timerPull = true, partyKeys = true,
+        timerSplits = true, timerPull = true, partyKeys = true, summary = true,
         -- look of the timer and its extras
         timerChests = true, timerAffixIcons = true, timerDeathLog = false, width = 256, clockAlign = "LEFT",
         bar = { texture = "", reverse = false, smooth = true, shade = 0.2 },

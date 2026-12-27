@@ -32,8 +32,12 @@ function M:BarData()
     local db = self.db
     if not M.AtCap() then
         local max = UnitXPMax("player") or 0
-        if max > 0 then return { kind = "xp", cur = UnitXP("player") or 0, max = max, rested = GetXPExhaustion() or 0,
-            quest = db.questXP and M.PendingQuestXP() or 0 } end
+        if max > 0 then
+            local cur = UnitXP("player") or 0
+            local rate, left = M.NoteXP(GetTime(), cur, max)
+            return { kind = "xp", cur = cur, max = max, rested = GetXPExhaustion() or 0, rate = rate, left = left,
+                quest = db.questXP and M.PendingQuestXP() or 0 }
+        end
     end
     if db.barHonor then
         local cur, max = UnitHonor("player"), UnitHonorMax("player")
@@ -66,8 +70,25 @@ function M.BarText(d, mode, hovered)
     if (d.quest or 0) > 0 and hovered then
         text = text .. "  " .. L.DT_QUEST_XP_PENDING:format((math.floor(d.quest / d.max * 1000 + 0.5) / 10) .. "%")
     end
+    if d.rate and (hovered or M.db.xpRate) then
+        text = text .. "  " .. L.DT_XP_RATE:format(AbbreviateNumbers(d.rate), SecondsToTime(d.left, true, true, 2))
+    end
     return text
 end
+
+-- Experience since you logged in, as a rate: { per hour, seconds to the next level }, or nil in the first minutes.
+local MIN_TIME = 120
+local pace = {}
+function M.NoteXP(now, cur, max, at)
+    if pace.max and pace.max ~= max then pace.got, pace.cur = pace.got + pace.max - pace.cur, 0 end -- (a level up)
+    if not pace.max then pace.since, pace.got = at or now, 0 else pace.got = pace.got + math.max(0, cur - pace.cur) end
+    pace.cur, pace.max = cur, max
+    local time = now - pace.since
+    if time < MIN_TIME or pace.got <= 0 then return nil end
+    local rate = pace.got / time
+    return rate * 3600, (max - cur) / rate
+end
+function M.ForgetXP() pace = {} end
 
 function M:NewDataBar(parent)
     local f = CreateFrame("Frame", nil, parent)

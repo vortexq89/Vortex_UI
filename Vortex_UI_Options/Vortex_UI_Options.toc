@@ -24,6 +24,7 @@ Previews\CastBars.lua
 Previews\ActionBars.lua
 Previews\Auras.lua
 Previews\DataTexts.lua
+Previews\Quality.lua
 Previews\Tooltip.lua
 Previews\MythicPlus.lua
 Previews\Combat.lua

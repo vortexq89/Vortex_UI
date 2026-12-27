@@ -21,3 +21,4 @@ Window.lua
 Pills.lua
 Messages.lua
 Bar.lua
+Bubbles.lua

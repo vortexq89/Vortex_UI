@@ -2,9 +2,21 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
-## 2.0.0 (26 Dec 2026)
+## 2.0.0 (27 Dec 2026)
 
 ### New
+- **Battle resurrections and Bloodlust on the screen** (27 Dec, Retail): how many resurrections the group has left and when the next comes, and whether Bloodlust is ready, running or how long you must wait. In fights too, for every class.
+- **Alerts in one place** (27 Dec): who just died, a whisper, armor about to break, a fight that begins or ends. Each with its own sound if you like.
+- **Your stats, live** (27 Dec): critical strike, haste, mastery and more as a small list, each in its own colour.
+- **A cursor that tells you more** (27 Dec): the global cooldown runs around the ring, your cast on a second one, with a dot, a trail of light, three widths and your colours.
+- **A crosshair** (27 Dec) in four shapes, so you always see where you stand.
+- **A skyriding bar** (27 Dec, Retail): vigor, speed, Second Wind and Whirling Surge.
+- **Dungeon teleports** (27 Dec, Retail): this season's dungeons in one window, a click takes you there. `/vortex tp` opens it.
+- **A summary after every key** (27 Dec, Retail): time, chests and rating, and for each player damage, healing, kicks, deaths and the item received.
+- **Your profile is backed up every day** (27 Dec), the last seven days, and comes back with two clicks (Profiles).
+- **Number keys in dialogs** (27 Dec): 1 to 9 pick a quest, a reward or an answer, Space accepts. In the Vortex gossip and quest windows.
+- **Small things** (27 Dec): containers open by themselves, a hearth macro with a different toy each time, experience per hour and time to the next level on the data bar, chat bubbles in your style.
+- **More than fifty new icons** (27 Dec): every section of the settings has one that says what it is about.
 - **A grey setting says why** (26 Dec): point at it and it names the switch that frees it.
 - **A reminder for talent points you have not spent** (26 Dec), beside the ones for flask, food and buffs. Switch it off under Cooldown Manager > Reminders.
 

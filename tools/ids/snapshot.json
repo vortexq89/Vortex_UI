@@ -203,14 +203,35 @@
   "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew": {
    "fileDataID": 357854
   },
+  "Interface\\Icons\\Ability_Druid_FlightForm": {
+   "fileDataID": 132128
+  },
+  "Interface\\Icons\\Ability_EyeOfTheOwl": {
+   "fileDataID": 132150
+  },
   "Interface\\Icons\\Ability_Hunter_BeastCall": {
    "fileDataID": 132161
   },
   "Interface\\Icons\\Ability_Hunter_MarkedForDeath": {
    "fileDataID": 236188
   },
+  "Interface\\Icons\\Ability_Hunter_MasterMarksman": {
+   "fileDataID": 132177
+  },
+  "Interface\\Icons\\Ability_Hunter_SniperShot": {
+   "fileDataID": 132212
+  },
+  "Interface\\Icons\\Ability_Kick": {
+   "fileDataID": 132219
+  },
   "Interface\\Icons\\Ability_Mage_LivingBomb": {
    "fileDataID": 236220
+  },
+  "Interface\\Icons\\Ability_Mount_RidingHorse": {
+   "fileDataID": 132261
+  },
+  "Interface\\Icons\\Ability_Physical_Taunt": {
+   "fileDataID": 132270
   },
   "Interface\\Icons\\Ability_Rogue_DualWeild": {
    "fileDataID": 132290
@@ -239,6 +260,15 @@
   "Interface\\Icons\\Achievement_GuildPerk_EverybodysFriend": {
    "fileDataID": 442272
   },
+  "Interface\\Icons\\INV_BannerPVP_02": {
+   "fileDataID": 132486
+  },
+  "Interface\\Icons\\INV_Box_01": {
+   "fileDataID": 132594
+  },
+  "Interface\\Icons\\INV_Box_02": {
+   "fileDataID": 132595
+  },
   "Interface\\Icons\\INV_Chest_Plate04": {
    "fileDataID": 132739
   },
@@ -251,14 +281,29 @@
   "Interface\\Icons\\INV_Fabric_Silk_02": {
    "fileDataID": 132906
   },
+  "Interface\\Icons\\INV_Gizmo_01": {
+   "fileDataID": 132995
+  },
   "Interface\\Icons\\INV_Gizmo_02": {
    "fileDataID": 132996
+  },
+  "Interface\\Icons\\INV_Hammer_01": {
+   "fileDataID": 133038
   },
   "Interface\\Icons\\INV_Inscription_Scroll": {
    "fileDataID": 237162
   },
+  "Interface\\Icons\\INV_Jewelry_Ring_01": {
+   "fileDataID": 133343
+  },
+  "Interface\\Icons\\INV_Letter_05": {
+   "fileDataID": 133461
+  },
   "Interface\\Icons\\INV_Letter_15": {
    "fileDataID": 133471
+  },
+  "Interface\\Icons\\INV_Misc_Bag_10": {
+   "fileDataID": 133639
   },
   "Interface\\Icons\\INV_Misc_Bell_01": {
    "fileDataID": 133706
@@ -278,6 +323,9 @@
   "Interface\\Icons\\INV_Misc_EngGizmos_30": {
    "fileDataID": 237293
   },
+  "Interface\\Icons\\INV_Misc_Fish_02": {
+   "fileDataID": 133888
+  },
   "Interface\\Icons\\INV_Misc_Food_15": {
    "fileDataID": 133971
   },
@@ -293,11 +341,20 @@
   "Interface\\Icons\\INV_Misc_Map_01": {
    "fileDataID": 134269
   },
+  "Interface\\Icons\\INV_Misc_MissileLarge_Red": {
+   "fileDataID": 134273
+  },
   "Interface\\Icons\\INV_Misc_Note_01": {
    "fileDataID": 134327
   },
+  "Interface\\Icons\\INV_Misc_Note_02": {
+   "fileDataID": 134328
+  },
   "Interface\\Icons\\INV_Misc_Note_05": {
    "fileDataID": 134331
+  },
+  "Interface\\Icons\\INV_Misc_Note_06": {
+   "fileDataID": 134332
   },
   "Interface\\Icons\\INV_Misc_PocketWatch_01": {
    "fileDataID": 134376
@@ -308,8 +365,14 @@
   "Interface\\Icons\\INV_Misc_Rune_01": {
    "fileDataID": 134414
   },
+  "Interface\\Icons\\INV_Misc_Spyglass_02": {
+   "fileDataID": 134441
+  },
   "Interface\\Icons\\INV_Misc_Spyglass_03": {
    "fileDataID": 134442
+  },
+  "Interface\\Icons\\INV_Misc_Trophy_Argent": {
+   "fileDataID": 311945
   },
   "Interface\\Icons\\INV_Potion_100": {
    "fileDataID": 134722
@@ -323,11 +386,26 @@
   "Interface\\Icons\\INV_Relics_Hourglass": {
    "fileDataID": 525134
   },
+  "Interface\\Icons\\INV_Scroll_03": {
+   "fileDataID": 134939
+  },
+  "Interface\\Icons\\INV_Shield_04": {
+   "fileDataID": 134950
+  },
   "Interface\\Icons\\INV_Stone_04": {
    "fileDataID": 135230
   },
+  "Interface\\Icons\\INV_ValentinesCandy": {
+   "fileDataID": 135451
+  },
+  "Interface\\Icons\\Spell_Arcane_PortalDalaran": {
+   "fileDataID": 237508
+  },
   "Interface\\Icons\\Spell_Arcane_TeleportDalaran": {
    "fileDataID": 237509
+  },
+  "Interface\\Icons\\Spell_ChargePositive": {
+   "fileDataID": 135769
   },
   "Interface\\Icons\\Spell_Fire_Fireball02": {
    "fileDataID": 135808
@@ -350,6 +428,12 @@
   "Interface\\Icons\\Spell_Holy_DevotionAura": {
    "fileDataID": 135893
   },
+  "Interface\\Icons\\Spell_Holy_DispelMagic": {
+   "fileDataID": 135894
+  },
+  "Interface\\Icons\\Spell_Holy_GreaterBlessingofKings": {
+   "fileDataID": 135908
+  },
   "Interface\\Icons\\Spell_Holy_MagicalSentry": {
    "fileDataID": 135932
   },
@@ -368,6 +452,9 @@
   "Interface\\Icons\\Spell_Nature_Polymorph": {
    "fileDataID": 136071
   },
+  "Interface\\Icons\\Spell_Nature_Reincarnation": {
+   "fileDataID": 136080
+  },
   "Interface\\Icons\\Spell_Nature_Rejuvenation": {
    "fileDataID": 136081
   },
@@ -376,6 +463,9 @@
   },
   "Interface\\Icons\\Spell_Nature_Sleep": {
    "fileDataID": 136090
+  },
+  "Interface\\Icons\\Spell_Nature_StoneClawTotem": {
+   "fileDataID": 136097
   },
   "Interface\\Icons\\Spell_Shadow_AbominationExplosion": {
    "fileDataID": 136118
@@ -450,14 +540,179 @@
   }
  },
  "spells": {
+  "75": {
+   "name": "Auto Shot"
+  },
+  "688": {
+   "name": "Summon Imp"
+  },
+  "755": {
+   "name": "Health Funnel"
+  },
+  "883": {
+   "name": "Call Pet 1"
+  },
+  "974": {
+   "name": "Earth Shield"
+  },
+  "1126": {
+   "name": "Mark of the Wild"
+  },
+  "1459": {
+   "name": "Arcane Intellect"
+  },
+  "1766": {
+   "name": "Kick"
+  },
+  "1804": {
+   "name": "Pick Lock"
+  },
+  "2139": {
+   "name": "Counterspell"
+  },
+  "2823": {
+   "name": "Deadly Poison"
+  },
+  "2825": {
+   "name": "Bloodlust"
+  },
+  "3408": {
+   "name": "Crippling Poison"
+  },
+  "5143": {
+   "name": "Arcane Missiles"
+  },
+  "5761": {
+   "name": "Numbing Poison"
+  },
+  "6201": {
+   "name": "Create Healthstone"
+  },
+  "6552": {
+   "name": "Pummel"
+  },
+  "6603": {
+   "name": "Auto Attack"
+  },
+  "6673": {
+   "name": "Battle Shout"
+  },
+  "7744": {
+   "name": "Will of the Forsaken"
+  },
+  "8679": {
+   "name": "Wound Poison"
+  },
+  "13262": {
+   "name": "Disenchant"
+  },
+  "15407": {
+   "name": "Mind Flay"
+  },
+  "15487": {
+   "name": "Silence"
+  },
+  "19705": {
+   "name": "Well Fed"
+  },
+  "20484": {
+   "name": "Rebirth"
+  },
+  "20549": {
+   "name": "War Stomp"
+  },
+  "20572": {
+   "name": "Blood Fury"
+  },
+  "20589": {
+   "name": "Escape Artist"
+  },
+  "20594": {
+   "name": "Stoneform"
+  },
+  "21562": {
+   "name": "Power Word: Fortitude"
+  },
+  "26297": {
+   "name": "Berserking"
+  },
+  "28730": {
+   "name": "Arcane Torrent"
+  },
+  "30146": {
+   "name": "Summon Felguard"
+  },
+  "31252": {
+   "name": "Prospecting"
+  },
+  "32182": {
+   "name": "Heroism"
+  },
+  "46585": {
+   "name": "Raise Dead"
+  },
+  "47528": {
+   "name": "Mind Freeze"
+  },
+  "47540": {
+   "name": "Penance"
+  },
+  "51005": {
+   "name": "Milling"
+  },
+  "52127": {
+   "name": "Water Shield"
+  },
+  "53563": {
+   "name": "Beacon of Light"
+  },
+  "57723": {
+   "name": "Exhaustion"
+  },
+  "57724": {
+   "name": "Sated"
+  },
+  "57994": {
+   "name": "Wind Shear"
+  },
+  "58984": {
+   "name": "Shadowmeld"
+  },
+  "59542": {
+   "name": "Gift of the Naaru"
+  },
+  "59752": {
+   "name": "Will to Survive"
+  },
+  "61304": {
+   "name": "Global Cooldown"
+  },
+  "68992": {
+   "name": "Darkflight"
+  },
+  "69070": {
+   "name": "Rocket Jump"
+  },
+  "78675": {
+   "name": "Solar Beam"
+  },
+  "80353": {
+   "name": "Time Warp"
+  },
+  "80354": {
+   "name": "Temporal Displacement"
+  },
+  "95809": {
+   "name": "Insanity"
+  },
+  "96231": {
+   "name": "Rebuke"
+  },
   "106839": {
    "name": "Skull Bash"
   },
   "107079": {
    "name": "Quaking Palm"
-  },
-  "1126": {
-   "name": "Mark of the Wild"
   },
   "113656": {
    "name": "Fists of Fury"
@@ -473,6 +728,135 @@
   },
   "119910": {
    "name": "Spell Lock"
+  },
+  "147362": {
+   "name": "Counter Shot"
+  },
+  "156910": {
+   "name": "Beacon of Faith"
+  },
+  "160455": {
+   "name": "Fatigued"
+  },
+  "178207": {
+   "name": "Drums of Fury"
+  },
+  "183752": {
+   "name": "Disrupt"
+  },
+  "187707": {
+   "name": "Muzzle"
+  },
+  "190456": {
+   "name": "Ignore Pain"
+  },
+  "192081": {
+   "name": "Ironfur"
+  },
+  "192106": {
+   "name": "Lightning Shield"
+  },
+  "200025": {
+   "name": "Beacon of Virtue"
+  },
+  "203981": {
+   "name": "Soul Fragments"
+  },
+  "230935": {
+   "name": "Drums of the Mountain"
+  },
+  "234153": {
+   "name": "Drain Life"
+  },
+  "256740": {
+   "name": "Drums of the Maelstrom"
+  },
+  "257044": {
+   "name": "Rapid Fire"
+  },
+  "260708": {
+   "name": "Sweeping Strikes"
+  },
+  "264667": {
+   "name": "Primal Rage"
+  },
+  "264689": {
+   "name": "Fatigued"
+  },
+  "309658": {
+   "name": "Drums of Deathly Ferocity"
+  },
+  "315584": {
+   "name": "Instant Poison"
+  },
+  "351338": {
+   "name": "Quell"
+  },
+  "356995": {
+   "name": "Disintegrate"
+  },
+  "361584": {
+   "name": "Whirling Surge"
+  },
+  "364342": {
+   "name": "Blessing of the Bronze"
+  },
+  "368970": {
+   "name": "Tail Swipe"
+  },
+  "372608": {
+   "name": "Surge Forward"
+  },
+  "381301": {
+   "name": "Feral Hide Drums"
+  },
+  "381637": {
+   "name": "Atrophic Poison"
+  },
+  "381664": {
+   "name": "Amplifying Poison"
+  },
+  "381748": {
+   "name": "Blessing of the Bronze"
+  },
+  "390386": {
+   "name": "Fury of the Aspects"
+  },
+  "390435": {
+   "name": "Exhaustion"
+  },
+  "393438": {
+   "name": "Draconic Augmentation"
+  },
+  "395296": {
+   "name": "Ebon Might"
+  },
+  "425782": {
+   "name": "Second Wind"
+  },
+  "431971": {
+   "name": "Flask of Tempered Aggression"
+  },
+  "431972": {
+   "name": "Flask of Tempered Swiftness"
+  },
+  "431973": {
+   "name": "Flask of Tempered Versatility"
+  },
+  "431974": {
+   "name": "Flask of Tempered Mastery"
+  },
+  "432021": {
+   "name": "Flask of Alchemical Chaos"
+  },
+  "444257": {
+   "name": "Thunderous Drums"
+  },
+  "462854": {
+   "name": "Skyfury"
+  },
+  "466904": {
+   "name": "Harrier's Cry"
   },
   "1230875": {
    "name": "Flask of Thalassian Resistance"
@@ -515,231 +899,6 @@
   },
   "1295329": {
    "name": "Tidesworn Augment Rune"
-  },
-  "13262": {
-   "name": "Disenchant"
-  },
-  "1459": {
-   "name": "Arcane Intellect"
-  },
-  "147362": {
-   "name": "Counter Shot"
-  },
-  "15407": {
-   "name": "Mind Flay"
-  },
-  "15487": {
-   "name": "Silence"
-  },
-  "156910": {
-   "name": "Beacon of Faith"
-  },
-  "1766": {
-   "name": "Kick"
-  },
-  "1804": {
-   "name": "Pick Lock"
-  },
-  "183752": {
-   "name": "Disrupt"
-  },
-  "187707": {
-   "name": "Muzzle"
-  },
-  "190456": {
-   "name": "Ignore Pain"
-  },
-  "192081": {
-   "name": "Ironfur"
-  },
-  "192106": {
-   "name": "Lightning Shield"
-  },
-  "19705": {
-   "name": "Well Fed"
-  },
-  "200025": {
-   "name": "Beacon of Virtue"
-  },
-  "203981": {
-   "name": "Soul Fragments"
-  },
-  "20549": {
-   "name": "War Stomp"
-  },
-  "20572": {
-   "name": "Blood Fury"
-  },
-  "20589": {
-   "name": "Escape Artist"
-  },
-  "20594": {
-   "name": "Stoneform"
-  },
-  "2139": {
-   "name": "Counterspell"
-  },
-  "21562": {
-   "name": "Power Word: Fortitude"
-  },
-  "234153": {
-   "name": "Drain Life"
-  },
-  "257044": {
-   "name": "Rapid Fire"
-  },
-  "260708": {
-   "name": "Sweeping Strikes"
-  },
-  "26297": {
-   "name": "Berserking"
-  },
-  "2823": {
-   "name": "Deadly Poison"
-  },
-  "28730": {
-   "name": "Arcane Torrent"
-  },
-  "30146": {
-   "name": "Summon Felguard"
-  },
-  "31252": {
-   "name": "Prospecting"
-  },
-  "315584": {
-   "name": "Instant Poison"
-  },
-  "3408": {
-   "name": "Crippling Poison"
-  },
-  "351338": {
-   "name": "Quell"
-  },
-  "356995": {
-   "name": "Disintegrate"
-  },
-  "364342": {
-   "name": "Blessing of the Bronze"
-  },
-  "368970": {
-   "name": "Tail Swipe"
-  },
-  "381637": {
-   "name": "Atrophic Poison"
-  },
-  "381664": {
-   "name": "Amplifying Poison"
-  },
-  "381748": {
-   "name": "Blessing of the Bronze"
-  },
-  "393438": {
-   "name": "Draconic Augmentation"
-  },
-  "395296": {
-   "name": "Ebon Might"
-  },
-  "431971": {
-   "name": "Flask of Tempered Aggression"
-  },
-  "431972": {
-   "name": "Flask of Tempered Swiftness"
-  },
-  "431973": {
-   "name": "Flask of Tempered Versatility"
-  },
-  "431974": {
-   "name": "Flask of Tempered Mastery"
-  },
-  "432021": {
-   "name": "Flask of Alchemical Chaos"
-  },
-  "462854": {
-   "name": "Skyfury"
-  },
-  "46585": {
-   "name": "Raise Dead"
-  },
-  "47528": {
-   "name": "Mind Freeze"
-  },
-  "47540": {
-   "name": "Penance"
-  },
-  "51005": {
-   "name": "Milling"
-  },
-  "5143": {
-   "name": "Arcane Missiles"
-  },
-  "52127": {
-   "name": "Water Shield"
-  },
-  "53563": {
-   "name": "Beacon of Light"
-  },
-  "5761": {
-   "name": "Numbing Poison"
-  },
-  "57994": {
-   "name": "Wind Shear"
-  },
-  "58984": {
-   "name": "Shadowmeld"
-  },
-  "59542": {
-   "name": "Gift of the Naaru"
-  },
-  "59752": {
-   "name": "Will to Survive"
-  },
-  "61304": {
-   "name": "Global Cooldown"
-  },
-  "6201": {
-   "name": "Create Healthstone"
-  },
-  "6552": {
-   "name": "Pummel"
-  },
-  "6603": {
-   "name": "Auto Attack"
-  },
-  "6673": {
-   "name": "Battle Shout"
-  },
-  "688": {
-   "name": "Summon Imp"
-  },
-  "68992": {
-   "name": "Darkflight"
-  },
-  "69070": {
-   "name": "Rocket Jump"
-  },
-  "75": {
-   "name": "Auto Shot"
-  },
-  "755": {
-   "name": "Health Funnel"
-  },
-  "7744": {
-   "name": "Will of the Forsaken"
-  },
-  "78675": {
-   "name": "Solar Beam"
-  },
-  "8679": {
-   "name": "Wound Poison"
-  },
-  "883": {
-   "name": "Call Pet 1"
-  },
-  "96231": {
-   "name": "Rebuke"
-  },
-  "974": {
-   "name": "Earth Shield"
   }
  }
 }

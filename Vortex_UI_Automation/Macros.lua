@@ -8,6 +8,7 @@ local M = ns:GetModule("Automation")
       VUI Mount  - dismounts when mounted; else your swimmer underwater, your flyer where you can fly and your
                    ground mount elsewhere (MountsJournal-style rules, names typed on the Automation page), or a random
                    favourite when none is set
+      VUI Hearth - home with one of your hearthstone toys (Hearth.lua)
     They are character macros named "VUI …"; existing ones with those names are updated, nothing else is touched. ]]
 -- icon 134400 is the question mark: with #showtooltip the macro shows the spell or item it will use
 local HEALTHSTONE, POTIONS = 5512, { 211880, 211879, 211878, 191380, 191379, 191378, 187802 }
@@ -39,6 +40,7 @@ function M.SmartMacros(kickName, mounts)
     local out = {
         { name = "VUI Heal", icon = 134400, body = table.concat(heal, "\n") },
         { name = "VUI Mount", icon = 134400, body = M.MountMacro(mounts) },
+        { name = "VUI Hearth", icon = 134400, body = M.HearthBody() },
     }
     if type(kickName) == "string" and kickName ~= "" then
         out[#out + 1] = { name = "VUI Kick", icon = 134400,

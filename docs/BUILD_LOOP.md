@@ -76,7 +76,10 @@ Vortex error goes before this list.
    game on 25 Dec: 27 ms to make one frame's rows of aura icons (ten buttons to a row, each dressed at once: dress fewer, or cheaper),
    and 87 MB once every settings page was open (widgets are never given back: build a page's hidden tabs only when they are opened).
 8. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
-9. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
+9. **From the comparison of 27 Dec with EllesmereUI 10.2.3**, not built yet: a loot-roll window of our own, distance to the target as
+   text, a potion-ready alert, map coordinates and a see-through map, restocking at a merchant, "current expansion only" in the auction
+   house, cast lists of the enemies around you.
+10. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
    Profiles; the game is at build 12.1.7.71586 (25 Dec) and the pinned snapshot at 71263: refresh it and run the id check.
 
 Not built because the game does it: potions, healthstone and trinkets in the Cooldown Manager (its spec-agnostic entries since 12.1).
@@ -171,3 +174,12 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   (`Page.WhyGrey` tries each switch and puts it back), a reminder for unspent talent points. The rules are in `WINDOW_DESIGN.md`,
   the test is "settings say what to do".
   27 Dec, the owner on the licence: the code is all rights reserved too (`LICENSE`, every TOC). It said MIT until then.
+- **27 Dec 2026, turn 88 (what was basic, owner: "before we release it")**: Vortex against EllesmereUI 10.2.3 feature by feature. Frames,
+  nameplates, bags, meter, cast bars and the cooldown manager were level or ahead; the small helpers players ask for were missing or
+  basic. Built: raid cooldowns (`Modules/Quality/RaidCooldowns.lua`: Rebirth's shared charges into text and sweep, Bloodlust and its
+  lockout through the aura container), alerts, stats, crosshair, cursor with cooldown, cast and trail, skyriding bar, dungeon teleports
+  (`Core/Teleports.lua` finds them by the dungeon's name in the spell's text), run summary, dialog keys, containers, hearth macro (the
+  toys come from the Toy, ItemEffect and SpellEffect tables of 12.1.7.71586: all that cast the hearthstone's own effect), experience per
+  hour, daily backups, chat bubbles. 53 new icons: 20 sections had worn the letters Aa, 15 a person, 11 a heart. Belongs in the setup
+  (backlog 3): raid cooldowns and alerts by role, cursor ring, stats, skyriding bar, dialog keys. **To look at in the game**: vigor as the
+  charges of Surge Forward, Rebirth's charges in a real key, bubbles in the open world, the summary after a real key.
