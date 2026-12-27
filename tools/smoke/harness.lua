@@ -293,6 +293,7 @@ local api = {
     TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) postCalls[#postCalls + 1] = fn end },
     issecure = function() return false end, InCombatLockdown = function() return false end,
     IsInRaid = function() return false end, GetNumGroupMembers = function() return 0 end, GetNumSubgroupMembers = function() return 0 end,
+    SecondsToTime = function(s) return ("%d Min"):format(math.ceil(s / 60)) end,
     AbbreviateNumbers = function(v) -- client: 2.4M / 988K; secret-aware there, plain here
         v = tonumber(v) or 0
         if v >= 1e6 then return ("%.1fM"):format(v / 1e6) elseif v >= 1e3 then return ("%.0fK"):format(v / 1e3) end

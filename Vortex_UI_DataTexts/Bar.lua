@@ -57,8 +57,8 @@ function M:BarData()
 end
 
 -- The text for a mode: "percent", "current", "remaining", "mouseover" (percent while hovered) or "none".
-function M.BarText(d, mode, hovered)
-    if not d or mode == "none" or (mode == "mouseover" and not hovered) then return "" end
+local function barText(d, mode, hovered)
+    if mode == "none" or (mode == "mouseover" and not hovered) then return nil end
     local pct = d.max > 0 and math.floor(d.cur / d.max * 1000 + 0.5) / 10 or 0
     local prefix = d.name and (d.name .. "  ") or ""
     if mode == "current" then
@@ -70,10 +70,18 @@ function M.BarText(d, mode, hovered)
     if (d.quest or 0) > 0 and hovered then
         text = text .. "  " .. L.DT_QUEST_XP_PENDING:format((math.floor(d.quest / d.max * 1000 + 0.5) / 10) .. "%")
     end
-    if d.rate and (hovered or M.db.xpRate) then
-        text = text .. "  " .. L.DT_XP_RATE:format(AbbreviateNumbers(d.rate), SecondsToTime(d.left, true, true, 2))
-    end
     return text
+end
+
+-- The same with the experience per hour behind it: under the mouse, or always (xpRate), whatever the mode.
+function M.BarText(d, mode, hovered)
+    if not d then return "" end
+    local text = barText(d, mode, hovered)
+    if d.rate and (M.db.xpRate or (hovered and text)) then
+        local rate = L.DT_XP_RATE:format(AbbreviateNumbers(d.rate), SecondsToTime(d.left, true, true, 2))
+        text = text and (text .. "  " .. rate) or rate
+    end
+    return text or ""
 end
 
 -- Experience since you logged in, as a rate: { per hour, seconds to the next level }, or nil in the first minutes.

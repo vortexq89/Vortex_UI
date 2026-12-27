@@ -270,6 +270,12 @@ return function(T)
         assert(D.NoteXP(0, 500, 1000) == nil and D.NoteXP(60, 800, 1000) == nil, "too early")
         local rate, left = D.NoteXP(600, 200, 2000) -- 300, then 200 to the level and 200 after it
         assert(math.abs(rate - 700 / 600 * 3600) < 0.01 and math.abs(left - 1800 / (700 / 600)) < 0.01, tostring(rate))
+        local d, shown = { kind = "xp", cur = 1, max = 4, rate = 48200, left = 2750 }, D.db.xpRate
+        D.db.xpRate = false
+        assert(not D.BarText(d, "percent"):find("Min") and D.BarText(d, "percent", true):find("Min"), "off: under the mouse")
+        D.db.xpRate = true
+        assert(D.BarText(d, "percent"):find("48") and D.BarText(d, "mouseover"):find("Min") and D.BarText(d, "current"):find("Min"), "on: always")
+        D.db.xpRate = shown
         D.ForgetXP()
     end)
 
