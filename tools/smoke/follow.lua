@@ -39,6 +39,7 @@ local QUIET = {
     },
     DamageMeter = {
         { "meter%.preset$", why = "a button applies it" }, { "meter%.lock$", "meter%.bigTimer%.combatOnly$", why = "in the game only" },
+        { "meter%.win%d%.own$", why = "starts with the size the window has" },
     },
     DataTexts = {
         { "^tooltips$", "^combatTips$", "^goldLedger$", "^goldAccount$", why = "a tooltip" }, { "^currency%d$", why = "lists your own" },

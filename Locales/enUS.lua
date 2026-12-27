@@ -556,7 +556,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Damage meter: up to five windows for damage, healing, kicks or anything else. Drag one by its header, size it at the corner.\n- Spec icons in Vortex's own style, a badge for every spec (General > Spec icons).\n- One button on the minimap gathers the buttons of all your addons, in Vortex's look.\n- Fixed: the game could close when you switched off the look of the world map.",
+    WHATS_NEW_BODY = "- Damage meter: up to five windows for damage, healing, kicks or anything else. Drag one by its header, size it at the corner.\n- Spec icons in Vortex's own style, a badge for every spec (General > Spec icons).\n- One button on the minimap gathers the buttons of all your addons, in Vortex's look.\n- Fixed: the game could close when you switched off the look of the world map.\n- Smoother: logging in and opening windows costs far less time. /vortex perf says what made the game stutter.",
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text

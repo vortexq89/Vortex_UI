@@ -9,6 +9,11 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Meter windows you can grab** (27 Dec): drag one by its header, size it at its lower right corner. Each can have a size of its own.
 - **Spec icons in Vortex's own style** (27 Dec): a badge for each of the 40 specs, drawn for every size from 12 pixels up, in the class colour. Pick "Vortex" under General > Spec icons, or for the damage meter alone. The game's icons in 15 looks are still there.
 - **One button for all your addons** (27 Dec): the button on the minimap now also gathers buttons other addons made in their own way, shows them all in Vortex's look, and stands in the corner you choose (Minimap > Buttons).
+- **See what made the game stutter** (27 Dec): Vortex times everything it does. `/vortex perf`, or Help and errors > Diagnostics, says who it was, where, when and why: Vortex UI, another addon, a loading screen or the game itself.
+
+### Changed
+- **Faster login and no hitches** (27 Dec): the game's windows are dressed a few at a time after the loading screen, which was half a second in one go. Long settings pages build up while you look at them, and the settings window opens faster.
+- **Less work while you play** (27 Dec): the action bars are laid out again only when a slot was really filled or emptied.
 
 ### Fixed
 - **The game could close when you switched off the look of the world map** (27 Dec, Skins). The search box of the map got its own font back, and the game went round in circles until it gave up. Found by trying every setting in the running game.

@@ -583,6 +583,7 @@ end
 -- What the other files of the module set up, each on its own: one that fails does not take the rest with it. The micro menu
 -- is on the screen from the start; the others follow their windows (apply).
 M.PARTS = { "SetupGameMenu", "SkinWorldMap", "SetupCharacter", "SetupCharacterLists", "SetupPopups", "SetupMoving", "RefreshMailAlts" }
+local settled -- every part had its first turn; from then on a new Blizzard addon brings them all another one
 local alertHooked
 function M:OnEnable()
     if self.db.alerts and not alertHooked and AlertFrame and AlertFrame.AddAlertFrame then
@@ -602,7 +603,7 @@ function M:OnEnable()
     ns.Events:On("ADDON_LOADED", self, function(_, _, name)
         local entry = byAddon[name]
         if entry then byAddon[name] = nil; apply(entry) end
-        if name:find("^Blizzard_") then M:RunSetups() end
+        if settled and name:find("^Blizzard_") then M:RunSetups() end
         local mv = moveByAddon[name]
         if mv then for _, f in ipairs(mv.frames) do M:HookMovable(f) end end
         -- Layout's window list (Inspect, Guild bank …): hook any that just loaded; already-hooked ones are skipped
@@ -617,6 +618,7 @@ function M:OnEnable()
     end
     for _, part in ipairs(M.PARTS) do later(part) end
     for _, part in ipairs(M.SETUPS) do later(part) end
+    ns.Spread(function() settled = true end)
     hookTabs()
     ns.Events:Listen("VUI_THEME_CHANGED", M.RESKINS, function() M:RunReskins() end)
 end

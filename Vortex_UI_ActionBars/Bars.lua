@@ -281,6 +281,14 @@ function B.Grid(on)
     end
 end
 
+-- A slot was filled or emptied: bars that hide empty slots look again which of theirs show. Nothing else of a bar changes.
+function B.Fill()
+    for _, def in ipairs(M.BARS) do
+        local h, b = headers[def.key], M.db.bars[def.key]
+        if h and def.kind == nil and b.enabled and not b.showEmpty then SecureHandlerExecute(h, LAYOUT) end
+    end
+end
+
 -- Bar 1 paging: state driver plus the optional page arrows.
 function B.Paging()
     local h = headers.bar1
@@ -483,17 +491,22 @@ function M:EnableBars()
     -- (debounced: logging in or swapping specs changes every slot at once)
     ns.Events:On("ACTIONBAR_SHOWGRID", self, function() ns.Combat:Run("ab.grid", B.Grid, true) end)
     ns.Events:On("ACTIONBAR_HIDEGRID", self, function() ns.Combat:Run("ab.grid", B.Grid, false) end)
+    -- (the event also comes for every icon a macro or a proc changes: only a slot that was filled or emptied matters)
     local pending
-    ns.Events:On("ACTIONBAR_SLOT_CHANGED", self, function()
+    local filled = {} -- [slot] = whether it held something when the bars were laid out last
+    ns.Events:On("ACTIONBAR_SLOT_CHANGED", self, function(_, _, slot)
+        if slot and slot > 0 then
+            local has = C_ActionBar.HasAction(slot) and true or false
+            if filled[slot] == has then return end
+            filled[slot] = has
+        end
         -- picking an action up empties its slot: no relayout while it is on the cursor (it flickered and hid
         -- the slot under the cursor); the drop ends the drag and HIDEGRID lays the bars out once
         if pending or (GetCursorInfo and GetCursorInfo()) then return end
         pending = true
         ns.After(0.2, function()
             pending = nil
-            for _, def in ipairs(M.BARS) do
-                if def.kind == nil and not M.db.bars[def.key].showEmpty then self:RefreshBar(def.key) end
-            end
+            if self:IsEnabled() and self:IsVortex() then ns.Combat:Run("ab.fill", B.Fill) end
         end)
     end)
     ns.Events:On("PLAYER_SPECIALIZATION_CHANGED", self, function() self:Refresh() end)

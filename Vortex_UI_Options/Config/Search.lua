@@ -54,50 +54,64 @@ local function sources()
 end
 
 -- Rebuilt on the first query after the window opens, so pages and modules added later are found too.
-local function buildIndex()
-    index = {}
-    for _, src in ipairs(sources()) do
-        local m = src.object
-        local mLabel = L[m.label] or m.label
-        local rail = L[src.group.label] or ""
-        local root = (src.group.entries[2] and rail ~= mLabel) and (rail .. "  ›  " .. mLabel) or mLabel
-        local mDesc = m.desc and L[m.desc] or ""
-        index[#index + 1] = { key = src.key, icon = m.icon, label = mLabel, path = root,
-            haystack = (mLabel .. " " .. mDesc .. " " .. rail):lower() }
-        local section = mLabel
-        local tab
-        local function add(item, where)
-            local label = L[item.label] or item.label
-            local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")
-            index[#index + 1] = {
-                key = src.key, icon = m.icon, item = item, label = label, path = root .. "  ›  " .. where,
-                haystack = hay:lower(),
-            }
-        end
-        for _, item in ipairs(src.schema) do
-            if item.type == "tab" then
-                tab = L[item.label] or item.label
-                section = tab
-            elseif item.type == "header" then
-                section = tab and (tab .. "  ›  " .. (L[item.label] or item.label)) or (L[item.label] or item.label)
-            elseif item.label and item.type ~= "scope" and item.type ~= "preview" and item.type ~= "group" then
-                add(item, section)
-                -- sub-options behind a cog are found too; the result flashes their row
-                for _, sub in ipairs(item.cog or {}) do
-                    if sub.label then add(sub, section .. "  ›  " .. (L[item.label] or item.label)) end
-                end
-            end
+-- The words of three thousand settings take a while: they are read a page at a time after the window opened, and at once
+-- when somebody types before that is done.
+local unread -- the pages that are not in the index yet
+-- add(item, parent) for every row of a page the search reaches; heading(item) for the tabs and headers on the way
+local function eachItem(schema, add, heading)
+    for _, item in ipairs(schema) do
+        if item.type == "tab" or item.type == "header" then
+            if heading then heading(item) end
+        elseif item.label and item.type ~= "scope" and item.type ~= "preview" and item.type ~= "group" then
+            add(item)
+            -- sub-options behind a cog are found too; the result flashes their row
+            for _, below in ipairs(item.cog or {}) do if below.label then add(below, item) end end
         end
     end
 end
+local function readPage(src)
+    local m = src.object
+    local mLabel = L[m.label] or m.label
+    local rail = L[src.group.label] or ""
+    local root = (src.group.entries[2] and rail ~= mLabel) and (rail .. "  ›  " .. mLabel) or mLabel
+    local mDesc = m.desc and L[m.desc] or ""
+    index[#index + 1] = { key = src.key, icon = m.icon, label = mLabel, path = root,
+        haystack = (mLabel .. " " .. mDesc .. " " .. rail):lower() }
+    local section = mLabel
+    local tab
+    eachItem(src.schema, function(item, parent)
+        local where = parent and (section .. "  ›  " .. (L[parent.label] or parent.label)) or section
+        local label = L[item.label] or item.label
+        local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")
+        index[#index + 1] = {
+            key = src.key, icon = m.icon, item = item, label = label, path = root .. "  ›  " .. where,
+            haystack = hay:lower(),
+        }
+    end, function(item)
+        local label = L[item.label] or item.label
+        if item.type == "tab" then tab = label end
+        section = tab and item.type == "header" and (tab .. "  ›  " .. label) or label
+    end)
+end
 
-function Config:InvalidateSearch() index = nil end
+local function buildIndex(part)
+    if not index then index, unread = {}, sources() end
+    while unread[1] do
+        readPage(table.remove(unread, 1))
+        if part then ns.Pause() end
+    end
+end
+
+function Config:InvalidateSearch()
+    index = nil
+    ns.Spread(buildIndex, true)
+end
 
 -- Settings the search reaches (rows, not pages), for the placeholder: "Search 455 settings…".
 function Config:SearchCount()
-    if not index then buildIndex() end
     local n = 0
-    for _, e in ipairs(index) do if e.item then n = n + 1 end end
+    local function count() n = n + 1 end
+    for _, src in ipairs(sources()) do eachItem(src.schema, count) end
     return n
 end
 
@@ -286,7 +300,7 @@ function Config:Search(query)
         end
         return
     end
-    if not index then buildIndex() end
+    buildIndex()
     local words = {}
     for w in query:gmatch("%S+") do words[#words + 1] = w end
     local f = getResults()

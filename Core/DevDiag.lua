@@ -909,37 +909,11 @@ function D:Slash(rest)
         end) then ns:Print("dev page audit: not in combat") end
     elseif rest:match("^selftest") then
         ST:Slash(rest:match("^selftest%s*(.-)%s*$"))
-    elseif rest == "spike" then
-        self:Spike()
     elseif rest == "clear" then
         db().last = nil
         wipe(taint); wipe(localeMiss); wipe(localeOrder)
         ns:Print("dev diagnostics cleared")
     else
-        ns:Print("/vortex dev [on|off|audit|pages|spike|clear|selftest on|settings|off|shots on|off]")
+        ns:Print("/vortex dev [on|off|audit|pages|clear|selftest on|settings|off|shots on|off]")
     end
-end
-
--- /vortex dev spike: makes the game stand still for a moment on purpose, in a timer and in a frame script, and prints what the
--- profiler says of it in the frames after: shows that the performance log puts a stutter down to the right one.
-function D:Spike()
-    local which = Enum.AddOnProfilerMetric
-    local function of(name) return C_AddOnProfiler.GetAddOnMetric(ADDON, which[name]) end
-    local said, looks, frame = {}, 0, CreateFrame("Frame")
-    local function busy(ms)
-        local till = GetTimePreciseSec() + ms / 1000
-        while GetTimePreciseSec() < till do end
-    end
-    ns.OnUpdate(frame, function(_, elapsed)
-        looks = looks + 1
-        if looks == 12 then busy(130) end
-        said[#said + 1] = ("%d: frame %.0f, Vortex last %.0f, 60 frames %.0f, over 50 ms %d, addons %.0f, all %.0f"):format(looks,
-            elapsed * 1000, of("LastTime"), of("RecentAverageTime") * 60, of("CountTimeOver50Ms"),
-            C_AddOnProfiler.GetOverallMetric(which.LastTime), C_AddOnProfiler.GetApplicationMetric(which.LastTime))
-        if looks == 3 then C_Timer.After(0, function() busy(120) end) end
-        if looks >= 18 then
-            ns.OnUpdate(frame, nil)
-            for _, line in ipairs(said) do ns:Print("%s", line) end
-        end
-    end)
 end

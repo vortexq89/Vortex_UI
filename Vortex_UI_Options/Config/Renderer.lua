@@ -356,7 +356,8 @@ end
 local SLICE = 0.012 -- s
 function Methods:BuildTab(tab, part)
     tab = tab or self.tab
-    if self.built[tab] then return nil end
+    if self.built[tab] or part and self.sliced == GetTime() then return nil end -- (one slice a frame, however often it is laid out)
+    if part then self.sliced = GetTime() end
     local made, done, till = {}, true, part and GetTimePreciseSec() + SLICE or nil
     for _, section in ipairs(self.sections) do
         if done and section.tab == tab then done = buildSection(self, section, made, till) end

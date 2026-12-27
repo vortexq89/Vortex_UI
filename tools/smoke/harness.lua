@@ -8314,6 +8314,30 @@ try("action bars layout", function()
     assert(M.BarsEngine.Flyout({ grow = "RIGHT" }, 0, 100, 1024, 768) == "UP", "flyouts near the bottom open up")
     assert(M.BarsEngine.Flyout({ grow = "DOWN" }, 1000, 0, 1024, 768) == "LEFT", "flyouts near the right open left")
 end)
+-- A macro or a proc that changes an icon sends the same event as an emptied slot: only the second lays the bars out.
+try("action bars follow filled slots only", function()
+    local M, runs, queue = ns.modules.ActionBars, 0, {}
+    local keep = { after = env.C_Timer.After, api = rawget(env, "C_ActionBar"), run = rawget(env, "SecureHandlerExecute"),
+        empty = M.db.bars.bar2.showEmpty, cursor = rawget(env, "GetCursorInfo") }
+    local has = true
+    rawset(env, "GetCursorInfo", function() end)
+    rawset(env, "C_ActionBar", setmetatable({ HasAction = function() return has end }, { __index = keep.api }))
+    rawset(env, "SecureHandlerExecute", function() runs = runs + 1 end)
+    env.C_Timer.After = function(_, fn) queue[#queue + 1] = fn end
+    local function slot() fire("ACTIONBAR_SLOT_CHANGED", 61); local q = queue; queue = {}; for _, fn in ipairs(q) do fn() end end
+    M.db.bars.bar2.showEmpty = false
+    slot()
+    local first = runs
+    slot(); slot()
+    assert(first > 0 and runs == first, ("laid out %d times, then %d"):format(first, runs))
+    has = false
+    slot()
+    assert(runs > first, "an emptied slot stays")
+    env.C_Timer.After = keep.after
+    rawset(env, "C_ActionBar", keep.api); rawset(env, "SecureHandlerExecute", keep.run)
+    rawset(env, "GetCursorInfo", keep.cursor)
+    M.db.bars.bar2.showEmpty = keep.empty
+end)
 try("action bars drivers", function()
     local M = ns.modules.ActionBars
     local vis = { combat = true, ooc = true, hideVehicle = true, macro = "" }

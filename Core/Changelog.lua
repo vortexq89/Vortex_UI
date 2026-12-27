@@ -7,6 +7,9 @@ ns.CHANGELOG = {
             { "27 Dec", "Meter windows you can grab", "Drag one by its header, size it at its lower right corner" },
             { "27 Dec", "Spec icons in Vortex's own style", "A badge for each of the 40 specs, drawn for every size from 12 pixels up, in the class colour" },
             { "27 Dec", "One button for all your addons", "The button on the minimap now also gathers buttons other addons made in their own way, shows them all in Vortex's look, and stands in the corner you choose (Minimap > Buttons)" },
+            { "27 Dec", "See what made the game stutter", "Vortex times everything it does" },
+            { "27 Dec", "Faster login and no hitches", "The game's windows are dressed a few at a time after the loading screen, which was half a second in one go" },
+            { "27 Dec", "Less work while you play", "The action bars are laid out again only when a slot was really filled or emptied" },
         },
         fixed = {
             { "27 Dec", "The game could close when you switched off the look of the world map", "" },

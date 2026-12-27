@@ -287,7 +287,8 @@ local function culprit(s)
     return top > s.vortex and "addon" or "vortex"
 end
 
--- What the profiler says of the last frame it closed.
+-- What the profiler says of the frame that just ended. It counts what runs for a frame of an addon's own: what an addon does in a
+-- hook or a timer that a window or command of the game set off is billed to the game (Vortex's own steps are known better).
 local function measure()
     local which = metric("LastTime")
     if not which then return 0, {}, {} end
@@ -295,26 +296,13 @@ local function measure()
     return sum, list, others(which, 1)
 end
 
--- The profiler closes a frame of its own count, which may be the long one now or only at the next look: the entry waits
--- one frame, and when nobody had a real part in the first look the second counts.
-local waiting
 local function stutter(ms, record)
     local ok, zone = pcall(GetRealZoneText)
     local sum, list, other = measure()
-    waiting = { at = time(), ms = ms, vortex = sum, part = list[1], other = other[1], loading = now() - loadedAt < SETTLE,
-        step = record and record.text, named = record and record.ms or 0, usual = usual, combat = InCombatLockdown() and true or nil,
-        zone = ok and type(zone) == "string" and not ns.Secret.IsSecret(zone) and zone or nil, group = GetNumGroupMembers() }
-end
-local function settle()
-    local s = waiting
-    waiting = nil
-    if math.max(s.vortex, s.other and s.other.v or 0) < s.ms * WORTH then
-        local sum, list, other = measure()
-        if sum + (other[1] and other[1].v or 0) > s.vortex + (s.other and s.other.v or 0) then
-            s.vortex, s.part, s.other = sum, list[1], other[1]
-        end
-    end
-    s.vortex = math.max(s.vortex, s.named)
+    local s = { at = time(), ms = ms, vortex = math.max(sum, record and record.ms or 0), part = list[1], other = other[1],
+        loading = now() - loadedAt < SETTLE, step = record and record.text, usual = usual,
+        combat = InCombatLockdown() and true or nil, group = GetNumGroupMembers(),
+        zone = ok and type(zone) == "string" and not ns.Secret.IsSecret(zone) and zone or nil }
     s.who = culprit(s)
     keepStutter(s)
 end
@@ -330,14 +318,14 @@ function P.Watch(_, elapsed)
     frames.n, frames.ms = frames.n + 1, frames.ms + ms
     if ms > frames.worst and t - loadedAt >= SETTLE then frames.worst = ms end
     for i = 1, #OVER do if ms > OVER[i] then frames.over[i] = frames.over[i] + 1 end end
-    if waiting then settle() end
     usual = usual or ms
     if ms > STUTTER and ms > usual * UNUSUAL then stutter(ms, record) end
     usual = usual + (math.min(ms, math.max(usual * 3, 20)) - usual) * 0.02
 end
 
 ---------------------------------------------------------------- report
-local WHO = { vortex = "Vortex UI", addon = "another addon", loading = "a loading screen", game = "the game itself" }
+local WHO = { vortex = "Vortex UI", addon = "another addon", loading = "a loading screen",
+    game = "the game itself (or an addon at work in one of its windows)" }
 
 local function sorted(list, key)
     table.sort(list, function(a, b) return a[key] > b[key] end)

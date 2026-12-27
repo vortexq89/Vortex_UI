@@ -60,7 +60,7 @@ FORBIDDEN = [
 # (UI/Auras/Set.lua). Only these files ask, after looking whether the game answers.
 # What Vortex runs by itself is timed (Core/Perf.lua): started past its helpers it is missing in the performance log.
 UNTIMED = re.compile(r"\bC_Timer\.(?:After|NewTicker)\b|\bhooksecurefunc\(|:HookScript\(|:SetScript\(\"On(?!Event)")
-TIMERS = {"Core/Perf.lua", "Core/Init.lua", "Core/DevDiag.lua"} # (on purpose: /vortex testerror, /vortex dev spike)
+TIMERS = {"Core/Perf.lua", "Core/Init.lua"} # (Init raises an error nobody caught, on purpose: /vortex testerror)
 AURA_READS = re.compile(r"\b(?:GetUnitAuras|GetUnitAuraInstanceIDs|GetAuraDataBy(?:Index|Slot|AuraInstanceID)|GetAuraSlots|GetBuffDataByIndex"
                         r"|GetDebuffDataByIndex|GetAuraDuration|GetAuraBaseDuration|GetAuraApplicationDisplayCount|GetAuraDispelTypeColor"
                         r"|GetAuraCasterGUID|GetRefresh(?:CarryOver|Extended)Duration|DoesAuraHaveExpirationTime|IsAuraFilteredOutByInstanceID"
