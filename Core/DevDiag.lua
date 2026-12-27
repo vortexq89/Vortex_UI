@@ -588,18 +588,16 @@ end
 
 -- One step of the walk: as many settings of the page as fit into the budget; it stays the current step until all are done.
 local function settingsStep(key)
-    local at = 1
+    local at, inside = 1, 0 -- (inside: how far a row's cog has been gone through)
     return { page = key, label = key .. " settings", run = function()
         local page, m = ns.Config.pages[key], ns.modules[key]
         if not (page and page.items and m) then return end
         local until_ = GetTimePreciseSec() + BUDGET
         while page.items[at] do
             local entry = page.items[at]
-            at = at + 1
-            if not entry.note then
-                trySetting(page, m, entry.item)
-                for _, sub in ipairs(entry.item.cog or {}) do trySetting(page, m, sub) end
-            end
+            local cog = entry.item.cog or {}
+            if not entry.note then trySetting(page, m, inside == 0 and entry.item or cog[inside]) end
+            if entry.note or inside >= #cog then at, inside = at + 1, 0 else inside = inside + 1 end
             if GetTimePreciseSec() > until_ then return "more" end
         end
     end }

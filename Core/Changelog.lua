@@ -10,6 +10,7 @@ ns.CHANGELOG = {
         },
         fixed = {
             { "27 Dec", "The game could close when you switched off the look of the world map", "" },
+            { "27 Dec", "The list of kicks in Mythic+", "Gave an error for each player when you turned it on in a group" },
         },
     },
     { version = "2.0.0",

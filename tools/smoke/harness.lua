@@ -90,7 +90,24 @@ frameMethods.CreateTexture = function(self, _, layer, template, sub)
     return newRegion(self)
 end
 frameMethods.CreateMaskTexture = frameMethods.CreateTexture
-frameMethods.CreateFontString = frameMethods.CreateTexture
+-- a text without a template has no font, and the game refuses to write in it until it gets one (27 Dec, the kick list)
+frameMethods.CreateFontString = function(self, name, layer, template, sub)
+    local fs = frameMethods.CreateTexture(self, name, layer, template, sub)
+    if not template then
+        local set = frameMethods.SetText
+        rawset(fs, "SetText", function(s, t)
+            if t ~= nil and t ~= "" then error("FontString:SetText(): Font not set", 2) end
+            return set(s, t)
+        end)
+        for _, method in ipairs({ "SetFont", "SetFontObject" }) do
+            rawset(fs, method, function(s, ...)
+                rawset(s, "SetText", nil); rawset(s, "SetFont", nil); rawset(s, "SetFontObject", nil)
+                return s[method](s, ...)
+            end)
+        end
+    end
+    return fs
+end
 -- Approximate font metrics for the layout check: text width = characters * GLYPH_W, wrapped at the width
 -- set with SetWidth (anchored widths are not resolved here, as in game until the next layout pass).
 local GLYPH_W, LINE_H = 6, 14

@@ -12,6 +12,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 
 ### Fixed
 - **The game could close when you switched off the look of the world map** (27 Dec, Skins). The search box of the map got its own font back, and the game went round in circles until it gave up. Found by trying every setting in the running game.
+- **The list of kicks in Mythic+** (27 Dec) gave an error for each player when you turned it on in a group.
 
 ## 2.0.0 (27 Dec 2026)
 

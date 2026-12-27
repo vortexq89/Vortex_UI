@@ -82,6 +82,7 @@ local function newRow(parent)
     r.cd:SetAllPoints(r.icon)
     r.cd:SetHideCountdownNumbers(false)
     r.name = r:CreateFontString(nil, "OVERLAY")
+    Skin:Text(r.name, "body", "text.primary") -- (a name is written before the row is dressed)
     return r
 end
 
