@@ -47,7 +47,7 @@ end
 local refit -- borders, rounded pieces and halos (below)
 local HALOS = { "shadow", "glow" }
 local function reapplyAll()
-    refit()
+    ns.SafeCall(refit)
     for obj, fn in pairs(registry) do ns.SafeCall(fn, obj) end
 end
 -- What is painted on root and visible now (hidden: or not), as { object, painter } pairs. tree(object) says whether an object is
@@ -85,7 +85,7 @@ local function runReapply()
     local roots = waiting
     waiting = nil
     if roots.all then reapplyAll(); return end
-    refit()
+    ns.SafeCall(refit)
     for root in pairs(roots) do
         for _, painted in ipairs(Sk:Within(root, true)) do ns.SafeCall(painted[2], painted[1]) end
     end

@@ -19,18 +19,19 @@ local P = {}
 ns.Perf = P
 
 local SLOW = 2           -- ms: a step this long is written down
-local INNER = 0.5        -- ms: a step inside another is named from here on
+local INNER = 1          -- ms: a step inside another is named from here on, at most MAX_PARTS of them
 local STUTTER = 50       -- ms: a frame this long (20 per second) may be a stutter …
 local UNUSUAL = 2.5      -- … when it is this many times the usual frame
+local WORTH = 0.25       -- the part of a long frame that makes its owner the culprit
 local SETTLE = 6         -- s after a loading screen that still belong to it
-local MAX_STEPS, MAX_STUTTERS, KEEP_SESSIONS = 80, 60, 3
+local MAX_STEPS, MAX_STUTTERS, MAX_PARTS, KEEP_SESSIONS = 80, 60, 6, 3
 local OVER = { 33, 50, 100, 250 }
 
 local clock, now = GetTimePreciseSec, GetTime
 local memory = collectgarbage
 
 local depth = 0
-local began, innerMs, innerText, innerCount = {}, {}, {}, {}
+local began, parts, innerCount = {}, {}, {} -- (parts: what ran inside, { text, ms, parts } the slowest first)
 local memoryBefore = 0
 local frame, last = { t = 0, ms = 0 }, { t = 0, ms = 0 } -- Vortex's steps in this frame and the one before
 
@@ -41,7 +42,8 @@ local usual, loadedAt = nil, 0
 
 ---------------------------------------------------------------- names, only looked up for slow steps
 -- "Skins/Dress.lua:246" of the code that called in, past the helpers every step goes through.
-local HELPERS = { ["Core/Perf.lua"] = true, ["Core/Namespace.lua"] = true, ["Core/Events.lua"] = true, ["Core/Combat.lua"] = true }
+local HELPERS = { ["Core/Perf.lua"] = true, ["Core/Namespace.lua"] = true, ["Core/Events.lua"] = true, ["Core/Combat.lua"] = true,
+    ["Core/Spread.lua"] = true }
 local function site()
     local stack = debugstack(3, 8, 0)
     if type(stack) ~= "string" then return nil end
@@ -50,6 +52,8 @@ local function site()
         if not HELPERS[file] then return file .. ":" .. line end
     end
 end
+
+P.Site = site
 
 local registered = setmetatable({}, { __mode = "k" }) -- event handler -> where it was registered
 function P.Remember(fn)
@@ -100,9 +104,33 @@ local function note(text, ms)
     if InCombatLockdown() then s.fights = s.fights + 1 end
     if ms > s.worst then
         s.worst, s.at = ms, time()
-        s.inner, s.innerMs, s.count = innerText[1], innerMs[1], innerCount[1]
+        s.parts, s.count = parts[1], innerCount[1]
         s.kb = memory("count") - memoryBefore
         s.loading = now() - loadedAt < SETTLE or nil
+    end
+end
+
+-- A finished step belongs to the one around it. The same step again (a refresh of each frame) counts together.
+local function addPart(p, text, ms, inside)
+    local list = parts[p]
+    if not list then list = {}; parts[p] = list end
+    local at
+    for i, x in ipairs(list) do if x.text == text then at = i break end end
+    if at then
+        local x = list[at]
+        x.ms, x.n = x.ms + ms, x.n + 1
+        if not x.parts then x.parts = inside end
+    else
+        at = #list + 1
+        if at > MAX_PARTS then
+            if list[MAX_PARTS].ms >= ms then return end
+            at = MAX_PARTS
+        end
+        list[at] = { text = text, ms = ms, n = 1, parts = inside }
+    end
+    while at > 1 and list[at - 1].ms < list[at].ms do
+        list[at], list[at - 1] = list[at - 1], list[at]
+        at = at - 1
     end
 end
 
@@ -125,11 +153,7 @@ local function finish(where, what, fn, who, ...)
     if d > 1 then
         local p = d - 1
         innerCount[p] = innerCount[p] + innerCount[d] + 1
-        if ms >= INNER and ms > innerMs[p] then
-            innerMs[p] = ms
-            innerText[p] = describe(where or registered[fn] or ms >= SLOW and site() or nil, what, fn, who)
-                .. (innerText[d] and " > " .. innerText[d] or "")
-        end
+        if ms >= INNER then addPart(p, describe(where or registered[fn] or site(), what, fn, who), ms, parts[d]) end
     else
         local text
         if ms >= SLOW then
@@ -145,7 +169,7 @@ local function begin()
     local d = depth + 1
     depth = d
     if d == 1 then memoryBefore = memory("count") end
-    innerMs[d], innerText[d], innerCount[d] = 0, nil, 0
+    parts[d], innerCount[d] = nil, 0
     began[d] = clock()
 end
 
@@ -245,27 +269,43 @@ local function keepStutter(s)
 end
 
 -- Who a long frame belongs to: whoever took the largest part of it, when that part is worth naming.
-local function culprit(ms, vortex, other)
-    if now() - loadedAt < SETTLE then return "loading" end
-    local top = other[1] and other[1].v or 0
-    if vortex >= top and vortex >= ms * 0.25 then return "vortex" end
-    if top > vortex and top >= ms * 0.25 then return "addon" end
-    return "game"
+local function culprit(s)
+    if s.loading then return "loading" end
+    local top = s.other and s.other.v or 0
+    if math.max(top, s.vortex) < s.ms * WORTH then return "game" end
+    return top > s.vortex and "addon" or "vortex"
 end
 
-local function stutter(ms, record)
+-- What the profiler says of the last frame it closed.
+local function measure()
     local which = metric("LastTime")
-    local sum, list, other = record and record.ms or 0, {}, {}
-    if which then
-        local measured
-        measured, list = own(which)
-        sum = math.max(sum, measured)
-        other = others(which, 2)
-    end
+    if not which then return 0, {}, {} end
+    local sum, list = own(which)
+    return sum, list, others(which, 1)
+end
+
+-- The profiler closes a frame of its own count, which may be the long one now or only at the next look: the entry waits
+-- one frame, and when nobody had a real part in the first look the second counts.
+local waiting
+local function stutter(ms, record)
     local ok, zone = pcall(GetRealZoneText)
-    keepStutter({ at = time(), ms = ms, who = culprit(ms, sum, other), vortex = sum, part = list[1], other = other[1],
+    local sum, list, other = measure()
+    waiting = { at = time(), ms = ms, vortex = sum, part = list[1], other = other[1], loading = now() - loadedAt < SETTLE,
         step = record and record.text, named = record and record.ms or 0, usual = usual, combat = InCombatLockdown() and true or nil,
-        zone = ok and type(zone) == "string" and not ns.Secret.IsSecret(zone) and zone or nil, group = GetNumGroupMembers() })
+        zone = ok and type(zone) == "string" and not ns.Secret.IsSecret(zone) and zone or nil, group = GetNumGroupMembers() }
+end
+local function settle()
+    local s = waiting
+    waiting = nil
+    if math.max(s.vortex, s.other and s.other.v or 0) < s.ms * WORTH then
+        local sum, list, other = measure()
+        if sum + (other[1] and other[1].v or 0) > s.vortex + (s.other and s.other.v or 0) then
+            s.vortex, s.part, s.other = sum, list[1], other[1]
+        end
+    end
+    s.vortex = math.max(s.vortex, s.named)
+    s.who = culprit(s)
+    keepStutter(s)
 end
 
 local before = 0
@@ -279,9 +319,10 @@ function P.Watch(_, elapsed)
     frames.n, frames.ms = frames.n + 1, frames.ms + ms
     if ms > frames.worst and t - loadedAt >= SETTLE then frames.worst = ms end
     for i = 1, #OVER do if ms > OVER[i] then frames.over[i] = frames.over[i] + 1 end end
+    if waiting then settle() end
     usual = usual or ms
     if ms > STUTTER and ms > usual * UNUSUAL then stutter(ms, record) end
-    usual = usual + (math.min(ms, usual * 3) - usual) * 0.02
+    usual = usual + (math.min(ms, math.max(usual * 3, 20)) - usual) * 0.02
 end
 
 ---------------------------------------------------------------- report
@@ -292,16 +333,24 @@ local function sorted(list, key)
     return list
 end
 
-local function stepLines(out, max)
+local function partLines(out, list, indent, depthLeft)
+    for _, x in ipairs(list or {}) do
+        out[#out + 1] = ("%s%6.1f ms%s  %s"):format(indent, x.ms, x.n > 1 and (" in %d times"):format(x.n) or "", x.text)
+        if depthLeft > 1 then partLines(out, x.parts, indent .. "    ", depthLeft - 1) end
+    end
+end
+
+local function stepLines(out, max, brief)
     local list = {}
     for text, s in pairs(steps) do list[#list + 1] = { text = text, s = s, worst = s.worst } end
     sorted(list, "worst")
     for i = 1, math.min(max, #list) do
         local s = list[i].s
         out[#out + 1] = ("  %6.1f ms at worst, %d times, %.1f ms in all  %s"):format(s.worst, s.n, s.ms, list[i].text)
-        out[#out + 1] = ("            %s%s%s, %d steps inside, %d KB made%s"):format(date("%H:%M:%S", s.at),
+        out[#out + 1] = ("            %s%s%s, %d steps inside, %d KB made"):format(date("%H:%M:%S", s.at),
             s.loading and ", while loading" or "", s.fights > 0 and (", %d times in a fight"):format(s.fights) or "", s.count or 0,
-            math.max(0, s.kb or 0), s.inner and (", slowest %.1f ms: %s"):format(s.innerMs, s.inner) or "")
+            math.max(0, s.kb or 0))
+        partLines(out, s.parts, "            ", brief and 1 or 4)
     end
     if #list == 0 then out[#out + 1] = "  none: no step took " .. SLOW .. " ms" end
 end
@@ -364,7 +413,7 @@ function P:Lines(brief)
             :format(n, by.vortex, by.addon, by.loading, by.game) }
     stutterLines(out, brief and 5 or 25)
     out[#out + 1] = "Slowest steps of Vortex UI:"
-    stepLines(out, brief and 5 or 40)
+    stepLines(out, brief and 3 or 40, brief)
     if not brief then addonLines(out) end
     return out
 end

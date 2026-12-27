@@ -1197,13 +1197,14 @@ try("performance log", function()
     ns.Events:Fire("VUI_PERF_TEST")
     local text, s = next(P:Steps())
     assert(text and text:find("PerfTest.TestSlowStep [VUI_PERF_TEST] Tooltip/Tooltip.lua:77", 1, true), "the step is not named: " .. tostring(text))
-    assert(math.abs(s.worst - 32) < 0.01 and s.count == 1 and math.abs(s.innerMs - 30) < 0.01, "wrong times")
+    assert(math.abs(s.worst - 32) < 0.01 and s.count == 1 and math.abs(s.parts[1].ms - 30) < 0.01, "wrong times")
     took.Vortex_UI_Tooltip = 33
     frame(80)
     took.Vortex_UI_Tooltip, took.OtherAddon = 0, 70
     frame(90)
     took.OtherAddon = 0
     frame(120)
+    frame(10)
     local by, n = P:Counts()
     assert(n == 3 and by.vortex == 1 and by.addon == 1 and by.game == 1, "wrong culprits: " .. n)
     assert(P:Stutters()[1].step == text and P:Stutters()[2].step == nil, "the stutter does not carry its own step")
@@ -1219,7 +1220,7 @@ try("performance log", function()
     took.OtherAddon = 0.2
     local lines = table.concat(P:Lines(), "\n")
     for _, want in ipairs({ "Stutters: 3. Vortex UI 1, other addons 1, loading 0, the game itself 1", "OtherAddon", "[timer] Tooltip/Tooltip.lua:77",
-        "slowest 30.0 ms", "2.0 MB" }) do
+        "  30.0 ms  Tooltip/Tooltip.lua:77", "2.0 MB" }) do
         assert(lines:find(want, 1, true), "the report lacks: " .. want .. "\n" .. lines)
     end
     for _ = 1, 200 do P.Call("File.lua:" .. _, nil, function() work(3) end) end
