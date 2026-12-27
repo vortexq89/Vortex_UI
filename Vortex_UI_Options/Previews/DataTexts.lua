@@ -19,7 +19,7 @@ P:Register("datatexts", {
         -- what the bar shows at the highest level is a matter of taste: honor, a reputation, or nothing
         local function barOf(db, cap)
             if not cap then return { kind = "xp", cur = 61250, max = 98000, rested = 21000, quest = db.questXP and 9400 or 0,
-                rate = 48200, left = 2750 } end
+                rate = db.xpRate and 48200 or nil, left = 2750 } end
             return db.barHonor and HONOR or db.xpRep and REPUTATION_BAR or nil
         end
         local SAMPLE = {
