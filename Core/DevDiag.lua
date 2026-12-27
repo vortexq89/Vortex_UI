@@ -562,6 +562,11 @@ local function blame(label, detail)
     if #r.issues < 40 then r.issues[#r.issues + 1] = { sev = 1, kind = "setting-error", what = label, detail = tostring(detail) } end
 end
 
+ST.touched = {} -- the first word of every path written while a setting is tried
+ns.Events:Listen("VUI_SETTING_CHANGED", ST, function(_, _, _, path)
+    if ST.settings and type(path) == "string" then ST.touched[path:match("^[^.]+")] = true end
+end)
+
 local function trySetting(page, m, item)
     if not item.key then return end -- (a button, words)
     local C, U = ns.Config, ns.Util
@@ -579,9 +584,12 @@ local function trySetting(page, m, item)
     local ok, err = pcall(C.SetRowValue, page, owner, item, was)
     if not ok then blame(label .. " back to " .. tostring(was), err) end
     -- a setting may bring others along (a look its usual place): those go back too
-    for key, old in pairs(ST.keep[owner.key]) do
-        if not U.Equal(owner.db[key], old) then ns.DB:Set(owner, key, U.DeepCopy(old)) end
+    local keep = ST.keep[owner.key]
+    -- (a choice such as a preset may write its values without a word: then every key is looked at)
+    for key in pairs(item.type == "select" and keep or ST.touched) do
+        if keep[key] ~= nil and not U.Equal(owner.db[key], keep[key]) then ns.DB:Set(owner, key, U.DeepCopy(keep[key])) end
     end
+    wipe(ST.touched)
     if errorsSoFar() > bad then blame(label, newestError()) end
     ST.tried = (ST.tried or 0) + 1
 end
@@ -803,6 +811,7 @@ function ST:Start(settings)
     local st = store()
     st.started, st.loops, st.pages, st.stopReason = time(), 0, {}, nil
     self.settings, self.tried = settings, 0
+    self.waitUntil, self.shotDue = nil, nil -- (one that was stopped in its pause must not hand it on)
     if settings then
         ns.SafeCall(ns.Backups.Make, ns.Backups, true)
         self.keep, self.undo = keepProfile()

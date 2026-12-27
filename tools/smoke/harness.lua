@@ -7793,6 +7793,7 @@ try("dev self-test of every setting", function()
     mini.Refresh = function(self) if self.db.zonePvP == not before.Minimap.zonePvP then error("planted") end return refresh(self) end
     local old, now = GetTime, 0
     GetTime = function() return now end
+    ST.waitUntil = 1e9 -- (left behind by one that was stopped in its pause)
     assert(ST:Start("settings"), "did not start")
     local guard = 0
     while ST.running and guard < 60000 do ST:Tick(); now = now + 1; guard = guard + 1 end
