@@ -25,7 +25,7 @@ local defaults = {
     GetMinMaxValues = { 0, 1 }, GetTexCoord = { 0, 0, 0, 1, 1, 0, 1, 1 }, GetTextColor = { 1, 1, 1, 1 },
     GetVertexColor = { 1, 1, 1, 1 }, GetFont = { "font", 12, "" }, GetCursorPosition = 0, GetNumLetters = 0,
     GetVerticalScrollRange = 0, GetNumMaskTextures = 0, EnumerateActive = { function() end }, EnumerateValidItems = { function() end }, GetHorizontalScrollRange = 0, GetVerticalScroll = 0, GetNumRegions = 0,
-    GetTexture = nil, GetAtlas = nil, GetFontObject = nil, GetParent = nil, GetRegions = {}, GetChildren = {},
+    GetDrawLayer = { "ARTWORK", 0 }, GetTexture = nil, GetAtlas = nil, GetFontObject = nil, GetParent = nil, GetRegions = {}, GetChildren = {},
 }
 local scripts = setmetatable({}, { __mode = "k" })
 -- Objects Vortex created itself: unknown lowercase fields are nil (they are our own optional fields),
@@ -82,7 +82,13 @@ end
 -- what is written in an edit box is read from it again
 frameMethods.SetText = function(self, t) rawset(self, "__text", t ~= nil and tostring(t) or "") end
 frameMethods.GetText = function(self) return self and rawget(self, "__text") or "" end -- (C_GossipInfo.GetText has no self)
-frameMethods.CreateTexture = function(self) return newRegion(self) end
+-- (the game takes a third word for a template and fails on one it does not know, such as the sublevel of a GetDrawLayer() handed on)
+frameMethods.CreateTexture = function(self, _, layer, template, sub)
+    if layer ~= nil and type(layer) ~= "string" then error("CreateTexture: layer " .. tostring(layer), 2) end
+    if template ~= nil and type(template) ~= "string" then error("Couldn't find inherited node " .. tostring(template), 2) end
+    if sub ~= nil and type(sub) ~= "number" then error("CreateTexture: sublevel " .. tostring(sub), 2) end
+    return newRegion(self)
+end
 frameMethods.CreateMaskTexture = frameMethods.CreateTexture
 frameMethods.CreateFontString = frameMethods.CreateTexture
 -- Approximate font metrics for the layout check: text width = characters * GLYPH_W, wrapped at the width

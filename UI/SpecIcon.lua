@@ -116,7 +116,8 @@ local function paintBadge(st, parent, badge)
         return
     end
     if not st.badge then
-        st.badge = parent:CreateTexture(nil, tex:GetDrawLayer()) -- (where the icon lies: over a row's bar)
+        local layer, sub = tex:GetDrawLayer() -- (where the icon lies: over a row's bar)
+        st.badge = parent:CreateTexture(nil, layer, nil, sub)
         st.badge:SetPoint("CENTER", tex)
     end
     -- (an icon that fills its frame has no height of its own before the frame is drawn)

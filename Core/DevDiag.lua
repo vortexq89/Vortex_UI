@@ -563,6 +563,7 @@ local function blame(label, detail)
 end
 
 local function trySetting(page, m, item)
+    if not item.key then return end -- (a button, words)
     local C, U = ns.Config, ns.Util
     local owner = C.RowOwner(m, item)
     local unit = page.scope and page.scope.unit

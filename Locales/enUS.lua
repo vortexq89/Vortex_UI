@@ -636,7 +636,7 @@ ns.RegisterLocale("enUS", {
 
     ---------------------------------------------------------------- PvP
     PVP = "PvP",
-    PVP_DESC = "Safer queue pops with a countdown and sound, smart TAB targeting and a quick arena surrender.",
+    PVP_DESC = "Safe queue pops with countdown and sound, smart TAB targeting, quick arena surrender.",
     PVP_DESC_PLAIN = "Safer queue pops with a countdown and sound, and smart TAB targeting.",
     PVP_QUEUE = "Queue",
     PVP_SAFE_QUEUE = "Safe queue",
