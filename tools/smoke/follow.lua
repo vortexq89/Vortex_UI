@@ -577,6 +577,8 @@ function F.Run(c)
                     for i, tab in ipairs(#page.tabList > 0 and page.tabList or { {} }) do
                         if not tab.noPreview then
                             if page.tabs then page.tabs.onChange(page.tabs, i); later() end
+                            -- (a page whose rows are not made has nothing to follow, and would pass)
+                            if not page.built[i] then c.errors[#c.errors + 1] = m.key .. ": tab " .. i .. " is without its rows" end
                             view(page, m, m.key .. (unit and " " .. unit or "") .. (tab.label and " [" .. tab.label .. "]" or ""))
                         end
                     end

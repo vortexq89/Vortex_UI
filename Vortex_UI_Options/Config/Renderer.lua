@@ -356,8 +356,8 @@ end
 local SLICE = 0.012 -- s
 function Methods:BuildTab(tab, part)
     tab = tab or self.tab
-    if self.built[tab] or part and self.sliced == GetTime() then return nil end -- (one slice a frame, however often it is laid out)
-    if part then self.sliced = GetTime() end
+    if self.built[tab] or part and self.sliced[tab] == GetTime() then return nil end -- (one slice a frame, however often it is laid out)
+    if part then self.sliced[tab] = GetTime() end
     local made, done, till = {}, true, part and GetTimePreciseSec() + SLICE or nil
     for _, section in ipairs(self.sections) do
         if done and section.tab == tab then done = buildSection(self, section, made, till) end
@@ -526,7 +526,7 @@ function Config.BuildSchemaPage(parent, m, schema, plain)
     local page = CreateFrame("Frame", nil, parent)
     page.m, page.schema = m, schema or {}
     page.cards, page.rows, page.tops, page.tabList, page.tab = {}, {}, {}, {}, 1
-    page.sections, page.items, page.built = {}, {}, {}
+    page.sections, page.items, page.built, page.sliced = {}, {}, {}, {}
     page.plain, page.headerH = plain, plain and 0 or Page.HeaderHeight()
     page.scroll = W:Scroll(page)
     page.scroll:SetPoint("TOPLEFT", 0, -page.headerH)
