@@ -278,6 +278,7 @@ local CHANNELS = {
 M.CHANNELS = CHANNELS
 
 local function windowMenu(win)
+    W.HideTooltip() -- (the button's own would lie over the menu)
     menu(win.more, function(_, root)
         local db = M.db.meter
         local report = root:CreateButton(L.DM_REPORT)
@@ -962,8 +963,51 @@ function M:ApplyPreset(key)
     local db = self.db.meter
     db.windows = #p
     for i, t in ipairs(p) do cfgOf(i).type, cfgOf(i).segment, cfgOf(i).overall = t, 0, false end
+    for i = 2, #p do self:PlaceBeside(i) end
     for _, win in pairs(wins) do win.view = nil end
     self:RefreshMeter()
+end
+
+-- Where window i stands by its settings: left, bottom, width, height.
+local function standing(i)
+    local cfg, db = cfgOf(i), M.db.meter
+    local w, rows = M.WindowSize(i)
+    local h = db.headerHeight + 4 + rows * (db.rowHeight + db.spacing) - db.spacing
+    local sw, sh = UIParent:GetSize()
+    local x = cfg.point:find("LEFT") and cfg.x or cfg.point:find("RIGHT") and sw + cfg.x - w or sw / 2 + cfg.x - w / 2
+    local y = cfg.point:find("BOTTOM") and cfg.y or cfg.point:find("TOP") and sh + cfg.y - h or sh / 2 + cfg.y - h / 2
+    return x, y, w, h
+end
+local function usual(i)
+    local cfg, d = cfgOf(i), M.defaults.meter["win" .. i]
+    return cfg.point == d.point and cfg.x == d.x and cfg.y == d.y
+end
+
+-- A window that opens for a player who gave the first one a place of its own opens beside it: over, under, right or left of one
+-- that stands, where the screen has room. One that has been placed before keeps its place.
+local GAP = 4
+function M:PlaceBeside(i)
+    if usual(1) or not usual(i) then return end
+    local sw, sh = UIParent:GetSize()
+    local _, _, w, h = standing(i)
+    local function free(x, y)
+        if x < 0 or y < 0 or x + w > sw or y + h > sh then return false end
+        for n = 1, i - 1 do
+            local nx, ny, nw, nh = standing(n)
+            if x < nx + nw and nx < x + w and y < ny + nh and ny < y + h then return false end
+        end
+        return true
+    end
+    for n = 1, i - 1 do
+        local nx, ny, nw, nh = standing(n)
+        for _, at in ipairs({ { nx, ny + nh + GAP }, { nx, ny - h - GAP }, { nx + nw + GAP, ny }, { nx - w - GAP, ny } }) do
+            if free(at[1], at[2]) then
+                local cfg = cfgOf(i)
+                cfg.x, cfg.y = offsets(cfg.point, at[1], at[2], w, h)
+                return
+            end
+        end
+    end
 end
 
 -- One more window, for the first thing none of the others measures.
@@ -977,6 +1021,7 @@ function M:AddWindow()
     local cfg = cfgOf(db.windows)
     cfg.segment, cfg.overall = 0, false
     for _, t in ipairs(WANTED) do if not used[t] then cfg.type = t; break end end
+    self:PlaceBeside(db.windows)
     self:RefreshMeter()
 end
 

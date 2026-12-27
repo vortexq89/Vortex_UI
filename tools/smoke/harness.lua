@@ -13200,6 +13200,29 @@ try("vortex damage meter", function()
     db.meter.win3.width, db.meter.win3.rows = 200, 4
     DM:RefreshMeter()
     assert(DM.meterWindows[3]:GetWidth() == 200 and DM.meterWindows[2]:GetWidth() == db.meter.width, "own size")
+    -- beside the first window where the player put that one; in their usual places while it stands in its own
+    do
+        local size = env.UIParent.GetSize
+        rawset(env.UIParent, "GetSize", function() return 1920, 1080 end)
+        local function fresh()
+            for i = 1, 5 do db.meter["win" .. i] = ns.Util.DeepCopy(DM.defaults.meter["win" .. i]) end
+        end
+        fresh(); DM:ApplyPreset("all")
+        assert(db.meter.win2.y == DM.defaults.meter.win2.y, "the usual places")
+        fresh()
+        db.meter.win1.point, db.meter.win1.x, db.meter.win1.y = "LEFT", 0, 0
+        DM:ApplyPreset("all"); DM:AddWindow()
+        for i = 2, 5 do assert(db.meter["win" .. i].x < -900, i .. " is not beside the first") end
+        db.meter.win2.x, db.meter.win2.y = -500, 500
+        DM:ApplyPreset("all")
+        assert(db.meter.win2.x == -500 and db.meter.win2.y == 500, "a window that was placed keeps its place")
+        fresh()
+        rawset(env.UIParent, "GetSize", size)
+        db.meter.windows = 5
+        for i = 1, 5 do db.meter["win" .. i].type = i end
+        db.meter.win3.own, db.meter.win3.width, db.meter.win3.rows = true, 200, 4
+        DM:RefreshMeter()
+    end
     local third = db.meter.win3.type
     DM:CloseWindow(2)
     assert(db.meter.windows == 4 and db.meter.win2.type == third and db.meter.win2.width == 200 and db.meter.win2.own, "windows move up")
