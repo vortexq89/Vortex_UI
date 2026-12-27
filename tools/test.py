@@ -7,6 +7,11 @@
   python3 tools/test.py --only luacheck,api     some checks only: syntax luacheck api ids locales comments whatsnew screen pages
                                                 samples windows smoke journey
 
+  python3 tools/test.py --fresh    everything again, also what has passed on this very commit
+
+A run that was cut off goes on where it stopped: what passed on a clean work tree is remembered for exactly that commit
+(.git/vui-tests), so only the rest is run. Any other commit, or a change in the tree, starts from nothing.
+
 Per game: luacheck with that client's generated std, check_api and check_ids against that client's data, and the
 smoke harness booted as that client, split in parts that run side by side (one job per processor). Prints one line
 per check and the output of the ones that fail; exit code 1 if any fails. A full pass on a clean work tree writes
@@ -14,6 +19,7 @@ the git note the pre-push hook looks for (refs/notes/prepush).
 Needs lua5.1, luac5.1, luacheck and python3 (on the owner's PC: `. ../pctools/linux/env.sh` first).
 """
 import concurrent.futures
+import json
 import os
 import pathlib
 import shutil
@@ -30,6 +36,22 @@ PARTS = ("sets", "rest", "layout")
 
 def git(*args):
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def clean(head):
+    return not git("status", "--porcelain", "--untracked-files=no") and git("rev-parse", "HEAD") == head
+
+
+def memory(head):
+    """The file that remembers what passed on this commit (a worktree's own .git folder, never part of the code)."""
+    return pathlib.Path(ROOT, git("rev-parse", "--git-dir")) / "vui-tests" / f"{head}.json"
+
+
+def recall(path):
+    try:
+        return set(json.loads(path.read_text()))
+    except (OSError, ValueError):
+        return set()
 
 
 def lua_files():
@@ -108,10 +130,19 @@ def main():
         print("not installed: " + ", ".join(missing))
         return 2
     head, start, bad = git("rev-parse", "HEAD"), time.time(), []
+    path, todo = memory(head), jobs(games, only, quick)
+    done = recall(path) if clean(head) and "--fresh" not in args else set()
+    if any(f"{j[1]} {j[0]}" in done for j in todo):
+        todo = [j for j in todo if f"{j[1]} {j[0]}" not in done]
+        print(f"going on with this commit: {len(done)} checks passed before, {len(todo)} to run", flush=True)
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
-        for future in concurrent.futures.as_completed([pool.submit(run, j) for j in jobs(games, only, quick)]):
+        for future in concurrent.futures.as_completed([pool.submit(run, j) for j in todo]):
             name, game, ok, took, lines = future.result()
             print(f"{'ok  ' if ok else 'FAIL'} {game:8} {name:16} {took:5.0f}s  {(lines or [''])[-1]}", flush=True)
+            if ok and clean(head):
+                done.add(f"{game} {name}")
+                path.parent.mkdir(exist_ok=True)
+                path.write_text(json.dumps(sorted(done)))
             if not ok:
                 bad.append(f"{name} ({game})")
                 print("\n".join("     " + line for line in lines[-25:]), flush=True)
@@ -120,7 +151,7 @@ def main():
         return 1
     if quick or set(only) != set(CHECKS) or len(games) != len(STD):
         return 0
-    if git("status", "--porcelain", "--untracked-files=no") or git("rev-parse", "HEAD") != head:
+    if not clean(head):
         print("the work tree has uncommitted changes: no push note written")
         return 0
     note = subprocess.run(["git", "notes", "--ref=prepush", "add", "-f", "-m", "ok", head], cwd=ROOT, capture_output=True, text=True)
