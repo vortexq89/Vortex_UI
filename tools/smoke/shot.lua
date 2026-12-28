@@ -833,6 +833,7 @@ function S.Run(ctx)
         C:Toggle()
         dofile(os.getenv("VUI_SCENES") or (ctx.root or ".") .. "/tools/smoke/blizzard_scenes.lua")(ctx.Blizzard, { ns = ns, env = env, Geo = Geo, UI = UI, frames = frames, scripts = scripts,
             regions = regions, regionMethods = ctx.regionMethods, frameMethods = ctx.frameMethods, fire = ctx.fire, errors = ctx.errors,
+            measure = sizeTexts,
             shoot = function(name, frame, beside, above) -- (how much stands to the right of the window, or on it, and belongs to it)
                 f, S.beside, S.above = frame, beside, above
                 for _ = 1, 2 do

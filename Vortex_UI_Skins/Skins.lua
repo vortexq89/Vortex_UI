@@ -14,7 +14,7 @@ local M = ns:NewModule("Skins", {
     -- The game's own windows first: Vortex's replacement windows (own*) are all off until switched on. What is on dresses
     -- Blizzard's own window and moves nothing.
     defaults = {
-        gameMenu = true, microMenu = false, worldMap = true, popups = true, readyCheck = true,
+        gameMenu = true, microMenu = true, worldMap = true, popups = true, readyCheck = true,
         character = true, inspect = true, spellbook = true, groupFinder = true, collections = true, professions = true,
         auction = true, mail = true, merchant = true, gossip = true, loot = true, achievements = true, journal = true,
         calendar = true, communities = true, friends = true, settings = true, vault = true, keystone = true,

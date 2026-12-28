@@ -53,6 +53,9 @@ TEMPLATES = {
 MAP = ["WorldMapFrame", "QuestMapFrame", "WorldMapNavBarTemplate", "NavButtonTemplate", "WorldMapFloorNavigationFrameTemplate",
        "WorldMapTrackingOptionsButtonTemplate", "WorldMapTrackingPinButtonTemplate", "WorldMapSidePanelToggleTemplate", "QuestLogHeaderTemplate",
        "QuestLogTitleTemplate", "QuestLogObjectiveTemplate", "CampaignHeaderTemplate"]
+# the list of quests at the side of the screen (tools/smoke/blizzard_quests.lua)
+QUESTS = ["ObjectiveTrackerFrame", "ObjectiveTrackerModuleTemplate", "ObjectiveTrackerAnimBlockTemplate", "ObjectiveTrackerAnimLineTemplate",
+          "ObjectiveTrackerProgressBarTemplate", "QuestObjectiveItemButtonTemplate", "POIButtonTemplate"]
 # WoW Forever's own windows
 CAMELOT = {
     "CharacterFrame": ["CharacterStatFrameCategoryScrollBoxElementTemplate", "CharacterStatFrameScrollBoxLabelElementTemplate", "ReputationHeaderTemplate",
@@ -71,7 +74,7 @@ def frames(game):
     names = ["LFGParentFrame"] * (game == "forever") # (the window around three pages of the list)
     names += [n for f in re.findall(r"frames = \{([^}]*)\}", block) for n in re.findall(r'"(\w+)"', f)]
     names += ["TransmogFrame"] # (it has a switch of its own: Transmog.lua)
-    return names + [t for n in names for t in templates.get(n, [])] + MAP
+    return names + [t for n in names for t in templates.get(n, [])] + MAP + QUESTS
 
 
 def run(cmd, env=None):

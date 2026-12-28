@@ -1,11 +1,8 @@
 local _, ns = ...
 local M = ns.modules.Quests
-local Skin, Media, Theme = ns.Skin, ns.Media, ns.Theme
 
---[[ Objective tracker restyle. Blizzard_ObjectiveTracker stays Blizzard's: we restyle its font objects
-    (ObjectiveTrackerHeaderFont for module headers, ObjectiveTrackerLineFont for objectives), dress quest
-    titles and progress bars after each module's layout (a hooksecurefunc post-hook, so Blizzard's own code
-    keeps its secure state), and change width, height and collapse only out of combat. ]]
+--[[ The quest list. It stays the game's: Vortex gives it its look (TrackerLook.lua, in post-hooks, so the game's own code keeps
+    its secure state) and changes width, height and folding only out of a fight. ]]
 local MODULES = {
     "CampaignQuestObjectiveTracker", "QuestObjectiveTracker", "WorldQuestObjectiveTracker", "BonusObjectiveTracker",
     "AchievementObjectiveTracker", "ScenarioObjectiveTracker", "ProfessionsRecipeTracker",
@@ -13,24 +10,6 @@ local MODULES = {
 }
 local QUEST_MODULES = { CampaignQuestObjectiveTracker = true, QuestObjectiveTracker = true }
 local nameOf = setmetatable({}, { __mode = "k" }) -- module frame -> its global name (never written onto Blizzard frames)
-
-local OUTLINES = { NONE = "", OUTLINE = "OUTLINE", THICK = "THICKOUTLINE", MONO = "MONOCHROME,OUTLINE" }
-
--- A Font object (not a FontString): only its face, size and outline; colour stays per line.
-local fontWas = {} -- [font object] = { path, size, flags, shadow x, shadow y } before Vortex set it
-local function setFontObject(font, spec, role)
-    if not (font and font.SetFont) then return end
-    if not fontWas[font] and font.GetFont then
-        local p, s, f = font:GetFont()
-        local sx, sy = 0, 0
-        if font.GetShadowOffset then sx, sy = font:GetShadowOffset() end
-        fontWas[font] = { p, s, f, sx, sy }
-    end
-    local path, size = Theme:Font(role, spec.size)
-    if spec.font and spec.font ~= "" then path = Media:Font(spec.font) end
-    font:SetFont(path, size, OUTLINES[spec.outline] or "")
-    if spec.shadow then font:SetShadowOffset(1, -1) else font:SetShadowOffset(0, 0) end
-end
 
 -- Quest tag letters after the level: [42+] elite, [42G] group, [42D] dungeon, [42R] raid, [42!] daily.
 local TAG_LETTER = {}
@@ -59,99 +38,12 @@ function M.LevelTag(questID)
     return ("[%d%s] "):format(level, tag), level
 end
 
-local function dressBlock(module, block)
-    local db = M.db
-    local header = block.HeaderText
-    local questID = QUEST_MODULES[nameOf[module]] and type(block.id) == "number" and block.id or nil
-    if header and header.GetText then
-        Skin:TextSpec(header, db.header, "heading", nil)
-        if questID then
-            local text = header:GetText()
-            local prefix, level = M.LevelTag(questID)
-            if db.level and prefix and type(text) == "string" and text:sub(1, #prefix) ~= prefix then
-                header:SetText(prefix .. text)
-            end
-            if db.difficulty and level and GetQuestDifficultyColor and not block.isHighlighted then
-                local c = GetQuestDifficultyColor(level)
-                if c then header:SetTextColor(c.r, c.g, c.b) end
-            elseif type(db.header.color) == "table" then
-                header:SetTextColor(Skin:SpecColor(db.header.color))
-            end
-        end
-    end
-    if block.ForEachUsedLine then
-        block:ForEachUsedLine(function(line)
-            if type(db.objective.color) == "table" and line.Text and not line.vuiDone then
-                line.Text:SetTextColor(Skin:SpecColor(db.objective.color))
-            end
-            local bar = line.progressBar and line.progressBar.Bar
-            if bar and bar.SetStatusBarTexture then
-                bar:SetStatusBarTexture(db.bar ~= "" and Media:Bar(db.bar) or Theme:Bar())
-            end
-        end)
-    end
-end
-
--- Skins plan window 5: an accent tick (primary -> secondary) beside each module header; our own texture on
--- the header, hidden again when the restyle is switched off.
-local ticks = setmetatable({}, { __mode = "k" })
-local function headerTick(module, on)
-    local h = module.Header
-    if not (h and h.Text and h.CreateTexture) then return end
-    local t = ticks[h]
-    if not on then if t then t:Hide() end; return end
-    if not t then
-        t = h:CreateTexture(nil, "OVERLAY", nil, 2)
-        t:SetTexture(Media.textures.WHITE)
-        t:SetSize(2, 12)
-        t:SetPoint("RIGHT", h.Text, "LEFT", -4, 0)
-        ticks[h] = t
-    end
-    Skin:Gradient(t, "VERTICAL", "accent.secondary", "accent.primary")
-    t:Show()
-end
-M.HeaderTick = headerTick
-
--- the headers kept Blizzard's gold header art ("All Objectives" ornament, the secondary header bars),
--- so the restyled tracker still read as Blizzard's. Restyled, that art goes and a 1 px accent line sits under
--- each header instead; switched off, Blizzard's art comes back.
-local rules = setmetatable({}, { __mode = "k" })
-local function headerArt(h, on)
-    if not (h and h.CreateTexture) then return end
-    if h.Background then
-        if on then Skin:HideRegion(h.Background) else Skin:Restore(h.Background) end
-    end
-    local t = rules[h]
-    if not on then if t then t:Hide() end; return end
-    if not t then
-        t = h:CreateTexture(nil, "ARTWORK", nil, 1)
-        t:SetTexture(Media.textures.WHITE)
-        t:SetPoint("BOTTOMLEFT", 0, 1)
-        t:SetPoint("BOTTOMRIGHT", 0, 1)
-        rules[h] = t
-    end
-    t:SetHeight(ns.Skin.Pixels(t, 1)) -- one physical pixel
-    t:SetVertexColor(Theme:Color("accent.primary"))
-    t:SetAlpha(0.45)
-    t:Show()
-end
-M.HeaderArt = headerArt
-
-local function dressModule(module)
-    local on = M:IsEnabled() and M.db.restyle
-    headerTick(module, on)
-    headerArt(module.Header, on)
-    if ObjectiveTrackerFrame then headerArt(ObjectiveTrackerFrame.Header, on) end
-    if not on then
-        if module.Header and module.Header.Text then Skin:Restore(module.Header.Text) end
-        if module.EnumerateActiveBlocks then
-            module:EnumerateActiveBlocks(function(block) if block.HeaderText then Skin:Restore(block.HeaderText) end end)
-        end
-        return
-    end
-    if module.Header and module.Header.Text then Skin:TextSpec(module.Header.Text, M.db.header, "heading", "accent.primary") end
-    if module.EnumerateActiveBlocks then
-        module:EnumerateActiveBlocks(function(block) dressBlock(module, block) end)
+local function dressModule(module) M.ModuleLook(module, QUEST_MODULES[nameOf[module]] == true) end
+M.DressModule = dressModule
+local function dressAll()
+    for _, name in ipairs(MODULES) do
+        local module = _G[name]
+        if type(module) == "table" then dressModule(module) end
     end
 end
 
@@ -248,55 +140,38 @@ local function onCombat(_, event)
 end
 M.TrackerFade = onCombat
 
-M.DressModule = function(module) return dressModule(module) end
-
 local trackerHooked
 function M:EnableTracker()
     if not ObjectiveTrackerFrame then return end
     if not trackerHooked then
         trackerHooked = true
-        for _, name in ipairs(MODULES) do
-            local module = _G[name]
-            if type(module) == "table" and module.EndLayout then
-                nameOf[module] = name
-                ns.Hook(module, "EndLayout", dressModule)
-                if QUEST_MODULES[name] and module.OnBlockHeaderClick then
-                    ns.Hook(module, "OnBlockHeaderClick", onHeaderClick)
-                end
-            end
-        end
+        self.HookList(ObjectiveTrackerFrame)
         if ObjectiveTrackerFrame.UpdateHeight then ns.Hook(ObjectiveTrackerFrame, "UpdateHeight", applySize) end
+    end
+    for _, name in ipairs(MODULES) do
+        local module = _G[name]
+        if type(module) == "table" and module.EndLayout and not nameOf[module] then
+            nameOf[module] = name
+            ns.Hook(module, "EndLayout", dressModule)
+            self.HookSection(module, QUEST_MODULES[name] == true)
+            if QUEST_MODULES[name] and module.OnBlockHeaderClick then ns.Hook(module, "OnBlockHeaderClick", onHeaderClick) end
+        end
     end
     ns.Events:On("PLAYER_REGEN_DISABLED", self, onCombat)
     ns.Events:On("ENCOUNTER_START", self, onCombat)
     ns.Events:On("ENCOUNTER_END", self, onCombat)
     ns.Events:On("PLAYER_REGEN_ENABLED", self, function(...) onCombat(...); applySize() end)
     ns.Events:On("PLAYER_ENTERING_WORLD", self, function() self:ApplyCollapse() end)
-    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() self:RefreshTracker() end) -- header ticks follow the accent
+    -- (under an owner of its own: the arrow listens to the same as the module)
+    ns.Events:On("SUPER_TRACKING_CHANGED", nameOf, function() if self:IsEnabled() then dressAll() end end)
+    ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() self:RefreshTracker() end)
     self:RefreshTracker()
 end
 
 function M:RefreshTracker()
     if not (self:IsEnabled() and ObjectiveTrackerFrame) then return end
-    if self.db.restyle then
-        setFontObject(ObjectiveTrackerHeaderFont, self.db.header, "heading")
-        setFontObject(ObjectiveTrackerLineFont, self.db.objective, "body")
-        for _, name in ipairs(MODULES) do
-            local module = _G[name]
-            if type(module) == "table" and module.EnumerateActiveBlocks then dressModule(module) end
-        end
-    else
-        -- off: the tracker's own fonts back exactly, and its header art (Blizzard lays the blocks out again)
-        for font, was in pairs(fontWas) do
-            if was[1] then font:SetFont(was[1], was[2], was[3] or "") end
-            if font.SetShadowOffset then font:SetShadowOffset(was[4] or 0, was[5] or 0) end
-        end
-        fontWas = {}
-        for _, name in ipairs(MODULES) do
-            local module = _G[name]
-            if type(module) == "table" then dressModule(module) end
-        end
-    end
+    self.ListLook()
+    dressAll()
     ns.Combat:Run("quests.size", applySize)
     self:ApplyCollapse()
 end

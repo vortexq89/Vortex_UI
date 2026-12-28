@@ -5462,7 +5462,7 @@ try("map and quest log skin", function()
     assert(S.IsWindowOn(border) and not S.FrameTinted(border), "back in Vortex's look live")
     local module = { Header = CreateFrame("Frame", nil, UIParent) }
     module.Header.Text = module.Header:CreateFontString()
-    Q.HeaderTick(module, true); Q.HeaderTick(module, true); Q.HeaderTick(module, false)
+    Q.HeaderLook(module.Header, module, false, true); Q.HeaderLook(module.Header, module, false, false)
     env.WorldMapFrame, env.QuestMapFrame = nil, nil
 end)
 -- character skin (plan window 6): quality border colours, slot tiles, live off/on with the window and its tabs
@@ -8889,7 +8889,7 @@ try("action bars drivers", function()
     assert(M.TargetAlpha(linked, {}) == 0 and M.TargetAlpha(linked, { hover = true }) == 1, "linked bars: one mouseover group")
     linked.fade, linked.oocAlpha = true, 0.5
     assert(M.TargetAlpha(linked, {}) == 0.5, "linked bars with fade fade instead of hiding")
-    assert(M.ShortKey("SHIFT-BUTTON4") == "S-M4" and M.ShortKey("CTRL-ALT-NUMPAD5") == "C-A-N5", "short keys")
+    assert(M.ShortKey("SHIFT-BUTTON4") == "sM4" and M.ShortKey("CTRL-ALT-NUMPAD5") == "caN5", "short keys")
     assert(M.ShortKey("MOUSEWHEELUP") == "WU" and M.ShortKey("Q") == "Q" and M.ShortKey("") == nil, "short keys 2")
     local ids = M.ParseItems("5512, 5512 ;abc 171267\n0")
     assert(#ids == 2 and ids[1] == 5512 and ids[2] == 171267, "item list parsing")
@@ -11447,6 +11447,36 @@ try("quest helper maths and automation (S14)", function()
     Q:ClearTarget()
     Q.db.arrowStyle, Q.db.restyle, Q.db.level = "vortex", true, true
 end)
+try("quest list look", function()
+    local Q = ns.modules.Quests
+    assert(Q.MarkCount("3/10 Holy Water"):find("^|cff%x%x%x%x%x%x3/10|r Holy Water$"), "a count in front is not marked")
+    assert(Q.MarkCount("Holy Water: 1,200/3,000"):find("Holy Water: |cff%x+1,200/3,000|r$"), "a count at the end is not marked")
+    assert(Q.MarkCount("Speak with Liadrin") == nil and Q.MarkCount("|cff0000003/10|r x") == nil, "text without a count, or marked already")
+    -- headings: the game's gold art goes and comes back, its fold button keeps its click and wears our picture
+    local h = CreateFrame("Frame", nil, UIParent)
+    h.Background, h.Text = h:CreateTexture(), h:CreateFontString()
+    h.MinimizeButton = CreateFrame("Button", nil, h)
+    local owner = { IsCollapsed = function() return true end }
+    Q.HeaderLook(h, owner, true, true)
+    assert(not h.Background:IsShown(), "the game's heading art still drawn")
+    Q.HeaderLook(h, owner, true, false)
+    assert(h.Background:IsShown(), "the game's heading art not back")
+    -- the text size of Edit Mode is a font of the game's: ours grows by as much
+    local header = ObjectiveTrackerHeaderFont
+    assert(Q.FontStep({}, "ObjectiveTrackerFont16") == 4 and Q.FontStep({}, "ObjectiveTrackerFont12") == 0, "text size of Edit Mode")
+    assert(Q.FontStep({}, "GameFontNormal") == nil and (not header or Q.FontStep(header, "ObjectiveTrackerFont16") == 2), "another font")
+    -- white unless the colour says something: the followed quest, or a level that is not yours
+    local was = { rawget(env, "C_SuperTrack"), rawget(env, "GetQuestDifficultyColor"), Q.LevelTag }
+    rawset(env, "C_SuperTrack", { GetSuperTrackedQuestID = function() return 7 end })
+    Q.LevelTag = function() return "[80] ", 80 end
+    local own = { r = 1, g = 0.82, b = 0 }
+    rawset(env, "GetQuestDifficultyColor", function() return own end)
+    assert(Q.TitleColor(7) == ns.Theme:Color("accent.text"), "the followed quest does not wear the accent")
+    assert(select(3, Q.TitleColor(8)) == 1, "a quest of your level is not white")
+    own = { r = 0.25, g = 0.75, b = 0.25 }
+    assert(select(2, Q.TitleColor(8)) == 0.75, "an easy quest lost its colour")
+    rawset(env, "C_SuperTrack", was[1]); rawset(env, "GetQuestDifficultyColor", was[2]); Q.LevelTag = was[3]
+end)
 try("quests depth (S14)", function()
     local n = ns.Config.CountSettings(ns.options.Quests)
     assert(n >= 27, ("Quests has %d of 27 settings"):format(n))
@@ -13237,15 +13267,6 @@ try("quest tracker stops above the right bars", function()
     assert(Q.RoomAboveBars(f) == nil, "a bar right under the header leaves no useful room: no cap")
     AB.GetHeader, AB.IsEnabled, AB.IsVortex = saved, savedOn, savedPh
     rawset(AB, "db", savedDb)
-    -- header art: Blizzard's background hidden and an accent line, both undone with the restyle off
-    local h = CreateFrame("Frame", nil, UIParent)
-    h.Background = h:CreateTexture()
-    local al = 1
-    h.Background.SetAlpha = function(_, v) al = v end; h.Background.GetAlpha = function() return al end
-    Q.HeaderArt(h, true)
-    assert(h.Background:GetAlpha() == 0, "Blizzard's header art still drawn")
-    Q.HeaderArt(h, false)
-    assert(h.Background:GetAlpha() == 1, "Blizzard's header art not back")
 end)
 try("tooltip health bar sits flush", function()
     local T = ns.modules.Tooltip
@@ -13928,6 +13949,13 @@ try("vortex damage meter", function()
     for i = 1, 5 do db.meter["win" .. i] = ns.Util.DeepCopy(DM.defaults.meter["win" .. i]) end
     DM:ApplyPreset("raid")
     db.meter.lock = true; DM:RefreshMeter(); db.meter.lock = false
+    -- an empty window stays out of sight between fights, until the pointer is on it
+    local box = { id = 1, vacant = true, SetAlpha = function(self, a) self.alpha = a end, IsMouseOver = function(self) return self.over end }
+    DM.Dim(box); assert(box.alpha == 0, "an empty window is still a box on the world")
+    box.over = true; DM.Dim(box); assert(box.alpha == db.meter.idleAlpha, "an empty window under the pointer stays hidden")
+    box.over, box.vacant = false, false; DM.Dim(box); assert(box.alpha == db.meter.idleAlpha, "a window with data is hidden")
+    db.meter.hideEmpty, box.vacant = false, true; DM.Dim(box); assert(box.alpha == db.meter.idleAlpha, "hidden though the switch is off")
+    db.meter.hideEmpty = true
     db.meter.toggleKey, db.meter.resetKey = "ctrl-shift-d", "ctrl-shift-r"; DM:RefreshMeter()
     DM:ToggleShown(); assert(not w:IsShown(), "toggle key hides"); DM:ToggleShown(); assert(w:IsShown(), "toggle back")
     db.meter.toggleKey, db.meter.resetKey = "", ""

@@ -45,6 +45,8 @@ ns:RegisterOptions("Quests", {
     { type = "header", label = "QUESTS_TRACKER", icon = "quest" },
     { type = "toggle", key = "restyle", label = "QUESTS_RESTYLE", desc = "QUESTS_RESTYLE_DESC", reload = true,
       keywords = "objective tracker quest list skin font" },
+    { type = "range", key = "shade", label = "QUESTS_SHADE", desc = "QUESTS_SHADE_DESC", min = 0, max = 0.9, step = 0.05, percent = true,
+      disabled = restyleOff, keywords = "background dark backdrop readable" },
     { type = "range", key = "width", label = "QUESTS_WIDTH", desc = "QUESTS_WIDTH_DESC", min = 0, max = 500, step = 10,
       zero = "ZERO_AUTO",
       disabled = restyleOff, keywords = "size wide" },

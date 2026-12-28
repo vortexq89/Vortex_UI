@@ -79,6 +79,8 @@ add({
     } }),
     meter({ type = "color", key = "meter.headerCustom", label = "DM_HEADER_CUSTOM",
       disabled = function(m) return m.db.meter.headerColor ~= "custom" end }),
+    meter({ type = "range", key = "meter.bgAlpha", label = "DM_BG_ALPHA", desc = "DM_BG_ALPHA_DESC",
+      min = 0, max = 1, step = 0.05, percent = true, keywords = "opacity transparent background see through" }),
     meter({ type = "range", key = "meter.headerAlpha", label = "DM_HEADER_ALPHA", desc = "DM_HEADER_ALPHA_DESC",
       min = 0, max = 1, step = 0.05, percent = true, disabled = function(m) return m.db.meter.headerColor == "none" end }),
 })
@@ -196,6 +198,8 @@ add({
         { value = "always", label = "DM_VIS_ALWAYS" }, { value = "combat", label = "DM_VIS_COMBAT" },
         { value = "group", label = "DM_VIS_GROUP" },
     } }),
+    meter({ type = "toggle", key = "meter.hideEmpty", label = "DM_HIDE_EMPTY", desc = "DM_HIDE_EMPTY_DESC",
+      keywords = "no data yet empty box window hide" }),
     meter({ type = "select", key = "meter.filter", label = "DM_FILTER", desc = "DM_FILTER_DESC", values = {
         { value = "all", label = "DM_FILTER_ALL" }, { value = "TANK", label = "DM_FILTER_TANK" },
         { value = "HEALER", label = "DM_FILTER_HEALER" }, { value = "DAMAGER", label = "DM_FILTER_DAMAGER" },

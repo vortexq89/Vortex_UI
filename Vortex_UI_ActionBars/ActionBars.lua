@@ -221,7 +221,8 @@ function M.TargetAlpha(vis, s)
 end
 
 ---------------------------------------------------------------- short key labels (pure)
--- "SHIFT-BUTTON4" -> "S-M4". Works on the binding key, not the localised text, so it is the same in every locale.
+-- "SHIFT-BUTTON4" -> "sM4": a small letter for the key held down, so "sC" is Shift and C, and it fits a button.
+-- Works on the binding key, not the localised text, so it is the same in every locale.
 local KEY_SHORT = {
     BUTTON1 = "LM", BUTTON2 = "RM", BUTTON3 = "M3", MOUSEWHEELUP = "WU", MOUSEWHEELDOWN = "WD",
     SPACE = "Sp", BACKSPACE = "Bs", ESCAPE = "Esc", ENTER = "Ent", TAB = "Tab", CAPSLOCK = "Cap",
@@ -229,7 +230,7 @@ local KEY_SHORT = {
     UP = "Up", DOWN = "Dn", LEFT = "Lt", RIGHT = "Rt", NUMLOCK = "NL", PRINTSCREEN = "Prt",
     NUMPADPLUS = "N+", NUMPADMINUS = "N-", NUMPADMULTIPLY = "N*", NUMPADDIVIDE = "N/", NUMPADDECIMAL = "N.",
 }
-local MOD_SHORT = { SHIFT = "S", CTRL = "C", ALT = "A", META = "M" }
+local MOD_SHORT = { SHIFT = "s", CTRL = "c", ALT = "a", META = "m" }
 
 function M.ShortKey(key)
     if type(key) ~= "string" or key == "" then return nil end
@@ -247,7 +248,7 @@ function M.ShortKey(key)
         if n then short = "M" .. n elseif pad then short = "N" .. pad else short = base end
     end
     mods[#mods + 1] = short
-    return table.concat(mods, "-")
+    return table.concat(mods)
 end
 
 ---------------------------------------------------------------- lifecycle

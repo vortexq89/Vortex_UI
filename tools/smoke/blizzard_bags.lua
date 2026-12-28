@@ -433,26 +433,28 @@ return function(B, ctx, U)
     function B.own.chars_warband() return charsWindow("warband") end
     function B.own.chars_find() return charsWindow("Solaria - Realm", "o") end
     function B.own.chars_list() return charsWindow("Emberlynn - Realm", nil, "list") end
+    local function own(name)
+        local ok, win, after, beside = xpcall(B.own[name], debug.traceback)
+        if not ok then
+            print("  error: " .. name .. ": " .. tostring(win))
+        else
+            win:ClearAllPoints(); win:SetPoint("CENTER", ctx.UI, "CENTER", 0, 20)
+            ctx.shoot("blizzard_" .. name, win, beside)
+            win:Hide()
+            if after then after() end
+        end
+    end
     function B.RunOwn(wanted)
         local names = { "bags", "bags_drag", "bags_list", "bank", "bank_list", "bank_tab", "bank_warband", "chars", "chars_warband", "chars_find",
             "chars_list" }
+        for _, name in ipairs({ "quests", "quests_folded" }) do if wanted(name) then own(name) end end
         local any = false
         for _, name in ipairs(names) do any = any or wanted(name) end
         if not any then return end
         world()
         local back = realButtons()
         for _, name in ipairs(names) do
-            if wanted(name) then
-                local ok, win, after, beside = pcall(B.own[name])
-                if not ok then
-                    print("  error: " .. name .. ": " .. tostring(win))
-                else
-                    win:ClearAllPoints(); win:SetPoint("CENTER", ctx.UI, "CENTER", 0, 20)
-                    ctx.shoot("blizzard_" .. name, win, beside)
-                    win:Hide()
-                    if after then after() end
-                end
-            end
+            if wanted(name) then own(name) end
         end
         back()
     end

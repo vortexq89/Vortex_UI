@@ -93,7 +93,8 @@ function Font:SetFont(file, size, flags)
 end
 function Font:GetTextColor() return self.color[1], self.color[2], self.color[3], self.color[4] or 1 end
 function Font:SetTextColor(r, g, b, a) self.color = { r, g, b, a or 1 }; self:Changed() end
-function Font:SetShadowOffset() end
+function Font:GetShadowOffset() return self.shadow and 1 or 0, self.shadow and -1 or 0 end
+function Font:SetShadowOffset(x) if x == 0 then self.shadow = nil else self.shadow = self.shadow or { 0, 0, 0, 1 } end; self:Changed() end
 function Font:SetShadowColor(r, g, b, a) self.shadow = { r, g, b, a or 1 }; self:Changed() end
 function Font:GetJustifyH() return self.jh end
 function Font:GetJustifyV() return self.jv end
@@ -101,14 +102,17 @@ function Font:SetJustifyH(v) self.jh = v end
 function Font:SetJustifyV(v) self.jv = v end
 function Font:GetFontObjectForAlphabet() return self end
 function Font:GetFontObject() return self.behind end
+local fontObject
 function Font:SetFontObject(o)
+    o = fontObject(o)
     self.behind = o
     self.file, self.size, self.flags, self.color, self.shadow = o.file, o.size, o.flags, o.color, o.shadow
     o.down = o.down or {}
     o.down[#o.down + 1] = self
+    self:Changed()
 end
 local fontList = {}
-local function fontObject(f)
+function fontObject(f)
     if type(f) == "table" and getmetatable(f) == Font then return f end
     local name = type(f) == "table" and f.name or f
     if not name then return newFont(nil, f) end
@@ -491,6 +495,7 @@ local function blizzard(path)
     local ok, e = pcall(chunk, "Blizzard", {})
     if not ok then print("  note: " .. path .. ": " .. tostring(e)) end
 end
+B.Run = blizzard -- (a scene that wants more of the game's own code)
 
 --[[ ctx: env, Geo, regions, regionMethods, frameMethods. From tools/windows.py: VUI_BLIZZARD_DATA (blizzard_xml.py), _ATLASES
     ({ name = { w, h, flags } }), _STRINGS (GlobalStrings), _WIDGETS (every widget method), _SOURCE (the UI source's root). ]]

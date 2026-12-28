@@ -332,16 +332,33 @@ local function bindingKey(button)
 end
 M.BindingKey = bindingKey
 
+-- A key on a slot with nothing in it says nothing: it comes while something is being dragged there, or keys are being set.
+local function keyAlpha(button)
+    if not M.db.hotkeys then return 0 end
+    local action = button.action
+    if type(action) ~= "number" or M.gridShown or M.keybindMode then return 1 end
+    return C_ActionBar.HasAction(action) and 1 or 0
+end
+
+-- A long key ("cNum") is drawn smaller rather than over the next button.
+local function fitKey(hk, button)
+    if not hk.SetTextScale then return end
+    hk:SetTextScale(1)
+    local room, width = (button:GetWidth() or 0) - 5, hk:GetUnboundedStringWidth() or 0
+    if room > 8 and width > room then hk:SetTextScale(math.max(0.6, room / width)) end
+end
+
 local function hotkeys(button)
     if not known[button] or not M:IsEnabled() then return end
     local hk = button.HotKey
     if not hk then return end
     local db = M.db
-    hk:SetAlpha(db.hotkeys and 1 or 0)
+    hk:SetAlpha(keyAlpha(button))
     if db.shortHotkeys then
         local key = bindingKey(button)
         if key then hk:SetText(M.ShortKey(key)) end
     end
+    fitKey(hk, button)
     if not InCombatLockdown() then
         Skin:Place(hk, button, db.hotkey)
         hk:SetHeight(db.hotkey.size + 4)
@@ -369,7 +386,8 @@ function M:QualityBorder(frame, q)
     if p.ring and p.ring:IsShown() then p.ring:SetVertexColor(r, g, b) else Skin:SetBorderColor(frame, r, g, b, 1) end
 end
 
-local function quality(button)
+local function contents(button)
+    if button.HotKey then button.HotKey:SetAlpha(keyAlpha(button)) end
     if M.db.style then M:QualityBorder(button, M.ItemQuality(button.action)) end
 end
 
@@ -410,7 +428,7 @@ local function style(button)
     end
     if InCombatLockdown() then M.placeAfterCombat = true else place(button) end
     hotkeys(button)
-    quality(button)
+    contents(button)
     onAlert(nil, button)
     if button.AssistedCombatHighlightFrame then onAssist(nil, button, button.AssistedCombatHighlightFrame:IsShown()) end
     paint(button)
@@ -451,7 +469,7 @@ function M:EnableButtons()
         hookMethod(b, "UpdateHotkeys", hotkeys)
         hookMethod(b, "SetHotkeys", hotkeys)
         hookMethod(b, "UpdateButtonArt", style)
-        hookMethod(b, "Update", quality)
+        hookMethod(b, "Update", contents)
         ns.HookScript(b, "OnEnter", tooltip)
     end
     ns.Hook("ActionButton_UpdateRangeIndicator", onRange)
@@ -464,6 +482,10 @@ function M:EnableButtons()
         ns.Hook(AssistedCombatManager, "SetAssistedHighlightFrameShown", onAssist)
     end
     local function allHotkeys() for _, b in ipairs(list) do hotkeys(b) end end
+    M.RefreshKeys = allHotkeys
+    local function grid(on) self.gridShown = on; allHotkeys() end
+    ns.Events:On("ACTIONBAR_SHOWGRID", list, function() grid(true) end)
+    ns.Events:On("ACTIONBAR_HIDEGRID", list, function() grid(false) end)
     ns.Events:On("UPDATE_BINDINGS", self, allHotkeys)
     -- a fresh login (not a reload) showed the game's long names, "s-Mi...": write the short ones once it settled
     ns.Events:On("PLAYER_ENTERING_WORLD", self, function() ns.After(1, allHotkeys) end)

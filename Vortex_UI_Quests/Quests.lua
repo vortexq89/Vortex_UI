@@ -10,11 +10,10 @@ local Style, Secret = ns.Style, ns.Secret
 local M = ns:NewModule("Quests", {
     label = "QUESTS", desc = "QUESTS_DESC", category = "utility", order = 25, icon = "maps", reloadOnToggle = true,
     defaults = {
-        -- objective tracker. Nothing may damage the game's own window: the restyle re-fonted block titles
-        -- after Blizzard had measured them (titles overlapped objectives), the level tag lengthened titles and the
-        -- height cap dropped quests: all off by default; Blizzard's tracker is left as it is
-        restyle = false, width = 0, maxHeight = 0, avoidBars = false,
-        header = Style.Text(14), objective = Style.Text(12),
+        -- the quest list (TrackerLook.lua); width 0, maxHeight 0: the game's own
+        restyle = true, width = 0, maxHeight = 0, avoidBars = false, shade = 0.45,
+        header = Style.Text(15, { outline = "OUTLINE", shadow = false }),
+        objective = Style.Text(13, { outline = "OUTLINE", shadow = false }),
         bar = "", difficulty = true, collapse = "boss", -- "boss": faded while a boss fight runs (boss frames sit there)
         level = false, superTrack = true,
         -- waypoint arrow

@@ -854,6 +854,7 @@ return function(B, ctx)
     dofile((ctx.root or ".") .. "/tools/smoke/blizzard_map.lua")(B, ctx, U)
     if ns.flavor == "forever" then dofile((ctx.root or ".") .. "/tools/smoke/blizzard_camelot.lua")(B, ctx, U) end
     dofile((ctx.root or ".") .. "/tools/smoke/blizzard_bags.lua")(B, ctx, U)
+    dofile((ctx.root or ".") .. "/tools/smoke/blizzard_quests.lua")(B, ctx, U)
 
     ---------------------------------------------------------------- every other window, as its XML leaves it (no rows)
     local LOOSE = { MacroFrame = true, PetitionFrame = true, TimeManagerFrame = true } -- (a picture of their own in the corner)
@@ -964,8 +965,10 @@ return function(B, ctx)
         end
     end
     if check then print(("  windows seen: %d"):format(drawnNow)) end
-    if not (plain or check or art) then
-        B.RunOwn(function(name) return want == "all" or ("," .. want .. ","):find("," .. name .. ",", 1, true) end)
+    if not (check or art) then
+        B.RunOwn(function(name)
+            return (not plain or name:find("^quests")) and (want == "all" or ("," .. want .. ","):find("," .. name .. ",", 1, true))
+        end)
     end
     for name in pairs(ns.Icons.missing) do print("  error: unknown icon: " .. name) end
     -- what Vortex caught on the way (each error once)

@@ -410,10 +410,14 @@ local function build(i, parent)
         ns.Script(win.more, "OnClick", function() windowMenu(win) end)
         win.grip = sizeGrip(win)
         dragByHeader(win)
+        for _, part in ipairs({ win, win.header, win.mode, win.segment, win.reset, win.more, win.grip }) do
+            ns.HookScript(part, "OnEnter", function() M.Dim(win) end)
+            ns.HookScript(part, "OnLeave", function() M.Dim(win) end)
+        end
     end
     Skin:Register(win, function(self)
         local round = Skin:CornerOf({})
-        Skin:Panel(self, "base", { border = "border.subtle", round = round })
+        Skin:Panel(self, "base", { border = "border.subtle", round = round, fillA = M.db.meter.bgAlpha })
         Skin:Clip(self, self.headerBg)
         Skin:SetCorners(self, { round = round }, 1)
         M.PaintHeader(self)
@@ -700,6 +704,16 @@ local function visible(db)
     return true
 end
 
+-- How clear a window is. One with nothing to show is an empty box on the world: out of a fight it stays out of sight until the
+-- pointer is on it (or Layout mode is open).
+function M.Dim(win)
+    if win.preview then return end
+    local db, fight = M.db.meter, inCombat()
+    local movers = ns:GetModule("Movers")
+    local hidden = db.hideEmpty and win.vacant and not (fight or win.sizing or win:IsMouseOver() or (movers and movers:IsUnlocked()))
+    win:SetAlpha(hidden and 0 or fight and 1 or db.idleAlpha)
+end
+
 -- The fight clock gives way when the window is too narrow for it beside the names of mode and fight (the compact fit).
 local CLOCK_W = 44
 function M.FitClock(win)
@@ -766,7 +780,6 @@ function M:PaintWindow(win)
         win:SetPoint(cfg.point, UIParent, cfg.point, cfg.x, cfg.y)
     end
     win.grip:SetShown(not db.lock)
-    win:SetAlpha(inCombat() and 1 or db.idleAlpha)
     win:EnableMouse(not db.lock)
     for _, c in ipairs({ win.mode, win.segment, win.reset, win.more }) do c:EnableMouse(not db.lock) end
     local view = win.view
@@ -779,6 +792,8 @@ function M:PaintWindow(win)
     if view and view.kind == "graph" then
         win.mode:SetLabel("< " .. L.DM_GRAPH)
         hideRows(win, 1)
+        win.vacant = false -- (someone asked for this view)
+        self.Dim(win)
         return paintGraph(win, width, height)
     end
     local shown
@@ -802,6 +817,8 @@ function M:PaintWindow(win)
     win.locked = db.lock
     hideRows(win, shown + 1)
     win.empty:SetShown(shown == 0)
+    win.vacant = shown == 0 and not view
+    self.Dim(win)
 end
 
 function M:RefreshMeter()

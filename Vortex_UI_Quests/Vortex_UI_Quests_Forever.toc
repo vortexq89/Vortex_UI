@@ -18,6 +18,7 @@
 
 Bridge.lua
 Quests.lua
+TrackerLook.lua
 Tracker.lua
 Pins.lua
 Arrow.lua

@@ -10,6 +10,7 @@ local M = ns:GetModule("ActionBars")
 
 local function setMode(on)
     M.keybindMode = on and true or nil
+    if M.RefreshKeys then M.RefreshKeys() end -- (the keys of empty slots)
     local B = M.BarsEngine
     if B and B.Headers then
         for _, h in pairs(B.Headers()) do ns.SafeCall(B.Fade, h, true) end
