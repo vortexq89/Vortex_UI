@@ -12,9 +12,10 @@ ns.CHANGELOG = {
             { "29 Dec", "The same width or height as another frame", "The cog on a Layout box has \"Same width as\" and \"Same height as\" for unit frames, cast bars, scrolling text areas, meter windows and encounter bars" },
             { "29 Dec", "Quick settings on more Layout boxes", "Scrolling text areas (width, height, text size, time on screen), party and raid frames (width and height of a frame), damage meter windows (width, rows, row height) and the three stacks of encounter bars" },
             { "29 Dec", "Chat bar and minimap buttons anywhere", "The chat bar has a third place, \"Anywhere\", and the minimap's button bin a third style, \"Bar anywhere\"" },
-            { "29 Dec", "An empty damage meter waits for a resting pointer", "A window with nothing to show came up whenever the mouse crossed its place" },
         },
         fixed = {
+            { "29 Dec", "An empty damage meter flashed up under the mouse", "A window with nothing to show came up whenever the pointer crossed its place" },
+            { "29 Dec", "The About page counted 89 fonts", "Vortex ships 127 now, in 61 families, and says so" },
         },
     },
     { version = "2.5.0",

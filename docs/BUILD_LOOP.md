@@ -75,8 +75,8 @@ Vortex error goes before this list.
    **One WoW at a time** (owner, 28 Dec): close every running WoW, start the one to look at from Battle.net, close it when done. Two
    games on one account sign each other out.
 2. **The handover of 28 Dec** (owner, 16:31; `claude/VUI_SESSION_BOARD.md` and `claude/VUI_ONE_ADDON_STUDY.md` in the project): ten
-   rows in its order. Row 1, boss data from the game's journal, is done (turn 95). Next: Sim (engine for 12.1.7, the same text as the
-   original addon, a copy window, the rotation choice, the watch list), then Vortex Scrolling Text T1 with the Layout list, the small
+   rows in its order. Rows 1 to 3 are done: boss data from the game's journal (turn 95), Sim (turn 97), Vortex Scrolling Text T1
+   with the Layout list (turn 98). Next: the small
    round (glows on the game's animations, one Effects switch, colour-blind and high-contrast palettes, spoken alerts), Victonator M1
    and M2, Scrolling Text T2, Victonator M3 and M4, boss packs on Retail, Scrolling Text T3 and T4 with Victonator M5, the visual
    round. Every finding is checked against the newest commit first; look at what Vortex has before building, no second module for one
@@ -88,6 +88,12 @@ Vortex error goes before this list.
    are not this account's. Every release is uploaded from the PC with `tools/stores.py` after the GitHub release (keys in the PC's
    `.env`, never anywhere else; no GitHub Actions). The licence there is All Rights Reserved; the pictures in docs/pictures are from
    26 Dec and older than the setup, the layouts and the new looks.
+   **From the owner, 28 Dec 22:34, behind the row in work**: (a) the minimap as a square in the theme's colour as the look Vortex
+   starts with, where it is a circle now; (b) a blue flame around the outer border of the action bars, the minimap and the cast
+   bar, if it can be built: it can, as drawn art the game plays itself (no script per frame), and belongs to the small round's
+   effects; (c) "a checkbox or other things show at random under the mouse": looked for in the code (no check box of Vortex's is
+   on the game screen; the empty damage meter came up under a passing pointer and waits for a resting one since 2.6.0) and still
+   to be looked for in the game, over the chat, the minimap and the bars.
 3. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).
 4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
    only, never their code.
@@ -356,3 +362,29 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   What it did went another way: the website was pushed to GitHub first and pulled on the PC with the PC's own git (GitKraken tools),
   then PUBLISH-SITE.bat; the PC repo took the tag and the branch head by a fetch the same way. Not possible without it: `sync.sh`
   (the install into both game folders) and `tools/stores.py` on the PC.
+- **29 Dec 2026, turn 98 (handover row 3: Vortex Scrolling Text T1 and the Layout list; 2.6.0)**: looked first at what Vortex has.
+  The scrolling text was there, its page offered six faces in one list and any font in the row under it, both writing the same
+  setting; Layout mode had quick settings for three families of boxes and nothing to say about what the game places.
+  **Scrolling text**: the page is Vortex Scrolling Text (the module keeps its key, CombatText, with the saved settings), six tabs
+  with Vortex's own first and the game's numbers last. Fonts: one normal font from the full picker, a crit font with outline and
+  opacity, a face of its own for an area and for an event (`M:FaceOf`: event, crit, area, normal). **Faces**: the classic faces of
+  the installed scrolling text addon and 33 open candidates were drawn side by side; fifteen open families stand in for them
+  (`Media/Fonts/FONTS.md`, group "combat"), each licence read in its own folder of google/fonts (three Apache 2.0, shipped as
+  published, as are those whose licence reserves the name); no file of that addon is in the repo, and what it has installed still
+  shows in the picker. `tools/media/gen_fonts.py --only` builds single families and leaves every other file byte for byte.
+  FONTS.md was two families behind and said 107 files; it says 127 in 61 now, and so does the About text (it said 89). **Numbers**:
+  as the game gives them, short, grouped or East Asian, through the game's own functions, which take hidden amounts
+  (`ns.Numbers`; a hit keeps its decimals at every size). **Samples**: a settings row can carry a live sample (`sample` on the
+  row, Config/Rows.lua); every event row shows its line (`M.SampleOf`), a trigger its message, and All on and All off. The sample
+  check named three new settings silent (the two opacities and where crits go): the page's preview fades from the line's own
+  opacity now and draws a crit where crits are sent. **Setup**: offered among the features through `switch`, the setting that
+  turns a locked module's feature on (the module itself is a page that is always there).
+  **Layout**: `GameParts.lua` draws every Edit Mode frame that is on the screen as a dimmed box, from the game's own list, name and
+  rectangle, all only read (a test hands it frames that fail on any write); a click and a button on the bar lead to the game's Edit
+  Mode. Quick settings for scrolling text areas, party and raid, meter windows and the three stacks of encounter bars; "Same width
+  as" and "Same height as" write the setting once, scaled by how the two stand on the screen. The chat bar and the minimap's button
+  bar can stand free as boxes (`docked` in `ns.EditMode:Register`: a saved place is only given while the frame is free). **Nothing
+  forgotten**: `tools/check_layout.py` (check "boxes"): a module file that hangs a frame on the screen gives it to Layout mode or
+  stands in the tool with its reason; 72 frames, 17 files with a reason. A run of the whole offline game that listed every frame
+  on the screen without a box came to the same files. **From the game** (owner, 22:34): the empty meter window came up under a
+  passing pointer; it waits 0.4 s for one that rests.

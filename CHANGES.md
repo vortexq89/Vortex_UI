@@ -15,8 +15,9 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Quick settings on more Layout boxes** (29 Dec): scrolling text areas (width, height, text size, time on screen), party and raid frames (width and height of a frame), damage meter windows (width, rows, row height) and the three stacks of encounter bars.
 - **Chat bar and minimap buttons anywhere** (29 Dec): the chat bar has a third place, "Anywhere", and the minimap's button bin a third style, "Bar anywhere". Each is then a box of its own in Layout mode.
 
-### Changed
-- **An empty damage meter waits for a resting pointer** (29 Dec): a window with nothing to show came up whenever the mouse crossed its place. It appears now when the pointer stays on it for a moment, and is gone again when the pointer has left.
+### Fixed
+- **An empty damage meter flashed up under the mouse** (29 Dec): a window with nothing to show came up whenever the pointer crossed its place. It appears now when the pointer rests on it for a moment, and is gone again when the pointer has left.
+- **The About page counted 89 fonts** (29 Dec): Vortex ships 127 now, in 61 families, and says so.
 
 ## 2.5.0 (28 Dec 2026)
 
