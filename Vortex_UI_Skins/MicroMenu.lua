@@ -15,7 +15,7 @@ M.MICRO = {
     { "CharacterMicroButton", "user" }, { "ProfessionMicroButton", "recipe" },
     { "PlayerSpellsMicroButton", "spec" }, { "SpellbookMicroButton", "journal" },
     { "TalentMicroButton", "spec" }, { "AchievementMicroButton", "trophy" }, { "LegacyMicroButton", "defensive" },
-    { "QuestLogMicroButton", "tracker" }, { "HousingMicroButton", "home" },
+    { "QuestLogMicroButton", "log" }, { "HousingMicroButton", "home" },
     { "GuildMicroButton", "guild" }, { "LFDMicroButton", "eye" },
     { "CollectionsMicroButton", "mount" }, { "EJMicroButton", "boss" },
     { "StoreMicroButton", "vendor" }, { "MainMenuMicroButton", "cog" },
