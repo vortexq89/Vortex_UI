@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Nouveautés",
     WHATS_NEW_AUTO = "Afficher les nouveautés après une mise à jour",
     WHATS_NEW_AUTO_DESC = "Ouvre la fenêtre des nouveautés une fois après une mise à jour de Vortex.",
-    WHATS_NEW_BODY = "- Compteur : jusqu'à cinq fenêtres pour les dégâts, les soins, les interruptions ou autre. Déplacez-les par l'en-tête, redimensionnez-les au coin.\n- Icônes de spécialisation au style Vortex, un insigne pour chacune (Général).\n- Un seul bouton sur la mini-carte range ceux de tous vos addons, au style Vortex.\n- Corrigé : le jeu pouvait se fermer quand vous désactiviez le style de la carte du monde.\n- Plus fluide : se connecter et ouvrir des fenêtres prend bien moins de temps. /vortex perf dit ce qui a fait saccader le jeu.",
+    WHATS_NEW_BODY = "- Plus fluide : un nouveau thème, une couleur ou une police ne fait plus saccader le jeu, et les réglages s'ouvrent bien plus vite.\n- /vortex trouve ce que vous cherchez : /vortex avec le nom d'une page l'ouvre, avec d'autres mots il montre tous les réglages correspondants.\n- Les cadres de raid et de groupe prennent un nouveau style quelques joueurs à la fois, ceux que vous voyez d'abord.\n- Corrigé : les barres d'incantation sous les cadres d'unité étaient placées neuf fois à chaque changement.",
     MOVERS_COMBAT_LOCKED = "Un combat a commencé : le mode Disposition s'est fermé. Vos places sont enregistrées.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texte de recharge",

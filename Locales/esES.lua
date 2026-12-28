@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Nuevo",
     WHATS_NEW_AUTO = "Mostrar novedades tras actualizar",
     WHATS_NEW_AUTO_DESC = "Abre la ventana de novedades una vez tras actualizar Vortex.",
-    WHATS_NEW_BODY = "- Medidor: hasta cinco ventanas para daño, sanación, cortes o lo que quieras. Arrastra una por la cabecera y cambia su tamaño en la esquina.\n- Iconos de especialización con estilo propio de Vortex, una insignia para cada una (General).\n- Un solo botón en el minimapa reúne los botones de todos tus addons, con el estilo de Vortex.\n- Corregido: el juego podía cerrarse al desactivar el estilo del mapa del mundo.\n- Más fluido: iniciar sesión y abrir ventanas cuesta mucho menos tiempo. /vortex perf dice qué provocó los tirones.",
+    WHATS_NEW_BODY = "- Más fluido: un tema, color o fuente nuevos ya no dan tirones, y los ajustes se abren mucho más rápido.\n- /vortex encuentra cosas: /vortex con el nombre de una página la abre, con otras palabras muestra todos los ajustes que coinciden.\n- Los marcos de banda y grupo toman un aspecto nuevo de unos pocos jugadores en unos pocos, primero los que ves.\n- Corregido: las barras de lanzamiento bajo los marcos de unidad se colocaban nueve veces con cada cambio.",
     MOVERS_COMBAT_LOCKED = "Empezó un combate y el modo Disposición se cerró. Tus sitios están guardados.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de reutilización",

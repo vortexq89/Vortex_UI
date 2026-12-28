@@ -2,7 +2,7 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
-## 2.1.1 (in work)
+## 2.1.1 (28 Dec 2026)
 
 ### New
 - **`/vortex` finds things** (27 Dec): `/vortex appearance` opens that page, `/vortex raid health` shows every setting about it.

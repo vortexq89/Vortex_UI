@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Neu",
     WHATS_NEW_AUTO = "Neuerungen nach Updates zeigen",
     WHATS_NEW_AUTO_DESC = "Öffnet das Neuerungen-Fenster einmal nach einem Vortex-Update.",
-    WHATS_NEW_BODY = "- Schadensmesser: bis zu fünf Fenster für Schaden, Heilung, Kicks oder anderes. Zieh eines an der Kopfzeile, ändere die Größe an der Ecke.\n- Spezialisierungssymbole im eigenen Vortex-Stil, ein Abzeichen für jede (Allgemein > Spezialisierungssymbole).\n- Ein Button an der Minikarte sammelt die Buttons all deiner Addons im Vortex-Look.\n- Behoben: Das Spiel konnte sich schließen, wenn du den Look der Weltkarte ausgeschaltet hast.\n- Flüssiger: Einloggen und Öffnen von Fenstern kosten viel weniger Zeit. /vortex perf sagt, was das Spiel ruckeln ließ.",
+    WHATS_NEW_BODY = "- Flüssiger: Ein neues Design, eine neue Farbe oder Schrift lässt das Spiel nicht mehr ruckeln, und die Einstellungen öffnen sich viel schneller.\n- /vortex findet etwas für dich: /vortex mit dem Namen einer Seite öffnet sie, mit anderen Wörtern zeigt es alle passenden Einstellungen.\n- Schlachtzugs- und Gruppenfenster übernehmen ein neues Aussehen für ein paar Spieler nach dem anderen, die sichtbaren zuerst.\n- Behoben: Zauberleisten unter Einheitenfenstern wurden bei jeder Änderung neunmal platziert.",
     MOVERS_COMBAT_LOCKED = "Ein Kampf hat begonnen, der Anordnen-Modus ist zu. Deine Plätze sind gespeichert.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Abklingzeittext",
