@@ -21,6 +21,11 @@ Vortex UI must be the easiest addon in World of Warcraft to make a UI your own, 
    Discord changelog channel (title "Vortex UI · <version> · <date>", link to vq8s.com/vortex-ui). The webhook is
    `DISCORD_WEBHOOK_VQ8S` in the git-ignored `.env` (cloud workspace and PC repo), never committed or printed. A
    failed post prints ANNOUNCE FAILED: tell the owner, never hold the release for it.
+   **CurseForge and Wago** (owner, 28 Dec) get every release from the PC, after the GitHub release: `python3 tools/stores.py --tag
+   v<version> --dry-run` shows what would go, the same without `--dry-run` sends it (`--hold` for a file CurseForge shall keep until
+   it is released by hand). It packs the tag, never the working folder, wants the note of a passed full test on the tag's commit and
+   the tag on GitHub, and refuses anything older than 2.4.1. The keys are `CF_API_KEY` and `WAGO_API_TOKEN` in the PC's `.env` only:
+   never in a chat, a commit, a log or on GitHub. A failed upload prints STORES FAILED: tell the owner, the release stands.
 7. **The game is the judge** (owner, 27 Dec: live, not only in previews): after an install `/vortex dev selftest settings` tries every
    setting in the running game and puts each back (about a minute, `/reload` saves the result), then `/vortex report full`, then
    what is new is looked at on the screen.

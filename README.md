@@ -76,7 +76,8 @@ one switch turns it off. What is stored and sent: [docs/BUG_REPORTS.md](docs/BUG
 ```bash
 python3 tools/test.py               # everything, for both games, on this machine (--quick while working)
 python3 tools/screen.py retail --out pictures   # the game screen as pictures, without the game
-python3 tools/package.py --out dist  # the two zips players download, from the last commit
+python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.4.1)
+python3 tools/stores.py --tag v2.4.1 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
 tools/install_hooks.sh              # once per clone: only a commit that passed can be pushed
 ```
 
@@ -88,7 +89,8 @@ tools/install_hooks.sh              # once per clone: only a commit that passed 
 | [docs/PLUGIN_API.md](docs/PLUGIN_API.md) | write your own plugin |
 | [docs/TESTING.md](docs/TESTING.md) | the check in the game before a release |
 
-GitHub stores the code and runs nothing.
+GitHub stores the code and runs nothing: tests, packing and the uploads to CurseForge and Wago all happen on the author's machine,
+and their keys never leave it.
 
 ## 🙏 Credits and licence
 
