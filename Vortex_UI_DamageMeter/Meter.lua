@@ -412,7 +412,7 @@ local function build(i, parent)
         dragByHeader(win)
         for _, part in ipairs({ win, win.header, win.mode, win.segment, win.reset, win.more, win.grip }) do
             ns.HookScript(part, "OnEnter", function() M.Dim(win) end)
-            ns.HookScript(part, "OnLeave", function() M.Dim(win) end)
+            ns.HookScript(part, "OnLeave", function() ns.After(0.2, function() M.Dim(win) end) end) -- (at once it still counts as over)
         end
     end
     Skin:Register(win, function(self)
