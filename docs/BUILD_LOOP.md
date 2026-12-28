@@ -223,5 +223,8 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   through every module's settings). Every unit frame that was placed placed all cast bars again, nine times for one change
   (`VUI_UF_LAYOUT` names the unit). Longest frame of a session with the same steps: 283 -> 95 ms. **New**: `/vortex <words>` opens the page of
   that name or the settings that match. **Left**: the search's 20 ms, the click on a theme (Skin and Icons repaint what is visible at once), a real
-  raid or key. This build was looked at in Retail; Forever offline only. In the setup: nothing new. **Learned**: a game that stands idle
+  raid or key. Looked at in both games (Forever at
+  28 Dec, 03:10: 0 bugs, theme click 56 ms, `/vortex appearance` as the first command 161 ms: it read every setting only to find a page by its
+  name, no longer). One piece of 20 to 42 ms right after the settings load makes almost no memory of its own and falls on work that is cached:
+  probably the end of a round of Lua's garbage collection, not proven. In the setup: nothing new. **Learned**: a game that stands idle
   for hours is signed out; it has to be started from Battle.net again, never by typing a password.

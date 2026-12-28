@@ -366,9 +366,11 @@ end
 -- "/vortex appearance", "/vortex raid health": the page of that name, or else the settings that match. False: there is nothing.
 function Config:Find(text)
     text = text:lower()
-    buildIndex()
-    for _, e in ipairs(index) do
-        if not e.item and (e.key:lower() == text or e.label:lower() == text) then self:Show(e.key); return true end
+    for _, src in ipairs(sources()) do -- (the names alone: reading every setting takes far longer)
+        if src.key:lower() == text or (L[src.object.label] or src.object.label):lower() == text then
+            self:Show(src.key)
+            return true
+        end
     end
     if #text < 2 then return false end
     local was = self.frame and self.frame:IsShown()
