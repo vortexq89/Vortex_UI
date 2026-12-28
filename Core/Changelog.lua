@@ -11,6 +11,7 @@ ns.CHANGELOG = {
         fixed = {
             { "28 Dec", "Searching a setting by its name", "Listed it far down, behind every setting that only mentions one of the words" },
             { "28 Dec", "A round minimap", "Showed the game's bronze ring under Vortex's own" },
+            { "28 Dec", "Two settings of the damage meter", "Shared the name \"Window background\"" },
         },
     },
     { version = "2.3.0",

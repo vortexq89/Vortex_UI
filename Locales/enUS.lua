@@ -5227,7 +5227,7 @@ ns.RegisterLocale("enUS", {
     DM_IDLE_ALPHA = "Out of combat opacity",
     DM_IDLE_ALPHA_DESC = "Fade the windows between fights; full again when combat starts.",
     DM_BG_ALPHA_DESC = "How much of the world shows through behind the bars.",
-    DM_BG_ALPHA = "Window background",
+    DM_BG_ALPHA = "Background opacity",
     DM_HIDE_EMPTY_DESC = "Out of combat, a window with nothing to show stays out of sight until you point at it.",
     DM_HIDE_EMPTY = "Hide empty windows",
     DM_RATE = "Update delay",

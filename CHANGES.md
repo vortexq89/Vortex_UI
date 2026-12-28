@@ -15,6 +15,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ### Fixed
 - **Searching a setting by its name** (28 Dec) listed it far down, behind every setting that only mentions one of the words. It leads the list now.
 - **A round minimap** (28 Dec) showed the game's bronze ring under Vortex's own.
+- **Two settings of the damage meter** (28 Dec) shared the name "Window background". The one that lets the world through is "Background opacity" now.
 
 ## 2.3.0 (28 Dec 2026)
 
