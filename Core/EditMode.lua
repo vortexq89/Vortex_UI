@@ -178,15 +178,22 @@ end
 
 -- The systems of the Vortex layout. mine: the layout in use (nil: a preset); height: the screen in UI units; meters: how many
 -- damage meter windows are open (from the second on they stand over the micro menu; one more when the first does too).
-local TRACKER_TOP, TRACKER_BOTTOM, METER = 275, 96, 162 -- below the minimap; above the micro menu and bags
+local TRACKER_X, TRACKER_TOP, TRACKER_BOTTOM, METER = -110, 275, 96, 162 -- below the minimap; above the micro menu and bags
+-- The tracker's height setting: it counts from 400 in steps of 10; taller than the room left, the game pushes it over the minimap.
+local function trackerSteps(height, meters)
+    local over = METER * math.max(0, math.min(2, (meters or 1) - 1))
+    return math.max(0, math.min(60, math.floor((height - TRACKER_TOP - TRACKER_BOTTOM - over - 400) / 10)))
+end
+local function trackerHeight(tracker)
+    for _, set in ipairs(tracker and tracker.settings or {}) do
+        if set.setting == Enum.EditModeObjectiveTrackerSetting.Height then return set end
+    end
+end
 function EM.VortexSystems(systems, mine, height, meters)
     local S = Enum.EditModeSystem
-    local tracker = moveSystem(systems, S.ObjectiveTracker, nil, "TOPRIGHT", "UIParent", "TOPRIGHT", -110, -TRACKER_TOP)
-    -- the setting counts from 400 in steps of 10; taller than the room left, the game pushes it over the minimap
-    local steps = math.floor((height - TRACKER_TOP - TRACKER_BOTTOM - METER * math.min(2, (meters or 1) - 1) - 400) / 10)
-    for _, set in ipairs(tracker and tracker.settings or {}) do
-        if set.setting == Enum.EditModeObjectiveTrackerSetting.Height then set.value = math.max(0, math.min(60, steps)) end
-    end
+    local tracker = moveSystem(systems, S.ObjectiveTracker, nil, "TOPRIGHT", "UIParent", "TOPRIGHT", TRACKER_X, -TRACKER_TOP)
+    local set = trackerHeight(tracker)
+    if set then set.value = trackerSteps(height, meters) end
     -- the experience and reputation bars go to the top edge: the bottom one is Vortex's data texts and bars
     local bars = Enum.EditModeStatusTrackingBarSystemIndices
     moveSystem(systems, S.StatusTrackingBar, bars.StatusTrackingBar1, "TOP", "UIParent", "TOP", 0, 0)
@@ -203,6 +210,30 @@ function EM.VortexSystems(systems, mine, height, meters)
     return systems
 end
 
+-- How many meter windows stand over the micro menu, plus one.
+local function meters()
+    local D = ns:GetModule("DamageMeter")
+    if not (D and D.db.enabled and D.db.engine == "vortex") then return 1 end
+    return D.db.meter.windows + (D.db.meter.win1.point == "BOTTOMRIGHT" and 1 or 0)
+end
+
+-- In Vortex's layout, the quests run into the meter windows (or end far over them) since those moved: the setting to
+-- change, or nil. A tracker the player put somewhere else is theirs.
+local function trackerOff(layout)
+    for _, s in ipairs(layout and layout.systems or {}) do
+        local at = s.system == Enum.EditModeSystem.ObjectiveTracker and s.anchorInfo
+        if at and at.relativeTo == "UIParent" and at.point == "TOPRIGHT" and at.offsetX == TRACKER_X and at.offsetY == -TRACKER_TOP then
+            local set, want = trackerHeight(s), trackerSteps(UIParent:GetHeight(), meters())
+            if set and set.value ~= want then return set, want end
+        end
+    end
+end
+function EM:TrackerOff()
+    if not self:VortexLayoutActive() then return false end
+    local info = C_EditMode.GetLayouts()
+    return trackerOff(info.layouts[info.activeLayout - presetCount()]) ~= nil
+end
+
 -- Makes the layout when it is not there yet and switches to it. Returns true (the caller must reload), or false and
 -- the reason to show: in combat, Blizzard's Edit Mode is open, or the account has its five layouts already.
 function EM:UseVortexLayout()
@@ -214,6 +245,8 @@ function EM:UseVortexLayout()
     local _, index = findLayout(info, VORTEX_LAYOUT)
     if not index then _, index = findLayout(info, OLD_LAYOUT) end
     if index then
+        local set, want = trackerOff(info.layouts[index - presetCount()])
+        if set then set.value = want; C_EditMode.SaveLayouts(info) end
         C_EditMode.SetActiveLayout(index)
     else
         local Account = Enum.EditModeLayoutType.Account
@@ -223,10 +256,7 @@ function EM:UseVortexLayout()
         local layout = EditModePresetLayoutManager:GetCopyOfPresetLayouts()[1]
         layout.layoutIndex = nil
         layout.layoutName, layout.layoutType = VORTEX_LAYOUT, Account
-        local D = ns:GetModule("DamageMeter")
-        EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight(),
-            D and D.db.enabled and D.db.engine == "vortex"
-                and D.db.meter.windows + (D.db.meter.win1.point == "BOTTOMRIGHT" and 1 or 0))
+        EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight(), meters())
         table.insert(info.layouts, at + 1, layout) -- account layouts first, then the character's, as the game keeps them
         C_EditMode.SaveLayouts(info)
         C_EditMode.OnLayoutAdded(presetCount() + at + 1, true, false)

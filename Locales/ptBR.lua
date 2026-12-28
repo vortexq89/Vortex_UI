@@ -3545,6 +3545,7 @@ local T = {
     INST_ACCENT = "Destaque",
     INST_FINISH = "Concluir",
     INST_FINISH_RELOAD = "Parte disso só muda ao carregar a interface, então Concluir pede uma recarga.",
+    INST_CHAT_TAB = "A janela de bate-papo \"%s\" estava onde agora fica o medidor de dano. Agora é uma aba do seu bate-papo.",
     INST_NEXT = "Próximo",
     PREVIEW_ITEM = "Lâmina da primeira maré",
     SETUP_QUEST_FAR = "%d metros",

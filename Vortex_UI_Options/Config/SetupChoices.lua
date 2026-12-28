@@ -344,11 +344,44 @@ end
 function I:NoteLoaded() loaded = loaded or modes() end
 function I:NeedsReload()
     for key, v in pairs(modes()) do if loaded[key] ~= v then return true end end
-    return self:GameLayout()
+    return self:GameLayout() or #self:LooseChats() > 0
+end
+
+-- Second chat windows a meter window of Vortex's layout stands on: they become tabs of the chat with Finish.
+local function covers(a, b)
+    local al, ab, aw, ah = a:GetRect()
+    local bl, bb, bw, bh = b:GetRect()
+    if not (al and bl) or ns.Secret.IsSecret(al) or ns.Secret.IsSecret(bl) then return false end
+    local ka, kb = a:GetEffectiveScale(), b:GetEffectiveScale()
+    return al * ka < (bl + bw) * kb and bl * kb < (al + aw) * ka and ab * ka < (bb + bh) * kb and bb * kb < (ab + ah) * ka
+end
+function I:LooseChats()
+    local out, D = {}, meters()
+    if not D or self:State().layout ~= "vortex" then return out end
+    for _, name in ipairs(CHAT_FRAMES or {}) do
+        local chat = _G[name]
+        if chat and chat ~= DEFAULT_CHAT_FRAME and not chat.isDocked and chat:IsShown() then
+            for _, e in ipairs(ns.modules.Movers:GetEntries()) do
+                if e.key:find("^dm%.meter") and type(e.target) == "table" and e.target:IsVisible() and covers(chat, e.target) then
+                    out[#out + 1] = chat
+                    break
+                end
+            end
+        end
+    end
+    return out
+end
+local function dockChats()
+    for _, chat in ipairs(I:LooseChats()) do
+        FCF_DockFrame(chat, #FCFDock_GetChatFrames(GENERAL_CHAT_DOCK) + 1)
+        ns:Print(L.INST_CHAT_TAB:format(chat.name or chat:GetName()))
+    end
 end
 
 -- Whether Finish switches to the game layout made for Vortex: with Vortex's layout, unless the player says no.
-function I:OffersGameLayout() return self:State().layout == "vortex" and not ns.EditMode:VortexLayoutActive() end
+function I:OffersGameLayout()
+    return self:State().layout == "vortex" and (not ns.EditMode:VortexLayoutActive() or ns.EditMode:TrackerOff())
+end
 function I:GameLayout() return self:OffersGameLayout() and self:State().game ~= false end
 
 local function done()
@@ -377,6 +410,7 @@ end
 function I:Finish(arrange)
     if busy() then return false end
     local reload = self:NeedsReload()
+    dockChats()
     if self:GameLayout() then
         local ok, why = ns.EditMode:UseVortexLayout()
         if not ok then

@@ -3545,6 +3545,7 @@ local T = {
     INST_ACCENT = "강조 색상",
     INST_FINISH = "완료",
     INST_FINISH_RELOAD = "일부는 인터페이스를 불러올 때만 바뀌므로, 마칠 때 다시 불러오기를 한 번 요청합니다.",
+    INST_CHAT_TAB = "대화창 \"%s\"이(가) 피해 측정기 자리에 있어서 대화창의 탭으로 옮겼습니다.",
     INST_NEXT = "다음",
     PREVIEW_ITEM = "첫 물결의 칼날",
     SETUP_QUEST_FAR = "%d미터",

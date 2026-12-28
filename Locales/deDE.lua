@@ -3545,6 +3545,7 @@ local T = {
     INST_ACCENT = "Akzent",
     INST_FINISH = "Fertig",
     INST_FINISH_RELOAD = "Manches ändert sich erst beim Laden des Interface, darum bittet „Fertig“ um ein Neuladen.",
+    INST_CHAT_TAB = "Das Chatfenster „%s“ stand dort, wo jetzt die Schadensanzeige ist. Es ist jetzt ein Reiter deines Chats.",
     INST_NEXT = "Weiter",
     PREVIEW_ITEM = "Klinge der ersten Flut",
     SETUP_QUEST_FAR = "%d Meter",

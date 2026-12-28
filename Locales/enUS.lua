@@ -3571,6 +3571,7 @@ ns.RegisterLocale("enUS", {
     INST_ACCENT = "Accent",
     INST_FINISH = "Finish",
     INST_FINISH_RELOAD = "Some of it changes only when the interface loads, so Finish asks for one reload.",
+    INST_CHAT_TAB = "The chat window \"%s\" stood where the damage meter is now. It is a tab of your chat.",
     INST_NEXT = "Next",
     PREVIEW_ITEM = "Blade of the First Tide",
     SETUP_QUEST_FAR = "%d yards",

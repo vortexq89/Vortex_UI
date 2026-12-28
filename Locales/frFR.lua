@@ -3545,6 +3545,7 @@ local T = {
     INST_ACCENT = "Accent",
     INST_FINISH = "Terminer",
     INST_FINISH_RELOAD = "Une partie ne change qu'au chargement de l'interface : Terminer demande donc un rechargement.",
+    INST_CHAT_TAB = "La fenêtre de discussion « %s » se trouvait là où est maintenant le compteur de dégâts. C'est désormais un onglet de votre discussion.",
     INST_NEXT = "Suivant",
     PREVIEW_ITEM = "Lame de la première marée",
     SETUP_QUEST_FAR = "%d mètres",

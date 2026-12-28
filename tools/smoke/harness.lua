@@ -4526,6 +4526,22 @@ try("vortex game layout", function()
         assert(by["15.1"].anchorInfo.point == "TOP" and by["20.1"].isInDefaultPosition, "experience bar or cooldown rows misplaced")
         -- a second click only switches; the way back is the layout by name
         assert(EM:UseVortexLayout() and #server.layouts == 3, "layout added twice")
+        -- the meter windows came to stand under the quests: the same step shortens them, unless the player placed them
+        local active, UI = EM.ActiveLayout, env.UIParent
+        local oh, D = rawget(UI, "__h"), ns.modules.DamageMeter
+        local windows = D.db.meter.windows
+        EM.ActiveLayout = function() return "Vortex UI" end
+        rawset(UI, "__h", 1200)
+        D.db.meter.windows = 1; EM:UseVortexLayout()
+        assert(not EM:TrackerOff(), "the quests are called too long right after the layout was made")
+        local long = server.layouts[2].systems[2].settings[1].value
+        D.db.meter.windows = 3
+        assert(EM:TrackerOff() and EM:UseVortexLayout() and not EM:TrackerOff(), "the quests still run into the meter windows")
+        assert(server.layouts[2].systems[2].settings[1].value < long, "the quests did not get shorter")
+        server.layouts[2].systems[2].anchorInfo.offsetX = -300; D.db.meter.windows = 1
+        assert(not EM:TrackerOff(), "quests the player placed would be changed")
+        server.layouts[2].systems[2].anchorInfo.offsetX = -110
+        D.db.meter.windows = windows; EM.ActiveLayout = active; rawset(UI, "__h", oh)
         assert(EM:LeaveVortexLayout() and server.activeLayout == 4, "not back on the player's layout")
         -- the tracker fits under the minimap on every screen; Retail's micro menu corner stays the game's own
         micro = "MicroButtonAndBagsBar"

@@ -3545,6 +3545,7 @@ local T = {
     INST_ACCENT = "强调色",
     INST_FINISH = "完成",
     INST_FINISH_RELOAD = "有些内容只在界面加载时改变，所以完成时会请求一次重载。",
+    INST_CHAT_TAB = "聊天窗口“%s”原来在伤害统计的位置，现在是聊天框的一个标签页。",
     INST_NEXT = "下一步",
     PREVIEW_ITEM = "初潮之刃",
     SETUP_QUEST_FAR = "%d 码",

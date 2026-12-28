@@ -3545,6 +3545,7 @@ local T = {
     INST_ACCENT = "Acento",
     INST_FINISH = "Finalizar",
     INST_FINISH_RELOAD = "Parte de esto solo cambia al cargar la interfaz, así que al terminar se pide una recarga.",
+    INST_CHAT_TAB = "La ventana de chat «%s» estaba donde ahora está el medidor de daño. Ahora es una pestaña de tu chat.",
     INST_NEXT = "Siguiente",
     PREVIEW_ITEM = "Hoja de la primera marea",
     SETUP_QUEST_FAR = "%d metros",
