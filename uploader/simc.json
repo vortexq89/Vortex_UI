@@ -4,23 +4,23 @@
   "builds": [
     {
       "version": "1210-01",
-      "commit": "7bc1071",
-      "wowBuild": "12.1.5.70448",
-      "file": "simc-1210.01.7bc1071-win64.7z",
-      "url": "http://downloads.simulationcraft.org/nightly/simc-1210.01.7bc1071-win64.7z",
-      "size": 120923152,
-      "sha256": "6c2be8db622f52866469d44f41a75f5ab721ea0a862dcc56d8f69e2b064910bd",
-      "exe": "simc-1210.01.7bc1071-win64/simc.exe",
-      "exeSize": 121413632,
-      "exeSha256": "b0ea12ee3ac233a4a590609e2a5bd4c4db45c5f8ae6f8994b1b8d0de4d5acff4",
-      "license": "simc-1210.01.7bc1071-win64/COPYING",
+      "commit": "caaaf73",
+      "wowBuild": "12.1.7.71586",
+      "file": "simc-1210.01.caaaf73-win64.7z",
+      "url": "http://downloads.simulationcraft.org/nightly/simc-1210.01.caaaf73-win64.7z",
+      "size": 121356481,
+      "sha256": "8956ba8a5e84682bd5cbee5a89b44d4f8498d73126d4ce07d3e86593733d7d0b",
+      "exe": "simc-1210.01.caaaf73-win64/simc.exe",
+      "exeSize": 124080128,
+      "exeSha256": "170551f61237994af12a31aa0644012df2e96eae1dfc05ba86443a827f776bd7",
+      "license": "simc-1210.01.caaaf73-win64/COPYING",
       "source": {
         "repo": "simulationcraft/simc-publish",
         "workflow": "Nightly",
-        "artifactId": 12318091482,
-        "artifactDigest": "sha256:c8b0ee8781fa1eff41a78a863926c99e8feeae49ffa3a0e878f6789d81f67f1e"
+        "artifactId": 18019479949,
+        "artifactDigest": "sha256:43985aabbf79d56829ddfd9e75319970e7f3d191cb37c5b54f08bdcac00cfccb"
       },
-      "verified": "2026-10-22"
+      "verified": "2026-12-28"
     }
   ]
 }
