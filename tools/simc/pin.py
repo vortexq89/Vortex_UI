@@ -6,15 +6,19 @@ serves them over plain HTTP. The trust anchor is GitHub itself: the official bui
 (simulationcraft/simc-publish, "Nightly") uploads each .7z as an Actions artifact, and GitHub records a SHA-256
 digest of every artifact. This tool
 
-  1. finds the artifact (newest successful Nightly run, or --artifact ID) through the GitHub API (gh CLI),
+  1. finds the artifact (the newest Windows nightly, or --artifact ID) through the GitHub API,
   2. downloads it and checks GitHub's digest,
   3. hashes the .7z inside it and the simc.exe inside that (py7zr),
-  4. writes the entry (size and SHA-256 of both) into uploader/simc.json.
+  4. reads which game build that commit's data is made for, from the engine's own source,
+  5. writes the entry (size and SHA-256 of both) into uploader/simc.json.
 
 The app then refuses any download whose size or SHA-256 differ, whichever mirror it came from.
-Usage:  tools/simc/pin.py [--artifact ID] [--wow-build 12.1.7.71263] [--check]
+Usage:  tools/simc/pin.py [--artifact ID] [--wow-build 12.1.7.71586] [--check]
   --check only confirms that the pinned artifact still exists with the pinned digest (no download).
-Needs: python3; for pinning also gh (authenticated, artifact downloads need a token) and py7zr (pip install py7zr, in a venv).
+Needs: python3 and py7zr (pip install py7zr). GitHub hands an artifact only to a signed-in caller: with an
+authenticated gh CLI it comes from GitHub itself; without one it comes through nightly.link, a public relay for
+artifacts, and counts only when its SHA-256 is the digest GitHub's own API records for that artifact. An artifact
+without a recorded digest is never pinned that way.
 """
 import argparse
 import datetime
@@ -35,16 +39,21 @@ REPO = "simulationcraft/simc-publish"
 WORKFLOW = "Nightly"
 MANIFEST = pathlib.Path(__file__).resolve().parents[2] / "uploader" / "simc.json"
 NAME = re.compile(r"^simc-(\d{3,5})\.(\d{2})\.([0-9a-f]{7,12})-win64\.7z$")
+RELAY = "https://nightly.link/%s/actions/artifacts/%%d.zip" % REPO
+DATA_BUILD = "https://raw.githubusercontent.com/simulationcraft/simc/%s/engine/dbc/generated/client_data_version.inc"
+
+
+def signed_in():
+    return bool(shutil.which("gh")) and subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0
 
 
 def gh(path, raw=False):
     """GitHub API. Metadata is public (plain HTTPS); artifact zips need an authenticated gh CLI."""
-    authed = subprocess.run(["gh", "auth", "status"], capture_output=True).returncode == 0 if shutil.which("gh") else False
-    if authed:
+    if signed_in():
         out = subprocess.run(["gh", "api", path], check=True, capture_output=True)
         return out.stdout if raw else json.loads(out.stdout)
     if raw:
-        sys.exit("downloading an artifact needs an authenticated gh CLI (gh auth login)")
+        sys.exit("downloading an artifact from GitHub needs an authenticated gh CLI (gh auth login)")
     req = urllib.request.Request(f"https://api.github.com/{path}", headers={"Accept": "application/vnd.github+json"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -60,14 +69,35 @@ def sha256(data):
 def find_artifact(artifact_id):
     if artifact_id:
         return gh(f"repos/{REPO}/actions/artifacts/{artifact_id}")
-    runs = gh(f"repos/{REPO}/actions/runs?status=success&per_page=30")["workflow_runs"]
-    for run in runs:
-        if run.get("name") != WORKFLOW:
-            continue
-        for a in gh(f"repos/{REPO}/actions/runs/{run['id']}/artifacts")["artifacts"]:
-            if NAME.match(a["name"]) and not a.get("expired"):
-                return a
+    for a in gh(f"repos/{REPO}/actions/artifacts?per_page=50")["artifacts"]:  # newest first
+        if "win64" in a["name"] and not a.get("expired"):
+            return a
     sys.exit("no unexpired win64 nightly artifact found")
+
+
+def download(a):
+    """The artifact's zip, from GitHub when signed in and through the relay when not. GitHub's digest decides."""
+    if signed_in():
+        return gh(f"repos/{REPO}/actions/artifacts/{a['id']}/zip", raw=True)
+    if not a.get("digest"):
+        sys.exit("GitHub records no digest for this artifact: sign in with gh to fetch it from GitHub itself")
+    req = urllib.request.Request(RELAY % a["id"], headers={"User-Agent": "VortexUI-pin/1.0"})
+    with urllib.request.urlopen(req, timeout=600) as r:
+        return r.read()
+
+
+def data_build(commit, given):
+    """The game build the engine's data is made for at that commit, in the engine's own words."""
+    try:
+        with urllib.request.urlopen(DATA_BUILD % commit, timeout=30) as r:
+            m = re.search(r'CLIENT_DATA_WOW_VERSION "(\d+\.\d+\.\d+\.\d+)"', r.read().decode("utf-8", "replace"))
+    except (urllib.error.URLError, OSError):
+        m = None
+    if m:
+        return m.group(1)
+    if not given:
+        sys.exit("the engine's data build could not be read for %s: pass --wow-build" % commit)
+    return given
 
 
 def check(manifest):
@@ -84,16 +114,17 @@ def check(manifest):
 def pin(a, wow_build):
     import py7zr  # noqa: PLC0415 (only needed when pinning)
 
-    m = NAME.match(a["name"])
-    if not m:
-        sys.exit(f"unexpected artifact name {a['name']}")
-    blob = gh(f"repos/{REPO}/actions/artifacts/{a['id']}/zip", raw=True)
+    blob = download(a)
     digest = "sha256:" + sha256(blob)
     if a.get("digest") and a["digest"] != digest:
         sys.exit(f"artifact digest mismatch: GitHub says {a['digest']}, download is {digest}")
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
-        seven = z.read(a["name"])
-    base = a["name"][: -len(".7z")]
+        inside = [n for n in z.namelist() if NAME.match(n)]
+        if len(inside) != 1:
+            sys.exit(f"artifact {a['name']} holds {z.namelist()[:5]}, not one win64 .7z")
+        name, seven = inside[0], z.read(inside[0])
+    m = NAME.match(name)
+    base = name[: -len(".7z")]
     with tempfile.TemporaryDirectory() as tmp:
         with py7zr.SevenZipFile(io.BytesIO(seven)) as arc:
             arc.extract(path=tmp, targets=[f"{base}/simc.exe"])
@@ -101,9 +132,9 @@ def pin(a, wow_build):
     return {
         "version": f"{m.group(1)}-{m.group(2)}",
         "commit": m.group(3),
-        "wowBuild": wow_build,
-        "file": a["name"],
-        "url": f"http://downloads.simulationcraft.org/nightly/{a['name']}",
+        "wowBuild": data_build(m.group(3), wow_build),
+        "file": name,
+        "url": f"http://downloads.simulationcraft.org/nightly/{name}",
         "size": len(seven),
         "sha256": sha256(seven),
         "exe": f"{base}/simc.exe",
@@ -118,7 +149,7 @@ def pin(a, wow_build):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--artifact", type=int, help="artifact ID (default: newest successful Nightly)")
-    ap.add_argument("--wow-build", default="12.1.7.71263", help="WoW build the nightly targets")
+    ap.add_argument("--wow-build", help="the game build the nightly's data is made for, when the engine's source cannot be read")
     ap.add_argument("--check", action="store_true", help="only confirm the pinned artifacts are unchanged")
     args = ap.parse_args()
     manifest = json.loads(MANIFEST.read_text())

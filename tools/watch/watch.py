@@ -5,6 +5,9 @@
   - Blizzard UI source (Gethe/wow-ui-source `live` and `forever`): new commits against the local references
   - The addons Vortex is measured against: their newest release tag (or HEAD) on GitHub, and the version installed
     in the game folders (the copy we study), so a stale study copy shows up
+  - What Vortex's own features follow: the SimulationCraft addon and engine (Sim), LittleWigs and BigWigs Forever
+    (boss modules), Auctionator (the market module), MrGanksBattleText (scrolling text), each with what to do when
+    it moves; and the SimulationCraft build the Vortex app is pinned to, against the live game and the newest nightly
   - New Vortex error reports (tools/vui_reports.py) when the game folder is reachable
 
 Writes tools/watch/report.md (what is new first) and keeps tools/watch/state.json (what was seen). Read-only on
@@ -39,6 +42,25 @@ ADDONS = [
     ("Premade Group Filter", "0xbs/premade-group-filter", "PremadeGroupsFilter"),
     ("Questie", "Questie/Questie", "Questie"),
 ]
+# What Vortex's own features follow: (name, GitHub repo or None where the source is not public, AddOns folder or None,
+# the branch whose head counts as a release or None for tags, what to do when it moves). LittleWigs_Forever ships
+# inside LittleWigs. An addon without a public repo is followed by the copy installed in the game folders.
+UPSTREAMS = [
+    ("SimulationCraft addon", "simulationcraft/simc-addon", "Simulationcraft", "HEAD",
+     "compare its export with Vortex_UI_Sim (python3 tools/sync/simc_export.py --check)"),
+    ("SimulationCraft engine", "simulationcraft/simc", None, "refs/heads/midnight",
+     "nothing by itself: the build the app uses is the pin below"),
+    ("LittleWigs", "BigWigsMods/LittleWigs", "LittleWigs", None,
+     "see which bosses changed and check them against Vortex's own recordings"),
+    ("BigWigs Forever", "BigWigsMods/BigWigs_Forever", "BigWigs_Forever", None,
+     "see which bosses changed and check them against Vortex's own recordings"),
+    ("Auctionator", None, "Auctionator", None,
+     "read its changelog: a fault or a game change there can be the market module's too"),
+    ("MrGanksBattleText", None, "MrGanksBattleText", None,
+     "compare its events and the way it works out whose hit it is with Vortex's scrolling text"),
+]
+SIMC_PIN = os.path.join(ROOT, "uploader", "simc.json")
+SIMC_NIGHTLIES = "https://api.github.com/repos/simulationcraft/simc-publish/actions/artifacts?per_page=30"
 SOURCE_BRANCHES = {"live": "wow-ui-source", "forever": "wow-ui-source-forever"}
 DEFAULT_WOW = [os.path.expanduser("~/mnt/World of Warcraft"), "/mnt/user-data/uploads/World of Warcraft",
                "D:/Games/World of Warcraft"]
@@ -62,6 +84,39 @@ def latest_tag(repo):
             return ref.replace("refs/tags/", "")
     head = git_remote(["https://github.com/%s" % repo, "HEAD"]).split("\t")[0]
     return ("HEAD " + head[:10]) if head else None
+
+
+def head_of(repo, ref):
+    sha = git_remote(["https://github.com/%s" % repo, ref]).split("\t")[0]
+    return sha[:10] or None
+
+
+def engine(live):
+    """The SimulationCraft build the app downloads, against the live game and the newest Windows nightly: (lines, news)."""
+    try:
+        pin = json.load(open(SIMC_PIN, encoding="utf-8"))["builds"][0]
+    except (OSError, ValueError, LookupError):
+        return ["- no pin found in uploader/simc.json"], []
+    lines, news = [], []
+    game = ".".join((live or "").split(".")[:3])
+    made_for = ".".join(pin.get("wowBuild", "").split(".")[:3])
+    old = bool(game and made_for and game != made_for)
+    lines.append("- pinned: %s at %s, made for %s, verified %s%s" % (
+        pin.get("version"), pin.get("commit"), pin.get("wowBuild"), pin.get("verified"),
+        "  **older than the game (%s): pin a newer build (tools/simc/pin.py)**" % game if old else ""))
+    if old:
+        news.append("The app's SimulationCraft build is made for %s, the game is on %s: run tools/simc/pin.py" % (made_for, game))
+    try:
+        req = urllib.request.Request(SIMC_NIGHTLIES, headers=dict(UA, Accept="application/vnd.github+json"))
+        found = json.loads(urllib.request.urlopen(req, timeout=20).read()).get("artifacts", [])
+        newest = next((a for a in found if "win64" in a.get("name", "") and not a.get("expired")), None)
+    except Exception as e:  # the API refuses anonymous callers now and then: say so, the pin line above still stands
+        return lines + ["- newest Windows nightly: not reachable (%s)" % type(e).__name__], news
+    if newest:
+        same = newest.get("id") == pin.get("source", {}).get("artifactId")
+        lines.append("- newest Windows nightly: %s of %s%s" % (newest["name"], newest.get("created_at", "?")[:10],
+                                                                " (the pinned one)" if same else ""))
+    return lines, news
 
 
 def builds():
@@ -158,6 +213,29 @@ def main(argv=None):
         lines.append("| %s | %s | %s | %s |" % (name, tag or "unreachable", inst or "-", note))
         if tag:
             seen[repo] = tag
+
+    lines += ["", "## What Vortex's own features follow", "", "| Upstream | Newest | Installed (study copy) | When it moves |",
+              "|---|---|---|---|"]
+    ups, had = state.setdefault("upstreams", {}), state.setdefault("installed", {})
+    for name, repo, folder, ref, todo in UPSTREAMS:
+        newest = (head_of(repo, ref) if ref else latest_tag(repo)) if repo else None
+        inst = installed_version(wow, folder) if (wow and folder) else None
+        if repo and newest and ups.get(repo) and ups[repo] != newest:
+            new.append("%s moved to %s (was %s): %s" % (name, newest, ups[repo], todo))
+        if folder and inst and had.get(folder) and had[folder] != inst:
+            new.append("%s installed here is %s now (was %s): %s" % (name, inst, had[folder], todo))
+        lines.append("| %s | %s | %s | %s |" % (name, newest or ("no public source" if not repo else "unreachable"),
+                                            inst or "-", todo))
+        if newest:
+            ups[repo] = newest
+        if inst:
+            had[folder] = inst
+
+    lines += ["", "## SimulationCraft build of the Vortex app"]
+    more, news = engine(b.get("wow"))
+    lines += more
+    new += [n for n in news if state.get("engine_note") != n]
+    state["engine_note"] = news[0] if news else ""
 
     report = ["# Vortex UI watch", "", "Checked %s." % time.strftime("%Y-%m-%d %H:%M"), "", "## New since last look", ""]
     report += ["- " + n for n in new] or ["- nothing new"]

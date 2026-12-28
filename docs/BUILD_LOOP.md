@@ -303,3 +303,17 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   puts back what the journal had. WoW Forever has no Boss modules tab (no timeline there), so nothing asks the journal. And What's new
   came up again for 2.4.1 with the news of 2.4.0: it opens once per version line now. **Not done here, the owner's to decide**: a
   message to BigWigsMods, and the old releases and the Git history, which keep the table.
+  **Out as 2.4.1** on 28 Dec, 19:10 (tag on `e08cbd5`; GitHub with both zips checked by SHA-256, both game folders, website, Discord).
+  Its last commit (the store numbers and the About links) was not looked at in the game; the build before it was.
+- **28 Dec 2026, turn 96 (handover row 1b: CurseForge and Wago from the PC; nothing uploaded)**: Vortex UI has pages of its own now,
+  CurseForge 1912782 ("Vortex UI Suite") and Wago `j6jb2m6R`, both unlisted and empty. Their numbers are in both TOC files, the README and
+  the About page since 2.4.1, in the place of two pages that belong to other accounts. `tools/stores.py` uploads a released tag to both:
+  it packs the tag (`tools/package.py --ref`, never the working folder), wants the note of a passed full test on the tag's commit and the
+  tag on GitHub, refuses anything older than 2.4.1, takes each site's game versions from the site itself, skips and names a site without
+  a key, keeps a log so nothing goes twice, and a failed upload never fails the release. **Found on the PC**: the same tag packs to other
+  bytes there (zlib 1.2.11) than here (zlib-ng), with every file inside identical. So the tool fetches the zips of the GitHub release,
+  compares them file by file (name, checksum, size) with what the tag packs, and sends GitHub's own bytes: one file with one SHA-256 in
+  all three places; a release that holds anything else stops everything. `tools/stores_test.py` (in `tools/test.py` as "stores") plays
+  all of it without a network. The dry run for v2.4.1 on the PC shows both zips with the SHA-256 of the GitHub release, Wago knowing
+  12.1.7 and 1.60.1, and "key not found" twice. **On hold** (owner, 28 Dec 18:31): no upload, by key or by hand, until he says so; the
+  keys are his to put into the PC's `.env`. The first one goes out with `--hold`. **Next**: handover row 2, Sim.
