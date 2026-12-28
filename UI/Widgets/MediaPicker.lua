@@ -115,18 +115,17 @@ local function dress(c, kind, item)
     elseif kind == "font" then
         c.name:SetPoint("TOPLEFT", 10, -8)
         c.name:SetPoint("TOPRIGHT", -24, -8)
-        c.sample:SetAlpha(1)
         if not item.font then
             Skin:Text(c.sample, "body", "text.primary")
         elseif Skin.FontReady(item.font) then
             Skin.SetFont(c.sample, item.font, 16, "")
         else
-            -- asked for when the list has stood still for a moment (popup:AskFaces): every asking costs the game time, and
-            -- a list that is typed into or scrolled shows a dozen new faces at every step
+            -- asked for when the list has stood still for a moment (popup:AskFaces): a list that is typed into or scrolled
+            -- shows a dozen new faces at every step, and the game would read every one of them
             c.late = item.font
-            c.sample:SetAlpha(0)
         end
         c.sample:SetTextColor(Theme:Color("text.primary"))
+        c.sample:SetAlpha(c.late and 0 or 1) -- (after the colour: a colour's alpha is the text's alpha, seen in the game)
         c.sample:SetText(Media.needsCyrillic and SAMPLE_RU or SAMPLE)
         c.sample:ClearAllPoints()
         c.sample:SetPoint("BOTTOMLEFT", 10, 9)
@@ -216,6 +215,8 @@ local function getPopup()
                 local font = c:IsShown() and c.late
                 if font then
                     c.late = nil
+                    -- (a face that is being read: the sample stays away until it has come, since the text still wears
+                    -- the face of the card that stood here before)
                     if Skin.SetFont(c.sample, font, 16, "", faceCame) then c.sample:SetAlpha(1) end
                 end
             end

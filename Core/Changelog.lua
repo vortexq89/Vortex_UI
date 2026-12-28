@@ -16,7 +16,7 @@ ns.CHANGELOG = {
         fixed = {
             { "29 Dec", "An empty damage meter flashed up under the mouse", "A window with nothing to show came up whenever the pointer crossed its place" },
             { "29 Dec", "The About page counted 89 fonts", "Vortex ships 127 now, in 61 families, and says so" },
-            { "29 Dec", "A font picked for the first time did not show", "The game reads a font file when it is first asked for, and until it had the file a text kept its old face" },
+            { "29 Dec", "A font picked for the first time did not show", "The game reads a font file only when a text that asks for it is next drawn, and a wish that waited won over any font set in between" },
             { "29 Dec", "The font picker listed a \"Font\" and a \"Condensed\"", "They are called Vortex Font and Roboto Condensed, as they are" },
             { "29 Dec", "Sample numbers lay on each other", "\"Show sample numbers\" sent every line in the same instant, and the settings window stayed closed afterwards" },
             { "29 Dec", "\"No bugs caught\" was cut off", "In the bug list, in the middle of its second sentence" },
