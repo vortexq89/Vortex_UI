@@ -665,8 +665,8 @@ local ready = {}                                    -- [file name] = true once t
 local wanting = setmetatable({}, { __mode = "k" }) -- text -> { file, size, flags, done = fn }
 local reading, line = {}, {}                        -- [file name] = { text, path, looks }; the same files, oldest first
 local spare = {}                                    -- texts of our own that are done reading
-local TICK, AGAIN, GIVE_UP = 0.1, 15, 80            -- seconds between looks; looks before a new text asks, and before it is let be
-local holder, looking, turn = nil, false, 0
+local TICK, AGAIN, GIVE_UP = 0.1, 10, 80            -- seconds between looks; looks before a new text asks, and before it is let be
+local holder, looking = nil, false
 
 local function fileOf(path) return path:lower():match("([^\\/]+)$") end
 local function wears(obj, path, answer)
@@ -718,8 +718,10 @@ end
 local function ask(text, path)
     local got = put(text, path, 10, "")
     if got == false then
-        turn = turn + 1
-        text:SetText(turn % 2 == 0 and "a" or "b") -- (new words: the game lays the text out, and that is when it reads the file)
+        -- new words: the game lays the text out, and that is when it reads the file. They are new for this text: with one
+        -- count for all of them a text got the words it had, and its file came a second and a half late (seen in the game).
+        text.other = not text.other
+        text:SetText(text.other and "b" or "a")
     end
     return got
 end
@@ -736,7 +738,7 @@ look = function()
         if not came and r.text:IsVisible() then
             r.looks = r.looks + 1
             if r.looks == AGAIN then
-                -- (not seen in the game: a text that read files before and does not come round. A new one asks once more.)
+                -- (a text that read files before and does not come round: a new one asks once more)
                 r.text:Hide()
                 r.text = newReader()
                 local got = ask(r.text, r.path)

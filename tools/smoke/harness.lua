@@ -13511,6 +13511,23 @@ try("fonts: a file the game has not read is read by a text of our own, and no te
     assert(font4()[1] == other, "a face nobody wants any more was put on later")
     assert(Skin.FontReady(third) and game.asked[file3] == 1, "our own text was used again and the game did not read for it")
 
+    -- our own texts are used again, and each gets words that are new for it: every file comes at the first asking
+    for round = 1, 6 do
+        local wants = {}
+        for k = 1, (round % 3) + 1 do
+            local f8, font8 = text(FRIZ)
+            local p8 = "Interface\\AddOns\\Other\\Round" .. round .. "x" .. k .. ".ttf"
+            Skin.SetFont(f8, p8, 12, "")
+            wants[#wants + 1] = { p8, font8 }
+        end
+        frame(); later()
+        for _, w in ipairs(wants) do
+            assert(w[2]()[1] == w[1], "round " .. round .. ": a file did not come at the first look after the game drew")
+            assert(game.asked[name(w[1])] == 2, "round " .. round .. ": the game was asked again for a file")
+        end
+        assert(#queue == 0, "round " .. round .. ": somebody still looks")
+    end
+
     -- a text that never had a face can be written on while it waits; a file that never comes is let be after a while,
     -- with two askings at most (a new text of our own tries once more)
     game.never["teko-medium.ttf"] = true
