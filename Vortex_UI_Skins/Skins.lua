@@ -19,7 +19,7 @@ local M = ns:NewModule("Skins", {
         auction = true, mail = true, merchant = true, gossip = true, loot = true, achievements = true, journal = true,
         calendar = true, communities = true, friends = true, settings = true, vault = true, keystone = true,
         trade = true, dressUp = true, transmog = true, bags = true, housing = true, pvpMatch = true, others = true, pgf = true,
-        alerts = false,
+        alerts = false, helpTips = true,
         ownMail = false, ownMerchant = false, merchantWide = false, ownFriends = false, ownAchievements = false,
         ownCalendar = false, ownVault = false, ownCollections = false, ownJournal = false,
         ownCharacter = false, ownGuild = false, ownProfessions = false, ownQuestLog = false,

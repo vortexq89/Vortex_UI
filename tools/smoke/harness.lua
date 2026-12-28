@@ -8538,6 +8538,18 @@ try("entry points", function()
     Lc:SetShown(false); assert(not Lc:IsShown(), "minimap button did not hide")
     Lc:SetShown(true); assert(Lc:IsShown(), "minimap button did not come back")
     assert(ns.DB.sv.launcher and ns.DB.sv.launcher.angle, "button angle not saved")
+    -- a dark disc with a fine rim, nothing of the game's gold; the rim takes the accent under the pointer
+    local b = env.VortexUI_MinimapButton
+    assert(b and b.rim and b.bg and rawget(b, "border") == nil and rawget(b, "background") == nil, "the minimap button still wears the game's ring")
+    local seen = {}
+    for _, key in ipairs({ "rim", "bg" }) do rawset(b[key], "SetVertexColor", function(_, r, g) seen[key] = { r, g } end) end
+    local function wears(key, token)
+        local tr, tg = ns.Theme:Color(token)
+        return seen[key] and math.abs(seen[key][1] - tr) < 0.004 and math.abs(seen[key][2] - tg) < 0.004
+    end
+    b:GetScript("OnEnter")(b); assert(wears("rim", "accent.primary") and wears("bg", "bg.base"), "no accent under the pointer")
+    b:GetScript("OnLeave")(b); assert(wears("rim", "border.strong"), "the accent stays")
+    for _, key in ipairs({ "rim", "bg" }) do rawset(b[key], "SetVertexColor", nil) end
 end)
 -- paired cells: compact rows sit two per line on a wide card (design v4: every plain control row, its description in
 -- the tooltip), one per line on a narrow one

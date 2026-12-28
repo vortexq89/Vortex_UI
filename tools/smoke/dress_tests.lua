@@ -63,6 +63,7 @@ return function(T)
         rawset(f, "IsVisible", function() return f:IsShown() end); rawset(f, "IsEnabled", function() return true end)
         rawset(f, "GetFrameStrata", function() return "MEDIUM" end)
         property(f, "SetFrameLevel", "GetFrameLevel", 1); property(f, "SetAlpha", "GetAlpha", 1)
+        property(f, "SetScale", "GetScale", 1); rawset(f, "GetEffectiveScale", function() return 1 end)
         for _, state in ipairs(kind:find("Button") and { "Normal", "Pushed", "Highlight", "Disabled", "Checked" } or {}) do
             property(f, "Set" .. state .. "Texture", "Get" .. state .. "Texture")
         end
@@ -344,6 +345,97 @@ return function(T)
         env.InboxFrame:Update()
         S.SkinMail, env.MailFrame, env.InboxFrame = paint, mail, inbox
         assert(painted == 1, "a page was turned and the rows kept the marks of the one before")
+    end)
+
+    ---------------------------------------------------------------- the small things on the game's screen
+    test("a small button of the game's as a flat tile, and back", function()
+        local b = their("Button")
+        local normal, ring = picture(b, nil, "ui-hud-minimap-tracking-up"), picture(b, "Ring", "ui-hud-minimap-button")
+        local icon = picture(b, "Icon", "Interface\\Icons\\inv_misc_note_01")
+        b:SetNormalTexture(normal)
+        assert(ns.GameTile(their("Button"), false) == nil, "a tile was built to be hidden")
+        local t = ns.GameTile(b, true, { glyph = "mail", art = { ring }, kept = icon })
+        assert(t and t:IsShown() and ours(b, 1) == t and t.glyph, "no tile of ours on the button")
+        assert(normal:GetAlpha() == 0 and ring:GetAlpha() == 0, "the game's pictures are still in sight")
+        normal:SetAlpha(1); ring:SetVertexColor(1, 1, 1, 1) -- (the game lights them again: the pointer, a new state)
+        assert(normal:GetAlpha() == 0 and ring:GetAlpha() == 0, "the game's pictures came back by themselves")
+        assert(icon:IsDesaturated() and icon:GetAlpha() == 1 and wears(icon, "text.primary"), "the picture that stays is not grey")
+        b:GetScript("OnEnter")(b)
+        assert(wears(icon, "accent.primary") and t.hover, "the pointer brings no accent")
+        b:GetScript("OnLeave")(b)
+        assert(wears(icon, "text.primary") and not t.hover, "the accent stays after the pointer")
+        assert(ns.GameTile(b, true, { glyph = "mail" }) == t, "a second tile on one button")
+        ns.GameTile(b, false, { art = { ring } })
+        assert(not t:IsShown() and normal:GetAlpha() == 1 and ring:GetAlpha() == 1, "the game's pictures are not given back")
+        assert(not icon:IsDesaturated() and select(1, icon:GetVertexColor()) == 1, "the icon keeps our colour")
+    end)
+
+    test("minimap: one quiet bar and flat tiles around the map, and the game's own back", function()
+        local MM = ns.modules.Minimap
+        local names = { "MinimapCluster", "GameTimeFrame", "AddonCompartmentFrame" }
+        local was, keep = {}, MM.db.header
+        for _, n in ipairs(names) do was[n] = rawget(env, n) end
+        local cl = their("Frame")
+        local zone = their("Button", cl, "ZoneTextButton")
+        local top = their("Frame", zone, "BorderTop") -- (Retail: nine pieces in a frame)
+        local state = picture(zone, "StateTexture", "ui-hud-minimap-header-button") -- (WoW Forever: a picture on the button)
+        local tracking = their("Frame", cl, "Tracking")
+        local tb, tbg = their("Button", tracking, "Button"), picture(tracking, "Background", "ui-hud-minimap-button")
+        local cal, addons = their("Button"), their("Button")
+        local calArt, count = picture(cal, "StateTexture", "ui-hud-calendar-1-up"), words(addons, "Text", 1, 0.82, 0)
+        local post = their("Frame", their("Frame", cl, "IndicatorFrame"), "MailFrame")
+        local letter = picture(post, "MailIcon", "ui-hud-minimap-mail-up")
+        local diel = their("Frame", cl, "DielFrame")
+        local sky, gold = picture(diel, "Background", "ui-hud-minimap-diel-day"), picture(diel, "Border", "ui-hud-minimap-diel-border")
+        for _, b in ipairs({ tb, cal, addons }) do b:SetSize(23, 23) end
+        env.MinimapCluster, env.GameTimeFrame, env.AddonCompartmentFrame = cl, cal, addons
+        MM.db.header = true; MM:ApplyHeader()
+        local bar = MM.HeaderBar()
+        assert(bar and bar:IsShown() and ours(zone, 1) == bar, "no bar of ours behind the zone")
+        assert(top:GetAlpha() == 0 and state:GetAlpha() == 0, "the game's bar is still in sight")
+        assert(ours(tb, 1):IsShown() and ours(tb, 1).glyph and tbg:GetAlpha() == 0, "tracking has no tile, or keeps its ring")
+        assert(ours(cal, 1):IsShown() and calArt:GetAlpha() == 0, "the calendar keeps the game's page")
+        assert(ours(addons, 1):IsShown() and not near(select(3, count:GetTextColor()), 0), "the count of addons is still golden")
+        assert(letter:GetAlpha() == 0, "the golden letter is still in sight")
+        assert(gold:IsDesaturated() and not sky:IsDesaturated(), "the ring of sun and moon keeps its gold, or the sky lost its colour")
+        MM.db.header = false; MM:ApplyHeader()
+        assert(not bar:IsShown() and top:GetAlpha() == 1 and state:GetAlpha() == 1, "the game's bar is not given back")
+        assert(not ours(tb, 1):IsShown() and tbg:GetAlpha() == 1 and calArt:GetAlpha() == 1 and letter:GetAlpha() == 1, "the game's buttons are not given back")
+        assert(not gold:IsDesaturated() and select(3, count:GetTextColor()) == 0, "sun and moon, or the count, keep our colours")
+        MM.db.header = keep
+        for _, n in ipairs(names) do env[n] = was[n] end
+        MM:ApplyHeader()
+        -- the date changes at midnight of the realm, and never sooner than in a minute
+        assert(MM.UntilMidnight(23, 59) == 60 and MM.UntilMidnight(0, 0) == 24 * 3600 and MM.UntilMidnight(22, 30) == 5400, "until midnight")
+    end)
+
+    test("help bubbles: a dark panel with the accent's line, and the game's yellow back", function()
+        local tip = their("Frame")
+        local glow, bg = picture(tip, "GlowTop", "Interface\\HelpFrame\\HelpTip-Glow"), picture(tip, "BG", "Interface\\Buttons\\WHITE8X8")
+        local grad = {}
+        rawset(bg, "SetGradient", function(_, way, a, b) grad = { way, a, b } end)
+        local arrow = their("Frame", tip, "Arrow")
+        local point, shine = picture(arrow, "Arrow", "helptip-arrow"), picture(arrow, "Glow", "helptip-arrow-glow")
+        S.HelpTipLook(tip, false)
+        assert(grad[1] == nil and glow:GetAlpha() == 1, "a bubble nobody dressed was touched")
+        S.HelpTipLook(tip, true)
+        assert(glow:GetAlpha() == 0 and shine:GetAlpha() == 0, "the glow around the bubble is still there")
+        assert(grad[1] == "VERTICAL" and near(grad[2].r, (Theme:Color("bg.base"))), "the ground is not ours: " .. tostring(grad[1]))
+        assert(point:IsDesaturated() and wears(point, "accent.primary"), "the arrow is still yellow")
+        S.HelpTipLook(tip, false)
+        assert(glow:GetAlpha() == 1 and shine:GetAlpha() == 1 and not point:IsDesaturated(), "the game's bubble is not given back")
+        assert(near(grad[2].r, 0.23) and near(grad[3].r, 0), "the yellow ground is not given back")
+        -- the game shows one: every bubble in sight is dressed
+        local keepTip, keepOn = rawget(env, "HelpTip"), S.db.helpTips
+        local shown = their("Frame"); picture(shown, "BG", "Interface\\Buttons\\WHITE8X8"); rawset(shown.BG, "SetGradient", nothing)
+        local edge = picture(shown, "GlowLeft", "Interface\\HelpFrame\\HelpTip-Glow")
+        env.HelpTip = { Show = nothing, framePool = { EnumerateActive = function() return pairs({ [shown] = true }) end } }
+        S.db.helpTips, S.helpTipsHooked = true, nil
+        S:SetupHelpTips()
+        assert(edge:GetAlpha() == 0, "a bubble in sight at the start stays yellow")
+        edge:SetAlpha(1); S.db.helpTips = false; env.HelpTip:Show()
+        assert(edge:GetAlpha() == 1, "switched off, bubbles are still dressed")
+        env.HelpTip, S.db.helpTips, S.helpTipsHooked = keepTip, keepOn, nil
     end)
 
     if ns.FEATURES == nil or ns.flavor ~= "forever" then

@@ -71,3 +71,4 @@ PvPMatch.lua
 Settings.lua
 Housing.lua
 Others.lua
+HelpTips.lua

@@ -19,6 +19,7 @@
 Bridge.lua
 Minimap.lua
 Bin.lua
+Header.lua
 Extras.lua
 ZoneLevels.lua
 RevealData.lua

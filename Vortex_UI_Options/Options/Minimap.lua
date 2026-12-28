@@ -85,6 +85,8 @@ ns:RegisterOptions("Minimap", {
     { type = "custom", label = "MINIMAP_SIZE", desc = "MINIMAP_SIZE_DESC", get = function() return true end,
       keywords = "scale bigger smaller zoom", build = sizeRow },
     Opt.With(Opt.Border("border", "MINIMAP_BORDER", "border.black"), { disabled = round }),
+    { type = "toggle", key = "header", label = "MINIMAP_HEADER", desc = "MINIMAP_HEADER_DESC",
+      keywords = "zone bar buttons tracking calendar ring gold flat tiles header" },
     { type = "header", label = "MINIMAP_TEXTS", icon = "fonts" },
     { type = "group", label = "MINIMAP_ZONE_TEXT" },
     { type = "toggle", key = "zoneText", label = "MINIMAP_ZONE_TEXT", desc = "MINIMAP_ZONE_TEXT_DESC",

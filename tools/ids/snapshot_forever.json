@@ -101,7 +101,7 @@
    "width": 16
   }
  },
- "build": "1.60.1.71139",
+ "build": "1.60.1.71619",
  "enums": {
   "WeeklyRewardChestThresholdType.Activities": {
    "value": 1
@@ -485,15 +485,6 @@
   "Interface\\Icons\\Trade_Engineering": {
    "fileDataID": 136243
   },
-  "Interface\\Minimap\\MiniMap-TrackingBorder": {
-   "fileDataID": 136430
-  },
-  "Interface\\Minimap\\UI-Minimap-Background": {
-   "fileDataID": 136467
-  },
-  "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight": {
-   "fileDataID": 136477
-  },
   "Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag": {
    "fileDataID": 136511
   },
@@ -543,20 +534,26 @@
   "10": {
    "name": "Blizzard"
   },
-  "72": {
-   "name": "Shield Bash"
-  },
-  "75": {
-   "name": "Auto Shot"
-  },
-  "689": {
-   "name": "Drain Life"
-  },
   "1120": {
    "name": "Drain Soul"
   },
+  "12051": {
+   "name": "Evocation"
+  },
+  "15407": {
+   "name": "Mind Flay"
+  },
+  "15487": {
+   "name": "Silence"
+  },
   "1766": {
    "name": "Kick"
+  },
+  "19244": {
+   "name": "Spell Lock"
+  },
+  "20484": {
+   "name": "Rebirth"
   },
   "2139": {
    "name": "Counterspell"
@@ -570,23 +567,17 @@
   "6603": {
    "name": "Attack"
   },
+  "689": {
+   "name": "Drain Life"
+  },
+  "72": {
+   "name": "Shield Bash"
+  },
+  "75": {
+   "name": "Auto Shot"
+  },
   "8042": {
    "name": "Earth Shock"
-  },
-  "12051": {
-   "name": "Evocation"
-  },
-  "15407": {
-   "name": "Mind Flay"
-  },
-  "15487": {
-   "name": "Silence"
-  },
-  "19244": {
-   "name": "Spell Lock"
-  },
-  "20484": {
-   "name": "Rebirth"
   }
  }
 }

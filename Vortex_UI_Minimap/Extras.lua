@@ -240,7 +240,6 @@ local function applyFade()
     local zoneA = (on and M.db.zoneMouseover and not hover) and 0 or 1
     local zb = MinimapCluster.ZoneTextButton
     if zb then zb:SetAlpha(zoneA) end
-    if MinimapCluster.BorderTop then MinimapCluster.BorderTop:SetAlpha(zoneA) end
     local c = M.CoordsText and M.CoordsText()
     if c then c:SetAlpha((on and M.db.coordsMouseover and not hover) and 0 or 1) end
 end

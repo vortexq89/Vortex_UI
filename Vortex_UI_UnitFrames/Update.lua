@@ -658,7 +658,10 @@ local function roleAndStates(f, src, ic, u)
     f.Role:SetShown(role and true or false)
     f.Combat:SetShown(ic.combat and src:InCombat(f))
     local rest = ic.resting and src:Resting(f) and not src:InCombat(f)
-    f.Resting:SetText(rest and "Zzz" or "")
+    if rest then -- (a moon over the frame's corner)
+        ns.Icons:Apply(f.Resting, "afk", 12)
+        f.Resting:SetVertexColor(Theme:Color("accent.primary"))
+    end
     f.Resting:SetShown(rest)
     local pvp = ic.pvp and src:PvP(f)
     if pvp then

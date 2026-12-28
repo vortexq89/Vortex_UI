@@ -72,5 +72,5 @@ ICONS = [
     ("crosshair", "crosshair-simple"), ("cursor", "cursor"), ("skyriding", "wind"), ("portal", "door-open"),
     ("backup", "archive"), ("bubble", "chat-teardrop-text"),
     ("quest", "seal-question"), ("target", "target"), ("hearth", "house-line"), ("mouse", "mouse-left-click"),
-    ("window", "browser"), ("eye", "eye"), ("imbue", "fire-simple"),
+    ("window", "browser"), ("eye", "eye"), ("imbue", "fire-simple"), ("minus", "minus"),
 ]

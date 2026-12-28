@@ -17,6 +17,8 @@ ns:RegisterOptions("Skins", {
     { type = "toggle", key = "worldMap", label = "SKINS_MAP", desc = "SKINS_MAP_DESC", keywords = "world map quest log" },
     { type = "toggle", key = "popups", label = "SKINS_POPUPS", desc = "SKINS_POPUPS_DESC", keywords = "dialog" },
     { type = "toggle", key = "readyCheck", label = "SKINS_READYCHECK", desc = "SKINS_READYCHECK_DESC" },
+    { type = "toggle", key = "helpTips", label = "SKINS_HELPTIPS", desc = "SKINS_HELPTIPS_DESC",
+      keywords = "help tip tutorial bubble yellow hint" },
     { type = "toggle", key = "alerts", label = "SKINS_ALERTS", desc = "SKINS_ALERTS_DESC", reload = true,
       keywords = "alerts toasts achievement loot popup banner" },
     { type = "header", label = "SKINS_WINDOWS", icon = "window" },

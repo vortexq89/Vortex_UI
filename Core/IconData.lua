@@ -197,5 +197,6 @@ ns.IconData = {
         ["window"] = 169,
         ["eye"] = 170,
         ["imbue"] = 171,
+        ["minus"] = 172,
     },
 }

@@ -156,7 +156,7 @@ function M:Build(parent, key, opts)
     f.Combat = L:CreateTexture(nil, "OVERLAY")
     f.Combat:SetAtlas(UF_ATLAS.combat)
     f.Combat:Hide()
-    f.Resting = L:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    f.Resting = L:CreateTexture(nil, "OVERLAY")
     f.Resting:Hide()
     f.PvP = L:CreateTexture(nil, "OVERLAY")
     f.PvP:Hide()
@@ -512,8 +512,7 @@ local function layoutIndicators(f, u)
     end
     indicator(f.Combat, f.Health, "CENTER", s + 4, 0, 0)
     f.Resting:ClearAllPoints()
-    f.Resting:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 2, 1)
-    Skin:Text(f.Resting, "small", "accent.primary")
+    f.Resting:SetPoint("BOTTOMLEFT", f, "TOPLEFT", 1, 2)
     indicator(f.PvP, f, right and "TOPRIGHT" or "TOPLEFT", s + 4, 0, 0)
     indicator(f.Elite, f, "TOPRIGHT", s + 2, -8, 0) -- where a player's role is; lower it lay on the cast bar
     if f.box then

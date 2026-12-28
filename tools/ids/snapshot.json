@@ -101,7 +101,7 @@
    "width": 16
   }
  },
- "build": "12.1.7.71263",
+ "build": "12.1.7.71586",
  "enums": {
   "WeeklyRewardChestThresholdType.Activities": {
    "value": 1
@@ -485,15 +485,6 @@
   "Interface\\Icons\\Trade_Engineering": {
    "fileDataID": 136243
   },
-  "Interface\\Minimap\\MiniMap-TrackingBorder": {
-   "fileDataID": 136430
-  },
-  "Interface\\Minimap\\UI-Minimap-Background": {
-   "fileDataID": 136467
-  },
-  "Interface\\Minimap\\UI-Minimap-ZoomButton-Highlight": {
-   "fileDataID": 136477
-  },
   "Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag": {
    "fileDataID": 136511
   },
@@ -540,179 +531,14 @@
   }
  },
  "spells": {
-  "75": {
-   "name": "Auto Shot"
-  },
-  "688": {
-   "name": "Summon Imp"
-  },
-  "755": {
-   "name": "Health Funnel"
-  },
-  "883": {
-   "name": "Call Pet 1"
-  },
-  "974": {
-   "name": "Earth Shield"
-  },
-  "1126": {
-   "name": "Mark of the Wild"
-  },
-  "1459": {
-   "name": "Arcane Intellect"
-  },
-  "1766": {
-   "name": "Kick"
-  },
-  "1804": {
-   "name": "Pick Lock"
-  },
-  "2139": {
-   "name": "Counterspell"
-  },
-  "2823": {
-   "name": "Deadly Poison"
-  },
-  "2825": {
-   "name": "Bloodlust"
-  },
-  "3408": {
-   "name": "Crippling Poison"
-  },
-  "5143": {
-   "name": "Arcane Missiles"
-  },
-  "5761": {
-   "name": "Numbing Poison"
-  },
-  "6201": {
-   "name": "Create Healthstone"
-  },
-  "6552": {
-   "name": "Pummel"
-  },
-  "6603": {
-   "name": "Auto Attack"
-  },
-  "6673": {
-   "name": "Battle Shout"
-  },
-  "7744": {
-   "name": "Will of the Forsaken"
-  },
-  "8679": {
-   "name": "Wound Poison"
-  },
-  "13262": {
-   "name": "Disenchant"
-  },
-  "15407": {
-   "name": "Mind Flay"
-  },
-  "15487": {
-   "name": "Silence"
-  },
-  "19705": {
-   "name": "Well Fed"
-  },
-  "20484": {
-   "name": "Rebirth"
-  },
-  "20549": {
-   "name": "War Stomp"
-  },
-  "20572": {
-   "name": "Blood Fury"
-  },
-  "20589": {
-   "name": "Escape Artist"
-  },
-  "20594": {
-   "name": "Stoneform"
-  },
-  "21562": {
-   "name": "Power Word: Fortitude"
-  },
-  "26297": {
-   "name": "Berserking"
-  },
-  "28730": {
-   "name": "Arcane Torrent"
-  },
-  "30146": {
-   "name": "Summon Felguard"
-  },
-  "31252": {
-   "name": "Prospecting"
-  },
-  "32182": {
-   "name": "Heroism"
-  },
-  "46585": {
-   "name": "Raise Dead"
-  },
-  "47528": {
-   "name": "Mind Freeze"
-  },
-  "47540": {
-   "name": "Penance"
-  },
-  "51005": {
-   "name": "Milling"
-  },
-  "52127": {
-   "name": "Water Shield"
-  },
-  "53563": {
-   "name": "Beacon of Light"
-  },
-  "57723": {
-   "name": "Exhaustion"
-  },
-  "57724": {
-   "name": "Sated"
-  },
-  "57994": {
-   "name": "Wind Shear"
-  },
-  "58984": {
-   "name": "Shadowmeld"
-  },
-  "59542": {
-   "name": "Gift of the Naaru"
-  },
-  "59752": {
-   "name": "Will to Survive"
-  },
-  "61304": {
-   "name": "Global Cooldown"
-  },
-  "68992": {
-   "name": "Darkflight"
-  },
-  "69070": {
-   "name": "Rocket Jump"
-  },
-  "78675": {
-   "name": "Solar Beam"
-  },
-  "80353": {
-   "name": "Time Warp"
-  },
-  "80354": {
-   "name": "Temporal Displacement"
-  },
-  "95809": {
-   "name": "Insanity"
-  },
-  "96231": {
-   "name": "Rebuke"
-  },
   "106839": {
    "name": "Skull Bash"
   },
   "107079": {
    "name": "Quaking Palm"
+  },
+  "1126": {
+   "name": "Mark of the Wild"
   },
   "113656": {
    "name": "Fists of Fury"
@@ -729,8 +555,62 @@
   "119910": {
    "name": "Spell Lock"
   },
+  "1230875": {
+   "name": "Flask of Thalassian Resistance"
+  },
+  "1230876": {
+   "name": "Flask of the Magisters"
+  },
+  "1230877": {
+   "name": "Flask of the Blood Knights"
+  },
+  "1230878": {
+   "name": "Flask of the Shattered Sun"
+  },
+  "1234969": {
+   "name": "Ethereal Augmentation"
+  },
+  "1235057": {
+   "name": "Flask of Thalassian Resistance"
+  },
+  "1235108": {
+   "name": "Flask of the Magisters"
+  },
+  "1235110": {
+   "name": "Flask of the Blood Knights"
+  },
+  "1235111": {
+   "name": "Flask of the Shattered Sun"
+  },
+  "1242347": {
+   "name": "Soulgorged Augmentation"
+  },
+  "1248840": {
+   "name": "Flask of the Shattered Sun"
+  },
+  "1248842": {
+   "name": "Flask of the Blood Knights"
+  },
+  "1248845": {
+   "name": "Flask of the Magisters"
+  },
+  "1295329": {
+   "name": "Tidesworn Augment Rune"
+  },
+  "13262": {
+   "name": "Disenchant"
+  },
+  "1459": {
+   "name": "Arcane Intellect"
+  },
   "147362": {
    "name": "Counter Shot"
+  },
+  "15407": {
+   "name": "Mind Flay"
+  },
+  "15487": {
+   "name": "Silence"
   },
   "156910": {
    "name": "Beacon of Faith"
@@ -738,8 +618,14 @@
   "160455": {
    "name": "Fatigued"
   },
+  "1766": {
+   "name": "Kick"
+  },
   "178207": {
    "name": "Drums of Fury"
+  },
+  "1804": {
+   "name": "Pick Lock"
   },
   "183752": {
    "name": "Disrupt"
@@ -756,11 +642,35 @@
   "192106": {
    "name": "Lightning Shield"
   },
+  "19705": {
+   "name": "Well Fed"
+  },
   "200025": {
    "name": "Beacon of Virtue"
   },
   "203981": {
    "name": "Soul Fragments"
+  },
+  "20484": {
+   "name": "Rebirth"
+  },
+  "20549": {
+   "name": "War Stomp"
+  },
+  "20572": {
+   "name": "Blood Fury"
+  },
+  "20589": {
+   "name": "Escape Artist"
+  },
+  "20594": {
+   "name": "Stoneform"
+  },
+  "2139": {
+   "name": "Counterspell"
+  },
+  "21562": {
+   "name": "Power Word: Fortitude"
   },
   "230935": {
    "name": "Drums of the Mountain"
@@ -777,17 +687,41 @@
   "260708": {
    "name": "Sweeping Strikes"
   },
+  "26297": {
+   "name": "Berserking"
+  },
   "264667": {
    "name": "Primal Rage"
   },
   "264689": {
    "name": "Fatigued"
   },
+  "2823": {
+   "name": "Deadly Poison"
+  },
+  "2825": {
+   "name": "Bloodlust"
+  },
+  "28730": {
+   "name": "Arcane Torrent"
+  },
+  "30146": {
+   "name": "Summon Felguard"
+  },
   "309658": {
    "name": "Drums of Deathly Ferocity"
   },
+  "31252": {
+   "name": "Prospecting"
+  },
   "315584": {
    "name": "Instant Poison"
+  },
+  "32182": {
+   "name": "Heroism"
+  },
+  "3408": {
+   "name": "Crippling Poison"
   },
   "351338": {
    "name": "Quell"
@@ -855,50 +789,107 @@
   "462854": {
    "name": "Skyfury"
   },
+  "46585": {
+   "name": "Raise Dead"
+  },
   "466904": {
    "name": "Harrier's Cry"
   },
-  "1230875": {
-   "name": "Flask of Thalassian Resistance"
+  "47528": {
+   "name": "Mind Freeze"
   },
-  "1230876": {
-   "name": "Flask of the Magisters"
+  "47540": {
+   "name": "Penance"
   },
-  "1230877": {
-   "name": "Flask of the Blood Knights"
+  "51005": {
+   "name": "Milling"
   },
-  "1230878": {
-   "name": "Flask of the Shattered Sun"
+  "5143": {
+   "name": "Arcane Missiles"
   },
-  "1234969": {
-   "name": "Ethereal Augmentation"
+  "52127": {
+   "name": "Water Shield"
   },
-  "1235057": {
-   "name": "Flask of Thalassian Resistance"
+  "53563": {
+   "name": "Beacon of Light"
   },
-  "1235108": {
-   "name": "Flask of the Magisters"
+  "5761": {
+   "name": "Numbing Poison"
   },
-  "1235110": {
-   "name": "Flask of the Blood Knights"
+  "57723": {
+   "name": "Exhaustion"
   },
-  "1235111": {
-   "name": "Flask of the Shattered Sun"
+  "57724": {
+   "name": "Sated"
   },
-  "1242347": {
-   "name": "Soulgorged Augmentation"
+  "57994": {
+   "name": "Wind Shear"
   },
-  "1248840": {
-   "name": "Flask of the Shattered Sun"
+  "58984": {
+   "name": "Shadowmeld"
   },
-  "1248842": {
-   "name": "Flask of the Blood Knights"
+  "59542": {
+   "name": "Gift of the Naaru"
   },
-  "1248845": {
-   "name": "Flask of the Magisters"
+  "59752": {
+   "name": "Will to Survive"
   },
-  "1295329": {
-   "name": "Tidesworn Augment Rune"
+  "61304": {
+   "name": "Global Cooldown"
+  },
+  "6201": {
+   "name": "Create Healthstone"
+  },
+  "6552": {
+   "name": "Pummel"
+  },
+  "6603": {
+   "name": "Auto Attack"
+  },
+  "6673": {
+   "name": "Battle Shout"
+  },
+  "688": {
+   "name": "Summon Imp"
+  },
+  "68992": {
+   "name": "Darkflight"
+  },
+  "69070": {
+   "name": "Rocket Jump"
+  },
+  "75": {
+   "name": "Auto Shot"
+  },
+  "755": {
+   "name": "Health Funnel"
+  },
+  "7744": {
+   "name": "Will of the Forsaken"
+  },
+  "78675": {
+   "name": "Solar Beam"
+  },
+  "80353": {
+   "name": "Time Warp"
+  },
+  "80354": {
+   "name": "Temporal Displacement"
+  },
+  "8679": {
+   "name": "Wound Poison"
+  },
+  "883": {
+   "name": "Call Pet 1"
+  },
+  "95809": {
+   "name": "Insanity"
+  },
+  "96231": {
+   "name": "Rebuke"
+  },
+  "974": {
+   "name": "Earth Shield"
   }
  }
 }

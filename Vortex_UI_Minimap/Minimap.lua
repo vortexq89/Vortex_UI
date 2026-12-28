@@ -13,6 +13,7 @@ local M = ns:NewModule("Minimap", {
     defaults = {
         shape = "ROUND", rectHeight = 80, -- (6 Dec: the game's own round map by default; square left buttons on the corners)
         border = Style.Border({ size = 2 }),
+        header = true, -- (Header.lua: the bar, the small buttons and the ring in Vortex's look)
         wheelZoom = true, autoZoom = 0, zoomButtons = true,
         zoneText = true, zone = Style.Text(12, { outline = "OUTLINE" }), zonePvP = true,
         clock = true, clockText = Style.Text(11, { outline = "OUTLINE" }),
@@ -98,7 +99,6 @@ M.ELEMENTS = {
     { key = "zoomButtons", get = function() return Minimap.ZoomOut end },
     { key = "clock", get = function() return TimeManagerClockButton end },
     { key = "zoneText", get = function() return cluster("ZoneTextButton") end },
-    { key = "zoneText", get = function() return cluster("BorderTop") end },
 }
 local tucked = {} -- [frame] = original parent
 local tuckParent
@@ -198,7 +198,7 @@ local function applyShape(self)
     if HybridMinimap then hybridMask() end
     if HybridMinimap and HybridMinimap.CircleMask and not mask and masked then HybridMinimap.CircleMask:SetTexture(M.ROUND_MASK) end
     if MinimapCompassTexture then
-        if mask then Skin:HideRegion(MinimapCompassTexture) else MinimapCompassTexture:SetAlpha(1) end
+        if mask or M.OwnRing() then Skin:HideRegion(MinimapCompassTexture) else MinimapCompassTexture:SetAlpha(1) end
     end
     Skin:Register(band(), styleBorder)
 end
@@ -365,8 +365,13 @@ function M:OnEnable()
         if Minimap_Update then ns.Hook("Minimap_Update", styleZone) end
     end
     if self.db.bin then self:StartBin() end
-    ns.Events:On("PLAYER_ENTERING_WORLD", self, function() if M.db.bin then M.ScanBinSoon() end; M:ApplyElements() end)
+    ns.Events:On("PLAYER_ENTERING_WORLD", self, function()
+        if M.db.bin then M.ScanBinSoon() end
+        M:ApplyElements()
+        M:ApplyHeader()
+    end)
     ns.Events:On("ADDON_LOADED", self, onAddOn)
+    ns.Events:On("CVAR_UPDATE", self, function(_, _, name) if name == "rotateMinimap" then applyShape(M) end end)
     ns.Events:On("MINIMAP_UPDATE_ZOOM", self, scheduleZoomOut)
     ns.Events:On("MINIMAP_PING", self, onPing)
     self:Refresh()
@@ -387,6 +392,7 @@ function M:Refresh()
     self:SetupReveal() -- Reveal.lua
     self:DrawReveal()
     self:ApplyElements()
+    self:ApplyHeader() -- Header.lua
     scheduleZoomOut()
     self.LayoutBin() -- Bin.lua
     self:SetupExtras() -- Extras.lua
@@ -407,5 +413,7 @@ function M:OnDisable()
     self:HideReveal()
     self:HideExtras()
     for frame in pairs(tucked) do tuck(frame, true) end
+    self:ApplyHeader()
+    if MinimapCompassTexture and not masked then MinimapCompassTexture:SetAlpha(1) end
     Minimap:EnableMouseWheel(true)
 end
