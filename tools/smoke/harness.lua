@@ -11465,6 +11465,10 @@ try("quest list look", function()
     local header = ObjectiveTrackerHeaderFont
     assert(Q.FontStep({}, "ObjectiveTrackerFont16") == 4 and Q.FontStep({}, "ObjectiveTrackerFont12") == 0, "text size of Edit Mode")
     assert(Q.FontStep({}, "GameFontNormal") == nil and (not header or Q.FontStep(header, "ObjectiveTrackerFont16") == 2), "another font")
+    -- Forever writes a colour and the level into the title: the colour goes, the level turns grey, every word stays
+    local plain = Q.PlainTitle("|cffffff00[60] Mother's Milk (Dungeon)|r")
+    assert(plain == "|cff9a9da8[60]|r Mother's Milk (Dungeon)" and Q.PlainTitle(plain) == nil, "title of Forever: " .. tostring(plain))
+    assert(Q.PlainTitle("Time to Fly") == nil, "a plain title was written again")
     -- white unless the colour says something: the followed quest, or a level that is not yours
     local was = { rawget(env, "C_SuperTrack"), rawget(env, "GetQuestDifficultyColor"), Q.LevelTag }
     rawset(env, "C_SuperTrack", { GetSuperTrackedQuestID = function() return 7 end })

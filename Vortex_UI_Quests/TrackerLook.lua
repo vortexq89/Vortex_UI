@@ -209,7 +209,7 @@ end
 -- The level in front of a title makes it longer: where that would start a line the game has not made room for, it stays out.
 local function levelTag(title, questID)
     local text, prefix = title:GetText(), M.LevelTag(questID)
-    if not prefix or type(text) ~= "string" or text:sub(1, 1) == "[" then return end
+    if not prefix or type(text) ~= "string" or text:find("^|?c?%x*%[") then return end
     local height = title:GetStringHeight()
     title:SetText(prefix .. text)
     if (title:GetStringHeight() or 0) > (height or 0) + 1 then title:SetText(text) end
@@ -229,6 +229,16 @@ local function dressPoint(b, tracked, show)
     end
 end
 
+-- WoW Forever writes the colour of a quest's level into the title itself, and the level in front of it. The words stay as they
+-- are, so they take the room they were given: the colour becomes ours, and the level steps back.
+function M.PlainTitle(text)
+    if ns.Secret.IsSecret(text) or type(text) ~= "string" then return nil end
+    local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[%w_]+:", ""):gsub("|r", "")
+    local tag = plain:match("^%[%d+[^%]]*%]")
+    if tag then plain = "|cff9a9da8" .. tag .. "|r" .. plain:sub(#tag + 1) end
+    return plain ~= text and plain or nil
+end
+
 function M.BlockLook(block, isQuest, show)
     local title = block.HeaderText
     local questID = isQuest and type(block.id) == "number" and block.id or nil
@@ -237,6 +247,8 @@ function M.BlockLook(block, isQuest, show)
             if titled[title] then titled[title] = nil; Skin.WearFont(title, ObjectiveTrackerLineFont) end
         elseif not block.isHighlighted then
             if questID and M.db.level then levelTag(title, questID) end
+            local plain = questID and M.PlainTitle(title:GetText())
+            if plain then title:SetText(plain) end
             title:SetTextColor(M.TitleColor(questID))
         end
     end
