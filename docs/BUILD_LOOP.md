@@ -231,3 +231,13 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   for hours is signed out; it has to be started from Battle.net again, never by typing a password.
   **Out as 2.1.1** on 28 Dec, 03:40 (GitHub, Discord, website). Then the leftovers (owner): transfer packages, old screenshots and the
   2.0.0 zips on the PC, old copies in the workspace. Kept: the saved settings in `backups` and `backup-addon-lists`.
+- **28 Dec 2026, turn 92 (the setup, and layouts for every role, owner)**: a setup like an installer (docs/SETUP_PLAN.md): one page for every part
+  of the interface with the real thing on it, features, helpers for what you play, layout and size with a picture of the whole screen; it stays until
+  it is finished, through reloads and fights. The first version (five small steps) and then the full-screen one were turned down; it is a window of
+  80 % now, the game and every choice in sight around it. Then the owner's second point: the action bars were not organized. EllesmereUI's popular
+  packs were looked at (KitnUI, inari, OakUI, Eltruism), their common rules written down, and `Modules/General/Layouts.lua` builds **Damage, Tank and
+  Healer** from them with our own numbers: measured free of overlaps on nine screens, drawn with the real frames (`tools/screen.py --layout`), taken off
+  without a trace. Empty bars hide, a reset frame goes to its place in the layout, bags and tooltip stand over the meter, quests end above it, a chat
+  window under the meters becomes a tab. **Found with it**: a module switched on later never took its part of the compact fit (the event's arguments
+  were read one place off), and the miniature bars offline were drawn upside down. Live in both games on the owner's characters, with his say-so to
+  change his own style; the click that rebuilds everything takes 235 ms instead of 460 (one refresh per module, one module per frame).

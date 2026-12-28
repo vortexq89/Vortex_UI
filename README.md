@@ -22,7 +22,9 @@
 
 - 🎨 **One design.** Every bar burns brightest at its live edge, every corner and icon is drawn pixel for pixel, and seven themes
   change the shape as well as the colour.
-- 🧭 **Easy to set up.** Pick a look, press done. Every page opens on a live preview: click a part of it and its settings open.
+- 🛡️ **A layout for your role.** Damage, tank or healer: bars in one block, everything you read in a fight in one place under your
+  character, your group where your role looks.
+- 🧭 **Easy to set up.** The setup shows every part of the interface, large and live, and you choose. Every settings page opens on a live preview: click a part of it and its settings open.
 - 🧱 **Nothing overlaps.** A fresh install is a finished layout on every screen from 1366 x 768 up. Move anything in Layout mode.
 - 🪶 **Pay for what you use.** Each system is its own small addon that loads only while it is on.
 - 🔒 **Made for today's game.** Built for the secret values of 12.x, no combat log, no taint, no libraries you have to install.
@@ -59,7 +61,7 @@ Whatever WoW Forever does not have is left out there instead of shown broken.
 1. Download the newest [release](https://github.com/vortexq89/Vortex_UI/releases): the Retail zip or the Forever zip.
 2. Put **every** folder of the zip (`Vortex_UI` and all `Vortex_UI_*`) into `World of Warcraft/_retail_/Interface/AddOns`, or into
    `_forever_/Interface/AddOns`.
-3. Log in. The setup shows you Vortex's layout or keeps your own, finds the right size for your screen, and asks what you play.
+3. Log in. The setup asks what you play, shows the layout for it, and finds the right size for your screen. Or it keeps your own style.
 
 Open the settings with `/vortex`, from the Esc menu or from the minimap button.
 

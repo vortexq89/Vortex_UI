@@ -4287,6 +4287,7 @@ local function defaultLayout(W, H, all, helpers) -- helpers: the ones the setup 
     -- (the Mythic+ timer runs in five-player keys, where the raid and main tank frames never show)
     local apart = { ["gf.party|gf.raid"] = true, ["gf.party|gf.tanks"] = true,
         ["gf.raid|em.MythicPlusTimer"] = true, ["gf.tanks|em.MythicPlusTimer"] = true,
+        ["em.EncounterBars|quality.lootFeed"] = true, -- (nothing is looted while a boss fight's bars run)
         ["ab.stance|ab.vehicle"] = true } -- (the stance bar hides in a vehicle, where the exit button shows)
     -- boss-fight overlays are checked from 1080 tall up: a 768-tall screen (1080p at the game's own scale) has no room
     -- left for them beside raid frames, debuffs and boss frames; the setup wizard's screen fit step answers it (T1-4)
@@ -8436,7 +8437,7 @@ try("dev self-test", function()
     local n = 0
     for _, r in pairs(st.pages) do n = n + 1; assert(r.errors == 0, "step error: " .. tostring(r.issues[1] and r.issues[1].detail)) end
     assert(n > 10 and st.pages.movers, "pages not recorded")
-    assert(st.pages.installer and st.pages.profiles, "installer / share round trip steps missing")
+    assert(st.pages.setup and st.pages.profiles, "setup / share round trip steps missing")
     assert(st.pages.ActionBars.steps >= 3, "preview drag step missing")
     fire("PLAYER_STARTED_MOVING")
     assert(not ST.running and st.stopReason:find("MOVING"), "moving did not stop it")

@@ -1,0 +1,7 @@
+New layouts for Damage, Tank and Healer: bars in one tidy block, cooldowns, cast bar and frames together under your character
+Healers have the group right there, tanks have the group and the bosses beside their frames
+A new setup: choose every part of your interface and see the real thing first, or take everything with one click (/vortex install)
+Your own style stays exactly as it is until you pick something
+The right size for your screen is worked out for you, and everything finds its place again on a new screen
+Resetting a frame in Layout mode puts it at its place in your layout
+Fixed: the stats on the screen stood on the party frames
