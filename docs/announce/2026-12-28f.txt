@@ -1,4 +1,4 @@
-Copy for Raidbots: /vortex simc or the button on the Sim page shows your character as text, ready to paste at raidbots.com or into SimulationCraft
+Copy for Raidbots (Retail): /vortex simc or the button on the Sim page shows your character as text, ready to paste at raidbots.com or into SimulationCraft
 It is the same text the SimulationCraft addon writes: talents, saved loadouts, gear, bags and bank, the Great Vault
 No extra addon and no app needed for it; /simc works too while that addon is not installed
 Healers are simmed for damage now, as on Raidbots

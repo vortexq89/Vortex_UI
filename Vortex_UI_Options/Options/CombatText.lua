@@ -65,17 +65,15 @@ local function unlock()
 end
 local ALIGN = { { value = "LEFT", label = "ANCHOR_LEFT" }, { value = "CENTER", label = "ANCHOR_CENTER" },
     { value = "RIGHT", label = "ANCHOR_RIGHT" } }
--- the combat font quick list (MSBT-style OFL faces); events may take their own face ("" = the combat font)
-local COMBAT_FONTS = {
-    { value = "VortexFontBold", label = "Vortex Font Bold" }, { value = "BebasNeueRegular", label = "Bebas Neue" },
-    { value = "OswaldSemiBold", label = "Oswald" }, { value = "RussoOneRegular", label = "Russo One" },
-    { value = "BlackOpsRegular", label = "Black Ops One" }, { value = "GrenzeBlack", label = "Grenze Black" } }
-local EVENT_FONTS = { { value = "", label = "FCT_EV_FONT_SAME" } }
-for _, v in ipairs(COMBAT_FONTS) do EVENT_FONTS[#EVENT_FONTS + 1] = v end
--- one switch per event type, its colour, size, area and sound behind the cog
+-- A face of its own for an event, an area or the crits: any font (Vortex's or another addon's), or "" = the normal font.
+local function face(row)
+    return Opt.With(row, { type = "font", allowDefault = true, defaultLabel = "FCT_FONT_SAME", keywords = "font face typeface own" })
+end
+-- one switch per event type with a sample of its line beside it; its colour, size, area, sound, message and face behind the cog
 local function event(key, t)
     local base = "scroll.events." .. key
     return Opt.With({ type = "toggle", key = base .. ".show", label = t.label, desc = t.desc,
+        sample = function(m) return m.SampleOf(key) end,
         keywords = t.keywords, cog = {
             { type = "color", key = base .. ".color", label = "FCT_EV_COLOR" },
             { type = "range", key = base .. ".scale", label = "FCT_EV_SCALE", min = 0.5, max = 2, step = 0.05, percent = true },
@@ -84,9 +82,28 @@ local function event(key, t)
             { type = "toggle", key = base .. ".sticky", label = "FCT_EV_STICKY", desc = "FCT_EV_STICKY_DESC" },
             { type = "toggle", key = base .. ".icon", label = "FCT_EV_ICON", desc = "FCT_EV_ICON_DESC" },
             { type = "input", key = base .. ".msg", label = "FCT_EV_MSG", desc = "FCT_EV_MSG_DESC" },
-            { type = "select", key = base .. ".font", label = "FONT", desc = "FCT_EV_FONT_DESC", values = EVENT_FONTS },
+            face({ key = base .. ".font", label = "FONT", desc = "FCT_EV_FONT_DESC" }),
         } }, { disabled = noScroll })
 end
+-- Every event on or off at once (the areas and everything behind the cogs stay as they are).
+local function allEvents(on)
+    return function(m, page)
+        for key in pairs(m.db.scroll.events) do ns.DB:Set(m, "scroll.events." .. key .. ".show", on) end
+        if page then page:Refresh() end
+    end
+end
+-- The normal font with everything about it in one block: face, size, outline, shadow and how solid a line is.
+local function normalFont()
+    local row = Opt.Text("scroll.font", "FCT_SCROLL_FONT", { min = 10, max = 40, colorless = true, inline = true,
+        row = { keywords = "font face combat numbers normal master msbt" } })
+    row.cog[#row.cog + 1] = { type = "range", key = "scroll.alpha", label = "FCT_ALPHA", desc = "FCT_ALPHA_DESC", min = 0.3, max = 1,
+        step = 0.05, percent = true, keywords = "opacity alpha transparent", of = "FCT_SCROLL_FONT" }
+    return row
+end
+local NUMBERS = { { value = "plain", label = "FCT_NUM_PLAIN" }, { value = "short", label = "UF_NUM_SHORT" },
+    { value = "full", label = "UF_NUM_FULL" }, { value = "asian", label = "UF_NUM_ASIAN" } }
+local CRIT_OUTLINE = { { value = "SAME", label = "FCT_OUTLINE_SAME" } }
+for _, v in ipairs(Opt.OUTLINE) do CRIT_OUTLINE[#CRIT_OUTLINE + 1] = v end
 local DIRS = { { value = "UP", label = "GROW_UP" }, { value = "DOWN", label = "GROW_DOWN" } }
 local CRIT = { { value = "sticky", label = "FCT_CRIT_STICKY" },
     { value = "grow", label = "FCT_CRIT_GROW" }, { value = "flash", label = "FCT_CRIT_FLASH" },
@@ -103,31 +120,6 @@ end
 local schema = {
     { type = "scope", key = "scroll.areas", label = "FCT_AREA", values = AREAS },
     { type = "preview", kind = "combattext" },
-    { type = "tab", label = "FCT_TAB_BLIZZARD", close = "blizzard", alone = true },
-    { type = "description", text = "FCT_INTRO" },
-    { type = "font", key = "damageFont", label = "FCT_DAMAGE_FONT", desc = "FCT_DAMAGE_FONT_DESC", allowDefault = true, reload = true,
-      keywords = "damage font numbers floating relog" },
-    { type = "header", label = "FCT_OUTGOING", icon = "arrow-up" },
-    toggle("floatingCombatTextCombatDamage_v2", { label = "FCT_DAMAGE", desc = "FCT_DAMAGE_DESC", keywords = "numbers sct msbt" }),
-    toggle("floatingCombatTextCombatLogPeriodicSpells_v2", { label = "FCT_PERIODIC", desc = "FCT_PERIODIC_DESC", keywords = "dot" }),
-    toggle("floatingCombatTextPetMeleeDamage_v2", { label = "FCT_PET", desc = "FCT_PET_DESC" }),
-    toggle("floatingCombatTextCombatHealing_v2", { label = "FCT_HEALING", desc = "FCT_HEALING_DESC" }),
-    { type = "range", label = "FCT_SCALE", desc = "FCT_SCALE_DESC", min = 0.5, max = 2.5, step = 0.1, percent = true,
-      get = scaleGet, set = scaleSet, combat = true },
-    { type = "header", label = "FCT_INCOMING", icon = "arrow-down" },
-    toggle("enableFloatingCombatText", { label = "FCT_SELF", desc = "FCT_SELF_DESC", keywords = "msbt incoming" }),
-    { type = "select", label = "FCT_MODE", desc = "FCT_MODE_DESC", get = modeGet, set = modeSet, combat = true, values = {
-        { value = 1, label = "FCT_MODE_UP" }, { value = 2, label = "FCT_MODE_DOWN" }, { value = 3, label = "FCT_MODE_ARC" },
-    } },
-    toggle("floatingCombatTextDodgeParryMiss_v2", { label = "FCT_AVOIDANCE", desc = "FCT_AVOIDANCE_DESC" }),
-    toggle("floatingCombatTextDamageReduction_v2", { label = "FCT_RESISTANCES", desc = "FCT_RESISTANCES_DESC" }),
-    toggle("floatingCombatTextCombatState_v2", { label = "FCT_COMBAT_STATE", desc = "FCT_COMBAT_STATE_DESC" }),
-    toggle("floatingCombatTextReactives_v2", { label = "FCT_REACTIVES", desc = "FCT_REACTIVES_DESC" }),
-    toggle("floatingCombatTextLowManaHealth_v2", { label = "FCT_LOW", desc = "FCT_LOW_DESC" }),
-    toggle("floatingCombatTextAuras_v2", { label = "FCT_AURAS", desc = "FCT_AURAS_DESC" }),
-    toggle("floatingCombatTextEnergyGains_v2", { label = "FCT_ENERGY", desc = "FCT_ENERGY_DESC" }),
-    toggle("floatingCombatTextHonorGains_v2", { label = "FCT_HONOR", desc = "FCT_HONOR_DESC" }),
-    toggle("floatingCombatTextRepChanges_v2", { label = "FCT_REP", desc = "FCT_REP_DESC" }),
     ------------------------------------------------------------ Vortex scroll areas
     { type = "tab", label = "FCT_TAB_SCROLL", close = "all", alone = true },
     { type = "header", label = "FCT_SCROLL", icon = "combattext" },
@@ -136,13 +128,10 @@ local schema = {
     { type = "description", text = "FCT_SCROLL_TEXT" },
     scroll({ type = "toggle", key = "scroll.hideBlizzard", label = "FCT_HIDE_BLIZZARD", desc = "FCT_HIDE_BLIZZARD_DESC",
       keywords = "double duplicate blizzard text" }),
-    scroll({ type = "input", key = "scroll.subs", label = "FCT_SUBS", desc = "FCT_SUBS_DESC",
-      keywords = "substitutions rename abbreviate shorten msbt" }),
     scroll({ type = "button", label = "FCT_SCROLL_TEST", desc = "FCT_SCROLL_TEST_DESC", button = "FCT_TEST_BUTTON", icon = "test",
       func = function(m) ns.Config.frame:Hide(); m:TestScroll() end, keywords = "test sample" }),
-    scroll({ type = "select", key = "scroll.font.font", label = "FCT_COMBAT_FONT", desc = "FCT_COMBAT_FONT_DESC",
-      keywords = "msbt font face combat numbers", values = COMBAT_FONTS }),
-    scroll(Opt.Text("scroll.font", "FCT_SCROLL_FONT", { min = 10, max = 40, colorless = true })),
+    scroll({ type = "input", key = "scroll.subs", label = "FCT_SUBS", desc = "FCT_SUBS_DESC",
+      keywords = "substitutions rename abbreviate shorten msbt" }),
     scroll({ type = "toggle", key = "scroll.merge", label = "FCT_MERGE", desc = "FCT_MERGE_DESC", keywords = "merge spam combine hits" }),
     scroll({ type = "range", key = "scroll.mergeWindow", label = "FCT_MERGE_WINDOW", desc = "FCT_MERGE_WINDOW_DESC", min = 0.1, max = 2,
       step = 0.05, disabled = function(m) return noScroll(m) or not m.db.scroll.merge end }),
@@ -172,6 +161,7 @@ local schema = {
     scroll({ type = "select", key = "scroll.areas.@.align", label = "FCT_ALIGN", values = ALIGN }),
     scroll({ type = "range", key = "scroll.areas.@.duration", label = "FCT_DURATION", min = 0.6, max = 6, step = 0.1 }),
     scroll({ type = "range", key = "scroll.areas.@.scale", label = "FCT_AREA_SCALE", min = 0.5, max = 2, step = 0.05, percent = true }),
+    scroll(face({ key = "scroll.areas.@.font", label = "FCT_AREA_FONT", desc = "FCT_AREA_FONT_DESC" })),
     scroll({ type = "toggle", key = "scroll.areas.@.useColor", label = "FCT_AREA_COLOR", desc = "FCT_AREA_COLOR_DESC",
       cog = { { type = "color", key = "scroll.areas.@.color", label = "FCT_EV_COLOR",
           disabled = function(m, unit) return not m.db.scroll.areas[unit].useColor end } } }),
@@ -191,6 +181,11 @@ local schema = {
     ------------------------------------------------------------ events
     { type = "tab", label = "FCT_TAB_EVENTS", preview = false },
     offNotice(),
+    { type = "description", text = "FCT_EVENTS_TEXT" },
+    scroll({ type = "button", label = "FCT_EV_ALL_ON", desc = "FCT_EV_ALL_DESC", button = "FCT_EV_ALL_ON_BUTTON", icon = "check",
+      func = allEvents(true), keywords = "all every event on enable" }),
+    scroll({ type = "button", label = "FCT_EV_ALL_OFF", desc = "FCT_EV_ALL_DESC", button = "FCT_EV_ALL_OFF_BUTTON", icon = "close",
+      func = allEvents(false), keywords = "all every event off disable none" }),
     { type = "header", label = "FCT_INCOMING", icon = "arrow-down" },
     event("damage", { label = "FCT_EV_DAMAGE", desc = "FCT_EV_DAMAGE_DESC", keywords = "melee hits taken" }),
     event("spell", { label = "FCT_EV_SPELL", desc = "FCT_EV_SPELL_DESC", keywords = "spell damage taken" }),
@@ -211,7 +206,33 @@ local schema = {
     event("money", { label = "FCT_EV_MONEY", desc = "FCT_EV_MONEY_DESC", keywords = "gold money looted coins" }),
     event("xp", { label = "FCT_EV_XP", desc = "FCT_EV_XP_DESC", keywords = "experience xp level" }),
     { type = "header", label = "FCT_AREA_POWER", icon = "power-bar" },
+    ------------------------------------------------------------ fonts and numbers
+    { type = "tab", label = "FCT_TAB_FONTS", close = "all", alone = true },
+    offNotice(),
+    { type = "header", label = "FCT_FONT_HEADER", icon = "fonts" },
+    { type = "description", text = "FCT_FONT_TEXT" },
+    scroll(normalFont()),
+    { type = "header", label = "FCT_AREA_CRITS", icon = "marker" },
+    scroll(face({ key = "scroll.critFont", label = "FCT_CRIT_FONT", desc = "FCT_CRIT_FONT_DESC" })),
+    scroll({ type = "select", key = "scroll.critOutline", label = "FCT_CRIT_OUTLINE", values = CRIT_OUTLINE,
+      keywords = "crit outline thick" }),
+    scroll({ type = "range", key = "scroll.critAlpha", label = "FCT_CRIT_ALPHA", min = 0.3, max = 1, step = 0.05, percent = true,
+      keywords = "crit opacity alpha" }),
+    { type = "header", label = "FCT_NUMBERS_HEADER", icon = "numbers" },
+    scroll({ type = "select", key = "scroll.numbers", label = "UF_NUMBERS_STYLE", desc = "FCT_NUMBERS_DESC", values = NUMBERS,
+      keywords = "number format short abbreviate thousands separator grouped 12.3K" }),
+    scroll({ type = "range", key = "scroll.decimals", label = "UF_DECIMALS", min = 0, max = 2, step = 1,
+      disabled = function(m) return noScroll(m) or m.db.scroll.numbers ~= "short" end }),
     ------------------------------------------------------------ crits
+    { type = "tab", label = "FCT_TAB_CRITS", close = "all", alone = true },
+    offNotice(),
+    { type = "header", label = "FCT_CRIT", icon = "marker" },
+    scroll({ type = "select", key = "scroll.crit", label = "FCT_CRIT", desc = "FCT_CRIT_DESC", values = CRIT, keywords = "critical crit" }),
+    scroll({ type = "range", key = "scroll.critScale", label = "FCT_CRIT_SCALE", min = 1, max = 3, step = 0.05, percent = true,
+      disabled = function(m) return noScroll(m) or (m.db.scroll.crit ~= "grow" and m.db.scroll.crit ~= "sticky") end }),
+    scroll({ type = "select", key = "scroll.critArea", label = "FCT_CRIT_AREA", desc = "FCT_CRIT_AREA_DESC", values = CRIT_AREA }),
+    scroll({ type = "sound", key = "scroll.critSound", label = "FCT_CRIT_SOUND", desc = "FCT_CRIT_SOUND_DESC" }),
+    ------------------------------------------------------------ triggers
     { type = "tab", label = "FCT_TAB_TRIGGERS", preview = false },
     offNotice(),
     { type = "header", label = "FCT_TRIGGERS", icon = "bolt" },
@@ -231,20 +252,39 @@ local schema = {
     trow({ type = "select", label = "FCT_TRIGGER_WHEN", values = WHEN }, "when"),
     trow(ns.Opt.SpellList({ label = "FCT_TRIGGER_SPELL", desc = "FCT_TRIGGER_SPELL_DESC", rows = 1, single = true,
         store = "name" }), "spell"),
-    trow({ type = "input", label = "FCT_TRIGGER_TEXT", desc = "FCT_TRIGGER_TEXT_DESC" }, "text"),
+    trow({ type = "input", label = "FCT_TRIGGER_TEXT", desc = "FCT_TRIGGER_TEXT_DESC",
+        sample = function(m) local t = trig(m); return t and m.TriggerSample(t) end }, "text"),
     trow({ type = "select", label = "FCT_EV_AREA", values = AREAS }, "area"),
     trow({ type = "color", label = "FCT_EV_COLOR" }, "color"),
     trow({ type = "sound", label = "FCT_EV_SOUND" }, "sound"),
     { type = "button", label = "FCT_TRIGGER_REMOVE", desc = "FCT_TRIGGER_REMOVE_DESC", button = "DELETE", icon = "delete",
       hidden = noTrig, func = function(m) if m:RemoveTrigger(editing) then editing = math.max(1, editing - 1); rebuild() end end },
-    { type = "tab", label = "FCT_TAB_CRITS", preview = false },
-    offNotice(),
-    { type = "header", label = "FCT_CRIT", icon = "marker" },
-    scroll({ type = "select", key = "scroll.crit", label = "FCT_CRIT", desc = "FCT_CRIT_DESC", values = CRIT, keywords = "critical crit" }),
-    scroll({ type = "range", key = "scroll.critScale", label = "FCT_CRIT_SCALE", min = 1, max = 3, step = 0.05, percent = true,
-      disabled = function(m) return noScroll(m) or (m.db.scroll.crit ~= "grow" and m.db.scroll.crit ~= "sticky") end }),
-    scroll({ type = "select", key = "scroll.critArea", label = "FCT_CRIT_AREA", desc = "FCT_CRIT_AREA_DESC", values = CRIT_AREA }),
-    scroll({ type = "sound", key = "scroll.critSound", label = "FCT_CRIT_SOUND", desc = "FCT_CRIT_SOUND_DESC" }),
+    ------------------------------------------------------------ the game's own numbers
+    { type = "tab", label = "FCT_TAB_BLIZZARD", close = "blizzard", alone = true },
+    { type = "description", text = "FCT_INTRO" },
+    { type = "font", key = "damageFont", label = "FCT_DAMAGE_FONT", desc = "FCT_DAMAGE_FONT_DESC", allowDefault = true, reload = true,
+      keywords = "damage font numbers floating relog" },
+    { type = "header", label = "FCT_OUTGOING", icon = "arrow-up" },
+    toggle("floatingCombatTextCombatDamage_v2", { label = "FCT_DAMAGE", desc = "FCT_DAMAGE_DESC", keywords = "numbers sct msbt" }),
+    toggle("floatingCombatTextCombatLogPeriodicSpells_v2", { label = "FCT_PERIODIC", desc = "FCT_PERIODIC_DESC", keywords = "dot" }),
+    toggle("floatingCombatTextPetMeleeDamage_v2", { label = "FCT_PET", desc = "FCT_PET_DESC" }),
+    toggle("floatingCombatTextCombatHealing_v2", { label = "FCT_HEALING", desc = "FCT_HEALING_DESC" }),
+    { type = "range", label = "FCT_SCALE", desc = "FCT_SCALE_DESC", min = 0.5, max = 2.5, step = 0.1, percent = true,
+      get = scaleGet, set = scaleSet, combat = true },
+    { type = "header", label = "FCT_INCOMING", icon = "arrow-down" },
+    toggle("enableFloatingCombatText", { label = "FCT_SELF", desc = "FCT_SELF_DESC", keywords = "msbt incoming" }),
+    { type = "select", label = "FCT_MODE", desc = "FCT_MODE_DESC", get = modeGet, set = modeSet, combat = true, values = {
+        { value = 1, label = "FCT_MODE_UP" }, { value = 2, label = "FCT_MODE_DOWN" }, { value = 3, label = "FCT_MODE_ARC" },
+    } },
+    toggle("floatingCombatTextDodgeParryMiss_v2", { label = "FCT_AVOIDANCE", desc = "FCT_AVOIDANCE_DESC" }),
+    toggle("floatingCombatTextDamageReduction_v2", { label = "FCT_RESISTANCES", desc = "FCT_RESISTANCES_DESC" }),
+    toggle("floatingCombatTextCombatState_v2", { label = "FCT_COMBAT_STATE", desc = "FCT_COMBAT_STATE_DESC" }),
+    toggle("floatingCombatTextReactives_v2", { label = "FCT_REACTIVES", desc = "FCT_REACTIVES_DESC" }),
+    toggle("floatingCombatTextLowManaHealth_v2", { label = "FCT_LOW", desc = "FCT_LOW_DESC" }),
+    toggle("floatingCombatTextAuras_v2", { label = "FCT_AURAS", desc = "FCT_AURAS_DESC" }),
+    toggle("floatingCombatTextEnergyGains_v2", { label = "FCT_ENERGY", desc = "FCT_ENERGY_DESC" }),
+    toggle("floatingCombatTextHonorGains_v2", { label = "FCT_HONOR", desc = "FCT_HONOR_DESC" }),
+    toggle("floatingCombatTextRepChanges_v2", { label = "FCT_REP", desc = "FCT_REP_DESC" }),
 }
 
 -- one row per power type, named by the game's own power strings, after the Power header

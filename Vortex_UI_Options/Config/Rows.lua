@@ -12,6 +12,7 @@ local ROW_H, ROW_H_DESC, POPOVER_W = 32, 48, 400
 local COLUMN_STEP = 60 -- how a box on a whole line grows
 local DESC_MIN = 130 -- the least room for a description beside a control, or it runs down its side in a thin column
 local BUTTON_MIN = 120 -- the buttons under each other share one width while their words fit
+local SAMPLE_W, SAMPLE_SIZE = 190, 15 -- a row's live sample (item.sample): its room at most, and its one size
 -- rows that can share a line: no description, a control that fits half a card
 local COMPACT = { toggle = true, range = true, select = true, font = true, texture = true, sound = true, style = true,
     color = true, input = true, key = true }
@@ -28,7 +29,9 @@ local HOVERS = { select = true, font = true, texture = true, style = true }
 local function mediaPicker(row, item, kind)
     return W:MediaPicker(row, kind, function()
         local list = Media:List(kind)
-        if item.allowDefault then table.insert(list, 1, { value = "", label = L.DEFAULT }) end
+        -- (defaultLabel: what "" stands for on this row, when it is not the theme's font: "Normal font")
+        local default = item.defaultLabel and text(item.defaultLabel) or L.DEFAULT
+        if item.allowDefault then table.insert(list, 1, { value = "", label = default }) end
         return list
     end)
 end
@@ -363,9 +366,17 @@ local function arrangeLine(row, c, tools, indent, width)
         if anchor then b:SetPoint("RIGHT", anchor, "LEFT", anchor == c and -6 or -2, 0) else b:SetPoint("TOPRIGHT", -16, -8) end
         anchor = b
     end
+    -- the sample stands between the words and the tools, flush right: a column of samples down the page
+    local sampleW = 0
+    if row.sample then
+        sampleW = math.min(SAMPLE_W, math.floor((width or W.CONTROL_WIDTH * 2) * 0.36))
+        row.sample:SetWidth(sampleW)
+        if anchor then row.sample:SetPoint("RIGHT", anchor, "LEFT", -12, 0) else row.sample:SetPoint("RIGHT", -16, 0) end
+        sampleW = sampleW + 12
+    end
     -- explicit text widths: anchors resolve a frame later, so a wrapped description measured from them
     -- reads as one line and spills into the next row. The text column ends before the control column.
-    local right = (side and side:GetWidth() or 0) + #tools * 24 + 32
+    local right = (side and side:GetWidth() or 0) + #tools * 24 + 32 + sampleW
     row.textW = math.max(60, (width or W.CONTROL_WIDTH * 2) - indent - right)
     row.label:SetWidth(row.textW)
     if row.desc then
@@ -407,6 +418,7 @@ function Row:Arrange(mode, width)
     self.label:ClearAllPoints()
     if self.icon then self.icon:ClearAllPoints() end
     if self.desc then self.desc:ClearAllPoints() end
+    if self.sample then self.sample:ClearAllPoints() end
     if mode == "gate" then return arrangeGate(self, c, tools) end
     self.label:Show()
     arrangeLine(self, c, tools, self.icon and 38 or 16, width)
@@ -458,6 +470,7 @@ end
 -- Whether a row's words fit in half a line; one that does not takes the whole line instead of being cut.
 function Row:FitsHalf(cellW)
     local c, item = self.control, self.item
+    if self.sample then return false end -- (the samples read as a column down the page, and half a line has no room for one)
     if not c then return true end
     local ctrl = c:GetWidth() or 0
     if STRETCH[item.type] then ctrl = math.min(self.controlW, Page.ControlWidth(cellW)) end
@@ -476,6 +489,21 @@ end
 function Page.Hides(page, about)
     local item = about.item
     return item.hidden and item.hidden(about.m, page.scope and page.scope.unit) or Page.SimpleHides(page, item)
+end
+
+-- A row's live sample: what its setting writes on the screen, drawn by its module (item.sample(m, unit) gives the words,
+-- the face, flags and shadow, and the colour the player picked). Faint while the row is grey or the module says "off".
+local function paintSample(row, enabled)
+    local fs, sp = row.sample, row.item.sample(row.m, row.page.scope and row.page.scope.unit)
+    if not sp then fs:Hide(); return end
+    fs:SetFont(sp.font, SAMPLE_SIZE, sp.flags or "")
+    fs:SetShadowColor(0, 0, 0, sp.shadow and 0.9 or 0)
+    fs:SetShadowOffset(sp.shadow and 1 or 0, sp.shadow and -1 or 0)
+    local c = sp.color or {}
+    fs:SetTextColor(c.r or c[1] or 1, c.g or c[2] or 1, c.b or c[3] or 1)
+    fs:SetText(sp.text or "")
+    fs:SetAlpha((enabled and not sp.off) and (sp.alpha or 1) or 0.3)
+    fs:Show()
 end
 
 function Row:Refresh()
@@ -497,6 +525,7 @@ function Row:Refresh()
     if self.applyAll then W.SetEnabledState(self.applyAll, enabled); lightTools(self, self:IsMouseOver()) end
     self.label:SetAlpha(enabled and 1 or 0.4) -- the disabled alpha of every control (W.SetEnabledState)
     if self.icon then self.icon:SetAlpha(enabled and 1 or 0.4) end
+    if self.sample then paintSample(self, enabled) end
 end
 
 -- "Mixed": the picked elements hold different values for this row (several chips, or Edit all)
@@ -581,6 +610,11 @@ function Page.Row(holder, page, m, item)
     if hasDesc then row.label:SetMaxLines(2) end
     row.label:SetText(text(item.label))
     if item.icon and item.type == "toggle" then row.icon = W.Icon(row, item.icon, 14, "accent.primary") end
+    if item.sample then
+        row.sample = row:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+        row.sample:SetWordWrap(false)
+        row.sample:SetJustifyH("RIGHT")
+    end
     row.control = makeControl(row, page, m, item)
     row.controlW = row.control and row.control:GetWidth() or W.CONTROL_WIDTH
     if hasDesc then

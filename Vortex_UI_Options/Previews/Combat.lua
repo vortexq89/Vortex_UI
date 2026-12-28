@@ -125,22 +125,26 @@ end
 -- drag moves its x / y one to one). Motion runs only while the preview is visible (its own OnUpdate, cleared on hide).
 local OWN_CASTS = { target = true, outheal = true, power = true, crits = true } -- (lines that can name the spell you cast)
 local ICON_FIRE, ICON_HEAL, ICON_AURA = 135812, 135913, 136243 -- sample icon file IDs (a fire spell, a heal, an aura)
+-- { event, sign, value (a number is written the way the page says; a name of the game's or ours is looked up), crit, icon,
+--   what a merged line adds }; a power line names its power after the number
 local AREA_SAMPLE = {
-    incoming = { { "damage", "-12 846" }, { "spell", "-4 410", true }, { "avoid", "COMBAT_TEXT_DODGE" } },
-    heals = { { "heal", "+8 230", true }, { "hot", "+1 904" } },
-    target = { { "hit", "31 044", true, ICON_FIRE }, { "hit", "4 112", false, ICON_FIRE, " ×3" } },
-    outheal = { { "theal", "+2 950", false, ICON_HEAL } },
-    power = { { "p_mana", "+240 MANA" }, { "p_rage", "+12 RAGE" } },
-    notify = { { "buff", "+FCT_SAMPLE_AURA", false, ICON_AURA } },
-    crits = { { "hit", "58 120", true, ICON_FIRE } },
+    incoming = { { "damage", "-", 12846 }, { "spell", "-", 4410, true }, { "avoid", "", "COMBAT_TEXT_DODGE" } },
+    heals = { { "heal", "+", 8230, true }, { "hot", "+", 1904 } },
+    target = { { "hit", "", 31044, true, ICON_FIRE }, { "hit", "", 4112, false, ICON_FIRE, " ×3" } },
+    outheal = { { "theal", "+", 2950, false, ICON_HEAL } },
+    power = { { "p_mana", "+", 240, power = "MANA" }, { "p_rage", "+", 12, power = "RAGE" } },
+    notify = { { "buff", "+", "FCT_SAMPLE_AURA", false, ICON_AURA } },
+    crits = { { "hit", "", 58120, true, ICON_FIRE } },
 }
 
-local function sampleText(t)
-    local sign, word = t:match("^([%+%-]?)(.*)$")
-    local num, power = word:match("^(%d+) (%u[%u_]+)$")
-    if num and _G[power] then return sign .. num .. " " .. _G[power] end
-    if sign ~= "" and L[word] then return sign .. L[word] end
-    return rawget(_G, t) or rawget(L, t) or t
+local function sampleText(m, s)
+    local v = s[3]
+    if type(v) == "number" then
+        local label = s.power and _G[s.power]
+        return s[2] .. tostring(m.Amount(v)) .. (type(label) == "string" and (" " .. label) or "")
+    end
+    local word = rawget(_G, v)
+    return s[2] .. (type(word) == "string" and word or ns.LocaleHas(v) and L[v] or v)
 end
 
 -- The part of the screen the shown areas take: its middle, and how much of it there is.
@@ -160,16 +164,16 @@ end
 local function drawLine(m, box, i, a, k)
     local scroll, fs, s = m.db.scroll, box.lines[i], box.sample[i]
     local ev, boost = scroll.events[s[1]], math.min(4, 0.6 / k)
-    m:StyleLine(fs, s[3], box.key, ev.scale)
+    m:StyleLine(fs, s[4], box.key, ev.scale, ev.font)
     fs:SetScale(boost)
     local c = a.useColor and a.color or ev.color
     local r, g, b = c.r, c.g, c.b
-    if s[3] and scroll.crit == "flash" then r, g, b = ns.Theme:Color("accent.primary") end
+    if s[4] and scroll.crit == "flash" then r, g, b = ns.Theme:Color("accent.primary") end
     fs:SetTextColor(r, g, b)
     local cast = box.sample ~= AREA_SAMPLE[box.key] or OWN_CASTS[box.key]
     local name = cast and scroll.castNames and " (" .. L.PREVIEW_SPELL_CAST .. ")" or ""
-    fs:SetText(sampleText(s[2]) .. (s[5] and scroll.merge and s[5] or "") .. name)
-    local icon = (not cast or scroll.castIcons) and s[4] or nil
+    fs:SetText(sampleText(m, s) .. (s[6] and scroll.merge and s[6] or "") .. name)
+    local icon = (not cast or scroll.castIcons) and s[5] or nil
     if not icon and scroll.glyphIcons then icon = { glyph = m.GLYPH[s[1]] or "speed", color = { r, g, b } } end
     m.PlaceIcon(fs, { iconSide = a.iconSide, iconSize = a.iconSize * boost }, icon)
 end

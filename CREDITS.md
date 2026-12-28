@@ -46,3 +46,8 @@ Vortex art, drawn by the scripts in `tools/media/` or by VortexQ8, under `Media/
   a static wght 900 instance, subset by tools/media/gen_fonts.py. Licence: Media/Fonts/Licenses/OFL-Grenze.txt.
 - Metamorphous (Media/Fonts/Metamorphous-Regular.ttf): © 2011-2012 Sorkin Type Co, SIL OFL 1.1 with the Reserved Font
   Name "Metamorphous"; shipped unmodified. Licence: Media/Fonts/Licenses/OFL-Metamorphous.txt.
+- The fifteen faces of the group "Combat text" (Bangers, Luckiest Guy, Chewy, Lilita One, Permanent Marker, Kaushan Script,
+  Caesar Dressing, Uncial Antiqua, New Rocker, Pirata One, Racing Sans One, Audiowide, Fugaz One, Bungee, Shojumaru): from
+  google/fonts, each © its own authors under the SIL OFL 1.1, or Apache 2.0 for Luckiest Guy, Chewy and Permanent Marker.
+  The list with every licence file is `Media/Fonts/FONTS.md`. They stand in for the classic faces of scrolling text addons,
+  whose own font files carry no licence and are not shipped; what such an addon has installed still shows in the font picker.

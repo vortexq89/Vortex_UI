@@ -1,21 +1,24 @@
 local _, ns = ...
 local Style = ns.Style
 
---[[ CombatText: the combat-log driven scrolling text of 11.x cannot exist in 12.x (COMBAT_LOG_EVENT
-    is unavailable to addons). Blizzard's floating combat text v2 is the native replacement; this
-    page gathers its CVars in one place (account CVars, not profile data).
-    And, as profile settings:
-    * the floating damage font: the client reads the DAMAGE_TEXT_FONT global once, at login (only C reads
-      it, no FrameXML Lua does), so it is set here at load and needs a relog;
-    * Vortex scrolling combat text (Scroll.lua): four areas, four animations, per-event routing, colours, sizes
-      and sounds, merging, throttling and crit handling, for what the game still tells addons. ]]
+--[[ Vortex Scrolling Text (the module keeps its first name, CombatText: saved settings are filed under it). The combat-log
+    driven scrolling text of 11.x cannot exist in 12.x (COMBAT_LOG_EVENT is unavailable to addons), so this is:
+    * Vortex's own scrolling text (Scroll.lua): areas you place, six animations, per-event routing, colours, sizes and sounds,
+      merging, throttling and crit handling, for what the game still tells addons. Its text: one normal font and one for crits
+      (face, outline, opacity), which an area and an event may replace with a face of their own, and one way to write numbers;
+    * the game's own floating numbers: their CVars in one place (account CVars, not profile data), and their font: the client
+      reads the DAMAGE_TEXT_FONT global once, at login (only C reads it, no FrameXML Lua does), so it is set here at load
+      and needs a relog. ]]
 local M = ns:NewModule("CombatText", {
-    label = "COMBATTEXT", desc = "COMBATTEXT_DESC", category = "combat", order = 20, locked = true,
+    label = "COMBATTEXT", desc = "COMBATTEXT_DESC", category = "combat", order = 20, locked = true, switch = "scroll.enabled",
     defaults = {
         damageFont = "",
         scroll = {
             enabled = false, merge = true, mergeWindow = 0.35, throttle = 0, onlyCombat = false,
             crit = "sticky", critScale = 1.5, critArea = "same", critSound = "",
+            -- crits: "" = the normal face, "SAME" = the normal outline
+            critFont = "", critOutline = "SAME", critAlpha = 1, alpha = 1,
+            numbers = "plain", decimals = 1, -- "plain": as the game gives them; else ns.Numbers ("short", "full", "asian")
             castIcons = true, castNames = false, glyphIcons = true, hideBlizzard = true, subs = "", custom = {}, triggers = {},
             -- the MSBT-style look: a bold condensed face, thick outline and a drop shadow
             font = Style.Text(20, { font = "VortexFontBold", outline = "THICK", shadow = true }),
@@ -76,6 +79,7 @@ local M = ns:NewModule("CombatText", {
 -- MSBT's per-event extras, the same for every event: always sticky, an own message (%a = the amount), the icon and a
 -- font face ("" = the combat font).
 for _, e in pairs(M.defaults.scroll.events) do e.sticky, e.msg, e.icon, e.font = false, "", true, "" end
+for _, a in pairs(M.defaults.scroll.areas) do a.font = "" end -- an area's own face ("" = the normal font)
 
 function M:OnInitialize()
     if self.db.damageFont ~= "" then DAMAGE_TEXT_FONT = ns.Media:Font(self.db.damageFont) end -- luacheck: ignore 121 (read by C only)

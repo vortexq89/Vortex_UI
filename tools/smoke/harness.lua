@@ -9991,13 +9991,193 @@ try("combat text: no double text with the game's own (t196 step 4)", function()
     _G.CombatText = nil; rawset(env, "CombatText", nil)
 end)
 
-try("combat text: combat font list (t196 step 5)", function()
-    for _, k in ipairs({ "BebasNeueRegular", "OswaldSemiBold", "RussoOneRegular", "BlackOpsRegular", "GrenzeBlack" }) do
+try("scrolling text: the faces for it ship with their licences", function()
+    local n = 0
+    for _, f in ipairs(ns.FontData) do
+        if f.category == "combat" then
+            n = n + 1
+            local font = io.open("Media/Fonts/" .. f.file, "rb")
+            assert(font, f.file .. " is listed and not shipped")
+            font:close()
+            local stem = f.file:match("^(.-)%-")
+            local lic = io.open("Media/Fonts/Licenses/OFL-" .. stem .. ".txt") or io.open("Media/Fonts/Licenses/LICENSE-" .. stem .. ".txt")
+            assert(lic, f.family .. " ships without its licence text")
+            lic:close()
+        end
+    end
+    assert(n >= 15, "only " .. n .. " scrolling text faces")
+    for _, k in ipairs({ "BebasNeueRegular", "OswaldSemiBold", "RussoOneRegular", "BlackOpsRegular", "GrenzeBlack", "BangersRegular" }) do
         local found
-        for _, f in ipairs(ns.FontData or ns.FONTS or {}) do if f.key == k then found = true end end
-        assert(found or not (ns.FontData or ns.FONTS), "font " .. k)
+        for _, f in ipairs(ns.FontData) do if f.key == k then found = true end end
+        assert(found, "font " .. k)
     end
     assert(ns.modules.CombatText.db.scroll.font.font == "VortexFontBold", "default")
+    -- the picker offers every one of them, in a group of their own
+    local seen = 0
+    for _, it in ipairs(ns.Media:List("font")) do if it.category == "combat" then seen = seen + 1 end end
+    assert(seen == n or GetLocale() == "ruRU", "the font picker lists " .. seen .. " of " .. n .. " scrolling text faces")
+    assert(ns.L.MEDIA_CAT_COMBAT ~= "MEDIA_CAT_COMBAT", "the group has no name")
+end)
+
+try("scrolling text: normal font, crit font, an area's and an event's own face", function()
+    local CT, Media = ns.modules.CombatText, ns.Media
+    local sc = CT.db.scroll
+    local keep = { sc.critFont, sc.critOutline, sc.critAlpha, sc.alpha, sc.areas.incoming.font }
+    local fs = env.CreateFrame("Frame"):CreateFontString()
+    local set, alpha = { "", 0, "" }, 1 -- (a text that remembers what it was given, as the game's does)
+    fs.SetFont = function(_, path, size, flags) set = { path, size, flags } end
+    fs.GetFont = function() return unpack(set) end
+    fs.SetAlpha = function(_, a) alpha = a end
+    fs.GetAlpha = function() return alpha end
+    local function face(crit, area, own) CT:StyleLine(fs, crit, area, 1, own); return (fs:GetFont()) end
+    local normal = face(false, "incoming")
+    assert(normal == Media:Font("VortexFontBold"), "a plain line is not in the normal font: " .. tostring(normal))
+    sc.areas.incoming.font = "BangersRegular"
+    assert(face(false, "incoming") == Media:Font("BangersRegular"), "an area's own face is not used")
+    assert(face(false, "heals") == normal, "an area's face reached another area")
+    sc.critFont = "GrenzeBlack"
+    assert(face(true, "incoming") == Media:Font("GrenzeBlack"), "a crit is not in the crit font")
+    assert(face(false, "incoming") == Media:Font("BangersRegular"), "the crit font reached a plain line")
+    assert(face(true, "incoming", "ChewyRegular") == Media:Font("ChewyRegular"), "an event's own face does not win")
+    assert(CT:FaceOf(false, "heals", "") == nil and CT:FaceOf(false, nil, nil) == nil, "nothing set is not the normal font")
+    -- the crit outline and the two opacities
+    sc.critOutline = "NONE"
+    CT:StyleLine(fs, true, "heals", 1)
+    assert(select(3, fs:GetFont()) == "", "the crit outline is not used: " .. tostring(select(3, fs:GetFont())))
+    sc.critOutline = "SAME"
+    CT:StyleLine(fs, true, "heals", 1)
+    assert(select(3, fs:GetFont()) == "THICKOUTLINE", "\"same\" lost the normal outline")
+    sc.alpha, sc.critAlpha = 0.6, 0.9
+    CT:StyleLine(fs, false, "heals", 1)
+    assert(math.abs(fs:GetAlpha() - 0.6) < 0.001, "the opacity is not on the line")
+    CT:StyleLine(fs, true, "heals", 1)
+    assert(math.abs(fs:GetAlpha() - 0.9) < 0.001, "the crit opacity is not on a crit")
+    sc.critFont, sc.critOutline, sc.critAlpha, sc.alpha, sc.areas.incoming.font = unpack(keep)
+    -- an area of the player's own has no face until one is picked
+    local key = CT:AddArea("Faces")
+    assert(CT:FaceOf(false, key) == nil, "a new area has a face")
+    CT:RemoveArea(key)
+end)
+
+try("scrolling text: numbers written the chosen way", function()
+    local CT = ns.modules.CombatText
+    local sc = CT.db.scroll
+    local keep = { sc.numbers, sc.decimals, sc.enabled }
+    sc.numbers = "plain"
+    assert(CT.Amount(31044) == 31044 and CT.Amount("Bloodlust") == "Bloodlust", "plain changes a value")
+    local short, full = {}, {}
+    local oldShort, oldFull = env.AbbreviateNumbers, env.BreakUpLargeNumbers
+    rawset(env, "AbbreviateNumbers", function(v, how) short[#short + 1] = { v, how }; return "31.0K" end)
+    rawset(env, "BreakUpLargeNumbers", function(v) full[#full + 1] = v; return "31,044" end)
+    sc.numbers, sc.decimals = "short", 1
+    assert(CT.Amount(31044) == "31.0K" and short[1][1] == 31044 and type(short[1][2]) == "table", "short does not go through the game's own")
+    assert(CT.Amount("Bloodlust") == "Bloodlust" and #short == 1, "a name was handed to the number function")
+    sc.numbers = "full"
+    assert(CT.Amount(31044) == "31,044" and full[1] == 31044, "grouped does not go through the game's own")
+    -- a hidden amount is never looked at here: it is handed on as it is, and the line still appears
+    local secretAmount = setmetatable({}, { __tostring = function() error("a hidden amount was turned into text") end })
+    assert(CT.Amount(secretAmount) == secretAmount, "a hidden amount was changed")
+    sc.enabled = true
+    CT.AddLine("incoming", { 1, 0, 0 }, "-", 1250, false, "nk")
+    CT.AddLine("incoming", { 1, 0, 0 }, "-", 1250, false, "nk")
+    assert(#full >= 3, "the lines on the screen are not written the chosen way")
+    -- the samples follow: the test lines and the rows of the page show the same format
+    assert(CT.SampleOf("hit").text == "31,044", "the sample of a hit reads " .. tostring(CT.SampleOf("hit").text))
+    assert(CT.SampleOf("damage").text == "-31,044", "the sample keeps no sign")
+    rawset(env, "AbbreviateNumbers", oldShort); rawset(env, "BreakUpLargeNumbers", oldFull)
+    sc.numbers, sc.decimals, sc.enabled = unpack(keep)
+    CT:EnableScroll()
+end)
+
+try("scrolling text: every event has a sample, and its row shows it", function()
+    local CT = ns.modules.CombatText
+    local sc = CT.db.scroll
+    local keep = { sc.enabled, sc.events.hit.msg, sc.events.hit.show, sc.events.hit.font, sc.numbers }
+    sc.enabled, sc.numbers = true, "plain"
+    for _, e in ipairs(CT.EVENTS) do
+        local sp = CT.SampleOf(e.key)
+        assert(sp and type(sp.text) == "string" and sp.text ~= "", e.key .. " has no sample")
+        assert(type(sp.font) == "string" and sp.color and sp.off ~= nil, e.key .. ": the sample has no look")
+    end
+    assert(CT.SampleOf("nothing") == nil, "a sample for no event")
+    assert(CT.SampleOf("hit").text == "31044" and CT.SampleOf("heal").text == "+8230", "plain samples")
+    assert(not CT.SampleOf("avoid").text:find("%d"), "a miss has a number")
+    sc.events.hit.msg = "(%a)"
+    assert(CT.SampleOf("hit").text == "(31044)", "the sample ignores the own message: " .. CT.SampleOf("hit").text)
+    sc.events.hit.msg = ""
+    sc.events.hit.font = "BangersRegular"
+    assert(CT.SampleOf("hit").font == ns.Media:Font("BangersRegular"), "the sample ignores the event's face")
+    sc.events.hit.font = ""
+    sc.events.hit.show = false
+    assert(CT.SampleOf("hit").off, "the sample of an event that is off is not marked")
+    sc.events.hit.show = true
+    -- a trigger's message as it will read
+    local t = { on = true, when = "buff", spell = "Avenging Wrath", text = "%s!", area = "notify" }
+    local ts = CT.TriggerSample(t)
+    assert(ts.text == "Avenging Wrath!" and not ts.off, "the trigger's sample reads " .. tostring(ts.text))
+    t.spell, t.on = "", false
+    assert(CT.TriggerSample(t).text == ns.L.FCT_SAMPLE_AURA .. "!" and CT.TriggerSample(t).off, "a trigger without a spell has no sample")
+    -- the page: one sample beside every event's switch, on a line of its own, and both buttons
+    local page = ns.Config:Show("CombatText")
+    local tab
+    for i, tb in ipairs(page.tabList) do if tb.label == ns.L.FCT_TAB_EVENTS then tab = i end end
+    assert(tab, "no Events tab")
+    page:SetTab(tab)
+    local rows, on, off = 0
+    for _, r in ipairs(page.rows) do
+        local k = r.item.key
+        if type(k) == "string" and k:find("^scroll%.events%..+%.show$") then
+            rows = rows + 1
+            assert(r.sample and r.sample:IsShown() and (r.sample:GetText() or "") ~= "", k .. " has no sample on its row")
+            assert(not r:FitsHalf(400), k .. " shares its line")
+        end
+        if r.item.label == "FCT_EV_ALL_ON" then on = r end
+        if r.item.label == "FCT_EV_ALL_OFF" then off = r end
+    end
+    assert(rows == #CT.EVENTS, rows .. " event rows for " .. #CT.EVENTS .. " events")
+    assert(on and off, "no all on / all off")
+    local shown = {}
+    for key, ev in pairs(sc.events) do shown[key] = ev.show end
+    off.item.func(CT, page)
+    for key, ev in pairs(sc.events) do assert(ev.show == false, key .. " stayed on") end
+    on.item.func(CT, page)
+    for key, ev in pairs(sc.events) do assert(ev.show == true, key .. " stayed off") end
+    for key, ev in pairs(sc.events) do ev.show = shown[key] end
+    -- the tabs: Vortex's own first, the game's numbers last, one for fonts and numbers
+    assert(page.tabList[1].label == ns.L.FCT_TAB_SCROLL and page.tabList[#page.tabList].label == ns.L.FCT_TAB_BLIZZARD, "tab order")
+    local fonts
+    for i, tb in ipairs(page.tabList) do if tb.label == ns.L.FCT_TAB_FONTS then fonts = i end end
+    assert(fonts, "no Fonts tab")
+    page:SetTab(fonts)
+    local found = {}
+    for _, r in ipairs(page.rows) do if r.item.key then found[r.item.key] = r end end
+    for _, k in ipairs({ "scroll.font.font", "scroll.alpha", "scroll.critFont", "scroll.critOutline", "scroll.critAlpha", "scroll.numbers",
+        "scroll.decimals" }) do
+        assert(found[k], k .. " has no row on the Fonts tab")
+    end
+    assert(found["scroll.font.font"].item.type == "font" and found["scroll.critFont"].item.type == "font", "a list of a few faces")
+    page:SetTab(1)
+    sc.enabled, sc.events.hit.msg, sc.events.hit.show, sc.events.hit.font, sc.numbers = unpack(keep)
+    assert(ns.L.COMBATTEXT == "Vortex Scrolling Text", "the page has its old name")
+    ns.Config.frame:Hide()
+    CT:EnableScroll()
+end)
+
+try("setup: Vortex Scrolling Text is offered, through its own switch", function()
+    local C, I, CT = ns.Config, ns.Config.Setup, ns.modules.CombatText
+    local keep = CT.db.scroll.enabled
+    local listed
+    for _, key in ipairs(C.SETUP_FEATURES) do if key == "CombatText" then listed = true end end
+    assert(listed and CT.switch == "scroll.enabled" and CT.locked, "not among the setup's features")
+    I:Begin()
+    CT.db.scroll.enabled = false
+    assert(I:Part("CombatText") == "off", "off reads " .. tostring(I:Part("CombatText")))
+    assert(I:UsePart("CombatText", "vortex") and CT.db.scroll.enabled == true and I:Part("CombatText") == "vortex", "the setup cannot turn it on")
+    assert(CT:IsEnabled(), "the page itself was switched")
+    assert(I:UsePart("CombatText", "off") and CT.db.scroll.enabled == false, "the setup cannot turn it off")
+    ns.DB.sv.global.ui.setup = nil
+    CT.db.scroll.enabled = keep
+    CT:EnableScroll()
 end)
 
 try("combat text: substitutions (t196 step 4b)", function()

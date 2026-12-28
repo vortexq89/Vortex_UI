@@ -159,15 +159,35 @@ local function placeIcon(fs, a, tex)
 end
 M.PlaceIcon = placeIcon
 
--- Paint one line: the shared font (or the event's own face), scaled by the area, the event and the crit style.
+-- Whose face a line is set in: the event's own; else, for a crit, the crit face; else the area's own; else nil (the normal font).
+local function own(v) return type(v) == "string" and v ~= "" and v or nil end
+function M:FaceOf(crit, areaKey, face)
+    local db = self.db.scroll
+    local a = areaKey and db.areas[areaKey]
+    return own(face) or (crit and own(db.critFont)) or (a and own(a.font)) or nil
+end
+
+-- How a number is written: as the game gives it, or by ns.Numbers (the game's own C code, which takes secret numbers). Anything
+-- that is not a number (an aura's name, a sample's text) passes through.
+function M.Amount(v)
+    local db = M.db.scroll
+    if db.numbers == "plain" or type(v) ~= "number" then return v end
+    return ns.Numbers.Text(v, db.numbers, db.decimals, true) -- (a hit keeps its decimals at every size: 12.8K)
+end
+
+-- Paint one line: the normal font, or the face FaceOf names, with the crit outline on crits; scaled by the area, the event and
+-- the crit style. The opacity is the text's own (the flight fades its holder), so a faint line still fades out evenly.
 function M:StyleLine(fs, crit, areaKey, scale, face)
     local db = self.db.scroll
     local spec = db.font
     Skin:TextSpec(fs, spec, "combat")
-    if type(face) == "string" and face ~= "" then
-        local _, size, flags = fs:GetFont()
-        fs:SetFont(Media:Font(face), size or spec.size, flags)
+    face = self:FaceOf(crit, areaKey, face)
+    local outline = crit and Skin.OUTLINES[db.critOutline] or nil -- ("SAME" is no entry: the normal outline stays)
+    if face or outline then
+        local path, size, flags = fs:GetFont()
+        fs:SetFont(face and Media:Font(face) or path, size or spec.size, outline or flags)
     end
+    fs:SetAlpha(crit and db.critAlpha or db.alpha or 1)
     local a = areaKey and db.areas[areaKey]
     local mult = (a and a.scale or 1) * (scale or 1)
     if crit and (db.crit == "grow" or db.crit == "sticky") then mult = mult * (db.critScale or 1.5) end
@@ -274,7 +294,7 @@ local function merge(db, f, mergeKey, now, prefix, amount)
     for _, line in ipairs(f.active) do
         if line.key == mergeKey and now - line.born < (db.mergeWindow or 0.35) then
             line.n, line.born = line.n + 1, now
-            line.fs:SetFormattedText("%s%s%s ×%d", prefix, amount, line.suffix or "", line.n)
+            line.fs:SetFormattedText("%s%s%s ×%d", prefix, M.Amount(amount), line.suffix or "", line.n)
             fly(f, line)
             return true
         end
@@ -303,10 +323,10 @@ local function add(key, color, prefix, amount, crit, mergeKey, scale, sound, ico
     local r, g, b = colorOf(a.useColor and a.color or color)
     if crit and db.crit == "flash" then r, g, b = Theme:Color("accent.primary") end
     fs:SetTextColor(r, g, b)
-    if amount == nil then fs:SetText(prefix) else fs:SetFormattedText("%s%s%s", prefix, amount, suffix or "") end
-    fs:SetAlpha(1)
+    if amount == nil then fs:SetText(prefix) else fs:SetFormattedText("%s%s%s", prefix, M.Amount(amount), suffix or "") end
     fs:Show()
     placeIcon(fs, a, icon)
+    fs.icon:SetAlpha(fs:GetAlpha())
     local snd = crit and db.critSound ~= "" and db.critSound or sound
     if snd and snd ~= "" and not M.testing then Media:PlaySound(snd) end
     local sticky = alwaysSticky or (crit and db.crit == "sticky")
@@ -551,27 +571,83 @@ function M:EnableScroll()
     end
 end
 
--- Test lines through every event's real route (colour, size, area): plain sample numbers.
-local SAMPLE = { damage = "12 846", spell = "9 310", shield = "640", heal = "8 230", hot = "1 904", buff = "FCT_SAMPLE_AURA",
-    debuff = "FCT_SAMPLE_AURA", fade = "FCT_SAMPLE_AURA", reactive = "FCT_SAMPLE_AURA", honor = "48", rep = "250",
-    money = "12g 40s", xp = "1 250",
-    hit = "31 044", theal = "4 112" }
+-- Sample values, as the game would hand them over: numbers where it sends numbers (so the test and the samples on the page show
+-- the chosen way to write them), names where it sends a name.
+local SAMPLE = { damage = 12846, spell = 9310, shield = 640, heal = 8230, hot = 1904, buff = "FCT_SAMPLE_AURA",
+    debuff = "FCT_SAMPLE_AURA", fade = "FCT_SAMPLE_AURA", reactive = "FCT_SAMPLE_AURA", honor = 48, rep = 250,
+    money = "12g 40s", xp = 1250, hit = 31044, theal = 4112 }
 M.SAMPLE = SAMPLE
+
+-- What one event's sample is made of: the value, the word (an avoided hit has no value) and what follows the value.
+local function sampleOf(e)
+    if e.words then
+        local word = _G.COMBAT_TEXT_DODGE
+        return nil, type(word) == "string" and word or "Dodge", nil
+    end
+    if e.power then
+        local label = _G[e.power]
+        return 240, nil, type(label) == "string" and (" " .. label) or nil
+    end
+    local v = SAMPLE[e.key]
+    if v == "FCT_SAMPLE_AURA" then v = ns.L.FCT_SAMPLE_AURA end
+    return v, nil, e.key == "xp" and (" " .. (_G.XP or "XP")) or nil
+end
+
+-- Test lines through every event's real route (colour, size, area, face and number format).
+local TEST_POWER = { MANA = true, RAGE = true, ENERGY = true, RUNIC_POWER = true } -- (a few stand for all)
 function M:TestScroll()
     if not self.db.scroll.enabled then return false end
     self.testing = true
     for i, e in ipairs(EVENTS) do
-        local v = SAMPLE[e.key]
-        if v == "FCT_SAMPLE_AURA" then v = ns.L.FCT_SAMPLE_AURA end
-        if e.words then fire(e, nil, false, nil, _G.COMBAT_TEXT_DODGE or "Dodge")
-        elseif e.power then
-            if e.power == "MANA" or e.power == "RAGE" or e.power == "ENERGY" or e.power == "RUNIC_POWER" then
-                fire(e, "240", false, nil, nil, nil, " " .. (_G[e.power] or e.power))
-            end
-        else fire(e, v, i == 1 or e.key == "hit", nil, nil, e.key == "reactive" and "Fireball" or nil) end
+        if not e.power or TEST_POWER[e.power] then
+            local v, word, suffix = sampleOf(e)
+            fire(e, v, v ~= nil and (i == 1 or e.key == "hit"), nil, word, e.key == "reactive" and "Fireball" or nil, suffix)
+        end
     end
     self.testing = false
     return true
+end
+
+-- A sample's look without an event: the normal font (an area's own face if it has one), its outline, shadow and opacity.
+local function sampleLook(areaKey, face)
+    local db = M.db.scroll
+    face = M:FaceOf(false, areaKey, face) or (db.font.font ~= "" and db.font.font) or nil
+    return face and Media:Font(face) or (Theme:Font("combat", db.font.size)), Skin.OUTLINES[db.font.outline] or "",
+        db.font.shadow and true or false
+end
+
+-- A trigger's line for its row: its message with the spell it waits for (or a sample name), in its colour.
+function M.TriggerSample(t)
+    local db = M.db.scroll
+    local key = t.area or "notify"
+    local font, flags, shadow = sampleLook(key)
+    local name = type(t.spell) == "string" and t.spell ~= "" and t.spell or ns.L.FCT_SAMPLE_AURA
+    local a = db.areas[key]
+    return { text = M.TriggerText(t, name), color = t.color or M.TRIGGER_TEMPLATE.color, font = font, flags = flags,
+        shadow = shadow, alpha = db.alpha or 1, off = not (db.enabled and t.on and a and a.show) }
+end
+
+-- One event's line for its row on the settings page: the words fire() would write for the sample, its colour, and the face,
+-- outline and shadow StyleLine would give it. Not its size: a row is one line high. nil for a key that is no event.
+function M.SampleOf(key)
+    local db, e = M.db.scroll, BY_KEY[key]
+    local s = e and db.events[key]
+    if not s then return nil end
+    local v, word, suffix = sampleOf(e)
+    local prefix = word or e.prefix
+    local tp, ts = M.Template(s.msg, prefix, v ~= nil)
+    if tp then
+        prefix = tp
+        if ts ~= nil then suffix = ts end
+    end
+    local a = db.areas[s.area]
+    local font, flags, shadow = sampleLook(s.area, s.font)
+    return {
+        text = v == nil and prefix or (prefix .. tostring(M.Amount(v)) .. (suffix or "")),
+        color = a and a.useColor and a.color or s.color,
+        font = font, flags = flags, shadow = shadow, alpha = db.alpha or 1,
+        off = not (db.enabled and s.show and a and a.show),
+    }
 end
 
 ---------------------------------------------------------------- Vortex movers: every area is a mover

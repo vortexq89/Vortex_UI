@@ -6,22 +6,26 @@ local _, ns = ...
 local N = {}
 ns.Numbers = N
 
--- Breakpoints for AbbreviateNumbers: 1.2K with one decimal, 1K with none.
+-- Breakpoints for AbbreviateNumbers: 1.2K with the decimals, 12K with none (a bar's number, read at a glance). even: the
+-- decimals at every size, 12.8K as well (a single hit, where the next digit says something).
 local abbrev = {}
-function N.AbbrevOptions(decimals)
+function N.AbbrevOptions(decimals, even)
     decimals = math.max(0, math.min(2, decimals or 1))
-    if abbrev[decimals] then return abbrev[decimals] end
+    local key = even and decimals + 10 or decimals
+    if abbrev[key] then return abbrev[key] end
     local f = 10 ^ decimals
     local data = {}
     for _, step in ipairs({ { 1e12, "T" }, { 1e9, "B" }, { 1e6, "M" }, { 1e3, "K" } }) do
         local n, letter = step[1], step[2]
-        data[#data + 1] = { breakpoint = n * 10, abbreviation = letter, significandDivisor = n, fractionDivisor = 1,
-            abbreviationIsGlobal = false }
+        if not even then
+            data[#data + 1] = { breakpoint = n * 10, abbreviation = letter, significandDivisor = n, fractionDivisor = 1,
+                abbreviationIsGlobal = false }
+        end
         data[#data + 1] = { breakpoint = n, abbreviation = letter, significandDivisor = n / f, fractionDivisor = f,
             abbreviationIsGlobal = false }
     end
-    abbrev[decimals] = { breakpointData = data }
-    return abbrev[decimals]
+    abbrev[key] = { breakpointData = data }
+    return abbrev[key]
 end
 
 local ASIAN = { koKR = true, zhCN = true, zhTW = true }
@@ -38,8 +42,8 @@ function N.Asian(n)
     return AbbreviateNumbers(n, asian)
 end
 
-function N.Text(n, style, decimals)
+function N.Text(n, style, decimals, even)
     if style == "full" then return N.Full(n) end
     if style == "asian" then return N.Asian(n) end
-    return AbbreviateNumbers(n, N.AbbrevOptions(decimals))
+    return AbbreviateNumbers(n, N.AbbrevOptions(decimals, even))
 end

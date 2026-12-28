@@ -349,3 +349,10 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   2.0.0-beta1; a new one needs the ingest key, the owner's), so the rotation choice and the new pin wait for app 1.3.0; whether
   Raidbots takes Vortex's header line was not tried on the site; the watch of 28 Dec also names EllesmereUI 10.2.6, BigWigs v433,
   DBM 12.1.30 and WindTools as moved since 5 Dec, to read in a later turn.
+  **Found by the full test**: the new Sim test left the offline game "in a fight" and with made-up globals for every test after it
+  (21 errors in the Retail rest part); it puts back what it changed now.
+  **Out as 2.5.0** on 28 Dec, 22:13 (tag on `a4d8f7c`; GitHub with both zips checked by SHA-256, both game folders, website, Discord).
+  **The PC's command line stopped answering** in this session right after the release was packed (five failures in a row, no retry).
+  What it did went another way: the website was pushed to GitHub first and pulled on the PC with the PC's own git (GitKraken tools),
+  then PUBLISH-SITE.bat; the PC repo took the tag and the branch head by a fetch the same way. Not possible without it: `sync.sh`
+  (the install into both game folders) and `tools/stores.py` on the PC.

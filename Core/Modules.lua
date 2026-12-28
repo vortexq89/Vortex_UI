@@ -6,7 +6,9 @@ local _, ns = ...
     A module whose `feature` this client lacks (ns:Supports, Core/Flavor.lua) is unavailable: never
     initialized or enabled and hidden from every menu, while its saved settings stay untouched for the other
     game. descWithout = { feature, desc } is the description on a client without that feature, so a card
-    never promises what is not there. Lifecycle: OnInitialize, OnEnable, OnDisable,
+    never promises what is not there. switch = the path of the setting that turns a locked module's feature on and
+    off (a page that is always there, with one feature the player may not want: the setup offers it through this).
+    Lifecycle: OnInitialize, OnEnable, OnDisable,
     OnSettingChanged(path, value) (default: Refresh), OnProfileChanged (default: re-evaluate enabled). ]]
 local Module = {}
 Module.__index = Module

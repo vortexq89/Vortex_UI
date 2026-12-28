@@ -1,6 +1,6 @@
 # Bundled fonts
 
-Vortex_UI ships 107 font files in 43 families (11.0 MB). All of them may be redistributed
+Vortex_UI ships 127 font files in 61 families (12.6 MB). All of them may be redistributed
 with the addon under the SIL Open Font License 1.1, the Ubuntu Font Licence 1.0 or Apache 2.0, and each
 licence text travels with the files in `Licenses/`. Every face is registered with LibSharedMedia as
 "Vortex <Family> <Weight>", so other addons can use them too.
@@ -73,6 +73,33 @@ can use it at run time (Appearance > Fonts > "Use Expressway when installed", of
 | Cinzel Decorative | Regular, Bold | serif | no | as published | SIL OFL 1.1 — Licenses/OFL-CinzelDecorative.txt | 119 KB |
 | Fira Code | Medium, Bold | mono | yes | subset | SIL OFL 1.1 — Licenses/OFL-FiraCode.txt | 114 KB |
 | Chivo Mono | Medium, Bold | mono | no | subset | SIL OFL 1.1 — Licenses/OFL-ChivoMono.txt | 71 KB |
+| Grenze | Black | serif | no | subset | SIL OFL 1.1 — Licenses/OFL-Grenze.txt | 38 KB |
+| Metamorphous | Regular | serif | no | as published | SIL OFL 1.1 — Licenses/OFL-Metamorphous.txt | 133 KB |
+| Bangers | Regular | combat | no | subset | SIL OFL 1.1 — Licenses/OFL-Bangers.txt | 73 KB |
+| Luckiest Guy | Regular | combat | no | as published | Apache 2.0 — Licenses/LICENSE-LuckiestGuy.txt | 72 KB |
+| Chewy | Regular | combat | no | as published | Apache 2.0 — Licenses/LICENSE-Chewy.txt | 40 KB |
+| Lilita One | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-LilitaOne.txt | 27 KB |
+| Permanent Marker | Regular | combat | no | as published | Apache 2.0 — Licenses/LICENSE-PermanentMarker.txt | 73 KB |
+| Kaushan Script | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-KaushanScript.txt | 206 KB |
+| Caesar Dressing | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-CaesarDressing.txt | 88 KB |
+| Uncial Antiqua | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-UncialAntiqua.txt | 62 KB |
+| New Rocker | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-NewRocker.txt | 169 KB |
+| Pirata One | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-PirataOne.txt | 55 KB |
+| Racing Sans One | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-RacingSansOne.txt | 142 KB |
+| Audiowide | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-Audiowide.txt | 68 KB |
+| Fugaz One | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-FugazOne.txt | 27 KB |
+| Bungee | Regular | combat | no | subset | SIL OFL 1.1 — Licenses/OFL-Bungee.txt | 42 KB |
+| Shojumaru | Regular | combat | no | as published | SIL OFL 1.1 — Licenses/OFL-Shojumaru.txt | 70 KB |
 
 Poppins, Changa, Exo, Cinzel Decorative, Fira Code, Chivo Mono and Noto Sans SemiCondensed were added in 2.0 Phase 2. Other
 addons bundle some of these without their licences; Vortex takes them from the google/fonts originals instead.
+
+## Faces for scrolling text (group "combat")
+
+The fifteen faces of the group "combat" came with 2.6.0 for Vortex Scrolling Text: comic (Bangers, Luckiest Guy, Chewy,
+Lilita One), brush and script (Permanent Marker, Kaushan Script, Shojumaru), Greek-styled (Caesar Dressing), uncial and
+blackletter (Uncial Antiqua, New Rocker, Pirata One), racing and techno (Racing Sans One, Fugaz One, Audiowide, Bungee).
+They were chosen by drawing the classic faces of scrolling text addons and open candidates side by side; no file of
+another addon is in here. Each licence was read in the family's own folder of google/fonts on 28 December 2026. The three
+under Apache 2.0 and those whose licence reserves the font's name ship byte for byte as published.
+`python3 tools/media/gen_fonts.py <google/fonts> --only <Key>,<Key>` builds single families and leaves every other file as it is.

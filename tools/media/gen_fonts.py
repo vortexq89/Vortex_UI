@@ -11,6 +11,10 @@ Usage (repo root):
     git clone --depth 1 --filter=blob:none --sparse https://github.com/google/fonts.git /tmp/gfonts
     (cd /tmp/gfonts && git sparse-checkout set ofl/<family> ...)   # the families below
     python3 tools/media/gen_fonts.py /tmp/gfonts
+    python3 tools/media/gen_fonts.py /tmp/gfonts --only Bangers,Chewy   # build these families only
+
+With --only the other families are not built again: their files stay byte for byte as they are in Media/Fonts (a newer
+upstream release would change them for no reason), and only their rows of Core/FontData.lua are written from those files.
 """
 import io
 import re, os, shutil, sys
@@ -18,7 +22,11 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
 from fontTools import subset
 
-SRC = sys.argv[1] if len(sys.argv) > 1 else "/tmp/gfonts"
+ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
+SRC = ARGS[0] if ARGS else "/tmp/gfonts"
+ONLY = None
+if "--only" in sys.argv:
+    ONLY = set(sys.argv[sys.argv.index("--only") + 1].split(","))
 OUT = "Media/Fonts"
 LICENSES = f"{OUT}/Licenses"
 DATA = "Core/FontData.lua"
@@ -72,6 +80,24 @@ FAMILIES = [
     # v9.1 combat text faces (figma bro's kit): Grenze Black for crits, Metamorphous (Reserved Font Name: shipped unmodified)
     ("Grenze", "Grenze", "ofl/grenze", "Grenze", "Grenze[wght].ttf", ["Black"], {}, "OFL.txt", "serif"),
     ("Metamorphous", "Metamorphous", "ofl/metamorphous", "Metamorphous", "static", ["Regular"], {}, "OFL.txt", "serif"),
+    # 2.6 scrolling text faces, one weight each: comic, brush, script, Greek, uncial, blackletter, racing and techno. Each licence
+    # was read in the family's own folder of google/fonts (OFL.txt, or LICENSE.txt for Apache 2.0) on 28 Dec 2026. The Apache
+    # ones and those with a Reserved Font Name ship exactly as published.
+    ("Bangers", "Bangers", "ofl/bangers", "Bangers", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("LuckiestGuy", "Luckiest Guy", "apache/luckiestguy", "LuckiestGuy", "static", ["Regular"], {}, "LICENSE.txt", "combat"),
+    ("Chewy", "Chewy", "apache/chewy", "Chewy", "static", ["Regular"], {}, "LICENSE.txt", "combat"),
+    ("LilitaOne", "Lilita One", "ofl/lilitaone", "LilitaOne", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("PermanentMarker", "Permanent Marker", "apache/permanentmarker", "PermanentMarker", "static", ["Regular"], {}, "LICENSE.txt", "combat"),
+    ("KaushanScript", "Kaushan Script", "ofl/kaushanscript", "KaushanScript", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("CaesarDressing", "Caesar Dressing", "ofl/caesardressing", "CaesarDressing", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("UncialAntiqua", "Uncial Antiqua", "ofl/uncialantiqua", "UncialAntiqua", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("NewRocker", "New Rocker", "ofl/newrocker", "NewRocker", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("PirataOne", "Pirata One", "ofl/pirataone", "PirataOne", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("RacingSansOne", "Racing Sans One", "ofl/racingsansone", "RacingSansOne", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("Audiowide", "Audiowide", "ofl/audiowide", "Audiowide", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("FugazOne", "Fugaz One", "ofl/fugazone", "FugazOne", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("Bungee", "Bungee", "ofl/bungee", "Bungee", "static", ["Regular"], {}, "OFL.txt", "combat"),
+    ("Shojumaru", "Shojumaru", "ofl/shojumaru", "Shojumaru", "static", ["Regular"], {}, "OFL.txt", "combat"),
 ]
 
 UNICODES = (
@@ -92,7 +118,7 @@ def source_path(d, stem, src, weight):
 def reserved_name(d, lic):
     """OFL fonts with a Reserved Font Name may not be modified under that name, and the Ubuntu Font Licence
     asks the same; those are shipped byte-for-byte as published (static files only)."""
-    if lic == "UFL.txt":
+    if lic in ("UFL.txt", "LICENSE.txt"): # (Apache 2.0 wants a notice in every changed file: these ship unchanged)
         return True
     with open(f"{SRC}/{d}/{lic}", encoding="utf-8") as f:
         head = "".join(f.readline() for _ in range(4))
@@ -127,19 +153,37 @@ def build(d, stem, src, weight, axes, raw):
 
 def lua_str(s): return '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
+LIC_PREFIX = {"UFL.txt": "UFL", "LICENSE.txt": "LICENSE"}
+
+def kept(name):
+    """A file that is not built again: its bytes as they are, and whether it has the Cyrillic letters."""
+    with open(f"{OUT}/{name}", "rb") as f:
+        data = f.read()
+    cmap = TTFont(io.BytesIO(data)).getBestCmap()
+    return data, all(c in cmap for c in range(0x410, 0x450))
+
 def main():
     os.makedirs(LICENSES, exist_ok=True)
     rows, total, report = [], 0, []
     for key, family, d, stem, src, weights, axes, lic, cat in FAMILIES:
-        fam_bytes, raw = 0, reserved_name(d, lic)
+        fresh = ONLY is None or key in ONLY
+        fam_bytes, raw = 0, fresh and reserved_name(d, lic)
         for w in weights:
-            data, cyr = build(d, stem, src, w, axes, raw)
             name = f"{stem}-{w}.ttf"
-            with open(f"{OUT}/{name}", "wb") as f: f.write(data)
+            if fresh:
+                data, cyr = build(d, stem, src, w, axes, raw)
+                with open(f"{OUT}/{name}", "wb") as f: f.write(data)
+            else:
+                data, cyr = kept(name)
             fam_bytes += len(data)
             rows.append((f"{key}{w}", f"{family} {w}", name, family, w, cat, cyr))
-        lic_name = f"{'UFL' if lic == 'UFL.txt' else 'OFL'}-{stem}.txt"
-        shutil.copyfile(f"{SRC}/{d}/{lic}", f"{LICENSES}/{lic_name}")
+        lic_name = f"{LIC_PREFIX.get(lic, 'OFL')}-{stem}.txt"
+        if fresh:
+            shutil.copyfile(f"{SRC}/{d}/{lic}", f"{LICENSES}/{lic_name}")
+            how = "as published" if raw else "subset"
+            print(f"| {family} | {', '.join(weights)} | {cat} | {'yes' if rows[-1][6] else 'no'} | {how} | "
+                  f"{'Apache 2.0' if lic == 'LICENSE.txt' else 'SIL OFL 1.1'} — Licenses/{lic_name} | {fam_bytes / 1024:.0f} KB |")
+        assert os.path.exists(f"{LICENSES}/{lic_name}"), f"no licence text for {family}"
         total += fam_bytes
         report.append((family, len(weights), fam_bytes, lic_name, rows[-1][6]))
     keys = [r[0] for r in rows]
@@ -148,15 +192,16 @@ def main():
     with open(DATA, "w", newline="\n") as f:
         f.write("local _, ns = ...\n\n")
         f.write("-- GENERATED by tools/media/gen_fonts.py from google/fonts. Do not edit by hand.\n")
-        f.write("-- Licences: Media/Fonts/Licenses (SIL OFL 1.1; Ubuntu Font Licence 1.0 for Ubuntu).\n")
+        f.write("-- Licences: Media/Fonts/Licenses (SIL OFL 1.1; Ubuntu Font Licence 1.0 for Ubuntu; Apache 2.0 where the file is LICENSE-*).\n")
         f.write("-- cyrillic: the subset covers А-я, so the font is registered for ruRU clients too.\n")
         f.write("ns.FontData = {\n")
         for key, label, file, family, weight, cat, cyr in rows:
             f.write(f"    {{ key = {lua_str(key)}, name = {lua_str('Vortex ' + label)}, file = {lua_str(file)},\n"
                     f"      family = {lua_str(family)}, weight = {lua_str(weight)}, category = {lua_str(cat)}, cyrillic = {'true' if cyr else 'false'} }},\n")
         f.write("}\n")
-    for family, n, b, lic, cyr in report:
-        print(f"{family:24s} {n} weights {b / 1024:7.0f} KB  {lic}  cyrillic={cyr}")
-    print(f"total {total / 1024 / 1024:.2f} MB in {len(rows)} files")
+    if ONLY is None:
+        for family, n, b, lic, cyr in report:
+            print(f"{family:24s} {n} weights {b / 1024:7.0f} KB  {lic}  cyrillic={cyr}")
+    print(f"total {total / 1024 / 1024:.2f} MB in {len(rows)} files, {len(report)} families (without Vortex Font and Roboto)")
 
 main()

@@ -137,6 +137,7 @@ end
 function I:Part(key)
     local m = ns.modules[key]
     if not (m and m.db) or not ns:Supports(m.feature) then return nil end
+    if m.switch then return U.GetPath(m.db, m.switch) and "vortex" or "off" end -- (a feature with a switch of its own)
     if m.db.enabled == false then return "off" end
     return DRAWN[key] and m.db[DRAWN[key]] == "blizzard" and "game" or "vortex"
 end
@@ -151,7 +152,11 @@ function draw(key, who)
     local m, how = ns.modules[key], DRAWN[key]
     local mode = who == "game" and "blizzard" or "vortex"
     if how and who ~= "off" and U.GetPath(m.db, how) ~= mode then ns.DB:Set(m, how, mode) end
-    if not m.locked and (m.db.enabled ~= false) ~= (who ~= "off") then ns:SetModuleEnabled(key, who ~= "off") end
+    if m.switch then
+        if (U.GetPath(m.db, m.switch) and true or false) ~= (who ~= "off") then ns.DB:Set(m, m.switch, who ~= "off") end
+    elseif not m.locked and (m.db.enabled ~= false) ~= (who ~= "off") then
+        ns:SetModuleEnabled(key, who ~= "off")
+    end
 end
 function I:UsePart(key, who)
     local st = self:State()

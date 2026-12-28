@@ -46,7 +46,7 @@
 |---|---|
 | ❤️ **Frames** | Player, target, focus, pet, boss and arena frames, class resources, totems; party, raid, tank and pet frames; nameplates; cast bars with ticks, kick marker and swing timer; buffs and debuffs |
 | ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows |
-| ⚔️ **Combat** | Cooldown Manager with your own bars and reminders, boss timers and warnings, damage meter with breakdowns, combat text, cooldown numbers, threat (Forever), your character as text for Raidbots and SimulationCraft (Retail) |
+| ⚔️ **Combat** | Cooldown Manager with your own bars and reminders, boss timers and warnings, damage meter with breakdowns, Vortex Scrolling Text (areas you place, any font, a sample of every event), cooldown numbers, threat (Forever), your character as text for Raidbots and SimulationCraft (Retail) |
 | 🗺️ **World** | Minimap and button bin, quest tracker, arrow and map pins, group finder filters, Mythic+ timer and keystones (Retail) |
 | 💬 **Every day** | Chat, bags and bank, tooltip, item levels, data bar, automation, AFK screen, 24 game windows in the Vortex look |
 | 🐞 **Care** | Catches errors from every addon, profiles per character and specialization, sharing by code in chat, undo |
