@@ -157,9 +157,11 @@ function M:ScaleMode()
     return s.auto and s.fit or "custom"
 end
 function M:SetScaleMode(mode)
+    ns.Theme:Hold() -- (three settings, one repaint)
     if mode ~= "game" and mode ~= "custom" then ns.DB:Set(self, "scale.fit", mode) end
     if mode ~= "game" then ns.DB:Set(self, "scale.auto", mode ~= "custom") end
     ns.DB:Set(self, "scale.enabled", mode ~= "game")
+    ns.Theme:Release()
 end
 
 ---------------------------------------------------------------- screen fit

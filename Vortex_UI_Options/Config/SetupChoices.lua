@@ -105,9 +105,11 @@ function I:Set() return self:State().set or self:SuggestedSet() end
 function I:UseLayout(kind)
     local st = self:State()
     if busy() or st.layout == kind then return false end
-    local before = st.layout ~= nil
+    -- (your own style on a later run has changed nothing: nothing to put back)
+    local changed = st.layout == "vortex" or st.layout == "own" and st.first
     st.layout = kind
-    if before then restore(st) end
+    ns.Theme:Hold() -- everything repaints once, at the end
+    if changed then restore(st) end
     if kind == "vortex" then
         plan()
     elseif st.first then
@@ -121,6 +123,7 @@ function I:UseLayout(kind)
     if kind == "vortex" then self:UseSet(self:Set(), true) end
     if st.played then self:Suggest() end
     if st.theme then Config:ApplyPreset(st.theme) end
+    ns.Theme:Release()
     return true
 end
 
@@ -146,8 +149,16 @@ function I:UseSize(mode, value, suggested)
     if st.layout == "vortex" then G:FitToScreen(); self:FitMeters() end
     return true
 end
--- What the setup shows as chosen: its own choice, or what stands.
-function I:Size() return self:State().size or general():ScaleMode() end
+-- What the setup shows as chosen: its own choice, or what stands (pixel perfect as the choice that comes to the same).
+function I:Size()
+    local G = general()
+    local now = self:State().size or G:ScaleMode()
+    if now ~= "pixel" or not G.ScaleFor("pixel") then return now end
+    for _, mode in ipairs({ "auto", "small" }) do
+        if math.abs(G.ScaleFor(mode) - G.ScaleFor("pixel")) < 0.005 then return mode end
+    end
+    return now
+end
 
 -- The scale a size comes to, and the room in UI units it leaves.
 function I:ScaleOf(mode)

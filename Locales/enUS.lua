@@ -557,7 +557,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Smoother: a new theme, colour or font no longer makes the game stutter, and the settings open far quicker.\n- /vortex finds things: /vortex appearance opens that page, /vortex raid health shows every setting about it.\n- Raid and party frames take a new look a few players at a time, whoever you see first.\n- Fixed: cast bars under unit frames were placed nine times over for every change.",
+    WHATS_NEW_BODY = "- A new setup in five steps, with a picture of your whole screen: take Vortex's complete layout or keep your own style. Open it with /vortex install.\n- The right size: worked out for your screen, the smallest that is still readable, or your own, and it tells you whether everything fits.\n- Say what you play, and the frames and helpers follow: healer, tank or damage, dungeons, raids, PvP or quests.\n- Fixed: the stats on the screen stood on the party frames.", -- (written for 2.2.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text

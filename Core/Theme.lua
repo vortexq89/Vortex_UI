@@ -225,17 +225,17 @@ end
 function T:Bar() return ns.Media:Bar(self.settings.barTexture) end
 
 -- Several theme settings at once repaint everything once: Hold(), the changes, Release().
-local held, dirty = false, false
-function T:Hold() held = true end
+local held, dirty = 0, false -- (how many holds are open: one inside another repaints once, at the end of the outer one)
+function T:Hold() held = held + 1 end
 function T:Release()
-    held = false
-    if dirty then dirty = false; self:Apply() end
+    held = math.max(0, held - 1)
+    if dirty and held == 0 then dirty = false; self:Apply() end
 end
 
 local lastPreset
 function T:Apply(settings)
     if settings then self.settings = settings end
-    if held then dirty = true return end
+    if held > 0 then dirty = true return end
     local before = lastPreset and lastPreset ~= self.settings.preset and self:Snapshot() or nil
     lastPreset = self.settings.preset
     self:Rebuild()

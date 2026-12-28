@@ -69,6 +69,10 @@ def build():
 if __name__ == "__main__":
     text = build()
     if "--check" in sys.argv:
+        # the lines of the "What's new" window are written by hand: they say for which version
+        newest = re.search(r"(?m)^## (\d+\.\d+\.\d+)", (ROOT / "CHANGES.md").read_text(encoding="utf-8")).group(1)
+        if newest.endswith(".0") and "(written for %s)" % newest not in (ROOT / "Locales" / "enUS.lua").read_text(encoding="utf-8"):
+            sys.exit("What's new: WHATS_NEW_BODY (Locales) still tells about an older version than %s" % newest)
         ok = OUT.read_text(encoding="utf-8") == text
         print("What's new is up to date" if ok else "Core/Changelog.lua is old: run python3 tools/gen_changelog.py")
         sys.exit(0 if ok else 1)

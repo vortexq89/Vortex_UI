@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Nuevo",
     WHATS_NEW_AUTO = "Mostrar novedades tras actualizar",
     WHATS_NEW_AUTO_DESC = "Abre la ventana de novedades una vez tras actualizar Vortex.",
-    WHATS_NEW_BODY = "- Más fluido: un tema, color o fuente nuevos ya no dan tirones, y los ajustes se abren mucho más rápido.\n- /vortex encuentra cosas: /vortex con el nombre de una página la abre, con otras palabras muestra todos los ajustes que coinciden.\n- Los marcos de banda y grupo toman un aspecto nuevo unos pocos jugadores a la vez, primero los que ves.\n- Corregido: las barras de lanzamiento bajo los marcos de unidad se colocaban nueve veces con cada cambio.",
+    WHATS_NEW_BODY = "- Una configuración nueva en cinco pasos, con una imagen de toda tu pantalla: usa la disposición completa de Vortex o conserva tu propio estilo. Ábrela con /vortex install.\n- El tamaño adecuado: calculado para tu pantalla, el mínimo que aún se lee bien o el tuyo, y te dice si todo cabe.\n- Di a qué juegas y los marcos y ayudas te siguen: sanador, tanque o daño, mazmorras, bandas, JcJ o misiones.\n- Corregido: las estadísticas en pantalla quedaban sobre los marcos de grupo.",
     MOVERS_COMBAT_LOCKED = "Empezó un combate y el modo Disposición se cerró. Tus sitios están guardados.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de reutilización",

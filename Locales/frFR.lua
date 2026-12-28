@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Nouveautés",
     WHATS_NEW_AUTO = "Afficher les nouveautés après une mise à jour",
     WHATS_NEW_AUTO_DESC = "Ouvre la fenêtre des nouveautés une fois après une mise à jour de Vortex.",
-    WHATS_NEW_BODY = "- Plus fluide : un nouveau thème, une couleur ou une police ne fait plus saccader le jeu, et les réglages s'ouvrent bien plus vite.\n- /vortex trouve ce que vous cherchez : /vortex avec le nom d'une page l'ouvre, avec d'autres mots il montre tous les réglages correspondants.\n- Les cadres de raid et de groupe prennent un nouveau style quelques joueurs à la fois, ceux que vous voyez d'abord.\n- Corrigé : les barres d'incantation sous les cadres d'unité étaient placées neuf fois à chaque changement.",
+    WHATS_NEW_BODY = "- Une nouvelle configuration en cinq étapes, avec une image de tout votre écran : prenez la disposition complète de Vortex ou gardez votre propre style. Ouvrez-la avec /vortex install.\n- La bonne taille : calculée pour votre écran, la plus petite encore lisible, ou la vôtre, et vous voyez si tout tient.\n- Dites ce que vous jouez, les cadres et les aides suivent : soigneur, tank ou dégâts, donjons, raids, JcJ ou quêtes.\n- Corrigé : les statistiques à l'écran se trouvaient sur les cadres de groupe.",
     MOVERS_COMBAT_LOCKED = "Un combat a commencé : le mode Disposition s'est fermé. Vos places sont enregistrées.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texte de recharge",

@@ -176,13 +176,14 @@ local function moveSystem(systems, system, index, point, relativeTo, relativePoi
     end
 end
 
--- The systems of the Vortex layout. mine: the layout in use (nil: a preset); height: the screen in UI units.
-local TRACKER_TOP, TRACKER_BOTTOM = 275, 96 -- below the minimap; above the micro menu and bags
-function EM.VortexSystems(systems, mine, height)
+-- The systems of the Vortex layout. mine: the layout in use (nil: a preset); height: the screen in UI units; meters: how many
+-- damage meter windows are open (from the second on they stand over the micro menu, DamageMeter's win2 and win3).
+local TRACKER_TOP, TRACKER_BOTTOM, METER = 275, 96, 162 -- below the minimap; above the micro menu and bags
+function EM.VortexSystems(systems, mine, height, meters)
     local S = Enum.EditModeSystem
     local tracker = moveSystem(systems, S.ObjectiveTracker, nil, "TOPRIGHT", "UIParent", "TOPRIGHT", -110, -TRACKER_TOP)
     -- the setting counts from 400 in steps of 10; taller than the room left, the game pushes it over the minimap
-    local steps = math.floor((height - TRACKER_TOP - TRACKER_BOTTOM - 400) / 10)
+    local steps = math.floor((height - TRACKER_TOP - TRACKER_BOTTOM - METER * math.min(2, (meters or 1) - 1) - 400) / 10)
     for _, set in ipairs(tracker and tracker.settings or {}) do
         if set.setting == Enum.EditModeObjectiveTrackerSetting.Height then set.value = math.max(0, math.min(60, steps)) end
     end
@@ -222,7 +223,9 @@ function EM:UseVortexLayout()
         local layout = EditModePresetLayoutManager:GetCopyOfPresetLayouts()[1]
         layout.layoutIndex = nil
         layout.layoutName, layout.layoutType = VORTEX_LAYOUT, Account
-        EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight())
+        local D = ns:GetModule("DamageMeter")
+        EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight(),
+            D and D.db.enabled and D.db.engine == "vortex" and D.db.meter.windows)
         table.insert(info.layouts, at + 1, layout) -- account layouts first, then the character's, as the game keeps them
         C_EditMode.SaveLayouts(info)
         C_EditMode.OnLayoutAdded(presetCount() + at + 1, true, false)

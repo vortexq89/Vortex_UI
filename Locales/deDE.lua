@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Neu",
     WHATS_NEW_AUTO = "Neuerungen nach Updates zeigen",
     WHATS_NEW_AUTO_DESC = "Öffnet das Neuerungen-Fenster einmal nach einem Vortex-Update.",
-    WHATS_NEW_BODY = "- Flüssiger: Ein neues Design, eine neue Farbe oder Schrift lässt das Spiel nicht mehr ruckeln, und die Einstellungen öffnen sich viel schneller.\n- /vortex findet etwas für dich: /vortex mit dem Namen einer Seite öffnet sie, mit anderen Wörtern zeigt es alle passenden Einstellungen.\n- Schlachtzugs- und Gruppenfenster übernehmen ein neues Aussehen für ein paar Spieler nach dem anderen, die sichtbaren zuerst.\n- Behoben: Zauberleisten unter Einheitenfenstern wurden bei jeder Änderung neunmal platziert.",
+    WHATS_NEW_BODY = "- Eine neue Einrichtung in fünf Schritten, mit einem Bild deines ganzen Bildschirms: Nimm das fertige Vortex-Layout oder behalte deinen eigenen Stil. Du öffnest sie mit /vortex install.\n- Die richtige Größe: für deinen Bildschirm berechnet, die kleinste noch lesbare oder deine eigene, und du siehst, ob alles passt.\n- Sag, was du spielst, und Rahmen und Helfer richten sich danach: Heiler, Tank oder Schaden, Dungeons, Schlachtzüge, PvP oder Quests.\n- Behoben: Die Werte auf dem Bildschirm standen auf den Gruppenfenstern.",
     MOVERS_COMBAT_LOCKED = "Ein Kampf hat begonnen, der Anordnen-Modus ist zu. Deine Plätze sind gespeichert.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Abklingzeittext",

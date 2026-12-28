@@ -67,6 +67,8 @@ Vortex error goes before this list.
 1. **What the real game shows** goes first: the owner lets Claude use his PC (24 Dec), so every install is looked at in the game:
    login without an error, every settings page, Test frames, Layout mode, bags, character window, `/vortex report full`, `/vortex report`.
    Only Vortex's own windows are used; nobody plays the character or writes to anyone.
+   **One WoW at a time** (owner, 28 Dec): close every running WoW, start the one to look at from Battle.net, close it when done. Two
+   games on one account sign each other out.
 2. **CurseForge and Wago** (owner, 27 Dec: after the GitHub release): names, pictures and texts of both pages, uploads for Retail and Forever.
    The licence there is All Rights Reserved.
 3. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).

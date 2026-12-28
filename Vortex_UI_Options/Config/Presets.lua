@@ -137,6 +137,7 @@ local function lookCard(parent, p, width, onApply, small)
         c.desc = W.Text(c, "small", "text.secondary", "LEFT")
         c.desc:SetPoint("TOPLEFT", 14, -36); c.desc:SetPoint("TOPRIGHT", -14, -36)
         c.desc:SetWordWrap(true)
+        c.desc:SetJustifyV("TOP")
         c.desc:SetMaxLines(3) -- the full text is the card's tooltip
     end
     c.bars = {}

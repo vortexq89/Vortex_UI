@@ -135,7 +135,7 @@ local KIND = { ab = "icons", uf = "unit", gf = "group", cb = "cast", auras = "au
 local OWNER = { ab = "ActionBars", uf = "UnitFrames", gf = "GroupFrames", cb = "CastBars", auras = "Auras" }
 -- not part of a picture: what only shows for a moment, or in a raid
 local SKIP = { ["gf.raid"] = true, ["gf.tanks"] = true, ["ab.vehicle"] = true, ["ab.stance"] = true, ["cb.pet"] = true,
-    ["auras.private"] = true }
+    ["auras.private"] = true, ["uf.boss"] = true, ["uf.arena"] = true, ["uf.arenapet"] = true, ["cb.boss"] = true, ["cb.arena"] = true }
 
 --[[ The layout as it stands: Vortex's frames where they are now, and the game's standard places for what the player
     leaves to the game. ]]

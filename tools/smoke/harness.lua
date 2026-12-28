@@ -4480,6 +4480,11 @@ try("vortex game layout", function()
         for _, h in ipairs({ 768, 1080, 1200 }) do
             local set = EM.VortexSystems(modern(micro), nil, h)
             assert(275 + 400 + set[2].settings[1].value * 10 <= h, "tracker taller than the screen at " .. h)
+            -- and ends over the second and third damage meter window, where the setup opens them
+            local n = h >= 1200 and 3 or h >= 1080 and 2 or 1
+            set = EM.VortexSystems(modern(micro), nil, h, n)
+            local top = n > 1 and 98 + (n - 1) * 162 or 96
+            assert(275 + 400 + set[2].settings[1].value * 10 <= h - top + (h < 900 and 96 or 0), "the tracker runs into the meter windows at " .. h)
             assert(set[3].anchorInfo.relativeTo == micro and set[4].isInDefaultPosition, "Retail's micro menu was moved")
         end
         -- five account layouts: refused, nothing saved

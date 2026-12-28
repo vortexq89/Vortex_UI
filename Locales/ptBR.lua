@@ -546,7 +546,7 @@ local T = {
     CHANGELOG_NEW = "Novo",
     WHATS_NEW_AUTO = "Mostrar novidades após atualizar",
     WHATS_NEW_AUTO_DESC = "Abre a janela de novidades uma vez após atualizar o Vortex.",
-    WHATS_NEW_BODY = "- Mais fluido: um novo tema, cor ou fonte não trava mais o jogo, e as opções abrem muito mais rápido.\n- /vortex encontra coisas: /vortex com o nome de uma página a abre, com outras palavras mostra todas as opções correspondentes.\n- Os quadros de raide e grupo recebem um novo visual alguns jogadores por vez, primeiro os que você vê.\n- Corrigido: as barras de lançamento sob os quadros de unidade eram posicionadas nove vezes a cada mudança.",
+    WHATS_NEW_BODY = "- Uma nova configuração em cinco passos, com uma imagem da tela inteira: use o layout completo do Vortex ou mantenha o seu estilo. Abra com /vortex install.\n- O tamanho certo: calculado para a sua tela, o menor que ainda dá para ler ou o seu, e ele diz se tudo cabe.\n- Diga o que você joga, e os quadros e auxílios acompanham: curador, tanque ou dano, masmorras, raides, JxJ ou missões.\n- Corrigido: os atributos na tela ficavam em cima dos quadros de grupo.",
     MOVERS_COMBAT_LOCKED = "Um combate começou e o modo Layout fechou. Seus lugares estão salvos.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de recarga",
