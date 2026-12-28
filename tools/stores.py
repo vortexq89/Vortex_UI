@@ -9,7 +9,9 @@ The last step of a release, run by hand after the GitHub release:
 
 What it sends is made here, from the tag and never from the working folder: the two zips of tools/package.py, one for
 each game, and that version's part of CHANGES.md as the changelog. It stops unless the full local test has passed on the
-tag's commit (the note tools/test.py writes).
+tag's commit (the note tools/test.py writes). The zips of the GitHub release are fetched and compared file by file with
+what was packed here: when they hold the same, GitHub's own bytes are what goes out, so all three places carry one file
+with one checksum; when they do not, nothing is sent.
 
 Where to: the project numbers in Vortex_UI.toc at the tag (X-Curse-Project-ID, X-Wago-ID). With what: CF_API_KEY and
 WAGO_API_TOKEN, from the environment or the git-ignored .env at the repository root. Neither is ever printed, and nothing
@@ -35,6 +37,7 @@ import sys
 import urllib.error
 import urllib.request
 import uuid
+import zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME = "Vortex UI"
@@ -115,6 +118,57 @@ def tested(sha):
     return note.returncode == 0 and note.stdout.strip() == "ok"
 
 
+def contents(path):
+    """What a zip holds, whatever packed it: every name with its checksum and size. Two packers squeeze differently."""
+    with zipfile.ZipFile(path) as z:
+        rows = sorted("%s %08x %d" % (i.filename, i.CRC, i.file_size) for i in z.infolist())
+    return hashlib.sha256("\n".join(rows).encode("utf-8")).hexdigest()
+
+
+def github_repo():
+    url = git("remote", "get-url", "origin").stdout.strip()
+    m = re.search(r"github\.com[:/]+([^/]+)/([^/]+?)(?:\.git)?/?$", url)
+    return "%s/%s" % (m.group(1), m.group(2)) if m else None
+
+
+def fetch(url, path, timeout=120):
+    req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "application/octet-stream"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        path.write_bytes(r.read())
+
+
+def released(tag, zips):
+    """The same zips as GitHub hands out for the tag, where they hold what was packed here: { game: note }.
+
+    A game whose released zip holds something else stops everything. A release that cannot be fetched leaves the zip
+    packed here in place, and says so."""
+    notes = {}
+    repo = github_repo()
+    try:
+        if not repo:
+            raise OSError("origin is not on GitHub")
+        _, release = call("https://api.github.com/repos/%s/releases/tags/%s" % (repo, tag), {}, timeout=40)
+        assets = {a["name"]: a["browser_download_url"] for a in release.get("assets", [])} if isinstance(release, dict) else {}
+    except Exception as e:
+        return {game: "packed here; the GitHub release could not be asked (%s)" % why(e) for game in zips}
+    for game, z in zips.items():
+        url = assets.get(z["path"].name)
+        if not url:
+            raise Stop("the GitHub release %s has no %s" % (tag, z["path"].name))
+        theirs = z["path"].with_name("github-" + z["path"].name)
+        try:
+            fetch(url, theirs)
+        except Exception as e:
+            notes[game] = "packed here; GitHub's copy could not be fetched (%s)" % why(e)
+            continue
+        if contents(theirs) != contents(z["path"]):
+            raise Stop("%s on GitHub does not hold the files of %s" % (z["path"].name, tag))
+        data = theirs.read_bytes()
+        z.update(path=theirs, size=len(data), sha256=hashlib.sha256(data).hexdigest(), name=z["path"].name)
+        notes[game] = "GitHub's own file, the same files inside as packed here from the tag"
+    return notes
+
+
 def package(tag, version):
     out = OUT / version
     run = subprocess.run([sys.executable, str(ROOT / "tools" / "package.py"), "--out", str(out), "--ref", tag],
@@ -129,15 +183,15 @@ def package(tag, version):
         data = path.read_bytes()
         if len(data) > MAX_ZIP:
             raise Stop("%s is larger than 100 MB" % path.name)
-        zips[game] = {"path": path, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
+        zips[game] = {"path": path, "name": path.name, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     return zips
 
 
-def multipart(metadata, path):
+def multipart(metadata, path, name=None):
     boundary = "----vortexui" + uuid.uuid4().hex
     head = ("--%s\r\nContent-Disposition: form-data; name=\"metadata\"\r\nContent-Type: application/json\r\n\r\n%s\r\n"
             "--%s\r\nContent-Disposition: form-data; name=\"file\"; filename=\"%s\"\r\nContent-Type: application/zip\r\n\r\n"
-            % (boundary, json.dumps(metadata, ensure_ascii=False), boundary, path.name)).encode("utf-8")
+            % (boundary, json.dumps(metadata, ensure_ascii=False), boundary, name or path.name)).encode("utf-8")
     body = head + path.read_bytes() + ("\r\n--%s--\r\n" % boundary).encode("ascii")
     return body, "multipart/form-data; boundary=" + boundary
 
@@ -290,12 +344,14 @@ def main(argv=None):
     try:
         p = plan(a.tag)
         zips = package(p["tag"], p["version"])
+        origin = released(p["tag"], zips)
     except Stop as e:
         print("stores: stopped, nothing was sent: %s" % e)
         return 1
     print("%s %s, tag %s at %s, full test passed on it" % (NAME, p["version"], p["tag"], p["sha"][:8]))
     for game, z in zips.items():
-        print("  %-8s %s  %.1f MB  sha256 %s  for game version %s" % (game, z["path"].name, z["size"] / 1e6, z["sha256"], p["patch"][game]))
+        print("  %-8s %s  %.1f MB  sha256 %s  for game version %s" % (game, z["name"], z["size"] / 1e6, z["sha256"], p["patch"][game]))
+        print("  %-8s %s" % ("", origin[game]))
     print("  changelog: %d lines from CHANGES.md at the tag" % len(p["notes"].splitlines()))
     if a.dry_run:
         print("DRY RUN: nothing is sent. The changelog every file carries:")
@@ -354,7 +410,7 @@ def main(argv=None):
                 print("STORES FAILED: %s, %s: %s" % (site, game, e))
                 failed = True
                 continue
-            show("%s: %s" % (game, z["path"].name), metadata)
+            show("%s: %s" % (game, z["name"]), metadata)
             if before and not a.force:
                 print("      already sent (%s); --force sends it again" % before.split("\t")[-1])
                 continue
@@ -362,7 +418,7 @@ def main(argv=None):
                 print("      would be sent now" + (" (again)" if before else ""))
                 continue
             try:
-                body, content_type = multipart(metadata, z["path"])
+                body, content_type = multipart(metadata, z["path"], z["name"])
                 status, answer = call(url, headers, body, content_type)
             except Exception as e:
                 print("STORES FAILED: %s, %s: %s" % (site, game, why(e)))

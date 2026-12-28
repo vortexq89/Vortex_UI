@@ -9,6 +9,7 @@ import json
 import pathlib
 import sys
 import tempfile
+import zipfile
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import stores  # noqa: E402
@@ -59,8 +60,9 @@ def main():
         zips = {}
         for game in stores.GAMES:
             path = tmp / ("Vortex_UI-9.9.9-%s.zip" % game)
-            path.write_bytes(b"PK\x03\x04" + game.encode() * 50)
-            zips[game] = {"path": path, "size": path.stat().st_size, "sha256": "0" * 64}
+            with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
+                z.writestr("Vortex_UI/%s.lua" % game, "-- %s\n" % game * 40)
+            zips[game] = {"path": path, "name": path.name, "size": path.stat().st_size, "sha256": "0" * 64}
         body, kind = stores.multipart({"label": "9.9.9"}, zips["Retail"]["path"])
         boundary = kind.split("boundary=")[1].encode()
         assert body.count(b"--" + boundary) == 3 and body.endswith(b"--" + boundary + b"--\r\n"), "the form has two parts"
@@ -68,8 +70,22 @@ def main():
 
         plan = {"tag": "v9.9.9", "sha": "f" * 40, "version": "9.9.9", "curse": "111", "wago": "abc",
                 "patch": {"Retail": "12.1.7", "Forever": "1.60.1"}, "notes": NOTES}
-        calls, keys = [], {}
-        stores.plan, stores.package = (lambda tag: dict(plan)), (lambda tag, version: zips)
+        # the same files squeezed another way are the same contents; one changed file is not
+        other = tmp / "other.zip"
+        with zipfile.ZipFile(other, "w", zipfile.ZIP_STORED) as z:
+            z.writestr("Vortex_UI/Retail.lua", "-- Retail\n" * 40)
+        assert other.read_bytes() != zips["Retail"]["path"].read_bytes() and stores.contents(other) == stores.contents(zips["Retail"]["path"])
+        with zipfile.ZipFile(other, "w", zipfile.ZIP_STORED) as z:
+            z.writestr("Vortex_UI/Retail.lua", "-- retail\n" * 40)
+        assert stores.contents(other) != stores.contents(zips["Retail"]["path"]), "a changed file went unnoticed"
+
+        calls, keys, github = [], {}, {"assets": True, "bytes": None}
+        stores.plan, stores.package = (lambda tag: dict(plan)), (lambda tag, version: {g: dict(z) for g, z in zips.items()})
+        stores.github_repo = lambda: "someone/somewhere"
+
+        def fetch(url, path, timeout=0):
+            path.write_bytes(github["bytes"] or zips[url.rsplit("-", 1)[1][:-4]]["path"].read_bytes())
+        stores.fetch = fetch
         stores.secret = lambda name: keys.get(name)
         stores.LOG = tmp / "stores.log"
 
@@ -81,17 +97,31 @@ def main():
                 return 200, [{"id": 7, "gameVersionTypeID": 1, "name": "12.1.7"}, {"id": 9, "gameVersionTypeID": 2, "name": "1.60.1"}]
             if url.endswith("/data/game"):
                 return 200, {"patches": {"retail": ["12.1.7"], "forever": ["1.60.1"]}}
+            if "/releases/tags/" in url:
+                return 200, {"assets": [{"name": z["name"], "browser_download_url": "https://x/" + z["name"]}
+                                        for z in zips.values()] if github["assets"] else []}
             return 200, {"id": 4242}
         stores.call = call
 
         # a dry run without keys: everything is shown, nothing is sent, nothing is remembered
         code, text = said(stores.main, ["--tag", "v9.9.9", "--dry-run"])
         assert code == 0 and "DRY RUN" in text and text.count("would be sent now") == 4, text
+        assert text.count("GitHub's own file") == 2, text
+        # a GitHub release that holds other files, or lacks a zip: nothing goes anywhere
+        github["bytes"] = other.read_bytes()
+        code, text = said(stores.main, ["--tag", "v9.9.9", "--dry-run"])
+        assert code == 1 and "does not hold the files of v9.9.9" in text, text
+        github["bytes"], github["assets"] = None, False
+        code, text = said(stores.main, ["--tag", "v9.9.9", "--dry-run"])
+        assert code == 1 and "has no Vortex_UI-9.9.9-Retail.zip" in text, text
+        github["assets"] = True
+        calls.clear()
         assert not [c for c in calls if c[2] is not None] and not stores.LOG.exists(), "a dry run sent or remembered something"
         # without --dry-run and without keys both sites are skipped and named
         calls.clear()
         code, text = said(stores.main, ["--tag", "v9.9.9"])
-        assert text.count("skipped: no key") == 2 and "CF_API_KEY" in text and "WAGO_API_TOKEN" in text and not calls, text
+        assert text.count("skipped: no key") == 2 and "CF_API_KEY" in text and "WAGO_API_TOKEN" in text, text
+        assert not [c for c in calls if c[2] is not None], "something was sent without a key"
         # one key: that site is served, the other one skipped; the key is in the header and never in the words
         keys["WAGO_API_TOKEN"] = "wago-secret-token"
         calls.clear()
