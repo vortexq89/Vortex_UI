@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Novo",
     WHATS_NEW_AUTO = "Mostrar novidades após atualizar",
     WHATS_NEW_AUTO_DESC = "Abre a janela de novidades uma vez após atualizar o Vortex.",
-    WHATS_NEW_BODY = "- Copiar para o Raidbots: a página Sim e /vortex simc mostram seu personagem com o texto que o addon SimulationCraft escreve. Cole em raidbots.com ou no SimulationCraft; não é preciso nenhum app.\n- Escolha como uma simulação joga: o melhor jogo do SimulationCraft, o destaque assistido do jogo ou a rotação de um botão, e veja quanto a ajuda do jogo custa a você (com o próximo app Vortex).\n- Curandeiros são simulados por dano, como no Raidbots.",
+    WHATS_NEW_BODY = "- Copiar para o Raidbots: a página Sim e /vortex simc mostram seu personagem com o texto que o addon SimulationCraft escreve. Cole em raidbots.com ou no SimulationCraft; não é preciso nenhum app.\n- Escolha como uma simulação joga: o melhor jogo do SimulationCraft ou uma das duas ajudas de rotação do jogo, e veja quanto essa ajuda custa a você (com o próximo app Vortex).\n- Curandeiros são simulados por dano, como no Raidbots.",
     MOVERS_COMBAT_LOCKED = "Um combate começou e o modo Layout fechou. Seus lugares estão salvos.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de recarga",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "Rotação de um botão",
     SIM_ROTATION_OWN = "Minha própria lista",
     SIM_MODE_ROTATION = "Custo da rotação",
-    SIM_HINT_ROTATION = "Melhor jogo ao lado do destaque assistido e da rotação de um botão do jogo: quanto a ajuda do jogo custa a você.",
+    SIM_HINT_ROTATION = "Melhor jogo ao lado de %s e %s do jogo: quanto a ajuda do jogo custa a você.",
     SIM_ENGINE = "SimulationCraft %s, feito para a versão %s do jogo.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "Esta compilação do SimulationCraft foi feita para a versão %s e o jogo está na %s. Atualize o app Vortex para números exatos.",

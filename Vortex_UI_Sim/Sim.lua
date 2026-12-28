@@ -39,7 +39,7 @@ local HISTORY = 10
 local IMPORT_DAYS = 30 -- results and import marks older than this are ignored
 M.MODES = { "gear", "compare", "best", "weights", "rotation" }
 -- How a sim plays the character: SimulationCraft's own priority list, the game's Assisted Highlight, the game's
--- One-Button rotation, or the list the player gave the Vortex app as a file.
+-- Single-Button Assistant, or the list the player gave the Vortex app as a file.
 M.ROTATIONS = { "best", "assisted", "onebutton", "own" }
 M.STYLES = { "Patchwerk", "CastingPatchwerk", "LightMovement", "HeavyMovement", "HecticAddCleave", "DungeonSlice",
     "DungeonRoute" }
@@ -554,6 +554,7 @@ function M:ShowText(rest)
             if user then edit:SetText(f.text or ""); edit:HighlightText() end
         end)
         ns.HookScript(f.area.edit, "OnEditFocusGained", function(edit) edit:HighlightText() end)
+        ns.HookScript(f.area.edit, "OnMouseUp", function(edit) edit:HighlightText() end)
         self.copyWindow = f
     end
     f.text = text

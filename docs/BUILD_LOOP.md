@@ -338,7 +338,11 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   GitHub replaced the one in the exe even when it was older, and it was read from `main`, which this loop never touches; the app now
   reads the release branch and keeps the later of the two. **Watch**: SimulationCraft addon and engine, LittleWigs (LittleWigs_Forever
   ships inside it), BigWigs Forever, and by their installed copy Auctionator and MrGanksBattleText (no public source found), each with
-  what to do when it moves, and the app's pin against the live game. **Setup**: nothing of this belongs there (a plugin the player
+  what to do when it moves, and the app's pin against the live game. **Seen live** (Retail, a Mistweaver in Orgrimmar, only Vortex on): `/vortex simc`
+  and the button open the window with the text selected: "# Bmr - Mistweaver - … - EU/Kazzak", `role=attack`, three saved loadouts,
+  the Omnium line, each item under its name and level, the bags, the currencies, watermarks and achievements of that character and
+  the checksum; "0 bugs". The game calls its one-button help "Single-Button Assistant": the choice shows the game's own words in
+  every language (its global strings), and Vortex's texts say the same. **Setup**: nothing of this belongs there (a plugin the player
   turns on; no place on the screen). **Open**: the Vortex app has no download today (the last exe on GitHub is the Phoenix one of
   2.0.0-beta1; a new one needs the ingest key, the owner's), so the rotation choice and the new pin wait for app 1.3.0; whether
   Raidbots takes Vortex's header line was not tried on the site; the watch of 28 Dec also names EllesmereUI 10.2.6, BigWigs v433,

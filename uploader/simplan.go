@@ -9,7 +9,7 @@ package main
 // rotation: SimulationCraft's own list as the baseline, and one profileset for each of the game's rotation helps.
 //
 // Every mode but "rotation" plays the way the request names: SimulationCraft's own priority list, the game's
-// Assisted Highlight (use_blizzard_action_list), its One-Button rotation (one_button_mode on top of it, which adds
+// Assisted Highlight (use_blizzard_action_list), its Single-Button Assistant (one_button_mode on top of it, which adds
 // the game's penalty on the global cooldown), or the player's own action list.
 
 import (
@@ -72,7 +72,7 @@ func rotationLines(way string, own []string) []string {
 func rotationSets() []simSet {
 	return []simSet{
 		{Name: "r_assisted", Lines: rotationLines("assisted", nil), Keys: []string{"rotation:assisted"}, Label: "Assisted Highlight"},
-		{Name: "r_onebutton", Lines: rotationLines("onebutton", nil), Keys: []string{"rotation:onebutton"}, Label: "One-Button rotation"},
+		{Name: "r_onebutton", Lines: rotationLines("onebutton", nil), Keys: []string{"rotation:onebutton"}, Label: "Single-Button Assistant"},
 	}
 }
 

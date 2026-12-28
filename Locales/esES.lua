@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Nuevo",
     WHATS_NEW_AUTO = "Mostrar novedades tras actualizar",
     WHATS_NEW_AUTO_DESC = "Abre la ventana de novedades una vez tras actualizar Vortex.",
-    WHATS_NEW_BODY = "- Copiar para Raidbots: la página Sim y /vortex simc muestran tu personaje con el texto que escribe el addon SimulationCraft. Pégalo en raidbots.com o en SimulationCraft; no hace falta ninguna app.\n- Elige cómo juega una simulación: el mejor juego de SimulationCraft, el resaltado asistido del juego o su rotación de un botón, y mira lo que te cuesta la ayuda del juego (con la próxima app de Vortex).\n- Los sanadores se simulan por daño, como en Raidbots.",
+    WHATS_NEW_BODY = "- Copiar para Raidbots: la página Sim y /vortex simc muestran tu personaje con el texto que escribe el addon SimulationCraft. Pégalo en raidbots.com o en SimulationCraft; no hace falta ninguna app.\n- Elige cómo juega una simulación: el mejor juego de SimulationCraft o una de las dos ayudas de rotación del juego, y mira lo que te cuesta esa ayuda (con la próxima app de Vortex).\n- Los sanadores se simulan por daño, como en Raidbots.",
     MOVERS_COMBAT_LOCKED = "Empezó un combate y el modo Disposición se cerró. Tus sitios están guardados.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de reutilización",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "Rotación de un botón",
     SIM_ROTATION_OWN = "Mi propia lista",
     SIM_MODE_ROTATION = "Coste de la rotación",
-    SIM_HINT_ROTATION = "Mejor juego junto al resaltado asistido y la rotación de un botón del juego: lo que te cuesta la ayuda del juego.",
+    SIM_HINT_ROTATION = "Mejor juego junto a %s y %s del juego: lo que te cuesta la ayuda del juego.",
     SIM_ENGINE = "SimulationCraft %s, hecho para la versión %s del juego.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "Esta compilación de SimulationCraft está hecha para la versión %s y el juego va por la %s. Actualiza la app de Vortex para tener cifras exactas.",

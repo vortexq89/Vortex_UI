@@ -280,6 +280,7 @@ local function buildFooter(row)
         local items = m:SelectedItems()
         local sets = m:SetCount(m.db.mode, items, m:Equipped())
         local hint = L["SIM_HINT_" .. m.db.mode:upper()]
+        if m.db.mode == "rotation" then hint = hint:format(m.RotationLabel("assisted"), m.RotationLabel("onebutton")) end
         if m.db.mode == "compare" or m.db.mode == "best" then
             hint = hint .. "  " .. L.SIM_SETS:format(sets)
             if m.db.mode == "best" and sets > m.MAX_COMBOS then hint = hint .. "  " .. L.SIM_ERR_COMBOS end

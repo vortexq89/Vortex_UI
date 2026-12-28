@@ -88,7 +88,8 @@ local COMMANDS = {
     simc = function(rest)
         local sim = ns:Loaded("Sim")
         if sim and sim:IsEnabled() then return sim:ShowText(rest) end
-        ns.Config:Show("Sim")
+        if ns:Supports("sim") then return ns.Config:Show("Sim") end -- (the plugin is off: its page says so)
+        ns:Print(L.SLASH_UNKNOWN:format("simc"))
     end,
     diag = function() ns.Diag:Run(false) end,
     dev = function(rest) ns.DevDiag:Slash(rest) end, -- developer diagnostics (opt-in), see Core/DevDiag.lua

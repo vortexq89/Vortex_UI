@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "新增",
     WHATS_NEW_AUTO = "更新後顯示新內容",
     WHATS_NEW_AUTO_DESC = "Vortex 更新後開啟一次新內容視窗。",
-    WHATS_NEW_BODY = "- 為 Raidbots 複製：Sim 頁面和 /vortex simc 會把你的角色顯示為 SimulationCraft 插件所寫的文字。把它貼到 raidbots.com 或 SimulationCraft；不需要任何應用程式。\n- 選擇模擬的打法：SimulationCraft 的最佳打法、遊戲的輔助醒目提示或一鍵循環，並查看遊戲的輔助讓你損失多少（需要下一版 Vortex 應用程式）。\n- 治療專精依傷害模擬，與 Raidbots 一致。",
+    WHATS_NEW_BODY = "- 為 Raidbots 複製：Sim 頁面和 /vortex simc 會把你的角色顯示為 SimulationCraft 插件所寫的文字。把它貼到 raidbots.com 或 SimulationCraft；不需要任何應用程式。\n- 選擇模擬的打法：SimulationCraft 的最佳打法，或遊戲內建的兩種循環輔助之一，並查看這種輔助讓你損失多少（需要下一版 Vortex 應用程式）。\n- 治療專精依傷害模擬，與 Raidbots 一致。",
     MOVERS_COMBAT_LOCKED = "戰鬥開始，版面模式已關閉。你的位置已儲存。",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "冷卻文字",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "一鍵循環",
     SIM_ROTATION_OWN = "我自己的清單",
     SIM_MODE_ROTATION = "循環代價",
-    SIM_HINT_ROTATION = "最佳打法與遊戲的輔助醒目提示和一鍵循環並排比較：遊戲的輔助讓你損失多少。",
+    SIM_HINT_ROTATION = "最佳打法與遊戲的「%s」和「%s」並排比較：遊戲的輔助讓你損失多少。",
     SIM_ENGINE = "SimulationCraft %s，為遊戲版本 %s 建置。",
     SIM_ENGINE_ONLY = "SimulationCraft %s。",
     SIM_ENGINE_OLD = "此 SimulationCraft 版本為遊戲版本 %s 建置，而遊戲已是 %s。請更新 Vortex 應用程式以取得準確數字。",

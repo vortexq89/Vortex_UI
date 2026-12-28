@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Novità",
     WHATS_NEW_AUTO = "Mostra novità dopo gli aggiornamenti",
     WHATS_NEW_AUTO_DESC = "Apre la finestra delle novità una volta dopo un aggiornamento di Vortex.",
-    WHATS_NEW_BODY = "- Copia per Raidbots: la pagina Sim e /vortex simc mostrano il tuo personaggio con il testo che scrive l'addon SimulationCraft. Incollalo su raidbots.com o in SimulationCraft; non serve alcuna app.\n- Scegli come gioca una simulazione: il gioco migliore di SimulationCraft, l'evidenziazione assistita del gioco o la sua rotazione a un tasto, e guarda quanto ti costa l'aiuto del gioco (con la prossima app Vortex).\n- I guaritori sono simulati per il danno, come su Raidbots.",
+    WHATS_NEW_BODY = "- Copia per Raidbots: la pagina Sim e /vortex simc mostrano il tuo personaggio con il testo che scrive l'addon SimulationCraft. Incollalo su raidbots.com o in SimulationCraft; non serve alcuna app.\n- Scegli come gioca una simulazione: il gioco migliore di SimulationCraft o uno dei due aiuti alla rotazione del gioco, e guarda quanto ti costa quell'aiuto (con la prossima app Vortex).\n- I guaritori sono simulati per il danno, come su Raidbots.",
     MOVERS_COMBAT_LOCKED = "È iniziato un combattimento e la modalità Disposizione si è chiusa. Le tue posizioni sono salvate.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Testo dei tempi di recupero",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "Rotazione a un tasto",
     SIM_ROTATION_OWN = "La mia lista",
     SIM_MODE_ROTATION = "Costo della rotazione",
-    SIM_HINT_ROTATION = "Gioco migliore accanto all'evidenziazione assistita e alla rotazione a un tasto del gioco: quanto ti costa l'aiuto del gioco.",
+    SIM_HINT_ROTATION = "Gioco migliore accanto a %s e %s del gioco: quanto ti costa l'aiuto del gioco.",
     SIM_ENGINE = "SimulationCraft %s, fatto per la versione %s del gioco.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "Questa build di SimulationCraft è fatta per la versione %s e il gioco è alla %s. Aggiorna l'app Vortex per numeri esatti.",

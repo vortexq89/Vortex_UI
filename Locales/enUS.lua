@@ -559,7 +559,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Copy for Raidbots: the Sim page and /vortex simc show your character as the text the SimulationCraft addon writes. Paste it at raidbots.com or into SimulationCraft; no app is needed.\n- Choose how a sim plays: SimulationCraft's best play, the game's Assisted Highlight or its One-Button rotation, and see what the game's help costs you (with the next Vortex app).\n- Healers are simmed for damage, as on Raidbots.", -- (written for 2.5.0)
+    WHATS_NEW_BODY = "- Copy for Raidbots: the Sim page and /vortex simc show your character as the text the SimulationCraft addon writes. Paste it at raidbots.com or into SimulationCraft; no app is needed.\n- Choose how a sim plays: SimulationCraft's best play, or the game's own rotation help (Assisted Highlight, Single-Button Assistant), and see what that help costs you (with the next Vortex app).\n- Healers are simmed for damage, as on Raidbots.", -- (written for 2.5.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -2353,10 +2353,10 @@ ns.RegisterLocale("enUS", {
     SIM_ROTATION_DESC = "How SimulationCraft plays your character. Best play is its own priority list for your spec. The game's two rotation helps are played the way the game plays them, so you see what they cost. My own list is a file named rotation.simc that you put into the Vortex app's data folder (tray icon, Open data folder).",
     SIM_ROTATION_BEST = "Best play",
     SIM_ROTATION_ASSISTED = "Assisted Highlight",
-    SIM_ROTATION_ONEBUTTON = "One-Button rotation",
+    SIM_ROTATION_ONEBUTTON = "Single-Button Assistant",
     SIM_ROTATION_OWN = "My own list",
     SIM_MODE_ROTATION = "Rotation cost",
-    SIM_HINT_ROTATION = "Best play beside the game's Assisted Highlight and One-Button rotation: what the game's help costs you.",
+    SIM_HINT_ROTATION = "Best play beside the game's %s and %s: what the game's help costs you.",
     SIM_ENGINE = "SimulationCraft %s, made for game version %s.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "This SimulationCraft build is made for game version %s and the game is on %s. Update the Vortex app for exact numbers.",

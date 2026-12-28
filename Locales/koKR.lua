@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "추가",
     WHATS_NEW_AUTO = "업데이트 후 새 소식 표시",
     WHATS_NEW_AUTO_DESC = "Vortex 업데이트 후 새 소식 창을 한 번 엽니다.",
-    WHATS_NEW_BODY = "- Raidbots용으로 복사: Sim 페이지와 /vortex simc가 캐릭터를 SimulationCraft 애드온이 쓰는 텍스트로 보여 줍니다. raidbots.com이나 SimulationCraft에 붙여 넣으세요. 앱은 필요 없습니다.\n- 시뮬레이션의 플레이 방식을 고르세요: SimulationCraft의 최선의 플레이, 게임의 지원 강조 또는 원버튼 딜사이클. 게임의 도움이 치르는 비용도 볼 수 있습니다(다음 Vortex 앱과 함께).\n- 치유 전문화는 Raidbots처럼 공격력으로 시뮬레이션합니다.",
+    WHATS_NEW_BODY = "- Raidbots용으로 복사: Sim 페이지와 /vortex simc가 캐릭터를 SimulationCraft 애드온이 쓰는 텍스트로 보여 줍니다. raidbots.com이나 SimulationCraft에 붙여 넣으세요. 앱은 필요 없습니다.\n- 시뮬레이션의 플레이 방식을 고르세요: SimulationCraft의 최선의 플레이 또는 게임의 두 가지 딜사이클 도우미 중 하나. 그 도움이 치르는 비용도 볼 수 있습니다(다음 Vortex 앱과 함께).\n- 치유 전문화는 Raidbots처럼 공격력으로 시뮬레이션합니다.",
     MOVERS_COMBAT_LOCKED = "전투가 시작되어 배치 모드를 닫았습니다. 위치는 저장되었습니다.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "재사용 대기시간 문자",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "원버튼 딜사이클",
     SIM_ROTATION_OWN = "내 목록",
     SIM_MODE_ROTATION = "딜사이클 비용",
-    SIM_HINT_ROTATION = "최선의 플레이를 게임의 지원 강조, 원버튼 딜사이클과 나란히 봅니다: 게임의 도움이 치르는 비용입니다.",
+    SIM_HINT_ROTATION = "최선의 플레이를 게임의 %s, %s와(과) 나란히 봅니다: 게임의 도움이 치르는 비용입니다.",
     SIM_ENGINE = "SimulationCraft %s, 게임 버전 %s용.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "이 SimulationCraft 빌드는 게임 버전 %s용이고 게임은 %s입니다. 정확한 수치를 보려면 Vortex 앱을 업데이트하세요.",

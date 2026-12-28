@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Neu",
     WHATS_NEW_AUTO = "Neuerungen nach Updates zeigen",
     WHATS_NEW_AUTO_DESC = "Öffnet das Neuerungen-Fenster einmal nach einem Vortex-Update.",
-    WHATS_NEW_BODY = "- Für Raidbots kopieren: Die Sim-Seite und /vortex simc zeigen deinen Charakter als den Text, den das SimulationCraft-Addon schreibt. Füge ihn auf raidbots.com oder in SimulationCraft ein; dafür ist keine App nötig.\n- Wähle, wie eine Simulation spielt: SimulationCrafts beste Spielweise, die unterstützte Hervorhebung des Spiels oder seine Ein-Tasten-Rotation, und sieh, was dich die Hilfe des Spiels kostet (mit der nächsten Vortex-App).\n- Heiler werden auf Schaden simuliert, wie bei Raidbots.",
+    WHATS_NEW_BODY = "- Für Raidbots kopieren: Die Sim-Seite und /vortex simc zeigen deinen Charakter als den Text, den das SimulationCraft-Addon schreibt. Füge ihn auf raidbots.com oder in SimulationCraft ein; dafür ist keine App nötig.\n- Wähle, wie eine Simulation spielt: SimulationCrafts beste Spielweise oder eine der beiden Rotationshilfen des Spiels, und sieh, was dich diese Hilfe kostet (mit der nächsten Vortex-App).\n- Heiler werden auf Schaden simuliert, wie bei Raidbots.",
     MOVERS_COMBAT_LOCKED = "Ein Kampf hat begonnen, der Anordnen-Modus ist zu. Deine Plätze sind gespeichert.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Abklingzeittext",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "Ein-Tasten-Rotation",
     SIM_ROTATION_OWN = "Meine eigene Liste",
     SIM_MODE_ROTATION = "Kosten der Rotation",
-    SIM_HINT_ROTATION = "Beste Spielweise neben der unterstützten Hervorhebung und der Ein-Tasten-Rotation des Spiels: was dich die Hilfe des Spiels kostet.",
+    SIM_HINT_ROTATION = "Beste Spielweise neben %s und %s des Spiels: was dich die Hilfe des Spiels kostet.",
     SIM_ENGINE = "SimulationCraft %s, gebaut für Spielversion %s.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "Dieser SimulationCraft-Build ist für Spielversion %s gebaut, das Spiel ist auf %s. Aktualisiere die Vortex-App für genaue Zahlen.",

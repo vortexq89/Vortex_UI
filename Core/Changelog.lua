@@ -4,7 +4,7 @@ ns.CHANGELOG = {
     { version = "2.5.0",
         new = {
             { "28 Dec", "Copy for Raidbots", "The Sim page has a button, and the chat has /vortex simc, that show your character as the same text the SimulationCraft addon writes: its header, your talents with the saved loadouts" },
-            { "28 Dec", "Rotation", "On the Sim page you choose how a sim plays your character: SimulationCraft's own priority list, the game's Assisted Highlight, its One-Button rotation" },
+            { "28 Dec", "Rotation", "On the Sim page you choose how a sim plays your character: SimulationCraft's own priority list, the game's Assisted Highlight, its Single-Button Assistant" },
             { "28 Dec", "A sim result names its SimulationCraft", "The build that made it and the game version that build is made for, with a warning when it is older than the game (results of the Vortex app 1.3.0 and later)" },
         },
         fixed = {

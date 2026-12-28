@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Nouveautés",
     WHATS_NEW_AUTO = "Afficher les nouveautés après une mise à jour",
     WHATS_NEW_AUTO_DESC = "Ouvre la fenêtre des nouveautés une fois après une mise à jour de Vortex.",
-    WHATS_NEW_BODY = "- Copier pour Raidbots : la page Sim et /vortex simc affichent votre personnage sous la forme du texte qu'écrit l'addon SimulationCraft. Collez-le sur raidbots.com ou dans SimulationCraft ; aucune application n'est nécessaire.\n- Choisissez comment une simulation joue : le meilleur jeu de SimulationCraft, la surbrillance assistée du jeu ou sa rotation à un bouton, et voyez ce que vous coûte l'aide du jeu (avec la prochaine application Vortex).\n- Les soigneurs sont simulés pour leurs dégâts, comme sur Raidbots.",
+    WHATS_NEW_BODY = "- Copier pour Raidbots : la page Sim et /vortex simc affichent votre personnage sous la forme du texte qu'écrit l'addon SimulationCraft. Collez-le sur raidbots.com ou dans SimulationCraft ; aucune application n'est nécessaire.\n- Choisissez comment une simulation joue : le meilleur jeu de SimulationCraft ou l'une des deux aides à la rotation du jeu, et voyez ce que vous coûte cette aide (avec la prochaine application Vortex).\n- Les soigneurs sont simulés pour leurs dégâts, comme sur Raidbots.",
     MOVERS_COMBAT_LOCKED = "Un combat a commencé : le mode Disposition s'est fermé. Vos places sont enregistrées.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texte de recharge",
@@ -2330,7 +2330,7 @@ local T = {
     SIM_ROTATION_ONEBUTTON = "Rotation à un bouton",
     SIM_ROTATION_OWN = "Ma propre liste",
     SIM_MODE_ROTATION = "Coût de la rotation",
-    SIM_HINT_ROTATION = "Meilleur jeu à côté de la surbrillance assistée et de la rotation à un bouton du jeu : ce que vous coûte l'aide du jeu.",
+    SIM_HINT_ROTATION = "Meilleur jeu à côté de %s et de %s du jeu : ce que vous coûte l'aide du jeu.",
     SIM_ENGINE = "SimulationCraft %s, conçu pour la version %s du jeu.",
     SIM_ENGINE_ONLY = "SimulationCraft %s.",
     SIM_ENGINE_OLD = "Cette version de SimulationCraft est conçue pour la version %s du jeu, qui en est à la %s. Mettez l'application Vortex à jour pour des chiffres exacts.",

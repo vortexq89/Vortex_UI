@@ -55,7 +55,7 @@ weights, rotation cost), how the sim plays and the fight. After a `/reload` the 
   `calculate_scale_factors` for weights; for "rotation cost" SimulationCraft's own priority list as the baseline
   and one profileset for each of the game's rotation helps;
 - **plays the way the request names**: SimulationCraft's own list, the game's Assisted Highlight
-  (`use_blizzard_action_list=1`), its One-Button rotation (`one_button_mode=1` on top, which adds the game's
+  (`use_blizzard_action_list=1`), its Single-Button Assistant (`one_button_mode=1` on top, which adds the game's
   penalty on the global cooldown), or your own action list. The option names were read in the engine's source
   (`engine/player/player.cpp`, branch `midnight`);
 - **runs simc** at below-normal priority with no window, all cores but two (`simThreads` in config.json), with a
