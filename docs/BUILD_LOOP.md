@@ -69,8 +69,9 @@ Vortex error goes before this list.
    Only Vortex's own windows are used; nobody plays the character or writes to anyone.
 2. **CurseForge and Wago** (owner, 27 Dec: after the GitHub release): names, pictures and texts of both pages, uploads for Retail and Forever.
    The licence there is All Rights Reserved.
-3. **The setup, with that step** (owner, 27 Dec): dedicated, professional and tailored to the player (class, role, screen, what they
-   play), not a list of switches. From then on every new feature is asked: does it belong in the setup?
+3. **The setup, with that step** (owner, 27 and 28 Dec): dedicated, professional and tailored to the player, with a complete default
+   layout or the player's own style, every element placed for every scale. Plan, sizes and order: `docs/SETUP_PLAN.md`. **Next.** From
+   then on every new feature is asked: does it belong in the setup?
 4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
    only, never their code.
 5. **Gallery of looks** on vq8s.com/vortex-ui (T2-9): profiles and looks are shared as text and chat links since turn 66.
@@ -214,7 +215,7 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   profiler**: it counts what runs for a frame of the addon's own; a timer or hook set off by the game's code is billed to the game.
   `/vortex dev selftest settings` now also lists how long each change takes (17 ms on average, the slowest first). **Not seen yet**: a
   raid or a key; the owner's next evening of play writes the log by itself, and it is read first in the next turn.
-- **27 Dec 2026, turn 91 (no lag, second round; 2.1.1 in work)**: 2.1.0 is out (GitHub, Discord, website). The log of turn 90 said where to
+- **27 Dec 2026, turn 91 (no lag, second round; 2.1.1)**: 2.1.0 is out (GitHub, Discord, website). The log of turn 90 said where to
   go on, and after each fix it named the next one. **Before -> after, in the game**: picking a theme about 250 -> 50 to 64 ms in the frame of
   the click (`ns.InTurn`, `ns.Events:ListenInTurn`: the modules answer one after the other, 8 ms a frame, all of them before a fight locks the
   frames); the group frames laid out all their buttons in one frame, 73 ms with nobody in a group (`dressButtons`, the visible ones first;
@@ -228,3 +229,5 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   name, no longer). One piece of 20 to 42 ms right after the settings load makes almost no memory of its own and falls on work that is cached:
   probably the end of a round of Lua's garbage collection, not proven. In the setup: nothing new. **Learned**: a game that stands idle
   for hours is signed out; it has to be started from Battle.net again, never by typing a password.
+  **Out as 2.1.1** on 28 Dec, 03:40 (GitHub, Discord, website). Then the leftovers (owner): transfer packages, old screenshots and the
+  2.0.0 zips on the PC, old copies in the workspace. Kept: the saved settings in `backups` and `backup-addon-lists`.
