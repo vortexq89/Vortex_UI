@@ -48,7 +48,7 @@ function M.HeaderBar()
 end
 
 ---------------------------------------------------------------- the day on the calendar button
-local dayTimer
+local armed, arming -- a timer waits for midnight; one is being set (a timer that runs at once must not set the next)
 local function today()
     local now = C_DateAndTime and C_DateAndTime.GetCurrentCalendarTime and C_DateAndTime.GetCurrentCalendarTime()
     return type(now) == "table" and now or nil
@@ -57,13 +57,17 @@ end
 -- seconds until the date changes, from the realm's hour and minute
 function M.UntilMidnight(hour, minute) return math.max(60, (23 - hour) * 3600 + (60 - minute) * 60) end
 
-local function showDay()
-    dayTimer = nil
+local function showDay(fromTimer)
+    if fromTimer then armed = nil end
     local day = own[GameTimeFrame]
     if not (day and on()) then return end
     local now = today()
     day:SetText(now and now.monthDay or "")
-    if now then dayTimer = ns.After(M.UntilMidnight(now.hour or 0, now.minute or 0) + 5, showDay) end
+    if now and not armed and not arming then
+        arming = true
+        ns.After(M.UntilMidnight(now.hour or 0, now.minute or 0) + 5, function() showDay(true) end)
+        arming, armed = nil, true
+    end
 end
 
 local function calendar(show)
@@ -78,9 +82,7 @@ local function calendar(show)
         own[b] = day
     end
     if day then Skin:Text(day, "number", "text.primary", 10) end
-    if show then
-        if dayTimer then local now = today(); day:SetText(now and now.monthDay or "") else showDay() end
-    end
+    if show then showDay() end
 end
 
 ---------------------------------------------------------------- tracking, addons, zoom, mail

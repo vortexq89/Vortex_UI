@@ -42,6 +42,7 @@ local B, IC = "Interface\\Buttons\\", "Interface\\Icons\\"
 local GAME_LINE = {
     close = B .. "UI-StopButton", check = B .. "UI-CheckBox-Check", search = "Interface\\Common\\UI-Searchbox-Icon",
     reload = B .. "UI-RefreshButton", reset = B .. "UI-RefreshButton", add = B .. "UI-PlusButton-Up",
+    minus = B .. "UI-MinusButton-Up",
     ["chevron-right"] = B .. "UI-SpellbookIcon-NextPage-Up", ["chevron-left"] = B .. "UI-SpellbookIcon-PrevPage-Up",
     ["chevron-down"] = B .. "UI-MinusButton-Up", lock = B .. "LockButton-Locked-Up",
     warning = "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew", question = "Interface\\Common\\help-i",
