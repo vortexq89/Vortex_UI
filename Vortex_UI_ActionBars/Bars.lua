@@ -225,6 +225,20 @@ local function park()
 end
 
 ---------------------------------------------------------------- layout (out of combat)
+-- Flames around a bar (General > Effects): none on a side another bar stands against. Bars are laid out one after the
+-- other, so who stands against whom is looked at once, when the last of them has its place.
+local FLAME = { neighbours = function()
+    local out = {}
+    for _, h in pairs(headers) do out[#out + 1] = h end
+    return out
+end }
+local flameAsked
+local function flameSoon()
+    if flameAsked then return end
+    flameAsked = true
+    ns.After(0, function() flameAsked = nil; ns.Flame:Refresh("bars") end)
+end
+
 local function layoutNow(key)
     local def, b = M.BAR_BY_KEY[key], M.db.bars[key]
     if not def or not b then return end
@@ -232,6 +246,7 @@ local function layoutNow(key)
     if not b.enabled then
         UnregisterStateDriver(h, "visibility")
         h:Hide()
+        flameSoon()
         return
     end
     local n = B.Shown(def, b)
@@ -268,6 +283,8 @@ local function layoutNow(key)
     local bd = b.backdrop
     Skin:Backdrop(h, { alpha = (bd.show and n > 0) and bd.alpha or 0, color = bd.color, style = bd.style }, "bg.sunken")
     Skin:BorderSpec(h, n > 0 and b.border or { style = "none", shadow = "none" }, "border.black")
+    if n > 0 then ns.Flame:Attach(h, "bars", FLAME) else ns.Flame:Detach(h) end
+    flameSoon()
     RegisterStateDriver(h, "visibility", M.VisibilityDriver(b, def.kind))
     if key == "bar1" then B.Paging() end
     B.Fade(h, true)

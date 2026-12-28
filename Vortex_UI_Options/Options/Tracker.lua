@@ -87,9 +87,13 @@ local BAR_ICON = { { value = "LEFT", label = "ANCHOR_LEFT" }, { value = "RIGHT",
 local TIMER = { { value = "cooldowntext", label = "TRACKER_TIMER_CT" }, { value = "own", label = "TRACKER_TIMER_OWN" } }
 local PROC = { { value = "blizzard", label = "AB_STYLE_BLIZZARD" }, { value = "pixel", label = "AB_GLOW_PIXEL" },
     { value = "autocast", label = "AB_GLOW_AUTOCAST" }, { value = "button", label = "AB_GLOW_BUTTON" },
+    { value = "comet", label = "AB_GLOW_COMET" },
+    { value = "shimmer", label = "AB_GLOW_SHIMMER" }, { value = "ring", label = "AB_GLOW_RING" },
     { value = "none", label = "AB_STYLE_NONE" } }
 local READY = { { value = "none", label = "AB_STYLE_NONE" }, { value = "pixel", label = "AB_GLOW_PIXEL" },
-    { value = "autocast", label = "AB_GLOW_AUTOCAST" }, { value = "button", label = "AB_GLOW_BUTTON" } }
+    { value = "autocast", label = "AB_GLOW_AUTOCAST" }, { value = "button", label = "AB_GLOW_BUTTON" },
+    { value = "comet", label = "AB_GLOW_COMET" },
+    { value = "shimmer", label = "AB_GLOW_SHIMMER" }, { value = "ring", label = "AB_GLOW_RING" } }
 local SHOW = { { value = "always", label = "TRACKER_SHOW_ALWAYS" }, { value = "cooldown", label = "TRACKER_SHOW_COOLDOWN" },
     { value = "ready", label = "TRACKER_SHOW_READY" } }
 local VIS = { { value = "always", label = "TRACKER_VIS_ALWAYS" }, { value = "combat", label = "TRACKER_VIS_COMBAT" },

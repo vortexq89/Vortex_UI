@@ -9179,7 +9179,7 @@ try("action bars drivers", function()
     x, y, side = G.Perimeter(50, 40, 20); assert(x == 40 and y == 10 and side == "right", "perimeter right")
     x, y, side = G.Perimeter(110, 40, 20); assert(x == 0 and y == 10 and side == "left", "perimeter wraps")
     local owner = env.CreateFrame("Button")
-    for _, style in ipairs({ "pixel", "autocast", "button" }) do
+    for _, style in ipairs(G.STYLES) do
         G:Show(owner, style, 1, 1, 0, 1)
         assert(G:IsShown(owner), style .. " glow did not show")
         G:Hide(owner)
@@ -9188,8 +9188,98 @@ try("action bars drivers", function()
     -- a button of a sample is dressed before it is put down: its glow is drawn at the size it has, not at none
     owner:SetSize(40, 40)
     local glow = G:Show(owner, "pixel", 1, 1, 0, 1)
-    assert(glow.dashes[1]:GetWidth() > 2 and glow.dashes[1]:GetHeight() == 2, "a glow on a button without a place is not drawn")
+    assert(glow.strips[1]:GetWidth() == 40 and glow.strips[1]:GetHeight() == 2 and glow.strips[2]:GetHeight() == 40,
+        "a glow on a button without a place is not drawn")
     G:Hide(owner)
+end)
+-- Glows and flames are the game's own animations, started when something is shown: Effects (General) says how much may move,
+-- and nothing of Vortex runs while they play.
+try("effects: a glow stands still with Effects off or Reduce motion, and is not started over while it stands", function()
+    local G, E, T = ns.Glow, ns.Effects, ns.Theme
+    local keepFx, keepStill = T.settings.effects, T.settings.reduceMotion
+    local function set(level, still)
+        T.settings.effects, T.settings.reduceMotion = level, still
+        ns.Events:Fire("VUI_SETTING_CHANGED", "General", "theme.effects", level)
+    end
+    set("subtle", false)
+    assert(E.Level() == "subtle" and not E.Still() and not E.Full(), "subtle moves")
+    local owner = env.CreateFrame("Button")
+    owner:SetSize(40, 40)
+    local f = G:Show(owner, "pixel", 1, 1, 0, 1)
+    local plays = 0
+    rawset(f.strips[1].run, "Play", function() plays = plays + 1 end)
+    G.Paint(f)
+    assert(plays == 1, "a glow does not move at subtle")
+    G:Show(owner, "pixel", 1, 1, 0, 1)
+    assert(plays == 1, "a glow that stands as asked was started over (a button is refreshed many times in a fight)")
+    G:Show(owner, "pixel", 0, 1, 0, 1)
+    assert(plays == 2, "a glow in a new colour was not drawn again")
+    set("off", false)
+    assert(E.Still() and plays == 2 and G:IsShown(owner), "Effects off: the glow stays lit and stands still")
+    set("full", true)
+    assert(E.Level() == "off" and plays == 2, "Reduce motion outranks Effects")
+    set("full", false)
+    assert(E.Full() and plays == 3, "the glow moves again when Effects is back")
+    G:Hide(owner)
+    set(keepFx, keepStill)
+end)
+try("effects: a flame burns along the edges, rests in a fight when subtle, and never into a neighbour", function()
+    local F, E, T = ns.Flame, ns.Effects, ns.Theme
+    local keepFx, keepStill, keepFlame = T.settings.effects, T.settings.reduceMotion, T.settings.flame
+    local function set(level, still)
+        T.settings.effects, T.settings.reduceMotion = level, still
+        ns.Events:Fire("VUI_SETTING_CHANGED", "General", "theme.effects", level)
+    end
+    T.settings.flame = { bars = true, minimap = true, cast = true }
+    set("subtle", false)
+    local function shown(side) local n = 0; for _, t in ipairs(side.tiles) do if t:IsShown() then n = n + 1 end end; return n end
+    local bar, cast = env.CreateFrame("Frame"), env.CreateFrame("Frame")
+    bar:SetSize(448, 40); cast:SetSize(240, 20)
+    F:Attach(bar, "bars")
+    F:Attach(cast, "cast", { always = true })
+    assert(F:IsLit(bar) and F:IsLit(cast), "no flame at subtle")
+    local h = F.HolderOf(bar)
+    local low = F.LOOK.subtle.height
+    assert(h.sides[1]:GetHeight() == low and h.sides[3]:GetHeight() < low, "fire climbs: highest on top, lowest underneath")
+    assert(shown(h.sides[1]) == math.ceil(448 / (256 * low / 32)) and shown(h.sides[2]) == 1, "pictures side by side along the edge")
+    fire("PLAYER_REGEN_DISABLED")
+    assert(not F:IsLit(bar) and F:IsLit(cast), "subtle rests in a fight; what is only seen while it works burns on")
+    fire("PLAYER_REGEN_ENABLED")
+    assert(F:IsLit(bar), "the flame is back after the fight")
+    set("full", false)
+    assert(F.HolderOf(bar).sides[1]:GetHeight() == F.LOOK.full.height, "full burns higher")
+    fire("PLAYER_REGEN_DISABLED")
+    assert(F:IsLit(bar), "full stays lit in a fight")
+    fire("PLAYER_REGEN_ENABLED")
+    T.settings.flame.bars = false
+    F:Refresh("bars")
+    assert(not F:IsLit(bar) and F:IsLit(cast), "a part's own switch")
+    T.settings.flame.bars = true
+    F:Refresh("bars")
+    set("off", false)
+    assert(not F:IsLit(bar) and not F:IsLit(cast), "Effects off lights no flame")
+    set("subtle", true)
+    assert(not F:IsLit(bar), "Reduce motion lights no flame")
+    set("subtle", false)
+    assert(F:IsLit(bar), "back with Effects")
+    -- no flame burns into a frame that stands against an edge
+    local function at(l, b, w, hh)
+        local f = env.CreateFrame("Frame")
+        rawset(f, "GetRect", function() return l, b, w, hh end)
+        f:Show()
+        return f
+    end
+    local mid = at(100, 100, 200, 40)
+    local out = F.Against(mid, { at(100, 142, 200, 40), at(302, 100, 40, 40), at(100, 300, 200, 40) }, 14)
+    assert(out[1] and out[2] and not out[3] and not out[4], "the edges another frame stands against")
+    local second = at(0, 0, 448, 40)
+    rawset(bar, "GetRect", function() return 0, 42, 448, 40 end)
+    F:Attach(bar, "bars", { neighbours = function() return { second } end })
+    assert(shown(F.HolderOf(bar).sides[3]) == 0 and shown(F.HolderOf(bar).sides[1]) > 0, "a flame burns into the bar under it")
+    F:Detach(bar); F:Detach(cast)
+    assert(not F:IsLit(bar) and not F:IsLit(cast), "detached flames go out")
+    T.settings.flame = keepFlame
+    set(keepFx, keepStill)
 end)
 try("action bars engine", function()
     local M = ns.modules.ActionBars

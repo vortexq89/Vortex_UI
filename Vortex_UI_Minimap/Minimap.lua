@@ -173,8 +173,10 @@ local function styleBorder()
     paintRing(h, M:Shape() == "ROUND" and Skin:ResolveBorder(M.db.border) ~= "none")
     if M:Shape() == "ROUND" then
         Skin:BorderSpec(h, { style = "none", shadow = "none" })
+        ns.Flame:Detach(h) -- (flames stand on straight edges)
     else
         Skin:BorderSpec(h, M.db.border, "border.black")
+        ns.Flame:Attach(h, "minimap")
     end
 end
 
@@ -414,6 +416,7 @@ function M:OnDisable()
     self:HideExtras()
     for frame in pairs(tucked) do tuck(frame, true) end
     self:ApplyHeader()
+    if holder then ns.Flame:Detach(holder) end
     if MinimapCompassTexture and not masked then MinimapCompassTexture:SetAlpha(1) end
     Minimap:EnableMouseWheel(true)
 end

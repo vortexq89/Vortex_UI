@@ -329,7 +329,10 @@ local glows = { key = "glows", label = "APPEARANCE_GLOWS", desc = "APPEARANCE_GL
 local glowCache
 local function getGlows()
     if glowCache then return glowCache end
-    local rows = { { type = "description", text = "APPEARANCE_GLOWS_INTRO" } }
+    local rows = {}
+    for _, item in ipairs(ns:FilterSchema(ns.GlobalRows and ns.GlobalRows.effects or {})) do rows[#rows + 1] = item end
+    rows[#rows + 1] = { type = "header", label = "APPEARANCE_GLOWS_HEADER", icon = "theme" }
+    rows[#rows + 1] = { type = "description", text = "APPEARANCE_GLOWS_INTRO" }
     mirrorRows(rows, isGlow)
     glowCache = glowCache or rows
     return glowCache

@@ -76,6 +76,9 @@ M.textures = {
     SHAPES = T .. "Shapes", -- corners, corner strokes and discs, one picture per size (tools/media/gen_shapes.py)
     CURSOR = T .. "Cursor",          -- <Thin|Normal|Bold>_<size>: the ring around the cursor (Modules/Quality/Cursor.lua)
     SOFT_GLOW = T .. "SoftGlow", -- a soft pool of light (tools/media/gen_window_art.py)
+    -- what glows and flames are made of (tools/media/gen_effects.py)
+    FX_DASH = T .. "FxDash", FX_COMET = T .. "FxComet", FX_SWEEP = T .. "FxSweep", FX_RING = T .. "FxRing",
+    FX_FLAME = T .. "FxFlame",
 }
 
 -- The settings window's art (tools/media/gen_window_art.py): graphite surfaces, and white

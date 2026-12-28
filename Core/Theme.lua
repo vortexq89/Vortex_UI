@@ -81,6 +81,7 @@ T.settings = {
     borderStyle = "vortex", borderSize = 1, borderColor = false, shadowAlpha = 0.75, outline = "NONE",
     soundChannel = "Master", classColors = {},
     powerColors = {}, dispelColors = {},
+    effects = "subtle", flame = { bars = true, minimap = true, cast = true }, -- what moves on the game screen (UI/Effects.lua)
 }
 
 local function lighten(r, g, b, f) return r + (1 - r) * f, g + (1 - g) * f, b + (1 - b) * f end

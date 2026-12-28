@@ -23,6 +23,8 @@ local STATE = { { value = "blizzard", label = "AB_STYLE_BLIZZARD" }, { value = "
 local GLOW = {
     { value = "blizzard", label = "AB_STYLE_BLIZZARD" }, { value = "pixel", label = "AB_GLOW_PIXEL" },
     { value = "autocast", label = "AB_GLOW_AUTOCAST" }, { value = "button", label = "AB_GLOW_BUTTON" },
+    { value = "comet", label = "AB_GLOW_COMET" },
+    { value = "shimmer", label = "AB_GLOW_SHIMMER" }, { value = "ring", label = "AB_GLOW_RING" },
     { value = "none", label = "AB_STYLE_NONE" },
 }
 local TIPS = { { value = "never", label = "AB_TIPS_NEVER" }, { value = "combat", label = "AB_TIPS_COMBAT" },

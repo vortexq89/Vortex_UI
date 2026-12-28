@@ -100,6 +100,8 @@ local function placeKey(key)
         end
         if not b.enabled then M:StopSample(f); f.active = nil; f:Hide() end
     end
+    -- flames around your own cast bar (General > Effects): it is only there while you cast, so they burn in a fight too
+    if key == "player" and list[1] then ns.Flame:Attach(list[1], "cast", { always = true }) end
 end
 M.PlaceKey = placeKey
 

@@ -1,7 +1,9 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
     <Script file="Art.lua"/>
     <Script file="Anim.lua"/>
+    <Script file="Effects.lua"/>
     <Script file="Glow.lua"/>
+    <Script file="Flame.lua"/>
     <Script file="EmblemFX.lua"/>
     <Script file="Auras\Time.lua"/>
     <Script file="Auras\Looks.lua"/>
