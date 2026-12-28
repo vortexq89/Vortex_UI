@@ -173,13 +173,26 @@ function M.EndSearch()
     for _, e in ipairs(fields) do if e:GetText() ~= "" then search("") return end end
 end
 
+-- Clear of the damage meter and of bars 4 and 5; over the meter where a layout has it in this corner.
+local function place()
+    local movers = ns:GetModule("Movers")
+    if movers and movers.db.frames.bags then return end -- (the player moved it)
+    local D = ns:GetModule("DamageMeter")
+    local meter = D and D.db.enabled and D.db.engine == "vortex" and D.db.meter.win1
+    win:ClearAllPoints()
+    if meter and meter.point == "BOTTOMRIGHT" and meter.y < 200 then
+        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", meter.x, meter.y + 158)
+    else
+        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -84, 160)
+    end
+end
+
 local function build()
     win = CreateFrame("Frame", "VortexUI_Bags", UIParent)
     win:SetFrameStrata("MEDIUM")
     win:SetToplevel(true)
     win:SetClampedToScreen(true)
     win:EnableMouse(true)
-    win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -84, 160) -- clear of the damage meter and of bars 4 and 5
     win:Hide()
     W:WindowHead(win, L.BAGS)
     win.close.onClick = function() CloseAllBags() end
@@ -225,7 +238,9 @@ local function build()
     win.addBox:SetPoint("BOTTOMLEFT", PAD, 5); win.addBox:SetPoint("BOTTOMRIGHT", win, "BOTTOM", -3, 5)
     win.keepBox = dropBox("lock", L.BAGS_KEEP, keepItem)
     win.keepBox:SetPoint("BOTTOMRIGHT", -PAD, 5); win.keepBox:SetPoint("BOTTOMLEFT", win, "BOTTOM", 3, 5)
+    place()
     ns.Script(win, "OnShow", function()
+        place()
         win.process:SetShown(M.CanProcess and M:CanProcess() or false)
         grid:Forget()
         M:Layout()

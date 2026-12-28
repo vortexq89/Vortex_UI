@@ -83,7 +83,7 @@ function World.Before(env, fm, CreateFrame, magic)
         end
         local hk, count, nm = region(b, "HotKey", "text", "OVERLAY"), region(b, "Count", "text", "OVERLAY"), region(b, "Name", "text", "OVERLAY")
         hk:SetText(full and KEYS[(i - 1) % 12 + 1] or "")
-        count:SetText(full and n % 9 == 4 and "3" or "")
+        count:SetText(full and name ~= "PetActionButton" and name ~= "StanceButton" and n % 9 == 4 and "3" or "")
         nm:SetText("")
         rawset(b, "cooldown", CreateFrame("Cooldown", nil, b))
         return b
@@ -177,7 +177,7 @@ local function placeBars(c)
                 local b = (rawget(h, "__ref") or {})["b" .. i]
                 if b then
                     c.Geo.Adopt(b, h)
-                    b:ClearAllPoints(); b:SetSize(w, hh); b:SetPoint("TOPLEFT", h, "TOPLEFT", tonumber(x) + pad, tonumber(y) - pad)
+                    b:ClearAllPoints(); b:SetSize(w, hh); b:SetPoint("TOPLEFT", h, "TOPLEFT", tonumber(x) + pad, -tonumber(y) - pad)
                     b:Show()
                 end
             end
@@ -236,7 +236,7 @@ local TIP = { { "Emberforged Blade", 1, 14, { .64, .21, .93 } }, { "Item Level 7
 local function tooltip(c, anchor)
     local M = c.ns.modules.Tooltip
     local tt = c.env.CreateFrame("Frame", nil, c.UI)
-    tt:SetSize(286, 214); tt:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMLEFT", -14, 270); tt:SetFrameLevel(200)
+    tt:SetSize(286, 214); tt:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMLEFT", -14, 110); tt:SetFrameLevel(200)
     M:StyleFrame(tt)
     local prev
     for i, l in ipairs(TIP) do
@@ -264,7 +264,9 @@ local function bags(c)
     B.db.view = "categories"
     B:EnableWindow()
     local win = B:GetWindow()
-    win:Show(); B:Layout(true)
+    win:Show()
+    if c.scripts[win] and c.scripts[win].OnShow then c.scripts[win].OnShow(win) end -- (it takes its place when it opens)
+    B:Layout(true)
     B.db.view = keep
     return win
 end
@@ -305,6 +307,7 @@ local function dungeon(c)
     for _, f in ipairs(c.frames) do if f.name and f.disc and f == env.VortexUI_Ring then f.name:SetText("Living Bomb") end end
     return function()
         for _, f in ipairs(shown) do f:Hide() end
+        if env.VortexUI_Threat then env.VortexUI_Threat:Hide() end -- (a fight's window, and the fight is over)
         for i = 1, 4 do if E and E.Bars then E.Bars:StopTimer("picture" .. i) end end
         ring.enabled = false
         AB:RefreshRing()
@@ -350,6 +353,7 @@ function World.Scenes(c)
     end
     if want:find("town") then
         for _, m in ipairs({ "UnitFrames", "CastBars", "Auras" }) do test(m, false) end
+        if c.env.VortexUI_UF_boss then c.env.VortexUI_UF_boss:Hide() end -- (no boss in town)
         local win = bags(c)
         c.settle()
         tooltip(c, win)

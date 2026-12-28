@@ -3,13 +3,16 @@ local _, ns = ...
 ns.CHANGELOG = {
     { version = "2.2.0",
         new = {
-            { "28 Dec", "A new setup over the whole screen", "Build your interface part by part, or take everything from Vortex with one click" },
+            { "28 Dec", "Layouts for Damage, Tank and Healer", "The action bars are one block at the bottom, the side bars a block on each side of it" },
+            { "28 Dec", "A new setup in a window of its own", "Build your interface part by part, or take everything from Vortex with one click" },
             { "28 Dec", "Your choice for every part", "Vortex's own, the game's in Vortex's look, or left to the game, with the settings that matter beside it" },
             { "28 Dec", "The right size for your screen", "Automatic works out a sharp, readable size with room for everything, Smallest recommended gives the most room, or pick your own" },
             { "28 Dec", "Tell it what you play", "Your role and dungeons, raids, PvP or quests decide where things stand and which helpers are on" },
             { "28 Dec", "The layout follows your screen", "A new resolution or size, and Vortex's frames find their places again by themselves (General > Display > Layout fit: Automatic)" },
             { "28 Dec", "The setup stays until you finish", "After a reload, a fight or a crash it goes on at the same page, and \"Cancel setup\" puts back everything it changed" },
-            { "28 Dec", "The healer layout", "Moves the raid cooldowns and the skyriding bar beside the group frames" },
+            { "28 Dec", "A bar with nothing on it is hidden", "Also when it shows its empty slots" },
+            { "28 Dec", "Resetting a frame", "In Layout mode puts it at its place in the layout you chose" },
+            { "28 Dec", "The bags open over the damage meter", "Not on it" },
         },
         fixed = {
             { "28 Dec", "Stats on the screen", "Stood on the party frames by default" },

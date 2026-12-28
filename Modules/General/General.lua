@@ -34,14 +34,11 @@ local M = ns:NewModule("General", {
         -- Vortex's UI scale (UIParent), below the game's 64 % floor too. Off: the game's own setting rules.
         -- fit: which size "auto" works out (M.ScaleFor)
         scale = { enabled = false, auto = true, value = 0.71, fit = "pixel" },
-        -- layout fit (screen fit): "standard" or "compact" (M.COMPACT, for screens under M.SHORT UI units tall)
+        -- layout fit (Layouts.lua): "standard" or "compact" (for screens under M.SHORT UI units tall)
         fit = "standard",
         fitAuto = false, -- the fit and the layout set follow the screen and the scale by themselves (the setup turns it on)
-        -- layout set: "classic" (the defaults), "wide" (ultrawide: frames further apart), "healer" (group
-        -- frames in the middle), "low" (low profile)
-        layoutSet = "classic",
-        layoutSpread = 0, -- the spread the wide set was put on with (taken off with the same numbers)
-        layoutWidth = 0,  -- the screen width a set was put on for (the healer set's shift)
+        layoutSet = "classic", -- the layout of the whole screen (Layouts.lua)
+        layoutWidth = 0, layoutHeight = 0, -- the screen it was worked out for (taken off again with the same numbers)
     },
 })
 
@@ -164,177 +161,15 @@ function M:SetScaleMode(mode)
     ns.Theme:Release()
 end
 
----------------------------------------------------------------- screen fit
--- What the screen gives Vortex: physical pixels, UI units and the scale in use. 1080p at the game's own scale is
--- 1366x768 UI units, too short to hold every boss-fight overlay beside the raid frames, debuffs and boss frames
--- (smoke test "default layout"). The player picks the answer: a smaller scale (pixel perfect or any custom value)
--- for more room, or the compact layout, which keeps the size and makes room in the top right instead.
-M.SHORT = 1080
-M.COMPACT = {
-    { module = "Auras", path = "headers.buffs.perRow", value = 7 },       -- buffs and debuffs narrower in the top right
-    { module = "Auras", path = "headers.debuffs.perRow", value = 6 },
-    { module = "Encounters", path = "warnings.width", value = 340 },      -- the warnings banner at the top centre
-    { module = "Encounters", path = "timeline.max", value = 5 },          -- timeline bars above the cooldown rows
-    { module = "Encounters", path = "timeline.width", value = 236 },
-    { module = "DamageMeter", path = "meter.width", value = 186 },       -- the meter fits between bars and micro menu
-    { place = "EncounterWarnings", pos = { point = "TOP", x = 0, y = -12 } },
-    { place = "EncounterBars", pos = { point = "BOTTOM", x = 34, y = 500 } },
-    { module = "DamageMeter", path = "meter.win1.x", value = 348 },
-    { module = "Quality", path = "stats.point", value = "TOPLEFT" },      -- the party frames reach down to the chat
-    { module = "Quality", path = "stats.x", value = 262 },
-    { module = "Quality", path = "stats.y", value = -12 },
-    { module = "Quality", path = "feed.y", value = 120 },                 -- between the debuffs and the threat meter
-    { module = "Quality", path = "feed.grow", value = "down" },
-}
-
-function M.ScreenInfo()
-    local pw, ph = GetPhysicalScreenSize()
-    local uw, uh = UIParent:GetWidth(), UIParent:GetHeight()
-    return tonumber(pw) or 0, tonumber(ph) or 0, math.floor((uw or 0) + 0.5), math.floor((uh or 0) + 0.5),
-        UIParent:GetScale() or 1
-end
-function M.IsShort() local _, _, _, uh = M.ScreenInfo(); return uh > 0 and uh < M.SHORT end
-
--- Applies the "compact" or "standard" layout fit. only = a module key: just that module's part (it was enabled
--- after the fit was chosen); standard values are the modules' own defaults. A value or place the player set by hand
--- (neither the standard nor the compact one) is left alone.
-local function same(a, b)
-    if type(a) ~= "table" or type(b) ~= "table" then return a == b end
-    return a.point == b.point and a.x == b.x and a.y == b.y
-end
-function M:ApplyFit(name, only)
-    local compact = name == "compact"
-    for _, e in ipairs(M.COMPACT) do
-        if e.module and (not only or only == e.module) then
-            local mod = ns.modules[e.module]
-            if mod and mod.db and mod.defaults then
-                local std, now = ns.Util.GetPath(mod.defaults, e.path), ns.Util.GetPath(mod.db, e.path)
-                if same(now, compact and std or e.value) then ns.DB:Set(mod, e.path, compact and e.value or std) end
-            end
-        elseif e.place and not only then
-            local now = ns.EditMode:GetPlace(e.place)
-            if now == nil and compact then ns.EditMode:SetPlace(e.place, e.pos)
-            elseif not compact and same(now, e.pos) then ns.EditMode:SetPlace(e.place, nil) end
-        end
-    end
-    if not only then ns.DB:Set(self, "fit", name) end
-end
-
--- With fitAuto: the fit this screen needs at this scale, and the layout set worked out for its width.
-function M:FitToScreen()
-    if not self.db.fitAuto then return end
-    local fit = M.IsShort() and "compact" or "standard"
-    if self.db.fit ~= fit then self:ApplyFit(fit) end
-    if self.db.layoutWidth ~= select(3, M.ScreenInfo()) then self:ApplyLayoutSet(self.db.layoutSet) end
-end
-
--- Layout sets: the whole layout in one choice, in the same shape as the compact
--- fit. Classic is the defaults. Wide spreads the unit frames and their cast bars further from the centre, by as
--- much as the screen allows (none on a 1366-wide screen, 130 units from about 1630 up). Low profile shows bars 2
--- and 3 on mouse-over and makes player and target slimmer. A value can be a function of that spread.
-local WIDE_MAX = 130
-function M.WideSpread(uw) return math.max(0, math.min(WIDE_MAX, math.floor(((uw or 0) - 1366) / 2))) end
-local function out(base, sign) return function(d) return base + sign * d end end
--- left of the centre by as much as a 40-player raid (frames 60 wide in this set) needs to clear the buffs under the
--- minimap (690 units from the right edge) while staying right of the main tank frames: -280 at 1366 wide, none
--- from about 1930 up
-function M.HealerShift(uw) return math.min(0, math.floor((uw or 0) / 2 - 963)) end
-M.LAYOUT_SETS = {
-    classic = {},
-    wide = {
-        { module = "UnitFrames", path = "units.player.x", value = out(-290, -1) },
-        { module = "UnitFrames", path = "units.target.x", value = out(290, 1) },
-        { module = "UnitFrames", path = "units.targettarget.x", value = out(474, 1) },
-        { module = "UnitFrames", path = "units.focus.x", value = out(-338, -1) },
-        { module = "UnitFrames", path = "units.focustarget.x", value = out(-188, -1) },
-        { module = "UnitFrames", path = "units.pet.x", value = out(-350, -1) },
-        { module = "CastBars", path = "bars.target.x", value = out(290, 1) },
-        { module = "CastBars", path = "bars.focus.x", value = out(-338, -1) },
-        { module = "CastBars", path = "bars.pet.x", value = out(-350, -1) },
-        { place = "SpellHistory", spread = true, pos = function(d) return { point = "BOTTOM", x = 276 + d, y = 266 } end },
-    },
-    -- Healer: party and raid frames in the middle of the screen, just above the cooldown rows and private auras
-    -- (where a healer looks), from the bottom centre; on a narrow screen they sit left of the centre, clear of the
-    -- buffs and debuffs under the minimap (M.HealerShift)
-    healer = {
-        { module = "GroupFrames", path = "profiles.party.point", value = "BOTTOM" },
-        { module = "GroupFrames", path = "profiles.party.x", value = function(_, uw) return M.HealerShift(uw) end },
-        { module = "GroupFrames", path = "profiles.party.y", value = 470 },
-        { module = "GroupFrames", path = "profiles.raid.point", value = "BOTTOM" },
-        { module = "GroupFrames", path = "profiles.raid.x", value = function(_, uw) return M.HealerShift(uw) end },
-        { module = "GroupFrames", path = "profiles.raid.y", value = 470 },
-        { module = "GroupFrames", path = "profiles.large.point", value = "BOTTOM" },
-        { module = "GroupFrames", path = "profiles.large.x", value = function(_, uw) return M.HealerShift(uw) end },
-        { module = "GroupFrames", path = "profiles.large.y", value = 470 },
-        { module = "GroupFrames", path = "profiles.large.width", value = 60 },
-        -- what shared that space moves aside: the boss timeline bars to the right of the group frames, the Mythic+
-        -- timer to the left edge (it sat where a dungeon party now is)
-        { place = "EncounterBars", pos = function(_, uw) return { point = "BOTTOM", x = M.HealerShift(uw) + 400, y = 500 } end },
-        { place = "MythicPlusTimer", pos = { point = "TOPLEFT", x = 24, y = -230 } },
-        -- the raid cooldowns to the left of them (never over the main tanks at the edge), the skyriding bar to the right
-        { module = "Quality", path = "raid.x",
-          value = function(_, uw) return math.max(M.HealerShift(uw) - 236, 178 - math.floor(uw / 2)) end },
-        { module = "Quality", path = "raid.y", value = -12 },
-        { module = "Quality", path = "skyriding.x", value = function(_, uw) return M.HealerShift(uw) + 190 end },
-    },
-    low = {
-        { module = "ActionBars", path = "bars.bar2.vis.mouseover", value = true },
-        { module = "ActionBars", path = "bars.bar3.vis.mouseover", value = true },
-        { module = "UnitFrames", path = "units.player.width", value = 200 },
-        { module = "UnitFrames", path = "units.player.height", value = 40 },
-        { module = "UnitFrames", path = "units.target.width", value = 200 },
-        { module = "UnitFrames", path = "units.target.height", value = 40 },
-    },
-}
-M.LAYOUT_SET_ORDER = { "classic", "wide", "healer", "low" }
-
--- Puts one entry of a set on (to its value) or off (back to the module's default). Only a value still at the
--- other end moves: anything the player set by hand stays.
-local function applyEntry(e, on, d, uw)
-    if e.module then
-        local mod = ns.modules[e.module]
-        if not (mod and mod.db and mod.defaults) then return end
-        local std, now = ns.Util.GetPath(mod.defaults, e.path), ns.Util.GetPath(mod.db, e.path)
-        if std == nil then return end
-        local v = e.value
-        if type(v) == "function" then v = v(d, uw) end
-        if v == std then return end
-        if same(now, on and std or v) then ns.DB:Set(mod, e.path, on and v or std) end
-    elseif e.place then
-        local pos = type(e.pos) == "function" and e.pos(d, uw) or e.pos
-        local now = ns.EditMode:GetPlace(e.place)
-        if d == 0 and type(e.pos) == "function" and e.spread then return end -- no spread: the place stays the default
-        if on and now == nil then ns.EditMode:SetPlace(e.place, pos)
-        elseif not on and same(now, pos) then ns.EditMode:SetPlace(e.place, nil) end
-    end
-end
-
--- Switches the layout set: the old set's values go back to the defaults, then the new set's are put on.
-function M:ApplyLayoutSet(name)
-    if not M.LAYOUT_SETS[name] then return false end
-    local old = M.LAYOUT_SETS[self.db.layoutSet]
-    -- the spread the old set was put on with comes back off with the same numbers, whatever the screen is now
-    local uw = select(3, M.ScreenInfo())
-    if old and (self.db.layoutSet ~= name or self.db.layoutWidth ~= uw) then
-        for _, e in ipairs(old) do applyEntry(e, false, tonumber(self.db.layoutSpread) or 0, tonumber(self.db.layoutWidth) or 0) end
-    end
-    local d = M.WideSpread(uw)
-    for _, e in ipairs(M.LAYOUT_SETS[name]) do applyEntry(e, true, d, uw) end
-    ns.DB:Set(self, "layoutSpread", d)
-    ns.DB:Set(self, "layoutWidth", uw)
-    ns.DB:Set(self, "layoutSet", name)
-    return true
-end
-
 function M:OnInitialize()
     ns.Theme:Apply(self.db.theme)
     if self.db.blizzardFonts then faceFonts(true) end
     applyMute(M.ParseMute(self.db.mute))
-    -- the client resets UIParent's scale on these; Vortex's setting is put back each time
-    -- a module enabled after the compact fit was chosen takes its part of it
-    ns.Events:On("VUI_MODULE_STATE", self, function(_, key, state)
-        if state == "enabled" and self.db.fit == "compact" and key ~= self.key then self:ApplyFit("compact", key) end
+    -- a module enabled after the layout was chosen takes its part of it
+    ns.Events:On("VUI_MODULE_STATE", self, function(_, _, key, state)
+        if state == "enabled" and key ~= self.key then self:HoldLayout(key) end
     end)
+    -- the client resets UIParent's scale on these; Vortex's setting is put back each time
     for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do
         ns.Events:On(ev, self, function() if self.db.scale.enabled or self.db.fitAuto then self:ApplyScale() end end)
     end

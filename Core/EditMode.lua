@@ -177,7 +177,7 @@ local function moveSystem(systems, system, index, point, relativeTo, relativePoi
 end
 
 -- The systems of the Vortex layout. mine: the layout in use (nil: a preset); height: the screen in UI units; meters: how many
--- damage meter windows are open (from the second on they stand over the micro menu, DamageMeter's win2 and win3).
+-- damage meter windows are open (from the second on they stand over the micro menu; one more when the first does too).
 local TRACKER_TOP, TRACKER_BOTTOM, METER = 275, 96, 162 -- below the minimap; above the micro menu and bags
 function EM.VortexSystems(systems, mine, height, meters)
     local S = Enum.EditModeSystem
@@ -225,7 +225,8 @@ function EM:UseVortexLayout()
         layout.layoutName, layout.layoutType = VORTEX_LAYOUT, Account
         local D = ns:GetModule("DamageMeter")
         EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight(),
-            D and D.db.enabled and D.db.engine == "vortex" and D.db.meter.windows)
+            D and D.db.enabled and D.db.engine == "vortex"
+                and D.db.meter.windows + (D.db.meter.win1.point == "BOTTOMRIGHT" and 1 or 0))
         table.insert(info.layouts, at + 1, layout) -- account layouts first, then the character's, as the game keeps them
         C_EditMode.SaveLayouts(info)
         C_EditMode.OnLayoutAdded(presetCount() + at + 1, true, false)

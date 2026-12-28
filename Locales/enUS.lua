@@ -557,7 +557,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- A new setup over your whole screen: build your interface part by part, with the real thing before your eyes, or take everything from Vortex at once. Open it with /vortex install.\n- The right size: worked out for your screen, the smallest that is still readable, or your own, and it tells you whether everything fits.\n- Say what you play, and the frames and helpers follow: healer, tank or damage, dungeons, raids, PvP or quests.\n- Fixed: the stats on the screen stood on the party frames.", -- (written for 2.2.0)
+    WHATS_NEW_BODY = "- Layouts for Damage, Tank and Healer: action bars in one tidy block, cooldowns, cast bar and frames together under your character, the group where your role looks. Your own layout stays until you pick one.\n- A new setup: build your interface part by part, with the real thing before your eyes, or take everything from Vortex at once. Open it with /vortex install.\n- The right size: worked out for your screen, the smallest that is still readable, or your own.\n- Fixed: the stats on the screen stood on the party frames.", -- (written for 2.2.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -1176,7 +1176,7 @@ ns.RegisterLocale("enUS", {
     AB_SHORT_KEYS = "Short hotkey names",
     AB_SHORT_KEYS_DESC = "S-1 instead of Shift-1, M4 instead of Mouse Button 4, N5 for numpad.",
     AB_SHOW_EMPTY = "Show empty slots",
-    AB_SHOW_EMPTY_DESC = "Keep the grid visible even where no action is placed.",
+    AB_SHOW_EMPTY_DESC = "Keep the slots visible where no action is placed. A bar with nothing on it stays hidden until you drag something.",
     AB_SPACING_X = "Horizontal spacing",
     AB_SPACING_Y = "Vertical spacing",
     AB_SQUARE_SIZE = "Keep buttons square",
@@ -1513,12 +1513,15 @@ ns.RegisterLocale("enUS", {
     GEN_GAME_LAYOUT_COMBAT = "Not in combat: the game's layout can be changed after the fight.",
     GEN_GAME_LAYOUT_EDITING = "Close the game's Edit Mode first, then try again.",
     GEN_GAME_LAYOUT_FULL = "The game keeps five account layouts and you have five. Delete one in Edit Mode, then try again.",
-    GEN_LAYOUT_SET = "Layout set",
-    GEN_LAYOUT_SET_DESC = "The whole layout in one choice. Classic: frames around the centre. Wide: unit frames further apart, for ultrawide screens. Healer: party and raid frames in the middle of the screen. Low profile: bars 2 and 3 on mouse-over and slimmer player and target frames. Anything you moved yourself stays.",
+    GEN_LAYOUT_SET = "Layout",
+    GEN_LAYOUT_SET_DESC = "The whole screen in one choice. Damage, Tank and Healer: action bars in one block, cooldowns, cast bar and frames in one column under your character, the group where that role looks. The others are the arrangements from before. Anything you moved yourself stays.",
+    GEN_SET_HEAL = "Healer",
+    GEN_SET_TANK = "Tank",
+    GEN_SET_DPS = "Damage",
     GEN_SET_CLASSIC = "Classic",
-    GEN_SET_WIDE = "Wide",
-    GEN_SET_HEALER = "Healer",
-    GEN_SET_LOW = "Low profile",
+    GEN_SET_WIDE = "Classic, wide",
+    GEN_SET_HEALER = "Classic, group in the middle",
+    GEN_SET_LOW = "Classic, low profile",
     INST_CANCEL = "Cancel setup",
     INST_CANCEL_DESC = "Puts everything back as it was before the setup opened.",
     MOVERS_REDO = "Redo",

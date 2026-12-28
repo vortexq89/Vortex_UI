@@ -146,7 +146,10 @@ ns.GlobalRows = {
     }),
 }
 
-local LAYOUT_SETS = {
+local LAYOUTS = {
+    { value = "dps", label = "GEN_SET_DPS" },
+    { value = "tank", label = "GEN_SET_TANK" },
+    { value = "heal", label = "GEN_SET_HEAL" },
     { value = "classic", label = "GEN_SET_CLASSIC" },
     { value = "wide", label = "GEN_SET_WIDE" },
     { value = "healer", label = "GEN_SET_HEALER" },
@@ -177,9 +180,9 @@ local generalRows = {
     { type = "range", label = "GEN_UI_SCALE", desc = "GEN_UI_SCALE_DESC", min = 0.64, max = 1, step = 0.01, percent = true, combat = true,
       get = scaleGet, set = scaleSet, keywords = "ui scale size resolution uiscale",
       hidden = function(m) return m:ScaleMode() ~= "game" end },
-    { type = "select", label = "GEN_LAYOUT_SET", desc = "GEN_LAYOUT_SET_DESC", values = LAYOUT_SETS, combat = true,
+    { type = "select", label = "GEN_LAYOUT_SET", desc = "GEN_LAYOUT_SET_DESC", values = LAYOUTS, combat = true,
       get = function(m) return m.db.layoutSet end, set = function(m, v) m:ApplyLayoutSet(v) end,
-      keywords = "layout set preset classic wide ultrawide low profile arrangement" },
+      keywords = "layout set preset role tank healer dps damage classic wide ultrawide low profile arrangement" },
     { type = "select", label = "GEN_FIT_LAYOUT", desc = "GEN_FIT_LAYOUT_DESC", values = FITS, combat = true,
       get = function(m) return m.db.fitAuto and "auto" or m.db.fit end,
       set = function(m, v)

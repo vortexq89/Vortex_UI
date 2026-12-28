@@ -821,6 +821,7 @@ function S.Run(ctx)
     -- VUI_SHOT_HUD=1: the game screen itself, every part in its test state (needs VUI_SHOT_GAME)
     if os.getenv("VUI_SHOT_HUD") then
         if os.getenv("VUI_SHOT_THEME") then C:ApplyPreset(os.getenv("VUI_SHOT_THEME")) end
+        if os.getenv("VUI_SHOT_LAYOUT") then ns.modules.General:ApplyLayoutSet(os.getenv("VUI_SHOT_LAYOUT")) end
         ctx.World.Scenes({ ns = ns, env = env, ctx = ctx, UI = UI, frames = frames,
             scripts = scripts, Geo = Geo, settle = function() for _ = 1, 2 do sizeTexts(); settle() end end,
             dump = function(name) f = UI; dump(name) end, window = f })

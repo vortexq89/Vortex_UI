@@ -79,28 +79,23 @@ local function plan()
             map[key] = t
         end
     end
-    local function unset(list)
-        for _, e in ipairs(list) do
+    -- (what a layout moves besides places: bars on mouse-over, narrower buff rows)
+    local _, _, uw, uh = G.ScreenInfo()
+    for name in pairs(G.LAYOUTS) do
+        for _, e in ipairs(G.LayoutEntries(name, uw, uh, "compact")) do
             local t = e.module and (map[e.module] or now[e.module])
             if t and U.GetPath(t, e.path) ~= nil then U.SetPath(t, e.path, nil); map[e.module] = t end
         end
     end
-    for _, set in pairs(G.LAYOUT_SETS) do unset(set) end
-    unset(G.COMPACT)
     local g = now.General or {}
-    g.layoutSet, g.layoutSpread, g.layoutWidth, g.fit, g.fitAuto = nil, nil, nil, nil, true
+    g.layoutSet, g.layoutWidth, g.layoutHeight, g.fit, g.fitAuto = nil, nil, nil, nil, true
     map.General = g
     ns.DB:ReplaceModules(map)
     ns.modules.Movers:ResetAll(true)
 end
 
--- The layout set for the role and the shape of the screen.
-function I:SuggestedSet()
-    local st = self:State()
-    local pw, ph = general().ScreenInfo()
-    if self:Role() == "HEALER" then return "healer" end
-    return st and pw > 0 and ph > 0 and pw / ph >= 2.2 and "wide" or "classic"
-end
+-- The layout made for the role.
+function I:SuggestedSet() return general().ROLE_LAYOUT[self:Role()] or "dps" end
 function I:Set() return self:State().set or self:SuggestedSet() end
 
 function I:UseLayout(kind)
@@ -363,12 +358,13 @@ local function done()
     if I.window then I.window:Hide() end
 end
 
--- Everything back as it was when the setup opened.
+-- Everything back as it was when the setup opened; on a first install that is the role's layout, without the rest.
 function I:Cancel()
     if busy() then return false end
     local st = self:State()
     if not st then return true end
     restore(st)
+    if st.first then general():StartLayout() end
     local reload = false
     for key, v in pairs(modes()) do if loaded[key] ~= v then reload = true end end
     done()

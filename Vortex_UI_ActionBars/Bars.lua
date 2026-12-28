@@ -31,9 +31,18 @@ local LAYOUT = [[
     local pad = self:GetAttribute("pb-pad") or 0
     local page = self:GetAttribute("pb-page")
     local flyout = self:GetAttribute("pb-flyout")
-    local empty = (self:GetAttribute("pb-empty") or self:GetAttribute("pb-grid")) and true or false
+    local grid = self:GetAttribute("pb-grid")
+    local empty = (self:GetAttribute("pb-empty") or grid) and true or false
     local mouse = not self:GetAttribute("pb-through")
     local kind = self:GetAttribute("pb-kind")
+    if empty and not grid and kind == "action" then -- a bar with nothing on it shows no slots
+        empty = false
+        for n = 1, shown do
+            local b = self:GetFrameRef("b" .. n)
+            local p = b and (page or b:GetAttribute("actionpage") or self:GetAttribute("actionpage") or GetActionBarPage())
+            if b and HasAction(b:GetID() + (p - 1) * 12) then empty = true end
+        end
+    end
     local layout = self:GetAttribute("pb-layout") or ""
     for i = 1, total do
         local b = self:GetFrameRef("b" .. i)
@@ -269,23 +278,23 @@ function M:RefreshBar(key)
     ns.Combat:Run("ab.layout." .. key, layoutNow, key)
 end
 
--- While an action is dragged, bars that hide empty slots show them so it can be dropped anywhere; only the
+-- While an action is dragged, every bar shows its empty slots so it can be dropped anywhere; only the
 -- secure layout snippet runs (no backdrop or border repaint), once at the start and once at the end.
 function B.Grid(on)
     for _, def in ipairs(M.BARS) do
         local h = headers[def.key]
-        if h and def.kind == nil and not M.db.bars[def.key].showEmpty then
+        if h and def.kind == nil then
             h:SetAttribute("pb-grid", on and true or false)
             SecureHandlerExecute(h, LAYOUT)
         end
     end
 end
 
--- A slot was filled or emptied: bars that hide empty slots look again which of theirs show. Nothing else of a bar changes.
+-- A slot was filled or emptied: the bars look again which of their slots show. Nothing else of a bar changes.
 function B.Fill()
     for _, def in ipairs(M.BARS) do
         local h, b = headers[def.key], M.db.bars[def.key]
-        if h and def.kind == nil and b.enabled and not b.showEmpty then SecureHandlerExecute(h, LAYOUT) end
+        if h and def.kind == nil and b.enabled then SecureHandlerExecute(h, LAYOUT) end
     end
 end
 

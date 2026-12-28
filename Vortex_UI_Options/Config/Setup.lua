@@ -6,12 +6,13 @@ local I = Config.Setup
 local Screen = Config.SetupScreen
 local P = ns.Previews
 
---[[ The setup's window: the whole screen, a living vortex behind it, the steps in a rail on the left and one page for each: how
+--[[ The setup's window: most of the screen with a living vortex in it, the steps in a rail on the left and one page for each: how
     to begin, theme, what you play, every part of the interface with the real thing as a sample (Config/SetupParts.lua),
     features, helpers, layout and size, and what came of it. The choices themselves are in Config/SetupChoices.lua.
     Opens by itself on a first install, and with /vortex install, Home or General > Behaviour.
     Everything stands on a canvas of 1600 x 900 that is scaled to the screen, so it looks the same on every monitor and keeps
-    its size while the interface scale changes behind it. ]]
+    its size while the interface scale changes behind it. The game stays in sight around it, and every choice shows there at
+    once; the window can be dragged aside. ]]
 local CANVAS_W, CANVAS_H = 1600, 900
 local RAIL_X, RAIL_W = 36, 248
 local X, WIDTH = 328, 1232      -- where a page begins, and how wide it is
@@ -20,6 +21,12 @@ local GAP = 14
 local PLATE_H = 288             -- the stage a sample stands on
 local EYE_X, EYE_Y = 144, 182   -- the vortex turns around the emblem of the first page
 local ART = "Interface\\AddOns\\Vortex_UI\\Media\\Window\\"
+
+-- how much of the screen it takes: enough to read it, more on a small monitor
+local function share()
+    local _, ph = ns.modules.General.ScreenInfo()
+    return ph >= 1000 and 0.8 or 0.94
+end
 
 local win
 
@@ -218,40 +225,53 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
     return function() for _, c in ipairs(body.cards) do c:Paint() end end
 end })
 
+-- Vortex's layout as it will be: the chosen one, or `set`.
+local function planned(set)
+    local uw, uh = I:Room(I:ScaleOf(I:Size()))
+    local st = I:State()
+    local meters = 1
+    for _, h in ipairs(I.HELPERS) do
+        if h.key == "meters" and st.played and I:Offers(h) and I:HelperOn(h) then meters = uh >= 1200 and 3 or 2 end
+    end
+    return Screen.Plan(set or I:Set(), uw, uh, { meters = meters, raid = st.play.raids and not st.play.dungeons }), uw, uh
+end
 step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY", title = "INST_PLAY", desc = "INST_PLAY_DESC",
     build = function(body)
     local w = (WIDTH - 2 * GAP) / 3
     body.roles, body.play = {}, {}
     text(body, "heading", "text.primary", 0, 0, WIDTH, L.INST_ROLE, 17)
     for i, r in ipairs(I.ROLES) do
-        local c = card(body, w, 92, ({ TANK = "defensive", HEALER = "heart", DAMAGER = "cat-combat" })[r], L["INST_ROLE_" .. r],
+        local c = card(body, w, 252, ({ TANK = "defensive", HEALER = "heart", DAMAGER = "cat-combat" })[r], L["INST_ROLE_" .. r],
             L["INST_ROLE_" .. r .. "_DESC"],
             function() I:UseRole(r) end)
         c:SetPoint("TOPLEFT", (i - 1) * (w + GAP), -30)
+        c.screen = Screen:New(c, w - 36, 172) -- (the layout made for it)
+        c.screen:SetPoint("BOTTOM", 0, 14)
         body.roles[r] = c
     end
-    text(body, "heading", "text.primary", 0, -152, WIDTH, L.INST_PLAY_WHAT, 17)
+    text(body, "heading", "text.primary", 0, -304, WIDTH, L.INST_PLAY_WHAT, 17)
     local pw = (WIDTH - 3 * GAP) / 4
     for i, p in ipairs(I.PLAY) do
-        local c = card(body, pw, 92, ({ dungeons = "mythicplus", raids = "boss", pvp = "pvp", quests = "quest" })[p],
-            L["INST_PLAY_" .. p:upper()],
-            L["INST_PLAY_" .. p:upper() .. "_DESC"], function()
+        local c = card(body, pw, 50, ({ dungeons = "mythicplus", raids = "boss", pvp = "pvp", quests = "quest" })[p],
+            L["INST_PLAY_" .. p:upper()], nil, function()
                 local now = CopyTable(I:State().play)
                 now[p] = not now[p] or nil
                 I:UsePlay(now)
             end)
-        c:SetPoint("TOPLEFT", (i - 1) * (pw + GAP), -182)
+        W.AttachTooltip(c, L["INST_PLAY_" .. p:upper()], L["INST_PLAY_" .. p:upper() .. "_DESC"])
+        c.icon:SetPoint("TOPLEFT", 18, -14); c.title:SetPoint("TOPLEFT", 54, -16)
+        c:SetPoint("TOPLEFT", (i - 1) * (pw + GAP), -334)
         body.play[p] = c
     end
-    text(body, "heading", "text.primary", 0, -306, WIDTH, L.INST_HELPERS, 17)
-    text(body, "desc", "text.secondary", 0, -330, WIDTH, L.INST_HELPERS_DESC)
+    text(body, "heading", "text.primary", 0, -404, WIDTH, L.INST_HELPERS, 17)
+    text(body, "desc", "text.secondary", 0, -428, WIDTH, L.INST_HELPERS_DESC)
     body.rows = {}
     for _, h in ipairs(I.HELPERS) do
         if I:Offers(h) or h.key == "meters" then
             local n = #body.rows
-            local r = switchCard(body, w, 48, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
+            local r = switchCard(body, w, 46, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
             W.AttachTooltip(r, L[h.label], L[h.desc])
-            r:SetPoint("TOPLEFT", n % 3 * (w + GAP), -360 - math.floor(n / 3) * 58)
+            r:SetPoint("TOPLEFT", n % 3 * (w + GAP), -456 - math.floor(n / 3) * 53)
             r.helper = h
             body.rows[n + 1] = r
         end
@@ -259,7 +279,10 @@ step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY
     return function()
         local st = I:State()
         if st.first and not st.played then st.play = { dungeons = true, quests = true }; I:Suggest() end
-        for r, c in pairs(body.roles) do c:SetPicked(I:Role() == r) end
+        for r, c in pairs(body.roles) do
+            c:SetPicked(I:Role() == r)
+            c.screen:Draw(planned(ns.modules.General.ROLE_LAYOUT[r]))
+        end
         for p, c in pairs(body.play) do c:SetPicked(st.play[p]) end
         for _, r in ipairs(body.rows) do
             local can = I:Offers(r.helper)
@@ -332,19 +355,9 @@ step({ key = "features", group = L.INST_GROUP_EXTRAS, icon = "addon", label = "I
 end })
 
 ---------------------------------------------------------------- layout and size
--- Vortex's layout as it will be, at a scale.
-local function planned(scale)
-    local uw, uh = I:Room(scale)
-    local st = I:State()
-    local meters = 1
-    for _, h in ipairs(I.HELPERS) do
-        if h.key == "meters" and st.played and I:Offers(h) and I:HelperOn(h) then meters = uh >= 1200 and 3 or 2 end
-    end
-    return Screen.Plan(I:Set(), uw, uh, { meters = meters, raid = st.play.raids and not st.play.dungeons }), uw, uh
-end
 local function drawChosen(p)
     local st = I:State()
-    if st.layout == "vortex" then return p:Draw(planned(I:ScaleOf(I:Size()))) end
+    if st.layout == "vortex" then return p:Draw(planned()) end
     if st.first then
         local uw, uh = I:Room(I:ScaleOf("game"))
         return p:Draw(Screen.Game(uw, uh), uw, uh)
@@ -354,7 +367,7 @@ end
 
 local SIZES = { "auto", "small", "game", "custom" }
 local function sizeName(key) return L["GEN_SCALE_MODE_" .. key:upper()] end
-local SETS = { "classic", "wide", "healer", "low" }
+local SETS = { "dps", "tank", "heal", "classic" }
 step({ key = "places", group = L.INST_GROUP_EXTRAS, icon = "layout", label = "INST_PLACES", title = "INST_PLACES",
     desc = "INST_PLACES_DESC", build = function(body)
     local G = ns.modules.General
@@ -540,7 +553,7 @@ end
 -- The vortex behind it all: two pictures of light that turn at different speeds. Still with Reduce motion.
 local function buildSky(f)
     f.sky = CreateFrame("Frame", nil, f)
-    f.sky:SetAllPoints()
+    f.sky:SetPoint("TOPLEFT", 1, -1); f.sky:SetPoint("BOTTOMRIGHT", -1, 1)
     f.sky:SetClipsChildren(true)
     f.ground = W.Texture(f.sky, "BACKGROUND", 0); f.ground:SetAllPoints()
     f.lights = {}
@@ -557,6 +570,7 @@ local function buildSky(f)
         f.lights[i] = t
     end
     Skin:Register(f.sky, function()
+        Skin:Panel(f, "sunken", { border = "accent.primary", shadow = 40 })
         W.Color(f.ground, "bg.sunken", 0.985)
         for _, t in ipairs(f.lights) do W.Color(t, t.token, t.alpha) end
     end)
@@ -570,8 +584,10 @@ end
 local function build()
     local f = CreateFrame("Frame", nil, UIParent)
     f:SetFrameStrata("DIALOG"); f:SetToplevel(true)
-    f:SetAllPoints(UIParent)
+    f:SetPoint("CENTER")
     f:EnableMouse(true); f:EnableMouseWheel(true)
+    f:SetMovable(true); f:SetClampedToScreen(true); f:RegisterForDrag("LeftButton")
+    ns.Script(f, "OnDragStart", f.StartMoving); ns.Script(f, "OnDragStop", f.StopMovingOrSizing)
     f:Hide()
     win, I.window = f, f
     buildSky(f)
@@ -603,8 +619,9 @@ local function build()
     f.close = W:IconButton(c, "close", 30, L.CLOSE); f.close:SetPoint("TOPRIGHT", -36, -34)
     -- resting on the eye lets the game show through, as it is now
     f.eye = W:Button(f, L.INST_SEE_GAME, "secondary", "eye", 200)
-    ns.HookScript(f.eye, "OnEnter", function() c:SetAlpha(0); f.sky:SetAlpha(0) end)
-    ns.HookScript(f.eye, "OnLeave", function() c:SetAlpha(1); f.sky:SetAlpha(1) end)
+    f.eye:SetIgnoreParentAlpha(true)
+    ns.HookScript(f.eye, "OnEnter", function() f:SetAlpha(0) end)
+    ns.HookScript(f.eye, "OnLeave", function() f:SetAlpha(1) end)
     Skin:Register(c, function()
         W.Color(f.track, "border.strong")
         Skin:Gradient(f.progress, "HORIZONTAL", "accent.primary", "accent.secondary")
@@ -625,12 +642,13 @@ local function fitWindow()
     if not (win and win:IsShown()) then return end
     local w, h = UIParent:GetSize()
     if not (w and h and w > 0 and h > 0) then return end
-    local s = math.min(w / CANVAS_W, h / CANVAS_H)
+    local s = math.min(w / CANVAS_W, h / CANVAS_H) * share()
+    win:SetSize(CANVAS_W * s, CANVAS_H * s)
     if math.abs((win.canvas:GetScale() or 1) - s) > 0.0005 then win.canvas:SetScale(s); Skin:Reapply(win.canvas) end
     win.eye:SetScale(s)
     win.eye:ClearAllPoints()
     win.eye:SetPoint("TOPRIGHT", win.canvas, "TOPRIGHT", -80, -35)
-    local side = math.max(w, h * 1.4) * 1.12
+    local side = CANVAS_W * s * 1.12
     for _, t in ipairs(win.lights) do
         t:SetSize(side, side)
         t:ClearAllPoints(); t:SetPoint("CENTER", win.canvas, "CENTER", EYE_X * s, EYE_Y * s)

@@ -23,12 +23,13 @@ local function add(out, uw, uh, kind, p, w, h, more)
 end
 
 -- What the game itself places, in both of its layouts: the cooldown rows, minimap, quests, chat, menu and bags.
-local function gamePieces(out, uw, uh, raid)
-    add(out, uw, uh, "icons", { point = "BOTTOM", y = 310 }, 518, 50, { n = 10, key = "cdm.essential" })
-    add(out, uw, uh, "icons", { point = "BOTTOM", y = 240 }, 222, 30, { n = 7, key = "cdm.utility", from = 11 })
+local function cooldownRow(out, uw, uh, key, y, size, n, from)
+    add(out, uw, uh, "icons", { point = "BOTTOM", y = y }, n * (size + 2) - 2, size, { n = n, key = "cdm." .. key, from = from })
+end
+local function gamePieces(out, uw, uh, raid, floor)
     add(out, uw, uh, "map", { point = "TOPRIGHT", x = -28, y = -28 }, 200, 200)
     if not raid then
-        add(out, uw, uh, "quests", { point = "TOPRIGHT", x = -110, y = -275 }, 220, math.max(60, math.min(240, uh - 275 - 110)))
+        add(out, uw, uh, "quests", { point = "TOPRIGHT", x = -110, y = -275 }, 220, math.max(60, math.min(240, uh - 275 - (floor or 110))))
     end
     add(out, uw, uh, "chat", { point = "BOTTOMLEFT", x = 35, y = 50 }, 430, 170)
     add(out, uw, uh, "menu", { point = "BOTTOMRIGHT", x = -6, y = 4 }, 232, 32)
@@ -43,11 +44,9 @@ end
 -- r:Of(module, path) -> its defaults there (nil: the module is off), then r:V(key) and r:At().
 local function reader(set, uw, uh)
     local G = ns.modules.General
-    local r, over, spread = {}, {}, G.WideSpread(uw)
-    for _, list in ipairs({ G.LAYOUT_SETS[set] or {}, uh < G.SHORT and G.COMPACT or {} }) do
-        for _, e in ipairs(list) do
-            if e.module then over[e.module .. "." .. e.path] = type(e.value) == "function" and e.value(spread, uw) or e.value end
-        end
+    local r, over = {}, {}
+    for _, e in ipairs(G.LayoutEntries(set, uw, uh, uh < G.SHORT and "compact" or "standard")) do
+        if e.module then over[e.module .. "." .. e.path] = e.value end
     end
     function r:Of(module, path)
         self.m, self.path = on(module), path
@@ -62,7 +61,28 @@ local function reader(set, uw, uh)
     return r
 end
 
--- Vortex's layout: set "classic" | "wide" | "healer" | "low"; o = { meters = 1..3, raid = in a raid: its frames and the bosses, no party
+local function groupFrames(out, uw, uh, r, raid)
+    if not r:Of("GroupFrames", "profiles." .. (raid and "raid" or "party")) then return end
+    local groups, each, across, down = raid and 4 or 1, 5, r:V("groupSpacing"), r:V("spacing")
+    if r:V("growth") == "RIGHT" then groups, each, across, down = each, groups, down, across end -- (a group is a row)
+    add(out, uw, uh, "group", r:At(), groups * r:V("width") + (groups - 1) * across, each * r:V("height") + (each - 1) * down,
+        { cols = groups, rows = each, key = raid and "gf.raid" or "gf.party" })
+end
+
+-- The cooldown rows: where the layout puts them, or where the game does.
+local function cooldownRows(out, uw, uh, r)
+    local own = r:Of("Tracker", "viewers.essential") and r:V("position.mode") == "mover"
+    for i, key in ipairs({ "essential", "utility" }) do
+        if own then
+            r:Of("Tracker", "viewers." .. key)
+            cooldownRow(out, uw, uh, key, r:V("position.y"), r:V("layout.size"), i == 1 and 9 or 6, (i - 1) * 12)
+        else
+            cooldownRow(out, uw, uh, key, i == 1 and 310 or 240, i == 1 and 50 or 30, i == 1 and 10 or 7, (i - 1) * 11)
+        end
+    end
+end
+
+-- Vortex's layout: set = a key of General's LAYOUTS; o = { meters = 1..3, raid = in a raid: its frames and the bosses, no party
 -- and no quests (the game folds them away in a boss fight) }.
 function S.Plan(set, uw, uh, o)
     local out, r = {}, reader(set, uw, uh)
@@ -89,11 +109,7 @@ function S.Plan(set, uw, uh, o)
         add(out, uw, uh, "bosses", at(), v("width"), 5 * h + 4 * gap, { n = 5, each = h, key = "uf.boss" })
     end
     if of("CastBars", "bars.player") then add(out, uw, uh, "cast", at(), v("width"), v("height"), { key = "cb.player" }) end
-    if of("GroupFrames", "profiles." .. (o.raid and "raid" or "party")) then
-        local groups, each = o.raid and 4 or 1, 5
-        add(out, uw, uh, "group", at(), groups * v("width") + (groups - 1) * v("groupSpacing"),
-            each * v("height") + (each - 1) * v("spacing"), { cols = groups, rows = each, key = o.raid and "gf.raid" or "gf.party" })
-    end
+    groupFrames(out, uw, uh, r, o.raid)
     for _, key in ipairs({ "buffs", "debuffs" }) do
         if of("Auras", "headers." .. key) then
             local size, gap, line = v("size"), v("hSpacing"), v("vSpacing")
@@ -101,14 +117,17 @@ function S.Plan(set, uw, uh, o)
                 { size = size, step = size + gap, n = key == "buffs" and 7 or 3, key = "auras." .. key })
         end
     end
+    cooldownRows(out, uw, uh, r)
+    local floor
     for i = 1, o.meters or 1 do
         if of("DamageMeter", "meter") then
             local w, h = v("width"), v("headerHeight") + 4 + v("rows") * (v("rowHeight") + v("spacing")) - v("spacing")
             of("DamageMeter", "meter.win" .. i)
-            add(out, uw, uh, "meter", at(), w, h, { key = "dm.meter" .. i })
+            local it = add(out, uw, uh, "meter", at(), w, h, { key = "dm.meter" .. i })
+            if it.x + w > uw - 330 then floor = math.max(floor or 0, it.y + h + 12) end -- (the quests end over it)
         end
     end
-    gamePieces(out, uw, uh, o.raid)
+    gamePieces(out, uw, uh, o.raid, floor)
     return out
 end
 
@@ -128,6 +147,8 @@ function S.Game(uw, uh)
     add(out, uw, uh, "group", { point = "TOPLEFT", x = 22, y = -156 }, 120, 260, { cols = 1, rows = 5, module = "GroupFrames" })
     add(out, uw, uh, "cast", { point = "BOTTOM", y = 210 }, 208, 11, { module = "CastBars" })
     add(out, uw, uh, "auras", { point = "TOPRIGHT", x = -255, y = -10 }, 400, 30, { size = 30, step = 35, n = 7, module = "Auras" })
+    cooldownRow(out, uw, uh, "essential", 310, 50, 10, 0)
+    cooldownRow(out, uw, uh, "utility", 240, 30, 7, 11)
     gamePieces(out, uw, uh)
     return out
 end
@@ -205,7 +226,7 @@ local function frame(p, x, y, w, h, class, name, value, share, foe, portrait)
     p:Bar(x + left, y + foot, w - left, h - foot, share, color)
     if foot > 0 then p:Bar(x + left, y, w - left, foot, 0.8, "state.info") end
     local size = math.min(15, (h - foot) * 0.46)
-    p:Write(name, x + left + 5, y + foot + (h - foot) / 2, size, "LEFT", w - left - (value and 88 or 8))
+    p:Write(name, x + left + 5, y + foot + (h - foot) / 2, size, "LEFT", w - left - (value and size * 6.8 or 8))
     if value then p:Write(value, x + w - 5, y + foot + (h - foot) / 2, size, "RIGHT") end
 end
 function draw.unit(p, it)

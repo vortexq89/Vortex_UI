@@ -1,6 +1,6 @@
 # The setup
 
-Built for 2.2.0 (28 December 2026) after the owner's wishes of 27 and 28 December: like an installer, over the whole screen, in Vortex's own
+Built for 2.2.0 (28 December 2026) after the owner's wishes of 27 and 28 December: like an installer, a window of 80 % of the screen with the game around it, in Vortex's own
 art; the player chooses every part of the interface and the major features himself; it never closes before it is finished; a complete
 default layout or his own; every element at a planned place at every scale.
 
@@ -48,3 +48,19 @@ with raids of 20 and 40:
 
 Tests: "layout sets", "default layout", "setup picture", "setup sizes", "setup helpers' places", "setup", "setup stays open", and the journey of a
 new player. Pictures: `python3 tools/pages.py retail --pages setup --out DIR [--screen 3440x1440]`.
+
+## The layouts (Modules/General/Layouts.lua)
+
+Looked at on 28 December 2026: the pictures of KitnUI and inari (both for EllesmereUI, damage and healer), OakUI's and Eltruism's descriptions, and
+role guides for the Cooldown Manager. What they agree on, and what ours do (numbers and drawing are our own):
+
+* The character and the ground around it stay free. What is read in a fight stands right under it, in one column: buffs that are up, main
+  cooldowns, cast bar, small cooldowns. Player left and target right of that column, on one line.
+* Action bars are small and at the bottom edge, one block of equal buttons (three rows of twelve; the side bars are blocks of four by three).
+* A healer's group stands in that column, so the eyes stay there. A tank's group and the bosses stand on both sides of it. Damage: at the edges.
+* Corners: chat, meter over the micro menu, minimap with buffs beside it.
+
+Narrower than 1720 units the side bars stay at the right edge; under 1080 tall (or 1910 wide for the healer) the groups do not fit under the
+character and stand higher. Every layout is measured free of overlaps on nine screens ("layout sets"), comes off without a trace ("layout on and off")
+and is drawn with the real frames by `python3 tools/screen.py retail --out DIR --layout dps|tank|heal`.
+"classic", "wide", "healer" and "low" are the arrangements of 2.1; whoever has one keeps it.

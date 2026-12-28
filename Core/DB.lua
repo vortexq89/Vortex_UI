@@ -380,6 +380,13 @@ function DB:Set(module, path, value)
     ns.Events:Fire("VUI_SETTING_CHANGED", module.key, path, value)
 end
 
+-- Many settings of a module in one step ({ [path] = value }): it refreshes once, and does not answer each one alone.
+function DB:SetMany(module, values)
+    for path, value in pairs(values) do U.SetPath(module.db, path, value) end
+    if module.Refresh and module:IsEnabled() then ns.Perf.Call(nil, "layout", module.Refresh, module) end
+    ns.Events:Fire("VUI_SETTING_CHANGED", module.key, "layout")
+end
+
 function DB:Get(module, path)
     return U.GetPath(module.db, path)
 end

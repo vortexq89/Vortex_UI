@@ -180,6 +180,7 @@ local function buildSchema()
             return nameAndButton(row, L.CREATE, function(name)
                 if not DB:NewProfile(name) then return false end
                 DB:SetProfile(name)
+                ns.modules.General:StartLayout()
                 return true
             end, "add")
         end },
@@ -196,6 +197,7 @@ local function buildSchema()
         { type = "custom", label = "PROFILE_RESET", desc = "PROFILE_RESET_DESC", build = function(row)
             return confirmButton(row, L.RESET, function()
                 DB:ResetProfile()
+                ns.modules.General:StartLayout()
                 Config:SetStatus(L.PROFILE_RESET_DONE, "state.success")
             end, "reset")
         end },

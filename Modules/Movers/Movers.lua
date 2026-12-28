@@ -150,8 +150,13 @@ local function apply(e)
     e.applying = false
 end
 
-local function restore(e)
-    if e.store then return e.store.reset() end
+local function restore(e, many)
+    if e.store then
+        e.store.reset()
+        -- its place in the layout in use, not the one a module ships with (many: the caller does it once, at the end)
+        if not many then ns.modules.General:HoldLayout() end
+        return
+    end
     local f = resolve(e)
     if not f or not e.orig then return end
     if blocked(f) then return ns.Combat:Run("movers." .. e.key, restore, e) end
@@ -633,9 +638,10 @@ function M:ResetAll(own)
     for _, e in ipairs(entries) do
         if e.owned or not own then
             if not e.store then self.db.frames[e.key] = nil end
-            restore(e)
+            restore(e, true)
         end
     end
+    ns.modules.General:HoldLayout()
     for _, o in pairs(overlays) do syncOverlay(o) end
     if toolbar then toolbar:Update() end
     ns.Events:Fire("VUI_MOVERS")

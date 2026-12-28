@@ -631,7 +631,7 @@ local TIMES = os.getenv("VUI_TIMES")
 -- VUI_PART=sets | layout | rest: tools/test.py runs the long write-back loop ("set <module>.<key>"), the slow layout
 -- tests and everything else in three processes side by side. Unset: all of it in one go.
 local PART = os.getenv("VUI_PART")
-local LAYOUT_TESTS = { ["layout sets"] = true, ["setup cancel and resume"] = true, ["default layout"] = true, ["screen fit"] = true }
+local LAYOUT_TESTS = { ["layout sets"] = true, ["setup cancel and resume"] = true, ["default layout"] = true, ["layout on and off"] = true, ["screen fit"] = true }
 local function inPart(label)
     if not PART or PART == "" or label == "load on demand" then return true end
     local part = label:find("^set ") and "sets" or LAYOUT_TESTS[label] and "layout" or "rest"
@@ -4260,11 +4260,22 @@ local function defaultLayout(W, H, all, helpers) -- helpers: the ones the setup 
             x.r[4] = full
         end
     end
-    fixed("cdm.essential", "BOTTOM", 0, 310, 518, 50)
+    -- (where a layout places them itself: a full row of the icons it makes them)
+    local Tr = ns.modules.Tracker
+    local function row(key, y, w, h, n, rows)
+        local v = Tr and Tr.db and Tr.db.viewers[key]
+        for i = #list, 1, -1 do if list[i].key == "tr." .. key then table.remove(list, i) end end
+        if v and v.position.mode == "mover" then
+            local size = v.layout.size
+            n = math.min(n, v.layout.perRow)
+            fixed("cdm." .. key, v.position.point, v.position.x, v.position.y, n * (size + 2) - 2, rows * (size + 2) - 2)
+        else fixed("cdm." .. key, "BOTTOM", 0, y, w, h) end
+    end
+    row("essential", 310, 518, 50, 12, 1)
     fixed("blizzard.minimap", "TOPRIGHT", 0, 0, 256, 256) -- MinimapCluster (Blizzard_Minimap, both games)
     fixed("blizzard.micro", "BOTTOMRIGHT", -6, 6, 232, 90) -- micro menu and bags: Retail's default (bags end at 96, report of 23 Dec); on Forever where the Vortex game layout puts them
-    fixed("cdm.utility", "BOTTOM", 0, 240, 222, 30)
-    fixed("cdm.buffs", "BOTTOM", 0, 370, 175, 40)
+    row("utility", 240, 222, 30, 8, 1)
+    row("buffs", 370, 175, 40, 6, 1)
     local DMod = ns:GetModule("DamageMeter")
     local th = DMod and DMod.db and DMod.db.threat
     local listed = false
@@ -4319,7 +4330,7 @@ try("layout sets", function()
         -- a set is put on for the screen in use: the spread is worked out from its width
         local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
         rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
-        for _, name in ipairs(G.LAYOUT_SET_ORDER) do
+        for _, name in ipairs(G.LAYOUT_ORDER) do
             assert(G:ApplyLayoutSet(name), "set " .. name .. " refused")
             local hits = defaultLayout(sz[1], sz[2])
             -- and a 40-player raid (the large profile lent to the raid slot, as in "default layout")
@@ -4337,8 +4348,8 @@ try("layout sets", function()
     if raid then raid.groups = keepGroups; GF:Layout() end
     assert(G.WideSpread(1366) == 0 and G.WideSpread(2133) == 130, "the wide spread does not follow the screen")
     -- every entry names a setting that exists (a wrong path did nothing, silently)
-    for name, set in pairs(G.LAYOUT_SETS) do
-        for _, e in ipairs(set) do
+    for name in pairs(G.LAYOUTS) do
+        for _, e in ipairs(G.LayoutEntries(name, 2133, 1200, "compact")) do
             if e.module then
                 local mod = ns.modules[e.module]
                 assert(not mod or ns.Util.GetPath(mod.defaults, e.path) ~= nil, name .. ": no setting " .. e.module .. "." .. e.path)
@@ -4360,6 +4371,47 @@ try("layout sets", function()
     ns.DB:SetProfile(was)
     ns.DB:DeleteProfile("SetCheck")
     assert(#bad == 0, "layout set overlaps: " .. table.concat(bad, " | "))
+end)
+
+-- a layout takes back exactly what it set, a frame that is reset goes to its place in the layout, and a module that is
+-- switched on later takes its part
+try("layout on and off", function()
+    local G, UF, Mv, UI = ns.modules.General, ns.modules.UnitFrames, ns.modules.Movers, env.UIParent
+    local was = ns.DB:GetProfileName()
+    ns.DB:NewProfile("RoundCheck"); ns.DB:SetProfile("RoundCheck")
+    local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
+    local function on(w, h) rawset(UI, "__w", w); rawset(UI, "__h", h) end
+    local function state()
+        local s = ns.DB:SnapshotProfile().modules
+        s.General = nil
+        return s
+    end
+    on(2133, 1200)
+    local start, places = state(), env.CopyTable(ns.DB.sv.global.layouts)
+    for i, name in ipairs({ "dps", "heal", "tank", "low", "heal", "classic" }) do
+        on(i % 2 == 0 and 1366 or 2133, i % 2 == 0 and 768 or 1200) -- (on another screen each time)
+        G:ApplyLayoutSet(name)
+        G:ApplyFit(G.IsShort() and "compact" or "standard")
+    end
+    G:ApplyFit("standard")
+    local now = state()
+    for _, m in ipairs(ns.moduleList) do
+        assert(ns.Util.Equal(start[m.key] or {}, now[m.key] or {}), "the layouts left something in " .. m.key)
+    end
+    for key, list in pairs(ns.DB.sv.global.layouts) do assert(ns.Util.Equal(places[key] or {}, list), "the layouts left a place in " .. key) end
+    on(2133, 1200)
+    G:ApplyLayoutSet("dps")
+    local home = UF.db.units.player.x
+    assert(home ~= UF.defaults.units.player.x, "the layout did not move the player frame")
+    ns.DB:Set(UF, "units.player.x", -100)
+    Mv:ResetFrame("uf.player")
+    assert(UF.db.units.player.x == home, "reset sent the player frame to " .. UF.db.units.player.x .. ", not to its place in the layout")
+    UF.db.units.player.x = UF.defaults.units.player.x
+    ns.Events:Fire("VUI_MODULE_STATE", "UnitFrames", "enabled")
+    assert(UF.db.units.player.x == home, "a module switched on later stays outside the layout")
+    G:ApplyLayoutSet("classic")
+    on(ow, oh)
+    ns.DB:SetProfile(was); ns.DB:DeleteProfile("RoundCheck")
 end)
 
 try("default layout", function()
@@ -7861,7 +7913,7 @@ try("setup picture", function()
     for _, sz in ipairs({ { 1366, 768 }, { 2133, 1200 }, { 2800, 1200 } }) do
         local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
         rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
-        for _, set in ipairs(G.LAYOUT_SET_ORDER) do
+        for _, set in ipairs(G.LAYOUT_ORDER) do
             G:ApplyLayoutSet(set)
             G:ApplyFit(G.IsShort() and "compact" or "standard")
             local _, list = defaultLayout(sz[1], sz[2], true)
@@ -7870,6 +7922,8 @@ try("setup picture", function()
             for _, state in ipairs({ { raid = false }, { raid = true } }) do
                 for _, it in ipairs(S.Plan(set, sz[1], sz[2], state)) do
                     local r = it.key and real[it.key]
+                    -- (a cooldown row is as long as the class has cooldowns: its middle and its height count)
+                    if r and it.key:find("^cdm") then r = { r[1] + (r[3] - it.w) / 2, r[2], it.w, r[4] } end
                     if r then
                         seen = seen + 1
                         if math.abs(r[1] - it.x) > 3 or math.abs(r[2] - it.y) > 3 or math.abs(r[3] - it.w) > 3 or math.abs(r[4] - it.h) > 3 then
@@ -7940,14 +7994,13 @@ try("setup helpers' places", function()
     for _, sz in ipairs(LAYOUT_SCREENS) do
         local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
         rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
-        for _, set in ipairs(G.LAYOUT_SET_ORDER) do
+        for _, set in ipairs(G.LAYOUT_ORDER) do
             G:ApplyLayoutSet(set); G:ApplyFit(G.IsShort() and "compact" or "standard")
             for _, e in ipairs(ns.modules.Movers:GetEntries()) do if e.key:find("^quality") and e.store and e.store.preview then e.store.preview(true) end end
-            local hits, list = defaultLayout(sz[1], sz[2], true, true)
-            if os.getenv("HELPER_DUMP") and set == "classic" then for _, x in ipairs(list) do if x.key:find("^quality") then print(("HELPER %dx%d %s %d %d %d %d"):format(sz[1], sz[2], x.key, unpack(x.r))) end end end
+            local hits = defaultLayout(sz[1], sz[2], true, true)
             for _, h in ipairs(hits) do 
                 -- (a short screen with the groups in the middle has no room left for the stats; the setup never switches them on)
-                local full = set == "healer" and sz[2] < 1080 and h:find("quality.stats", 1, true)
+                local full = (set == "healer" or set == "heal") and sz[2] < 1080 and h:find("quality.stats", 1, true)
                 if h:find("quality") and not full then bad[#bad + 1] = set .. " " .. sz[1] .. "x" .. sz[2] .. ": " .. h end end
             G:ApplyFit("standard")
         end
@@ -7978,7 +8031,7 @@ try("setup", function()
         end
     end
 
-    -- a first install: Vortex's layout is on from the start, and Cancel leaves no trace of it
+    -- a first install: Vortex's layout is on from the start, and Cancel leaves only the layout
     ui.setup, ui.setupDone, ns.DB.fresh = nil, nil, true
     local start = state()
     local f = C:ShowSetup()
@@ -7988,7 +8041,7 @@ try("setup", function()
         assert(not I:Exists(part.module) or I.STEPS[I:Index(part.module)].module == part.module, "no page for " .. part.module)
     end
     assert(I:State().first and I:State().layout == "vortex" and G:ScaleMode() == "auto" and G.db.fitAuto, "a first install does not start with Vortex's layout")
-    assert(G.db.layoutSet == "healer", "the layout set does not follow the specialization's role")
+    assert(G.db.layoutSet == "heal", "the layout does not follow the specialization's role")
     for i = 2, last do
         f.next.onClick()
         assert(I.index == i and f:IsShown() and f.pages[i]:IsShown() and f.back:IsShown(), "page " .. i .. " did not show")
@@ -7997,6 +8050,10 @@ try("setup", function()
     assert((Q.db.raid.lust == true) == ns:Supports("raidCooldowns"), "raid cooldowns")
     I:Cancel()
     ns.Widgets:AskReload():Hide()
+    -- (a first install keeps the layout of the role, and nothing else)
+    assert(G.db.layoutSet == "heal" and G.db.fitAuto and UF.db.units.player.x < -300, "Cancel left a first install without a layout")
+    G:ApplyLayoutSet("classic")
+    for _, key in ipairs({ "layoutWidth", "layoutHeight", "fitAuto" }) do G.db[key] = G.defaults[key] end
     same(start, state(), "Cancel")
     assert(ui.setup == nil and ui.setupDone and not f:IsShown(), "Cancel left the setup open")
     assert(ui.stylePicked == nil and ui.setupStarted == nil, "marks of the old setup are still there")
@@ -8031,7 +8088,7 @@ try("setup", function()
     local ring
     for _, h in ipairs(I.HELPERS) do if h.key == "ring" then ring = h end end
     I:UseRole("TANK"); I:UsePlay({ pvp = true })
-    assert(Q.db.cursorRing and G.db.layoutSet == "classic" and not Q.db.feed.enabled, "role and content are not followed")
+    assert(Q.db.cursorRing and G.db.layoutSet == "tank" and not Q.db.feed.enabled, "role and content are not followed")
     I:UseHelper(ring, false); I:UsePlay({ pvp = true, quests = true })
     assert(not Q.db.cursorRing and Q.db.feed.enabled, "a helper switched off by hand came back on")
     I:UseSet("low"); I:UseRole("DAMAGER")
@@ -8073,7 +8130,7 @@ try("setup", function()
     for i = 2, last do I:Go(i) end
     same(mine, state(), "walking through")
     I:UseLayout("vortex")
-    assert(UF.db.units.player.x == UF.defaults.units.player.x and UF.db.units.player.width == UF.defaults.units.player.width,
+    assert(UF.db.units.player.x < -340 and UF.db.units.player.width == UF.defaults.units.player.width,
         "Vortex's layout left a frame where the player had put it")
     I:UseLayout("own")
     same(mine, state(), "your own style")

@@ -79,8 +79,6 @@ end
 local function buildExit()
     exit = CreateFrame("Button", "VortexUI_VehicleExit", UIParent)
     exit:SetFrameStrata("MEDIUM")
-    -- where the stance bar is, which hides in a vehicle: centred above the bars, clear of the meter
-    exit:SetPoint("BOTTOM", UIParent, "BOTTOM", 0, 202)
     exit:SetNormalTexture([[Interface\Vehicles\UI-Vehicles-Button-Exit-Up]])
     exit:SetPushedTexture([[Interface\Vehicles\UI-Vehicles-Button-Exit-Down]])
     exit:SetHighlightTexture([[Interface\Buttons\ButtonHilight-Square]], "ADD")
@@ -114,6 +112,12 @@ local function vehicle()
     if not exit then buildExit() end
     local s = M.db.vehicle.size
     exit:SetSize(s, s)
+    -- where the stance bar is, which hides in a vehicle, unless the player moved it
+    local movers, at = ns:GetModule("Movers"), M.db.bars.stance
+    if not (movers and movers.db.frames["ab.vehicle"]) then
+        exit:ClearAllPoints()
+        exit:SetPoint(at.point, UIParent, at.point, at.x, at.y)
+    end
     Skin:BorderSpec(exit, M.db.border, "border.black")
     updateExit()
 end
