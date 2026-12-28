@@ -5001,6 +5001,12 @@ try("whats new popup", function()
     assert(ns.WhatsNewDue(g) == false, "same version showed again")
     g.seenVersion = "0.0.1"
     assert(ns.WhatsNewDue(g) == true, "an update did not show What's new")
+    -- a fix on the same line (2.4.0 to 2.4.1) has the same news: not shown again (28 Dec, live)
+    local major, minor = ns.version:match("^(%d+)%.(%d+)")
+    g.seenVersion = major .. "." .. minor .. ".99"
+    assert(ns.WhatsNewDue(g) == false and g.seenVersion == ns.version, "a fix release showed the same news again")
+    g.seenVersion = major .. "." .. (tonumber(minor) + 1) .. ".0"
+    assert(ns.WhatsNewDue(g) == true, "another line did not show What's new")
     local p = ns.ShowWhatsNew()
     assert(p and p:IsShown() and ns.DB.sv.global.seenVersion == ns.version, "popup did not open or mark the version")
     p.ok.onClick(); assert(not p:IsShown(), "Got it did not close")
@@ -10326,8 +10332,18 @@ try("encounters: boss modules from the journal, per-ability choices (t201)", fun
     }
     local flags = { [2] = { 0, 4 }, [4] = { 2 }, [5] = { 0 }, [10] = { 1 }, [11] = { 0, 1, 2 } }
     rawset(env, "EJ_GetInstanceByIndex", function() end)
+    -- (as in the game: bosses only for the instance the journal has selected, on a difficulty that instance has)
+    local selected, difficulty, window = 12, 1, rawget(env, "EncounterJournal")
+    rawset(env, "EncounterJournal", { instanceID = 12 })
+    for _, k in ipairs({ "EJ_SelectInstance", "EJ_GetDifficulty", "EJ_SetDifficulty", "EJ_IsValidInstanceDifficulty" }) do
+        names[#names + 1] = k; had[k] = rawget(env, k)
+    end
+    rawset(env, "EJ_SelectInstance", function(id) selected = id end)
+    rawset(env, "EJ_GetDifficulty", function() return difficulty end)
+    rawset(env, "EJ_SetDifficulty", function(d) difficulty = d end)
+    rawset(env, "EJ_IsValidInstanceDifficulty", function(d) return selected == 77 and (d == 23 or d == 8) or selected ~= 77 and d == 1 end)
     rawset(env, "EJ_GetEncounterInfoByIndex", function(i, inst)
-        if inst == 77 and i <= 2 then return "Boss " .. i, "", 500 + i end
+        if inst == 77 and selected == 77 and difficulty == 23 and i <= 2 then return "Boss " .. i, "", 500 + i end
     end)
     rawset(env, "EJ_GetEncounterInfo", function(id) return "Boss", "", id, id == 501 and 1 or 10 end)
     rawset(env, "C_EncounterJournal", {
@@ -10340,6 +10356,8 @@ try("encounters: boss modules from the journal, per-ability choices (t201)", fun
     rawset(env, "ENCOUNTER_JOURNAL_SECTION_FLAG0", "Tank Alert"); rawset(env, "ENCOUNTER_JOURNAL_SECTION_FLAG4", "Deadly")
     local J = ns.Journal
     assert(J.InstanceHere() == 77, "the journal's instance for where you stand")
+    assert(#J.Bosses(77) == 2, "an instance the journal had not selected has no bosses")
+    assert(selected == 12 and difficulty == 1, "the journal does not get back what it had selected: " .. selected .. ", " .. difficulty)
     local marks = J.SpellMarks(501)
     assert(marks[428889].tank and marks[428889].deadly and not marks[428889].healer and marks[428668] == nil, "the journal's marks")
     assert(marks[429048].tank and marks[429048].healer, "a spell marked on another difficulty too has both marks")
@@ -10372,6 +10390,7 @@ try("encounters: boss modules from the journal, per-ability choices (t201)", fun
     E.ReadJournal(true)
     assert(E.DataRole(430001) == "damage", "the second boss was not read")
     for _, k in ipairs(names) do rawset(env, k, had[k]) end
+    rawset(env, "EncounterJournal", window)
     E.ReadJournal()
     rawset(env, "GetSpecializationRole", hadRole); SI.GetSpecialization = hadSpec
 end)

@@ -1,8 +1,9 @@
 local _, ns = ...
 local L, W, Skin = ns.L, ns.Widgets, ns.Skin
 
---[[ "What's new" after an update: once per version, a few lines on what changed (L.WHATS_NEW_BODY), shown a few seconds after
-    login, never in combat and never on a first install. About > What's new opens it again.
+--[[ "What's new" after an update: once per version line (2.4, not again for 2.4.1), a few lines on what changed
+    (L.WHATS_NEW_BODY), shown a few seconds after login, never in combat and never on a first install. About > What's new
+    opens it again.
     The full changelog: what is new and fixed in this version, and what the ones before it brought (Core/Changelog.lua, written
     from CHANGES.md).
 
@@ -26,10 +27,13 @@ function ns.ShowWhatsNew()
     return news
 end
 
+-- "2.4" of "2.4.1": the news are written once for the versions of one line
+local function lineOf(version) return tostring(version):match("^(%d+%.%d+)") or tostring(version) end
 function ns.WhatsNewDue(g)
     if g.whatsNewOff then g.seenVersion = ns.version; return false end -- the user turned the popup off
     if not g.seenVersion then g.seenVersion = ns.version; return false end -- first install: nothing is "new"
-    return g.seenVersion ~= ns.version
+    if lineOf(g.seenVersion) == lineOf(ns.version) then g.seenVersion = ns.version; return false end -- (a fix: the news were shown)
+    return true
 end
 
 local WIDTH, INDENT = 556, 18

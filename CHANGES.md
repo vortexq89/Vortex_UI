@@ -9,6 +9,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 
 ### Fixed
 - **Boss data from other addons** (28 Dec): Vortex no longer ships a table of boss abilities made from BigWigs and LittleWigs files. Their work is theirs; the game's journal is the source now.
+- **Boss modules had no bosses** (28 Dec) for many raids and dungeons: the list under Encounters > Boss modules stayed empty when the game's journal had another instance open.
+- **What's new came up again** (28 Dec) after a small fix release with the news you had already read. It shows once per version line now (2.4, not again for 2.4.1).
 
 ## 2.4.0 (28 Dec 2026)
 

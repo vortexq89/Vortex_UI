@@ -34,15 +34,36 @@ function J.Instances(isRaid, tier)
     return out
 end
 
--- Bosses of the given instance (or the selected one): { { id, name }, … }
-function J.Bosses(instanceID)
+--[[ Bosses of the given instance (or the selected one): { { id, name }, … }.
+    The game's journal answers for the instance it has selected, on a difficulty that instance has (seen live, 28 Dec: named
+    alone, a raid of an old expansion had no bosses). So an instance that comes back empty is selected for the question, and
+    what the journal had before is put back; the game's own journal window keeps its instance in EncounterJournal.instanceID. ]]
+local DIFFICULTIES = { 16, 15, 14, 17, 23, 2, 1, 8, 24, 33, 9, 4, 3, 6, 5, 7, 250, 220, 233, 242, 243 }
+local function bossList(instanceID)
     local out = {}
-    if not J.Has() then return out end
     for i = 1, 40 do
         local name, _, id = EJ_GetEncounterInfoByIndex(i, instanceID)
         if not name then break end
         if plain(name) then out[#out + 1] = { id = id, name = tostring(name) } end
     end
+    return out
+end
+function J.Bosses(instanceID)
+    if not J.Has() then return {} end
+    local out = bossList(instanceID)
+    if out[1] or not (instanceID and EJ_SelectInstance) then return out end
+    local window = _G.EncounterJournal
+    local was = type(window) == "table" and window.instanceID or nil
+    local difficulty = EJ_GetDifficulty and EJ_GetDifficulty()
+    EJ_SelectInstance(instanceID)
+    if EJ_IsValidInstanceDifficulty and EJ_SetDifficulty and not (difficulty and EJ_IsValidInstanceDifficulty(difficulty)) then
+        for _, d in ipairs(DIFFICULTIES) do
+            if EJ_IsValidInstanceDifficulty(d) then EJ_SetDifficulty(d) break end
+        end
+    end
+    out = bossList(instanceID)
+    if type(was) == "number" and was ~= instanceID then EJ_SelectInstance(was) end
+    if difficulty and EJ_SetDifficulty and EJ_GetDifficulty() ~= difficulty then EJ_SetDifficulty(difficulty) end
     return out
 end
 
