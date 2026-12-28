@@ -374,6 +374,14 @@ local function dragByHeader(win)
     end)
 end
 
+-- The window's ground, once per change of its strength: a window is laid out again several times a second.
+local function ground(win, again)
+    local alpha = M.db.meter.bgAlpha
+    if win.ground == alpha and not again then return end
+    win.ground = alpha
+    Skin:Panel(win, "base", { border = "border.subtle", round = Skin:CornerOf({}), fillA = alpha })
+end
+
 local function build(i, parent)
     local win = CreateFrame("Frame", not parent and ("VortexUI_Meter" .. i) or nil, parent or UIParent)
     win.id, win.rows, win.preview = i, {}, parent ~= nil
@@ -417,7 +425,7 @@ local function build(i, parent)
     end
     Skin:Register(win, function(self)
         local round = Skin:CornerOf({})
-        Skin:Panel(self, "base", { border = "border.subtle", round = round, fillA = M.db.meter.bgAlpha })
+        ground(self, true)
         Skin:Clip(self, self.headerBg)
         Skin:SetCorners(self, { round = round }, 1)
         M.PaintHeader(self)
@@ -729,6 +737,7 @@ function M:LayoutWindow(win)
     local full, rows = M.WindowSize(win.id)
     local rowsH = rows * (db.rowHeight + db.spacing) - db.spacing
     if not win.sizing then win:SetSize(full, hh + 4 + rowsH) end -- (while its corner is dragged the pointer sizes it)
+    ground(win)
     win.header:SetHeight(hh)
     for _, c in ipairs({ win.mode, win.segment, win.reset, win.more }) do c:SetHeight(hh - 6) end
     win.reset:SetShown(not db.hideReset)

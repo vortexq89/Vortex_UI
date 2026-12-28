@@ -16,6 +16,11 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Chat in Vortex's letters** (28 Dec), at the size of each window. Chat > Restyle chat text takes it back.
 - **The setup shows the new quest list** (28 Dec), with and without Vortex's look.
 
+### Fixed
+- **Long key names** (28 Dec) ran out of their button and over the one beside it.
+- **The menu row on WoW Forever** (28 Dec) left the profession and the legacy button in the game's look, and the guild button its emblem.
+- **The quest list** (28 Dec) could put a title on its first line when Vortex's look was switched on.
+
 ## 2.2.0 (28 Dec 2026)
 
 ### New

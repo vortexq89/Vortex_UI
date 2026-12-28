@@ -13,6 +13,9 @@ ns.CHANGELOG = {
             { "28 Dec", "The setup shows the new quest list", "With and without Vortex's look" },
         },
         fixed = {
+            { "28 Dec", "Long key names", "Ran out of their button and over the one beside it" },
+            { "28 Dec", "The menu row on WoW Forever", "Left the profession and the legacy button in the game's look, and the guild button its emblem" },
+            { "28 Dec", "The quest list", "Could put a title on its first line when Vortex's look was switched on" },
         },
     },
     { version = "2.2.0",
