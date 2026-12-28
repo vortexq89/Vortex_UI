@@ -1,0 +1,7 @@
+The minimap without the gold: one quiet bar for zone and clock, flat tiles for tracking, calendar and zoom
+A round map has Vortex's fine ring alone; on WoW Forever the sun and the moon lose their gold frame
+The game's yellow help bubbles are dark panels with a line in your accent
+Resting is a small moon over your frame
+Vortex's minimap button is a dark disc with a fine rim
+The search lists a setting first when you type its name
+Everything can be switched back in the settings

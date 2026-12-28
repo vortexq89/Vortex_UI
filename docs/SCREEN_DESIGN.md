@@ -78,6 +78,24 @@ empty slots).
   title's when its block is handed out (`Vortex_UI_Quests/TrackerLook.lua`). `tools/windows.py --windows quests` runs the game's own layout
   code over it, so text on text would show.
 
+## Around the map (28 Dec 2026, turn 94)
+
+The second round on the owner's screen. The frames held; what still spoke another language stood around the minimap: the game's bar
+(brown and gold on WoW Forever), golden tracking, calendar and addon buttons, the bronze ring under Vortex's own, the sun in a gold
+frame, Vortex's own button in the game's gold ring, and the yellow help bubbles.
+
+- **One tile for every small button of the game's** (`ns.GameTile`, UI/GameTile.lua): its pictures make way, a ground and a line of
+  ours stand behind it, one glyph in `text.secondary`, the accent under the pointer. Click, tooltip, flash and count stay the game's
+  and nothing is moved or sized. The buttons beside the chat and those around the map are the same tile.
+- **The bar over the map** is one panel behind the game's zone button (`Vortex_UI_Minimap/Header.lua`); the calendar says the day of
+  the month, new mail is the accent (news), and a picture that says something (sun or moon) keeps its colours and loses its frame.
+- **One ring.** Around a round map Vortex's ring stands alone. While the map turns with the player the game's ring stays: its pointer
+  is north.
+- **A help bubble** is a dark panel with the accent's line and arrow (`Vortex_UI_Skins/HelpTips.lua`): colours only, after the game
+  has shown it, so its measuring is untouched.
+- **A state is a glyph.** Resting is the moon of "away", small and in the accent, not three letters.
+- Everything has a switch, and switching it off gives the game's own pictures back at once (looked at live in both games).
+
 ## Rules for new parts of the screen
 
 - Name every texture that reaches a frame's edge once with `Skin:Clip` when it is built; `Skin:BorderSpec` does the rest.

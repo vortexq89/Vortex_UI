@@ -252,3 +252,16 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   In the setup: the quest page shows the new list.
   **Out as 2.3.0** on 28 Dec, 09:55 (GitHub, website, Discord). **Left**: a real dungeon or raid with it; next to judge are the frames, the cooldown rows,
   the minimap's bar on Forever and the game's yellow help bubbles.
+- **28 Dec 2026, turn 94 (around the map, owner: "Continue"; 2.4.0)**: the second round on the owner's screen (docs/SCREEN_DESIGN.md, "Around
+  the map"). **The minimap**: the game's bar, tracking, calendar, addon count, zoom buttons and mail in Vortex's look
+  (`Vortex_UI_Minimap/Header.lua`, setting `header`, also in the setup with a sample that shows both looks), the bronze ring gone from under
+  Vortex's own on a round map (kept while the map turns), the sun and the moon on WoW Forever without their gold frame. **`ns.GameTile`**
+  (UI/GameTile.lua) is the one flat tile for a small button of the game's; the chat's side buttons use it too. **Help bubbles**
+  (`Vortex_UI_Skins/HelpTips.lua`, setting `helpTips`): dark panel, accent line and arrow. **Vortex's minimap button** is a disc with a fine rim
+  (no texture of the game's left in it), **resting** a small moon. **Found live**: typing a setting's exact name into the search listed it
+  sixteenth; results are ranked by what the name says now (the words as typed, every word, elsewhere), pages still first. A dead line
+  (`MinimapCluster.BorderTop`, which no build has) is gone. **Tests**: strict stand-ins for tile, bar and bubble (on, the game lighting its
+  pictures again, hover, off gives everything back), `M.UntilMidnight`, the button's colours, the search case. **Live, both games**: 0 bugs;
+  the look switched off and on in the settings gives the game's art back and takes it again. **PC use**: each game's `wow.exe` has to be
+  granted while it runs (the launcher's grant does not cover it), and Battle.net is opened with `computer_open_application` when File Explorer
+  covers the desktop. **Open**: the offline screen has no game minimap (bar and buttons are only seen live); CurseForge and Wago pages are next.

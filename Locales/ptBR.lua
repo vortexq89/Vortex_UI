@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Novo",
     WHATS_NEW_AUTO = "Mostrar novidades após atualizar",
     WHATS_NEW_AUTO_DESC = "Abre a janela de novidades uma vez após atualizar o Vortex.",
-    WHATS_NEW_BODY = "- A lista de missões no visual do Vortex: cabeçalhos sóbrios, títulos brancos e sua cor de destaque na missão que você segue e em cada contagem.\n- Uma tela mais calma: um medidor de dano vazio e o fundo do chat ficam invisíveis até haver algo para ver.\n- A fileira do menu, as bolsas e os botões ao lado do chat agora são blocos discretos, sem dourado.\n- As teclas nos botões de ação estão mais curtas e sempre cabem; espaços vazios não mostram nenhuma.",
+    WHATS_NEW_BODY = "- O minimapa sem dourado: uma barra discreta para a zona e o relógio, botões planos para rastreamento, calendário e zoom, e um anel fino ao redor do mapa redondo.\n- Os balões de ajuda amarelos do jogo são painéis escuros com uma linha na sua cor de destaque.\n- O descanso é uma pequena lua sobre o seu quadro, e o botão do Vortex no minimapa perdeu o anel dourado.\n- A busca mostra primeiro uma configuração quando você digita o nome dela.",
     MOVERS_COMBAT_LOCKED = "Um combate começou e o modo Layout fechou. Seus lugares estão salvos.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de recarga",

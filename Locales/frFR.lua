@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Nouveautés",
     WHATS_NEW_AUTO = "Afficher les nouveautés après une mise à jour",
     WHATS_NEW_AUTO_DESC = "Ouvre la fenêtre des nouveautés une fois après une mise à jour de Vortex.",
-    WHATS_NEW_BODY = "- La liste de quêtes au style Vortex : titres sobres, noms en blanc, et votre couleur d'accent sur la quête suivie et sur chaque compteur.\n- Un écran plus calme : un compteur de dégâts vide et le fond de la discussion restent invisibles tant qu'il n'y a rien à voir.\n- La rangée du menu, les sacs et les boutons près de la discussion sont désormais des tuiles discrètes, sans doré.\n- Les touches sur les boutons d'action sont plus courtes et tiennent toujours ; les emplacements vides n'en affichent pas.",
+    WHATS_NEW_BODY = "- La minicarte sans doré : une barre discrète pour la zone et l'horloge, des boutons plats pour le suivi, le calendrier et le zoom, et un anneau fin autour de la carte ronde.\n- Les bulles d'aide jaunes du jeu deviennent des panneaux sombres avec un liseré dans votre couleur d'accent.\n- Le repos est une petite lune au-dessus de votre cadre, et le bouton de Vortex sur la minicarte a perdu son anneau doré.\n- La recherche affiche d'abord un réglage quand vous tapez son nom.",
     MOVERS_COMBAT_LOCKED = "Un combat a commencé : le mode Disposition s'est fermé. Vos places sont enregistrées.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texte de recharge",

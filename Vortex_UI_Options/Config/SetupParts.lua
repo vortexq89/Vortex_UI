@@ -35,7 +35,7 @@ Config.SETUP_PARTS = {
       keys = { "meter.windows", "meter.barColor", "meter.rows", "meter.rowHeight", "bar.texture", "meter.iconStyle", "meter.valueFormat",
           "meter.bigTimer.enabled" } },
     { module = "Minimap", scale = 1.2, samples = { { "setup-minimap" } },
-      keys = { "shape", "zoneText", "clock", "coords", "bin", "calendar", "mail", "fadeCombat", "border.style" } },
+      keys = { "shape", "header", "zoneText", "clock", "coords", "bin", "calendar", "mail", "fadeCombat", "border.style" } },
     { module = "Chat", scale = 1.35, samples = { { "setup-chat" } },
       keys = { "skinWindows", "pillTabs", "urls", "copyButton", "shortChannels", "roleIcons", "fade", "chatBar" } },
     { module = "Bags", scale = 1.1, samples = { { "setup-bags" } },
@@ -123,7 +123,10 @@ P:Register("setup-minimap", { module = "Minimap", width = 420, height = 210, bui
     f.ring = f:CreateTexture(nil, "OVERLAY", nil, 2)
     f.ring:SetTexture(Media.textures.MAP_RING); f.ring:SetPoint("TOPLEFT", -8, 8); f.ring:SetPoint("BOTTOMRIGHT", 8, -8)
     f.me = W.Icon(f, "waypoint", 18, "text.primary", "OVERLAY"); f.me:SetPoint("CENTER")
-    f.zone = W.Text(stage, "body", "text.primary", "CENTER"); f.zone:SetPoint("BOTTOM", f, "TOP", 0, 10)
+    f.bar = CreateFrame("Frame", nil, stage) -- (the bar with the zone over the map)
+    f.bar:SetSize(190, 20); f.bar:SetPoint("BOTTOM", f, "TOP", 0, 6)
+    f.bar.fill = W.Texture(f.bar, "BACKGROUND"); f.bar.fill:SetAllPoints()
+    f.zone = W.Text(f.bar, "body", "text.primary", "CENTER"); f.zone:SetPoint("CENTER")
     f.clock = W.Text(f, "number", "text.primary", "CENTER"); f.clock:SetPoint("BOTTOM", 0, 8)
     f.spot = W.Text(stage, "small", "text.secondary", "CENTER"); f.spot:SetPoint("TOP", f, "BOTTOM", 0, -10)
     f.pins = {}
@@ -140,14 +143,20 @@ P:Register("setup-minimap", { module = "Minimap", width = 420, height = 210, bui
         for _, t in ipairs({ f.land, f.hills }) do if round then Skin:ClipCircle(f, t) else Skin:Unclip(t) end end
         f.edge:SetShown(not round)
         Skin:Border(f.edge, "border.strong")
+        local own = m.db.header -- (off: the game's gold around the map)
         f.ring:SetShown(round)
-        f.ring:SetVertexColor(Theme:Color("accent.primary"))
-        f.zone:SetText(GetMinimapZoneText and GetMinimapZoneText() or ""); f.zone:SetShown(m.db.zoneText)
+        if own then f.ring:SetVertexColor(Theme:Color("accent.primary")) else f.ring:SetVertexColor(0.78, 0.62, 0.26) end
+        f.zone:SetText(GetMinimapZoneText and GetMinimapZoneText() or ""); f.bar:SetShown(m.db.zoneText)
+        Skin:Text(f.zone, "body", "text.primary")
+        if own then W.Color(f.bar.fill, "bg.base", 0.82)
+        else f.bar.fill:SetVertexColor(0.17, 0.12, 0.06, 0.95); f.zone:SetTextColor(1, 0.82, 0) end
+        Skin:Border(f.bar, own and "border.subtle" or "state.warning")
         f.clock:SetText("20:45"); f.clock:SetShown(m.db.clock)
         f.spot:SetText("48.2, 77.4"); f.spot:SetShown(m.db.coords)
         for i, b in ipairs(f.pins) do
             b:SetShown(i < 4 or m.db.bin)
-            Skin:Panel(b, "raised", { border = "border.strong", round = 13 })
+            Skin:Panel(b, "raised", { border = own and "border.strong" or "state.warning", round = own and 4 or 13 })
+            ns.Icons:Tint(b.icon, own and "accent.primary" or "state.warning")
         end
     end
 end })

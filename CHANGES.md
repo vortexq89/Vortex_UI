@@ -2,6 +2,20 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.4.0 (28 Dec 2026)
+
+### New
+- **The minimap without the gold** (28 Dec): the bar with the zone and the clock is one quiet dark bar, and tracking, calendar, the addon count and the zoom buttons are flat tiles that take your accent under the pointer. The calendar shows today's date, new mail is an envelope in your accent, and a round map has Vortex's fine ring alone. On WoW Forever the sun and the moon lose their gold frame. Clicks, menus and tooltips stay the game's. Minimap > Vortex look for bar and buttons switches it off, and the setup asks as well.
+- **Help bubbles in Vortex's look** (28 Dec): the game's yellow hint boxes ("You can now choose …") are dark panels with a line and an arrow in your accent (Skins > Help bubbles).
+
+### Changed
+- **Vortex's minimap button** (28 Dec) is a dark disc with a fine rim, no longer in a gold ring.
+- **Resting** (28 Dec) is a small moon over your frame, where "Zzz" stood.
+
+### Fixed
+- **Searching a setting by its name** (28 Dec) listed it far down, behind every setting that only mentions one of the words. It leads the list now.
+- **A round minimap** (28 Dec) showed the game's bronze ring under Vortex's own.
+
 ## 2.3.0 (28 Dec 2026)
 
 ### New

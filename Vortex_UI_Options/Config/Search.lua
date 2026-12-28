@@ -37,6 +37,13 @@ local function matches(haystack, word)
     return false
 end
 
+-- How well a name answers: 1 it holds the words as they were typed, 2 it holds every word, 3 the words stand elsewhere.
+local function nameRank(name, query, words)
+    if name:find(query, 1, true) then return 1 end
+    for _, w in ipairs(words) do if not matches(name, w) then return 3 end end
+    return 2
+end
+
 -- Every page (module or built-in), modules first in sidebar order, then built-in pages. Its schema is asked for when its turn comes.
 local function sources()
     local out = {}
@@ -322,16 +329,21 @@ function Config:Search(query)
     local f = getResults()
     local n = 0
     -- Pages first, then settings rows, so a group name still lists its pages when its rows alone fill the cap.
-    local ordered = {}
-    for _, e in ipairs(index) do if not e.item then ordered[#ordered + 1] = e end end
-    for _, e in ipairs(index) do if e.item then ordered[#ordered + 1] = e end end
-    for _, e in ipairs(ordered) do
-        if n >= MAX_RESULTS then break end
+    -- Among each, what the name says: the words as typed, then every word, then words of the description or the place.
+    local found = { {}, {}, {}, {}, {}, {} }
+    for _, e in ipairs(index) do
         local hit = true
         for _, w in ipairs(words) do
             if not matches(e.haystack, w) then hit = false; break end
         end
         if hit then
+            local list = found[nameRank(e.label:lower(), query, words) + (e.item and 3 or 0)]
+            list[#list + 1] = e
+        end
+    end
+    for _, list in ipairs(found) do
+        for _, e in ipairs(list) do
+            if n >= MAX_RESULTS then break end
             n = n + 1
             local row = f.rows[n] or resultRow(f.scroll.child, n)
             f.rows[n] = row

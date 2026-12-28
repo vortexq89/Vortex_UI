@@ -559,7 +559,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- The quest list in Vortex's look: calm headings, white titles, and your accent on the quest you follow and on every count.\n- A calmer screen: an empty damage meter and the chat's background stay out of sight until there is something to see.\n- The menu row, the bags and the buttons beside the chat are quiet tiles now, without the gold.\n- Keys on the action buttons are shorter and always fit; empty slots show none.", -- (written for 2.3.0)
+    WHATS_NEW_BODY = "- The minimap without the gold: one quiet bar for zone and clock, flat tiles for tracking, calendar and zoom, and a fine ring around a round map.\n- The game's yellow help bubbles are dark panels with a line in your accent.\n- Resting is a small moon over your frame, and Vortex's minimap button lost its gold ring.\n- The search lists a setting first when you type its name.", -- (written for 2.4.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text

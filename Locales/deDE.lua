@@ -548,7 +548,7 @@ local T = {
     CHANGELOG_NEW = "Neu",
     WHATS_NEW_AUTO = "Neuerungen nach Updates zeigen",
     WHATS_NEW_AUTO_DESC = "Öffnet das Neuerungen-Fenster einmal nach einem Vortex-Update.",
-    WHATS_NEW_BODY = "- Die Questliste im Vortex-Look: ruhige Überschriften, weiße Titel, und deine Akzentfarbe auf der verfolgten Quest und jedem Zähler.\n- Ein ruhigerer Bildschirm: ein leeres Schadensmeter und der Hintergrund des Chats bleiben unsichtbar, bis es etwas zu sehen gibt.\n- Menüleiste, Taschen und die Knöpfe neben dem Chat sind jetzt ruhige Kacheln, ohne das Gold.\n- Die Tasten auf den Aktionsknöpfen sind kürzer und passen immer; leere Plätze zeigen keine.",
+    WHATS_NEW_BODY = "- Die Minikarte ohne Gold: eine ruhige Leiste für Zone und Uhr, flache Kacheln für Suche, Kalender und Zoom und ein feiner Ring um die runde Karte.\n- Die gelben Hilfeblasen des Spiels sind dunkle Felder mit einer Linie in deiner Akzentfarbe.\n- Erholung ist ein kleiner Mond über deinem Rahmen, und der Minikartenknopf von Vortex hat seinen Goldring verloren.\n- Die Suche zeigt eine Einstellung zuerst, wenn du ihren Namen tippst.",
     MOVERS_COMBAT_LOCKED = "Ein Kampf hat begonnen, der Anordnen-Modus ist zu. Deine Plätze sind gespeichert.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Abklingzeittext",

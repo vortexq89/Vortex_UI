@@ -2431,6 +2431,15 @@ try("search", function()
         if item.type == "tab" then n = n + 1; if item.label == "TAB_TEXT_ICONS" then textTab = n end end
     end
     assert(page.tab == textTab, "focusing a Text-tab option did not switch tabs")
+    -- a setting's own name, typed as it stands, is the first setting in the list (28 Dec, live: it was the sixteenth)
+    local name = ns.L.MINIMAP_HEADER:lower():match("%S+ %S+ %S+$")
+    ns.Config:Search(name)
+    local first, pages = nil, 0
+    for i = 1, ns.Config.results.count do
+        local e = rows[i].entry
+        if e.item then first = first or e else pages = pages + 1; assert(not first, "a page after a setting") end
+    end
+    assert(first and first.item.key == "header" and first.key == "Minimap", "typed by its name, the setting is not the first: " .. name)
     ns.Config:Search("")
 end)
 -- layout: the eight parts of the sidebar; every module and built-in page sits in exactly one; every option row is reachable
