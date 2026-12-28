@@ -742,6 +742,12 @@ managed: UIParent lays it out every update), `TicketStatusFrame` (placed by the 
 `GhostFrame` (secure, anchored to the top-center widgets) and full-screen helpers (`AutoFollowStatus`,
 `ActionStatus`) are also left out.
 
+**Shown, never moved.** What Edit Mode places is still what a player looks for in Layout mode. `Modules/Movers/GameParts.lua`
+draws each Edit Mode frame that is on the screen as a dimmed box at its place (`EditModeManagerFrame.registeredSystemFrames`,
+`systemNameString` and `GetRect`, all only read). A box cannot be dragged; a click, and a button on the Layout bar, close
+Layout mode and open the game's Edit Mode (`ns.EditMode:Open`). `tools/check_layout.py` keeps the other half complete: a module
+file that hangs a frame straight on the screen registers it with Layout mode or is listed there with the reason it has no box.
+
 * **Guard.** `IsManaged(f)` refuses any frame with `system` or `isManagedFrame`. Positions are applied with
   `ClearAllPoints`/`SetPoint` from outside; we never call `SetMovable`, `StartMoving` or `SetScript` on a Blizzard
   frame and never assign fields on it. Protected frames are deferred through `ns.Combat:Run`.

@@ -7943,6 +7943,148 @@ try("mover popup", function()
     Mv:ClosePopup()
     assert(not p:IsShown(), "popup did not close")
 end)
+try("layout: what the game places stands as dimmed boxes, only read", function()
+    local Mv = ns:GetModule("Movers")
+    local UI = env.UIParent
+    -- the game's Edit Mode frames as it lists them; one that writes to them fails the test
+    local function part(fields, rect, shown, forbidden)
+        local f = setmetatable({}, { __index = fields, __newindex = function(_, k) error("wrote " .. tostring(k) .. " to a frame of the game") end })
+        fields.IsForbidden = function() return forbidden or false end
+        fields.IsVisible = function() return shown ~= false end
+        fields.GetEffectiveAlpha = function() return fields.alpha or 1 end
+        fields.GetRect = function() return unpack(rect) end
+        fields.GetEffectiveScale = function() return (fields.scale or 1) * UI:GetEffectiveScale() end
+        return f
+    end
+    local map = part({ systemNameString = "Minimap" }, { 1100, 500, 200, 220 })
+    local bar = part({ systemNameString = "Action Bar %d", addSystemIndexToName = true, systemIndex = 2, scale = 0.5 }, { 400, 80, 600, 80 })
+    local hidden = part({ systemNameString = "Talking Head" }, { 0, 0, 300, 100 }, false)
+    local faint = part({ systemNameString = "Player Frame", alpha = 0 }, { 0, 0, 300, 100 })
+    local closed = part({ systemNameString = "Shop" }, { 0, 0, 300, 100 }, true, true)
+    local nameless = part({}, { 0, 0, 300, 100 })
+    local opened, emShown = 0, false
+    local em = { registeredSystemFrames = { map, bar, hidden, faint, closed, nameless }, IsShown = function() return emShown end }
+    local saved = { rawget(env, "EditModeManagerFrame"), rawget(env, "ShowUIPanel"), rawget(env, "InCombatLockdown") }
+    rawset(env, "EditModeManagerFrame", em)
+    rawset(env, "ShowUIPanel", function(f) if f == em then opened = opened + 1 end end)
+    rawset(env, "InCombatLockdown", function() return false end)
+    local parts = Mv.GameParts()
+    assert(#parts == 2, #parts .. " parts of the game for two that are on the screen")
+    assert(parts[1].name == "Minimap" and parts[1].x == 1100 and parts[1].w == 200, "the minimap is not where the game has it")
+    assert(parts[2].name == "Action Bar 2" and parts[2].x == 200 and parts[2].w == 300 and parts[2].h == 40,
+        "a scaled part is not measured in the screen's units: " .. tostring(parts[2].name) .. " " .. tostring(parts[2].x))
+    local keep = Mv.db.gameParts
+    Mv.db.gameParts = true
+    Mv:SetUnlocked(true)
+    local shown = 0
+    for _, o in ipairs(Mv.GamePartBoxes()) do if o:IsShown() then shown = shown + 1 end end
+    assert(shown == 2, shown .. " dimmed boxes in Layout mode")
+    local box = Mv.GamePartBoxes()[1]
+    assert(not box:GetScript("OnDragStart"), "a part of the game can be dragged")
+    box:GetScript("OnClick")(box)
+    local panel = Mv.OpenGamePartPanel(box)
+    assert(panel:IsShown() and panel.title:GetText() == "Minimap" and panel.open, "a click offers nothing")
+    panel.open.onClick()
+    assert(opened == 1 and not Mv:IsUnlocked(), "the game's Edit Mode did not open, or Layout mode stayed open under it")
+    for _, o in ipairs(Mv.GamePartBoxes()) do assert(not o:IsShown(), "a dimmed box outlived Layout mode") end
+    -- the switch on the Layout page
+    Mv.db.gameParts = false
+    Mv:SetUnlocked(true)
+    for _, o in ipairs(Mv.GamePartBoxes()) do assert(not o:IsShown(), "dimmed boxes although the switch is off") end
+    Mv:SetUnlocked(false)
+    Mv.db.gameParts = keep
+    rawset(env, "EditModeManagerFrame", saved[1]); rawset(env, "ShowUIPanel", saved[2]); rawset(env, "InCombatLockdown", saved[3])
+end)
+
+try("layout: quick settings on more boxes, and another frame's width or height", function()
+    local Mv = ns:GetModule("Movers")
+    local function spec(key) return Mv.PopupSpec({ key = key }) end
+    local function has(sp, name) for _, r in ipairs(sp.rows) do if r[1] == name then return true end end end
+    local area = spec("fct.incoming")
+    assert(area and area.path == "scroll.areas.incoming" and has(area, "width") and has(area, "height") and has(area, "duration"),
+        "a scrolling text area has no quick settings")
+    local party = spec("gf.party")
+    assert(party and party.path == "profiles.party" and has(party, "width") and not party.size, "the party frames have no quick settings")
+    local meter = spec("dm.meter1")
+    assert(meter and meter.path == "meter" and has(meter, "rows") and meter.size.width and not meter.size.height, "a meter window has none")
+    assert(spec("dm.threat") == nil and spec("fct.nothing") == nil and spec("em.Unknown") == nil, "quick settings for a box that has none")
+    if RETAIL then
+        local bars = spec("em.EncounterBars")
+        assert(bars and bars.path == "timeline" and has(bars, "max"), "the encounter bars have none")
+        assert(spec("em.EncounterBarsBig").path == "timeline.big", "the big bars read the small ones' settings")
+    end
+    -- the same width as another frame: the setting grows by how much wider the other one stands on the screen
+    local CT = ns.modules.CombatText
+    local keep = { CT.db.scroll.areas.incoming.width, CT.db.scroll.areas.incoming.height, Mv.Usable }
+    CT.db.scroll.areas.incoming.width, CT.db.scroll.areas.incoming.height = 200, 240
+    local UI = env.UIParent
+    local function frame(w, h, scale)
+        return { GetWidth = function() return w end, GetHeight = function() return h end,
+            GetEffectiveScale = function() return scale * UI:GetEffectiveScale() end }
+    end
+    local e, other = Mv:GetEntry("fct.incoming"), Mv:GetEntry("fct.heals")
+    assert(e and other, "the scrolling text areas are no Layout boxes")
+    local fake = { [e] = frame(200, 240, 0.5), [other] = frame(180, 90, 1) }
+    Mv.Usable = function(x) return fake[x] end
+    local got = Mv:MatchSize(e, "fct.heals", "width")
+    assert(got == 360 and CT.db.scroll.areas.incoming.width == 360, "the same width came out as " .. tostring(got))
+    got = Mv:MatchSize(e, "fct.heals", "height")
+    assert(got == 180 and CT.db.scroll.areas.incoming.height == 180, "the same height came out as " .. tostring(got))
+    fake[other] = frame(4000, 90, 1)
+    assert(Mv:MatchSize(e, "fct.heals", "width") == 600, "a width past the setting's range")
+    assert(Mv:MatchSize(Mv:GetEntry("gf.party") or { key = "gf.party" }, "fct.heals", "width") == nil, "a frame without a width of its own took one")
+    assert(Mv:MatchSize(e, "fct.nothing", "width") == nil, "matched to a frame that is not there")
+    local choices = Mv.MatchChoices(e)
+    assert(choices[1].value == "" and #choices == 2 and choices[2].value == "fct.heals", "the list of frames to match is wrong")
+    Mv.Usable = keep[3]
+    -- the popup shows the lists for a frame with a width, and not for one without
+    local p = Mv:OpenPopup(e)
+    assert(p.matchW:IsShown() and p.matchH:IsShown(), "the popup does not offer to match a size")
+    p = Mv:OpenPopup(Mv:GetEntry("Errors"))
+    assert(not p.matchW:IsShown() and not p.matchH:IsShown(), "a frame without a size setting offers to match one")
+    Mv:ClosePopup()
+    CT.db.scroll.areas.incoming.width, CT.db.scroll.areas.incoming.height = keep[1], keep[2]
+    CT:EnableScroll()
+end)
+
+try("layout: the chat bar and the minimap's buttons can stand free", function()
+    local Mv, Chat, Map = ns:GetModule("Movers"), ns.modules.Chat, ns.modules.Minimap
+    if Chat and Chat:IsEnabled() and Chat.RefreshBar then
+        local keep = { Chat.db.chatBar, Chat.db.chatBarSide }
+        Chat.db.chatBar, Chat.db.chatBarSide = true, "FREE"
+        Chat:RefreshBar()
+        local e = Mv:GetEntry("em.ChatBar")
+        assert(e and e.store.active(), "a free chat bar is no Layout box")
+        assert(Mv.SettingsPageOf(e) == "Chat", "its box opens " .. tostring(Mv.SettingsPageOf(e)))
+        Chat.db.chatBarSide = "TOP"
+        Chat:RefreshBar()
+        assert(not e.store.active(), "the box stays when the bar rides on the chat again")
+        -- a place saved for the free bar is not given to it while it rides on the chat
+        local bar = e.target or rawget(env, "VortexUIChatBar")
+        local points = 0
+        local set = bar.SetPoint
+        bar.SetPoint = function(...) points = points + 1; return set(...) end
+        ns.EditMode:ApplyPlaces()
+        assert(points == 0, "a chat bar on the chat was put at its free place")
+        bar.SetPoint = nil
+        Chat.db.chatBar, Chat.db.chatBarSide = unpack(keep)
+        Chat:RefreshBar()
+    end
+    if Map and Map:IsEnabled() and Map.StartBin then
+        local keep = { Map.db.bin, Map.db.binMode }
+        Map.db.bin, Map.db.binMode = true, "free"
+        Map:StartBin(); Map.LayoutBin()
+        local e = Mv:GetEntry("em.MinimapButtons")
+        assert(e and e.store.active(), "a free button bar is no Layout box")
+        assert(Mv.SettingsPageOf(e) == "Minimap", "its box opens " .. tostring(Mv.SettingsPageOf(e)))
+        Map.db.binMode = "bar"
+        Map.LayoutBin()
+        assert(not e.store.active(), "the box stays when the buttons are back under the minimap")
+        Map.db.bin, Map.db.binMode = unpack(keep)
+        Map.LayoutBin()
+    end
+end)
+
 -- the setup's pictures show what the game will show: every bar, frame and window of S.Plan where the real one stands
 try("setup picture", function()
     local S, G = ns.Config.SetupScreen, ns.modules.General
@@ -10151,10 +10293,11 @@ try("scrolling text: every event has a sample, and its row shows it", function()
     page:SetTab(fonts)
     local found = {}
     for _, r in ipairs(page.rows) do if r.item.key then found[r.item.key] = r end end
-    for _, k in ipairs({ "scroll.font.font", "scroll.alpha", "scroll.critFont", "scroll.critOutline", "scroll.critAlpha", "scroll.numbers",
-        "scroll.decimals" }) do
+    for _, k in ipairs({ "scroll.font.font", "scroll.alpha", "scroll.crit", "scroll.critScale", "scroll.critFont", "scroll.critOutline",
+        "scroll.critAlpha", "scroll.critArea", "scroll.critSound", "scroll.numbers", "scroll.decimals" }) do
         assert(found[k], k .. " has no row on the Fonts tab")
     end
+    assert(#page.tabList == 6, "the page has " .. #page.tabList .. " tabs")
     assert(found["scroll.font.font"].item.type == "font" and found["scroll.critFont"].item.type == "font", "a list of a few faces")
     page:SetTab(1)
     sc.enabled, sc.events.hit.msg, sc.events.hit.show, sc.events.hit.font, sc.numbers = unpack(keep)
@@ -14337,10 +14480,22 @@ try("vortex damage meter", function()
     for i = 1, 5 do db.meter["win" .. i] = ns.Util.DeepCopy(DM.defaults.meter["win" .. i]) end
     DM:ApplyPreset("raid")
     db.meter.lock = true; DM:RefreshMeter(); db.meter.lock = false
-    -- an empty window stays out of sight between fights, until the pointer is on it
+    -- an empty window stays out of sight between fights, until the pointer rests on it: one that only goes by brings up nothing
     local box = { id = 1, vacant = true, SetAlpha = function(self, a) self.alpha = a end, IsMouseOver = function(self) return self.over end }
+    local later = {}
+    local oldAfter = ns.After
+    ns.After = function(_, fn) later[#later + 1] = fn end
+    local function elapse() local run = later; later = {}; for _, fn in ipairs(run) do fn() end end
     DM.Dim(box); assert(box.alpha == 0, "an empty window is still a box on the world")
-    box.over = true; DM.Dim(box); assert(box.alpha == db.meter.idleAlpha, "an empty window under the pointer stays hidden")
+    box.over = true; DM.PointerOn(box)
+    assert(box.alpha == 0, "an empty window jumps up under a pointer that has only just arrived")
+    box.over = false; DM.PointerOff(box); elapse()
+    assert(box.alpha == 0 and not box.rested, "a pointer that went by brought the empty window up")
+    box.over = true; DM.PointerOn(box); elapse()
+    assert(box.rested and box.alpha == db.meter.idleAlpha, "an empty window under a resting pointer stays hidden")
+    DM.PointerOff(box); assert(box.rested, "the window left while the pointer is still on it")
+    box.over = false; DM.PointerOff(box); assert(box.alpha == 0 and not box.rested, "the empty window stays after the pointer has left")
+    ns.After = oldAfter
     box.over, box.vacant = false, false; DM.Dim(box); assert(box.alpha == db.meter.idleAlpha, "a window with data is hidden")
     db.meter.hideEmpty, box.vacant = false, true; DM.Dim(box); assert(box.alpha == db.meter.idleAlpha, "hidden though the switch is off")
     db.meter.hideEmpty = true

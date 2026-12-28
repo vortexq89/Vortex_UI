@@ -15,12 +15,14 @@ local PAGES = { ab = "ActionBars", auras = "Auras", bags = "Bags", bank = "Bags"
     BugIndicator = "Bugs" }
 local EM_PAGES = { MythicPlusTimer = "MythicPlus", EncounterBars = "Encounters", EncounterBarsBig = "Encounters",
     EncounterTimerBars = "Encounters", EncounterWarnings = "Encounters", DataTexts = "DataTexts",
-    DataTexts2 = "DataTexts", DataTextsXP = "DataTexts", SpellHistory = "SpellHistory" }
+    DataTexts2 = "DataTexts", DataTextsXP = "DataTexts", SpellHistory = "SpellHistory", ChatBar = "Chat",
+    MinimapButtons = "Minimap" }
 -- The setting a box opens on when its page has no element chips for it (looked up at open time; a key the page
 -- does not have just opens the page).
 local FOCUS = { ["em.EncounterWarnings"] = "warnings.width", ["em.EncounterBars"] = "timeline.max",
     ["em.EncounterBarsBig"] = "timeline.big.width", ["em.EncounterTimerBars"] = "timeline.timerBars.width",
-    ["dm.threat"] = "threat.enabled", ["dm.group"] = "group.enabled", ["ab.vehicle"] = "vehicle.enabled" }
+    ["dm.threat"] = "threat.enabled", ["dm.group"] = "group.enabled", ["ab.vehicle"] = "vehicle.enabled",
+    ["em.ChatBar"] = "chatBar", ["em.MinimapButtons"] = "binMode" }
 
 function M.SettingsPageOf(e)
     if not e or not e.key then return nil end
@@ -108,6 +110,10 @@ function M:BuildToolbar()
         M.db.showHidden = not M.db.showHidden
         M:SetUnlocked(true)
     end
+    -- the way to the game's own Edit Mode, for the parts Vortex does not place (their dimmed boxes offer it too)
+    t.game = W:IconButton(t, "editmode", 28, L.MOVERS_GAME_EDIT, L.MOVERS_GAME_EDIT_DESC)
+    t.game:SetPoint("RIGHT", t.hidden, "LEFT", -4, 0)
+    t.game.onClick = function() M:OpenGameEditMode() end
 
     -- second row: nudge, scale, opacity, reset
     local arrows = {}

@@ -11,6 +11,7 @@
     <Script file="Movers\Windows.lua"/>
     <Script file="Movers\Toolbar.lua"/>
     <Script file="Movers\Popup.lua"/>
+    <Script file="Movers\GameParts.lua"/>
     <!-- combat -->
     <Script file="CombatText\CombatText.lua"/>
     <Script file="CombatText\Scroll.lua"/>

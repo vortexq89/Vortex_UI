@@ -2,6 +2,22 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.6.0 (29 Dec 2026)
+
+### New
+- **Vortex Scrolling Text** (29 Dec): Combat Text has its new name. Its own tabs come first (General, Areas, Events, Fonts and crits, Triggers) and the game's own floating numbers are the last one. The setup offers it among the features.
+- **Any font for scrolling text** (29 Dec): the normal font is picked from every font Vortex ships and every font another addon brings, where it was a list of six. Crits can have a face, an outline and an opacity of their own, each area can have its own face, and so can each event. A line takes the event's face first, then the crit face, then its area's, then the normal font.
+- **Fifteen faces made for scrolling text** (29 Dec), in the font picker's new group "Combat text": comic (Bangers, Luckiest Guy, Chewy, Lilita One), brush and script (Permanent Marker, Kaushan Script, Shojumaru), Greek-styled (Caesar Dressing), uncial and blackletter (Uncial Antiqua, New Rocker, Pirata One), racing and techno (Racing Sans One, Fugaz One, Audiowide, Bungee). All are free-licensed and each ships with its licence text; any other font addon you have installed shows in the same picker.
+- **Number format** (29 Dec): scrolling numbers as the game gives them (31044), short (31.0K, with 0 to 2 decimals), grouped (31,044) or in East Asian units. Hidden amounts in dungeons and raids are written the same way.
+- **A sample on every event** (29 Dec): each row of the Events tab shows its line as it will look, in its words, colour and face, and follows what you change behind its cog. "All on" and "All off" switch every event at once. A trigger's message shows as it will read.
+- **Layout mode shows what the game places** (29 Dec): the minimap, the chat, the quest list, the menu and bag bar and every other part of the game's own Edit Mode stand as dimmed boxes where they are. They cannot be dragged there; a click, and a new button on the Layout bar, lead to the game's Edit Mode. A switch on the Layout page turns the dimmed boxes off.
+- **The same width or height as another frame** (29 Dec): the cog on a Layout box has "Same width as" and "Same height as" for unit frames, cast bars, scrolling text areas, meter windows and encounter bars. Pick a frame and the setting is written once, so the two line up.
+- **Quick settings on more Layout boxes** (29 Dec): scrolling text areas (width, height, text size, time on screen), party and raid frames (width and height of a frame), damage meter windows (width, rows, row height) and the three stacks of encounter bars.
+- **Chat bar and minimap buttons anywhere** (29 Dec): the chat bar has a third place, "Anywhere", and the minimap's button bin a third style, "Bar anywhere". Each is then a box of its own in Layout mode.
+
+### Changed
+- **An empty damage meter waits for a resting pointer** (29 Dec): a window with nothing to show came up whenever the mouse crossed its place. It appears now when the pointer stays on it for a moment, and is gone again when the pointer has left.
+
 ## 2.5.0 (28 Dec 2026)
 
 ### New

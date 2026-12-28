@@ -148,6 +148,7 @@ python3 tools/check_api.py          # methods/events/CVars/templates/atlases vs 
                                     # TOC/XML files exist with exact case, every .lua loaded exactly once
 python3 tools/check_ids.py          # every icon path, atlas, spellID, SOUNDKIT and enum fallback vs the pinned 12.1.7 snapshot
 python3 tools/check_locales.py      # enUS has every key used, and no unused or duplicate keys
+python3 tools/check_layout.py       # a frame a module puts on the screen has a Layout box, or its file says why not
 lua5.1 tools/smoke/harness.lua .    # offline load: every file, boot events, every settings page, profiles, slash
 python3 tools/journey.py retail     # one made-up player over nine logins (docs/BUILD_LOOP.md, turn 64)
 python3 tools/follow.py retail      # does every sample in the settings follow its settings (docs/WINDOW_DESIGN.md)

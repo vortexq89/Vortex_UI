@@ -77,7 +77,9 @@ local function dress(b)
 end
 
 ---------------------------------------------------------------- places
--- "flyout": the bin opens from the glyph. "bar": the buttons sit in a strip under the minimap, always shown.
+-- "flyout": the bin opens from the glyph. "bar": the buttons sit in a strip under the minimap, always shown. "free": the same
+-- strip as a bar of its own, placed in Layout mode.
+local function strip() return M.db.binMode == "bar" or M.db.binMode == "free" end
 function M.PlaceBin(bar)
     if not bin then return end
     local f, corner = bin.flyout, M.db.binCorner
@@ -85,7 +87,12 @@ function M.PlaceBin(bar)
     bin.toggle:ClearAllPoints()
     bin.toggle:SetPoint(corner, M.Band(), corner, x, y)
     f:ClearAllPoints()
-    if bar then
+    if M.db.binMode == "free" then
+        f:SetFrameStrata("MEDIUM")
+        -- (asked again on every layout: the second time it only puts the strip back at its saved place)
+        ns.EditMode:Register(f, { key = "MinimapButtons", name = L.MINIMAP_BIN, default = { point = "TOPRIGHT", x = -30, y = -260 },
+            docked = true, active = function() return M:IsEnabled() and M.db.bin and M.db.binMode == "free" end })
+    elseif bar then
         f:SetFrameStrata("MEDIUM")
         f:SetPoint("TOP", M.Band(), "BOTTOM", 0, -6)
     else
@@ -140,7 +147,7 @@ local function layout()
     local rows = math.max(1, math.ceil(#shown / cols))
     bin.flyout:SetSize(PAD * 2 + math.min(#shown, cols) * cell - 4, PAD * 2 + rows * cell - 4)
     bin.count = #shown
-    local bar = M.db.binMode == "bar"
+    local bar = strip()
     bin.toggle:SetShown(M.db.bin and #shown > 0 and not bar)
     bin.toggle:SetAlpha((M.db.binMouseover and not Minimap:IsMouseOver()) and 0 or 1)
     M.PlaceBin(bar)
@@ -268,7 +275,7 @@ local function build()
     ns.HookScript(t, "OnLeave", function() ns.After(0.2, hover) end)
     ns.HookScript(f, "OnHide", hover)
     -- bar mode keeps the strip up (Escape and other closers only hide the flyout)
-    ns.HookScript(f, "OnHide", function() if M.db.binMode == "bar" then layoutSoon() end end)
+    ns.HookScript(f, "OnHide", function() if strip() then layoutSoon() end end)
     bin.toggle, bin.flyout = glyph, f
 end
 

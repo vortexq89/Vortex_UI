@@ -133,6 +133,7 @@ ns:RegisterOptions("Chat", {
       keywords = "channel buttons roll ready check pull countdown",
       cog = { { type = "select", key = "chatBarSide", label = "CHAT_BAR_SIDE", values = {
           { value = "TOP", label = "CHAT_BAR_TOP" }, { value = "LEFT", label = "CHAT_BAR_LEFT" },
+          { value = "FREE", label = "CHAT_BAR_FREE" },
       } } } },
     { type = "toggle", key = "raidIcons", label = "CHAT_RAID_ICONS", desc = "CHAT_RAID_ICONS_DESC",
       keywords = "raid target marker star skull emote picker" },

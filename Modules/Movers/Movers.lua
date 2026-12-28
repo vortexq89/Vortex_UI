@@ -17,11 +17,12 @@ local W, Skin = ns.Widgets, ns.Skin
       none of them Edit Mode systems; scaled on show, protected ones out of combat only).
     * Any named frame, a per-frame hide (alpha 0, kept against Blizzard's own SetAlpha)
       and a scale per Blizzard window on top of the shared one (db.windowScales[name]).
-    * A frame can be attached to another so they move together (db.links, Links.lua). ]]
+    * A frame can be attached to another so they move together (db.links, Links.lua).
+    * What the game's Edit Mode places is shown in Layout mode as a dimmed box that cannot be moved (GameParts.lua). ]]
 local M = ns:NewModule("Movers", {
     label = "MOVERS", desc = "MOVERS_DESC", category = "interface", order = 95,
     defaults = { showHidden = false, grid = true, gridSize = 32, snap = true, frames = {}, snapFrames = true, arrows = true, coords = true,
-        unlockKey = "", windowScale = 1, windowScales = {}, any = {}, links = {} },
+        unlockKey = "", windowScale = 1, windowScales = {}, any = {}, links = {}, gameParts = true },
 })
 
 local OVERLAY_MIN_W, OVERLAY_MIN_H = 48, 20 -- the box matches the frame; tiny frames still get a grabbable box
@@ -885,6 +886,7 @@ function M:SetUnlocked(on)
                 syncOverlay(o)
             end
         end
+        self:ShowGameParts() -- GameParts.lua
         toolbar = toolbar or self:BuildToolbar() -- Toolbar.lua
         toolbar:Show()
         if not (selected and usable(selected)) then
@@ -900,6 +902,7 @@ function M:SetUnlocked(on)
         end
         if toolbar then toolbar:Hide() end
         if M.ClosePopup then M:ClosePopup() end
+        self:HideGameParts()
     end
     ns.Events:Fire("VUI_MOVERS")
 end

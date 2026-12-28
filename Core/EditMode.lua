@@ -20,6 +20,8 @@ local function store(layoutName)
 end
 
 local function apply(entry, layoutName)
+    -- a frame that rides on another one until its owner sets it free keeps that place while it is not active()
+    if entry.docked and entry.active and not entry.active() then return end
     local pos = store(layoutName)[entry.key] or entry.default
     local f = entry.frame
     local scale = tonumber(pos.scale) or 1
@@ -65,14 +67,16 @@ end
 
 -- opts = { key, name, default = { point, x, y }, settings = { LibEditMode SettingObjects },
 --         active() (Layout mode: false = no box), preview(unlocked) (Layout mode: show a sample while unlocked),
---         noScale / noAlpha (the frame has its own scale / opacity setting, so Layout mode leaves them alone) }
+--         noScale / noAlpha (the frame has its own scale / opacity setting, so Layout mode leaves them alone),
+--         docked (with active(): the frame has a place of its own on another frame while active() is false, and the saved
+--         place is only given to it while it is free: the chat bar, the minimap's button bar) }
 function EM:Register(frame, opts)
     if registered[opts.key] then
         registered[opts.key].frame = frame
         apply(registered[opts.key])
         return
     end
-    local entry = { key = opts.key, frame = frame, default = opts.default }
+    local entry = { key = opts.key, frame = frame, default = opts.default, docked = opts.docked, active = opts.active }
     registered[opts.key] = entry
     frame.editModeName = opts.name
     -- Layout only: Vortex frames are not part of Blizzard's Edit Mode, so each frame

@@ -160,11 +160,25 @@ local function roomOf(areas, scopeKey)
     return (l + r) / 2, (b + t) / 2, r - l, t - b
 end
 
--- Line i of an area, larger than the scaled screen (k) would have it, or nobody could read it.
+-- Where crits fly when they have an area of their own (and it is shown): its key, or nil while they stay with their event.
+local function critHome(scroll)
+    local to = scroll.critArea
+    return to ~= "same" and scroll.areas[to] and scroll.areas[to].show and to or nil
+end
+local GUEST = { "hit", "", 58120, true, ICON_FIRE } -- the crit that arrives in the area crits are sent to
+
+-- Line i of an area (0: the crit that is sent here), larger than the scaled screen (k) would have it, or nobody could read
+-- it. A crit is drawn where crits go: gone from its own area when they have another, and a guest in that one.
 local function drawLine(m, box, i, a, k)
-    local scroll, fs, s = m.db.scroll, box.lines[i], box.sample[i]
+    local scroll = m.db.scroll
+    local fs, s = i == 0 and box.guest or box.lines[i], i == 0 and GUEST or box.sample[i]
+    local home = critHome(scroll)
+    local here = i == 0 and (home == box.key and box.key ~= "crits") or i > 0 and not (s[4] and home and home ~= box.key)
+    fs:SetShown(here)
+    if not here then fs.icon:Hide(); return end
     local ev, boost = scroll.events[s[1]], math.min(4, 0.6 / k)
     m:StyleLine(fs, s[4], box.key, ev.scale, ev.font)
+    fs.solid = fs:GetAlpha() -- (the flight below fades the line from here)
     fs:SetScale(boost)
     local c = a.useColor and a.color or ev.color
     local r, g, b = c.r, c.g, c.b
@@ -197,11 +211,11 @@ P:Register("combattext", {
             box.caption = P.Caption(box, "")
             box.caption:SetPoint("TOP", box, "BOTTOM", 0, -2)
             box.lines = {}
-            for i = 1, #box.sample do
+            for i = 0, #box.sample do
                 local fs = box:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
                 fs.icon = box:CreateTexture(nil, "OVERLAY")
                 fs.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-                box.lines[i] = fs
+                if i == 0 then box.guest = fs else box.lines[i] = fs end
             end
             areas[key] = box
             return box
@@ -212,16 +226,17 @@ P:Register("combattext", {
             for key, box in pairs(areas) do
                 local a = scroll.areas[key] or m.defaults.scroll.areas.target
                 local dur = math.max(0.5, a.duration or 2.4)
-                for i, fs in ipairs(box.lines) do
-                    local t = ((clock / dur) + (i - 1) / #box.lines) % 1
-                    local x, y = m.Path(a.anim, t, a.height, a.width, i % 2 == 0 and 1 or -1, i - 1, 26)
+                for i = 0, #box.lines do
+                    local fs = i == 0 and box.guest or box.lines[i]
+                    local t = ((clock / dur) + (i == 0 and 0.5 or (i - 1) / #box.lines)) % 1
+                    local x, y = m.Path(a.anim, t, a.height, a.width, i % 2 == 0 and 1 or -1, math.max(0, i - 1), 26)
                     local side = a.align == "LEFT" and "LEFT" or (a.align == "RIGHT" and "RIGHT" or "")
                     local inset = (side == "LEFT" and (a.iconSize + 6)) or (side == "RIGHT" and -(a.iconSize + 6)) or 0
                     local sc = fs:GetScale() or 1
                     fs:ClearAllPoints()
                     if a.dir == "DOWN" then fs:SetPoint("TOP" .. side, box, "TOP" .. side, (x + inset) / sc, -y / sc)
                     else fs:SetPoint("BOTTOM" .. side, box, "BOTTOM" .. side, (x + inset) / sc, y / sc) end
-                    local alpha = t > 0.66 and math.max(0, 1 - (t - 0.66) / 0.34) or 1
+                    local alpha = (t > 0.66 and math.max(0, 1 - (t - 0.66) / 0.34) or 1) * (fs.solid or 1)
                     fs:SetAlpha(alpha); fs.icon:SetAlpha(alpha)
                 end
             end
@@ -256,7 +271,7 @@ P:Register("combattext", {
                 box.bg:SetColorTexture(1, 1, 1, key == scopeKey and 0.10 or 0.04)
                 box.caption:SetText(key == scopeKey and m.AreaName(key):upper() or "") -- (all of them would lie on each other)
                 box.caption:SetScale(0.9 / k)
-                for i in ipairs(box.lines) do drawLine(m, box, i, a, k) end
+                for i = 0, #box.lines do drawLine(m, box, i, a, k) end
                 if key == scopeKey then
                     P.Hot(screen, box, "scroll.areas.@.width", L.FCT_UNLOCK)
                 elseif box.vuiHot then

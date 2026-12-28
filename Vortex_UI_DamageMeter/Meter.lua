@@ -419,8 +419,9 @@ local function build(i, parent)
         win.grip = sizeGrip(win)
         dragByHeader(win)
         for _, part in ipairs({ win, win.header, win.mode, win.segment, win.reset, win.more, win.grip }) do
-            ns.HookScript(part, "OnEnter", function() M.Dim(win) end)
-            ns.HookScript(part, "OnLeave", function() ns.After(0.2, function() M.Dim(win) end) end) -- (at once it still counts as over)
+            ns.HookScript(part, "OnEnter", function() M.PointerOn(win) end)
+            -- (leaving for one of the window's own buttons still counts as over: asked again a moment later)
+            ns.HookScript(part, "OnLeave", function() ns.After(0.2, function() M.PointerOff(win) end) end)
         end
     end
     Skin:Register(win, function(self)
@@ -713,13 +714,31 @@ local function visible(db)
 end
 
 -- How clear a window is. One with nothing to show is an empty box on the world: out of a fight it stays out of sight until the
--- pointer is on it (or Layout mode is open).
+-- pointer rests on it (or Layout mode is open).
 function M.Dim(win)
     if win.preview then return end
     local db, fight = M.db.meter, inCombat()
     local movers = ns:GetModule("Movers")
-    local hidden = db.hideEmpty and win.vacant and not (fight or win.sizing or win:IsMouseOver() or (movers and movers:IsUnlocked()))
+    local hidden = db.hideEmpty and win.vacant and not (fight or win.sizing or win.rested or (movers and movers:IsUnlocked()))
     win:SetAlpha(hidden and 0 or fight and 1 or db.idleAlpha)
+end
+
+-- A pointer that only crosses a hidden window's place does not bring it up: it flashed onto the screen whenever the mouse went
+-- by (seen in the game, 28 Dec). One that stays for REST seconds does, and the window is there until the pointer has left.
+local REST = 0.4
+function M.PointerOn(win)
+    if win.rested then return end
+    win.wait = (win.wait or 0) + 1
+    local mine = win.wait
+    ns.After(REST, function()
+        if win.wait == mine and win:IsMouseOver() then win.rested = true; M.Dim(win) end
+    end)
+end
+function M.PointerOff(win)
+    if win:IsMouseOver() then return end
+    win.wait = (win.wait or 0) + 1 -- (a wait that is still running finds another number)
+    win.rested = nil
+    M.Dim(win)
 end
 
 -- The fight clock gives way when the window is too narrow for it beside the names of mode and fight (the compact fit).

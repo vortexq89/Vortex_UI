@@ -3,7 +3,7 @@
 ## Notes: Vortex UI plugin: Minimap. Turn it on or off in /vortex > Plugins.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.5.0
+## Version: 2.6.0
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@

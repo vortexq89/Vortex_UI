@@ -50,6 +50,8 @@ local schema = {
       keywords = "snap edges align magnet" },
     { type = "toggle", key = "arrows", label = "MOVERS_ARROWS", desc = "MOVERS_ARROWS_DESC", keywords = "arrow keys nudge pixel" },
     { type = "toggle", key = "coords", label = "MOVERS_COORDS", desc = "MOVERS_COORDS_DESC", keywords = "coordinates position x y" },
+    { type = "toggle", key = "gameParts", label = "MOVERS_GAME_PARTS", desc = "MOVERS_GAME_PARTS_DESC",
+      keywords = "edit mode game blizzard minimap chat quest tracker menu bags dimmed boxes" },
     { type = "key", key = "unlockKey", label = "MOVERS_KEY", desc = "MOVERS_KEY_DESC", combat = true,
       keywords = "keybind hotkey shortcut unlock" },
     { type = "header", label = "MOVERS_WINDOWS", icon = "window" },

@@ -234,6 +234,7 @@ function M:RefreshBar()
         return
     end
     if not bar then buildBar() end
+    local free = self.db.chatBarSide == "FREE" -- a bar of its own, placed in Layout mode
     local side = self.db.chatBarSide == "LEFT" and "LEFT" or "TOP"
     local shown = {}
     for _, b in ipairs(bar.buttons) do
@@ -245,7 +246,11 @@ function M:RefreshBar()
     bar:SetSize(w, h)
     bar:ClearAllPoints()
     local cf = DEFAULT_CHAT_FRAME
-    if side == "LEFT" then
+    if free then
+        -- (asked again on every layout: the second time it only puts the bar back at its saved place)
+        ns.EditMode:Register(bar, { key = "ChatBar", name = L.CHAT_BAR, default = { point = "BOTTOMLEFT", x = 40, y = 300 },
+            docked = true, active = function() return M:IsEnabled() and M.db.chatBar and M.db.chatBarSide == "FREE" end })
+    elseif side == "LEFT" then
         bar:SetPoint("TOPRIGHT", cf, "TOPLEFT", -(self.db.sideButtons and 34 or 8), 0)
     else
         bar:SetPoint("BOTTOMLEFT", cf, "TOPLEFT", 0, self.db.editBoxTop and 60 or 28)

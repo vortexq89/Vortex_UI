@@ -4,7 +4,7 @@
   python3 tools/test.py            everything, both games (before a push or an install)
   python3 tools/test.py --quick    the same without the long write-every-setting loop (while working)
   python3 tools/test.py retail     one game only (retail | forever)
-  python3 tools/test.py --only luacheck,api     some checks only: syntax luacheck api ids locales comments whatsnew stores simc
+  python3 tools/test.py --only luacheck,api     some checks only: syntax luacheck api ids locales comments boxes whatsnew stores simc
                                                 screen pages samples windows smoke journey
 
   python3 tools/test.py --fresh    everything again, also what has passed on this very commit
@@ -29,7 +29,7 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STD = {"retail": "lua51+wow", "forever": "lua51+wowf"}
-CHECKS = ("syntax", "luacheck", "api", "ids", "locales", "comments", "whatsnew", "stores", "simc", "screen", "pages", "samples",
+CHECKS = ("syntax", "luacheck", "api", "ids", "locales", "comments", "boxes", "whatsnew", "stores", "simc", "screen", "pages", "samples",
           "windows", "smoke", "journey")
 PARTS = ("sets", "rest", "layout")
 
@@ -91,6 +91,8 @@ def jobs(games, only, quick):
         short.append(("locales", "both", [py, "tools/check_locales.py"], {}))
     if "comments" in only:
         short.append(("comments", "both", [py, "tools/check_comments.py"], {}))
+    if "boxes" in only:  # (every frame a module puts on the screen has a Layout box or a reason)
+        short.append(("boxes", "both", [py, "tools/check_layout.py"], {}))
     if "whatsnew" in only:
         short.append(("whatsnew", "both", [py, "tools/gen_changelog.py", "--check"], {}))
     if "stores" in only:  # (the uploader for CurseForge and Wago, without a network)
