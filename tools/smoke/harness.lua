@@ -4208,6 +4208,7 @@ end)
 local LAYOUT_SCREENS = { { 1366, 768 }, { 1792, 768 }, { 1536, 960 }, { 1920, 1080 }, { 1920, 1200 }, { 2133, 1200 }, { 2800, 1200 },
     { 3840, 1080 }, { 2576, 1449 } }
 local function defaultLayout(W, H, all, helpers) -- helpers: the ones the setup switches on count too
+    ns.SpreadAll() -- (a layout reaches the modules one after the other)
     local UI, M = env.UIParent, ns:GetModule("Movers")
     local oldRoot, oldW, oldH = Geo.root, Geo.rootW, Geo.rootH
     local oldUW, oldUH = rawget(UI, "__w"), rawget(UI, "__h")

@@ -635,11 +635,20 @@ end
 -- own: Vortex's frames only, the game's windows stay where they were put.
 function M:ResetAll(own)
     wipe(self.db.links)
+    -- a module with many frames would refresh once for each of them: it does once, at the end
+    local refresh, asked = {}, {}
+    for _, m in ipairs(ns.moduleList) do
+        if m.Refresh then refresh[m] = m.Refresh; m.Refresh = function() asked[m] = true end end
+    end
     for _, e in ipairs(entries) do
         if e.owned or not own then
             if not e.store then self.db.frames[e.key] = nil end
-            restore(e, true)
+            ns.SafeCall(restore, e, true)
         end
+    end
+    for m, fn in pairs(refresh) do
+        m.Refresh = fn
+        if asked[m] and m:IsEnabled() then ns.InTurn("layout." .. m.key, fn, m) end
     end
     ns.modules.General:HoldLayout()
     for _, o in pairs(overlays) do syncOverlay(o) end

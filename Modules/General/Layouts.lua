@@ -116,6 +116,7 @@ local function corner(b, uw, uh, broad)
     end
     local stack = 98 + 162
     b:Spot("DamageMeter", "meter.win1", "BOTTOMRIGHT", -6, 98)
+    b:Set("Tooltip", "anchor", "MOVER"); b:Spot("Tooltip", "mover", "BOTTOMRIGHT", -6, stack) -- (over it, not on it)
     if not short then
         b:Spot("DamageMeter", "meter.win2", "BOTTOMRIGHT", -6, stack); stack = stack + 162
         if uw >= 1960 then

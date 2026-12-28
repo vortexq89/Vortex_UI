@@ -149,7 +149,8 @@ end
 function I:CanDress(key) return DRAWN[key] ~= nil end
 function draw(key, who)
     local m, how = ns.modules[key], DRAWN[key]
-    if how and who ~= "off" then ns.DB:Set(m, how, who == "game" and "blizzard" or "vortex") end
+    local mode = who == "game" and "blizzard" or "vortex"
+    if how and who ~= "off" and U.GetPath(m.db, how) ~= mode then ns.DB:Set(m, how, mode) end
     if not m.locked and (m.db.enabled ~= false) ~= (who ~= "off") then ns:SetModuleEnabled(key, who ~= "off") end
 end
 function I:UsePart(key, who)
