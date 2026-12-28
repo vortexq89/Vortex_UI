@@ -8866,6 +8866,8 @@ retailTry("sim", function()
         and M.SetLabel({ label = "Band", keys = { "212400:1520" } }) == "Band" and M.SetLabel({ label = "y", keys = { "rotation:made_up" } }) == "y",
         "set labels")
     -- a result of a SimulationCraft build older than the game says so
+    -- (what this part puts into the game is taken out again at the end, also where the game had nothing of its own)
+    local mine = { GetBuildInfo = true }
     saved.GetBuildInfo = rawget(env, "GetBuildInfo")
     rawset(env, "GetBuildInfo", function() return "12.1.7", "71586", "Dec 18 2026", 120107 end)
     local old, madeFor = M.EngineAge({ simcBuild = "12.1.5.70448" })
@@ -8890,7 +8892,7 @@ retailTry("sim", function()
         C_WeeklyRewards = { HasAvailableRewards = function() return false end },
         C_CurrencyInfo = { GetCurrencyInfo = function(id) return { quantity = id == 3008 and 500 or 0 } end },
         C_ItemUpgrade = { GetHighWatermarkForSlot = function(slot) if slot == 0 then return 250, 263 end end },
-    }) do saved[k] = rawget(env, k); rawset(env, k, v) end
+    }) do mine[k] = true; saved[k] = rawget(env, k); rawset(env, k, v) end
     stub.C_Traits.GetLoadoutSerializationVersion = function() return 2 end
     stub.C_Traits.GetConfigInfo = function() return { name = "Raid || two", treeIDs = {} } end
     stub.C_ClassTalents.GetConfigIDsBySpecID = function() return { 7 } end
@@ -8936,10 +8938,12 @@ retailTry("sim", function()
     theirs = theirs:gsub("role=spell", "role=attack", 1)
     assert(M:Diff():find(", 1 differ", 1, true), "a changed line went unnoticed: " .. M:Diff())
     rawset(env, "SimulationcraftAPI", nil)
+    local peace = rawget(env, "InCombatLockdown")
     rawset(env, "InCombatLockdown", function() return true end)
     assert(select(2, M:ShowText("")) == "SIM_ERR_COMBAT", "the text was written in a fight")
-    rawset(env, "InCombatLockdown", nil)
+    rawset(env, "InCombatLockdown", peace)
     window:Hide()
+    for k in pairs(mine) do rawset(env, k, saved[k]) end
     for k, v in pairs(saved) do rawset(env, k, v) end
 end)
 
