@@ -289,5 +289,9 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   the marks in the game's own words. **Read on the way, not seen in a fight**: a timeline event's spell is secret during an encounter
   (`ruleFor` skips a secret ID), so roles, defaults and the choices per ability reach only events whose spell the game leaves readable;
   the game's own "Hide abilities for other roles" works inside the client. Row 8 of the handover (boss packs by an event's length and
-  order) is what makes choices per ability work in a fight. **Not done here, the owner's to decide**: a message to BigWigsMods, and the
-  old releases and the Git history, which keep the table.
+  order) is what makes choices per ability work in a fight. **Seen live** (Retail, The Nighthold, Krosus): "Searing Brand (Tank
+  Alert)", "Felburst (Interruptible)", "Accelerate (Important)". The first look found the list of bosses empty: the journal answers
+  only for the instance it has selected, on a difficulty that instance has; `J.Bosses` selects an instance that comes back empty and
+  puts back what the journal had. WoW Forever has no Boss modules tab (no timeline there), so nothing asks the journal. And What's new
+  came up again for 2.4.1 with the news of 2.4.0: it opens once per version line now. **Not done here, the owner's to decide**: a
+  message to BigWigsMods, and the old releases and the Git history, which keep the table.
