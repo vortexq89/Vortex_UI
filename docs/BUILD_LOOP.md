@@ -77,9 +77,12 @@ Vortex error goes before this list.
    round. Every finding is checked against the newest commit first; look at what Vortex has before building, no second module for one
    job. **Waiting for the owner**: boss timers from enemy casts on Forever (the plan forbids them), and what happens to the releases
    2.1.0 to 2.4.0 that still hold the old boss table.
-   **CurseForge and Wago** (owner, 27 Dec) come after it: names, pictures and texts of both pages (both exist from the Phoenix time:
-   project 1242528, last file 11.0.58 of May 2025, and Wago jK8XQjKy), uploads for Retail and Forever. The licence there is All Rights
-   Reserved; the pictures in docs/pictures are from 26 Dec and older than the setup, the layouts and the new looks.
+   **CurseForge and Wago** (owner, 28 Dec 17:48: now, as row 1b): the pages are new and were made by the coordinating chat with the
+   owner's yes: CurseForge project 1912782 ("Vortex UI Suite", account vortexq89) and Wago `j6jb2m6R` (addons.wago.io/addons/vortex-ui).
+   Both numbers are in the TOC files, the README and the About page since 2.4.1; the numbers that stood there before named pages that
+   are not this account's. Every release is uploaded from the PC with `tools/stores.py` after the GitHub release (keys in the PC's
+   `.env`, never anywhere else; no GitHub Actions). The licence there is All Rights Reserved; the pictures in docs/pictures are from
+   26 Dec and older than the setup, the layouts and the new looks.
 3. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).
 4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
    only, never their code.

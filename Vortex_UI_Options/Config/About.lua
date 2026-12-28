@@ -27,8 +27,8 @@ function Config.TurnOffVortex()
 end
 
 local LINKS = {
-    { label = "LINK_CURSEFORGE", url = "https://www.curseforge.com/projects/1242528", icon = "web" },
-    { label = "LINK_WAGO",       url = "https://addons.wago.io/addons/jK8XQjKy",       icon = "link" },
+    { label = "LINK_CURSEFORGE", url = "https://www.curseforge.com/projects/1912782", icon = "web" },
+    { label = "LINK_WAGO",       url = "https://addons.wago.io/addons/vortex-ui",       icon = "link" },
     { label = "LINK_GITHUB",     url = "https://github.com/vortexq89/Vortex_UI",      icon = "github" },
 }
 

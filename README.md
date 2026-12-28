@@ -11,8 +11,8 @@
 
 <p align="center">
   <a href="https://vq8s.com/vortex-ui">🌐 Website</a> ·
-  <a href="https://www.curseforge.com/projects/1242528">📦 CurseForge</a> ·
-  <a href="https://addons.wago.io/addons/jK8XQjKy">📦 Wago</a> ·
+  <a href="https://www.curseforge.com/projects/1912782">📦 CurseForge</a> ·
+  <a href="https://addons.wago.io/addons/vortex-ui">📦 Wago</a> ·
   <a href="CHANGES.md">📜 Changes</a>
 </p>
 

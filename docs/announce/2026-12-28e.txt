@@ -1,0 +1,4 @@
+Boss modules: each ability shows the marks of the game's journal (tank, healer, deadly, interruptible)
+What the journal calls deadly is emphasised on the bars, unless you choose otherwise
+The list of bosses is no longer empty for many raids and dungeons
+What's new opens once per version line, not again after a small fix

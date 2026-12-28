@@ -9,6 +9,7 @@ ns.CHANGELOG = {
             { "28 Dec", "Boss data from other addons", "Vortex no longer ships a table of boss abilities made from BigWigs and LittleWigs files" },
             { "28 Dec", "Boss modules had no bosses", "For many raids and dungeons: the list under Encounters > Boss modules stayed empty when the game's journal had another instance open" },
             { "28 Dec", "What's new came up again", "After a small fix release with the news you had already read" },
+            { "28 Dec", "The CurseForge and Wago links", "On the About page led to pages that are not Vortex UI's" },
         },
     },
     { version = "2.4.0",

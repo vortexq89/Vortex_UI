@@ -24,8 +24,8 @@
 ## OptionalDeps: !BugGrabber, Details
 ## X-License: All Rights Reserved
 ## X-Website: https://github.com/vortexq89/Vortex_UI
-## X-Curse-Project-ID: 1242528
-## X-Wago-ID: jK8XQjKy
+## X-Curse-Project-ID: 1912782
+## X-Wago-ID: j6jb2m6R
 
 Libs\Libs.xml
 Locales\Locales.xml
