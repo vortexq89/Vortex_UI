@@ -29,10 +29,16 @@ end
 
 -- "2.4" of "2.4.1": the news are written once for the versions of one line
 local function lineOf(version) return tostring(version):match("^(%d+%.%d+)") or tostring(version) end
+-- News about something only one game has are not announced in the other: the version line, and the feature its news
+-- are about (Core/Flavor.lua). About > What's new still shows them to whoever asks.
+local NEEDS = { ["2.5"] = "sim" }
+ns.WhatsNewNeeds = NEEDS
 function ns.WhatsNewDue(g)
     if g.whatsNewOff then g.seenVersion = ns.version; return false end -- the user turned the popup off
     if not g.seenVersion then g.seenVersion = ns.version; return false end -- first install: nothing is "new"
     if lineOf(g.seenVersion) == lineOf(ns.version) then g.seenVersion = ns.version; return false end -- (a fix: the news were shown)
+    local need = NEEDS[lineOf(ns.version)]
+    if need and not ns:Supports(need) then g.seenVersion = ns.version; return false end
     return true
 end
 

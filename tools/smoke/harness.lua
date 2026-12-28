@@ -5007,6 +5007,16 @@ try("whats new popup", function()
     assert(ns.WhatsNewDue(g) == false and g.seenVersion == ns.version, "a fix release showed the same news again")
     g.seenVersion = major .. "." .. (tonumber(minor) + 1) .. ".0"
     assert(ns.WhatsNewDue(g) == true, "another line did not show What's new")
+    -- news about something this game does not have are not announced in it (28 Dec, live: the Sim news on Forever)
+    local line = major .. "." .. minor
+    g.seenVersion, ns.WhatsNewNeeds[line] = "0.0.1", "!sim"
+    assert(ns.WhatsNewDue(g) == (ns.flavor ~= "retail"), "news about what only the other game has")
+    ns.WhatsNewNeeds[line] = "sim"
+    g.seenVersion = "0.0.1"
+    assert(ns.WhatsNewDue(g) == (ns.flavor == "retail") and (ns.flavor == "retail" or g.seenVersion == ns.version),
+        "the Sim news were announced where there is no Sim")
+    ns.WhatsNewNeeds[line] = nil
+    assert(ns.WhatsNewNeeds["2.5"] == "sim", "the news of 2.5 are about Sim")
     local p = ns.ShowWhatsNew()
     assert(p and p:IsShown() and ns.DB.sv.global.seenVersion == ns.version, "popup did not open or mark the version")
     p.ok.onClick(); assert(not p:IsShown(), "Got it did not close")
