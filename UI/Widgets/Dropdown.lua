@@ -148,7 +148,7 @@ local function getPopup()
                         r.label:SetPoint("LEFT", owner.preview == "bar" and 14 or 10, 0)
                     end
                     if owner.preview == "font" then
-                        r.label:SetFont(fontOf(item), 13, "")
+                        Skin.SetFont(r.label, fontOf(item), 13, "")
                     else
                         Skin:Text(r.label, "body", "text.primary")
                     end
@@ -216,7 +216,7 @@ function W:Dropdown(parent, items, preview, width)
 
     local function sample(self)
         local item = self.current
-        if self.preview == "font" and item then self.label:SetFont(fontOf(item), 12, "") end
+        if self.preview == "font" and item then Skin.SetFont(self.label, fontOf(item), 12, "") end
         if self.preview == "bar" and item then
             self.strip:SetTexture(barOf(item))
             self.strip:SetVertexColor(0.86, 0.86, 0.9, 0.95)

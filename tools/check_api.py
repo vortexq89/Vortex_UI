@@ -55,6 +55,20 @@ FORBIDDEN = [
     (re.compile(r"\b_G\s*\[[^\]]+\]\s*=(?!=)"), "no global writes"),
 ]
 
+# The game reads a font file when it is first asked for, and until then SetFont answers "no" and the text keeps its face
+# (the game, 29 Dec 2026). A face goes on through Skin.SetFont, Skin:Text or Skin:TextSpec, which ask again; these files set
+# only what something already wears.
+BARE_FONT = re.compile(r"[\w\]\)]:SetFont\(")
+FONT_SETTERS = {
+    "Core/Skin.lua",                    # the helper itself
+    "Modules/General/General.lua",      # gives the game's font objects their own file back
+    "Vortex_UI_Quests/TrackerLook.lua", # gives the tracker's font objects their own file back
+    "Vortex_UI_Chat/Chat.lua",          # gives a chat frame its own file back
+    "Vortex_UI_CastBars/Bar.lua",       # copies the face another text wears
+    "Modules/Bugs/Viewer.lua",          # the face it wears, at another size
+    "UI/Widgets/Input.lua", "UI/Widgets/Slider.lua", # edit boxes in the theme's own face, which every window wears
+}
+
 # Auras are closed to addons in a fight, an encounter, a Mythic+ run and a PvP match (Core/Secret.lua). The first of these are an
 # error then, the others say nothing, which reads like "not there": what shows auras uses the game's container instead
 # (UI/Auras/Set.lua). Only these files ask, after looking whether the game answers.
@@ -137,6 +151,9 @@ for path in sources:
     for m in UNTIMED.finditer(code):
         if name not in TIMERS:
             report(path, text, m.start(), f"{m[0]} is not timed: use ns.After, ns.Ticker, ns.Hook, ns.HookScript, ns.Script or ns.OnUpdate")
+    for m in BARE_FONT.finditer(code):
+        if name not in FONT_SETTERS:
+            report(path, code, m.start(), "SetFont past Skin.SetFont: the game refuses a font file it has not read yet")
     for pat, allowed, why in ((AURA_READS, AURA_READERS, "an error in a fight"), (AURA_LOOKUPS, AURA_ASKERS, "no answer in a fight")):
         for m in pat.finditer(code):
             if name not in allowed:

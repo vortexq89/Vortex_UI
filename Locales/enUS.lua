@@ -4548,7 +4548,7 @@ ns.RegisterLocale("enUS", {
     FCT_MSBT_DONE = "Scrolling text: %d settings imported from MSBT.",
     FCT_MSBT_NONE = "MikScrollingBattleText's settings are not loaded. Enable MSBT, reload, then import.",
     FCT_SCROLL_TEST = "Test scroll areas",
-    FCT_SCROLL_TEST_DESC = "Sends sample lines through every shown area.",
+    FCT_SCROLL_TEST_DESC = "Sends sample lines through every shown area, one after the other. This window steps aside for them and comes back when the last one has gone.",
     FCT_SCROLL_FONT = "Normal font",
     FCT_MERGE = "Merge rapid hits",
     FCT_MERGE_DESC = "Equal lines within a third of a second become one line with ×N.",

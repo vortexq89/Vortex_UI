@@ -183,17 +183,15 @@ function M:StyleLine(fs, crit, areaKey, scale, face)
     Skin:TextSpec(fs, spec, "combat")
     face = self:FaceOf(crit, areaKey, face)
     local outline = crit and Skin.OUTLINES[db.critOutline] or nil -- ("SAME" is no entry: the normal outline stays)
-    if face or outline then
-        local path, size, flags = fs:GetFont()
-        fs:SetFont(face and Media:Font(face) or path, size or spec.size, outline or flags)
-    end
     fs:SetAlpha(crit and db.critAlpha or db.alpha or 1)
     local a = areaKey and db.areas[areaKey]
     local mult = (a and a.scale or 1) * (scale or 1)
     if crit and (db.crit == "grow" or db.crit == "sticky") then mult = mult * (db.critScale or 1.5) end
-    if mult ~= 1 then
-        local path, _, flags = fs:GetFont()
-        fs:SetFont(path, math.max(6, math.floor(spec.size * mult + 0.5)), flags)
+    if face or outline or mult ~= 1 then
+        -- (from what the spec asks for, not from what the text wears: a face the game is still reading is not on it yet)
+        local path, size, flags = Skin.SpecFace(spec, "combat")
+        if mult ~= 1 then size = math.max(6, math.floor(spec.size * mult + 0.5)) end
+        Skin.SetFont(fs, face and Media:Font(face) or path, size, outline or flags)
     end
     if a then fs:SetJustifyH(a.align or "CENTER") end
 end
@@ -595,16 +593,32 @@ end
 
 -- Test lines through every event's real route (colour, size, area, face and number format).
 local TEST_POWER = { MANA = true, RAGE = true, ENERGY = true, RUNIC_POWER = true } -- (a few stand for all)
-function M:TestScroll()
+-- One after the other: sent in the same instant, the lines of an area lie on each other (seen in the game). done(): when the
+-- last one has left the screen.
+local TEST_GAP = 0.12
+function M:TestScroll(done)
     if not self.db.scroll.enabled then return false end
-    self.testing = true
+    local list, longest = {}, 0
     for i, e in ipairs(EVENTS) do
-        if not e.power or TEST_POWER[e.power] then
-            local v, word, suffix = sampleOf(e)
-            fire(e, v, v ~= nil and (i == 1 or e.key == "hit"), nil, word, e.key == "reactive" and "Fireball" or nil, suffix)
-        end
+        if not e.power or TEST_POWER[e.power] then list[#list + 1] = { e, i == 1 or e.key == "hit" } end
     end
-    self.testing = false
+    for _, a in pairs(self.db.scroll.areas) do
+        if a.show then longest = math.max(longest, a.duration or 2.4) end
+    end
+    local function send(n)
+        local item = list[n]
+        if not item or not M.db.scroll.enabled then
+            if done then ns.After(longest, done) end
+            return
+        end
+        local e = item[1]
+        local v, word, suffix = sampleOf(e)
+        M.testing = true
+        fire(e, v, v ~= nil and item[2], nil, word, e.key == "reactive" and "Fireball" or nil, suffix)
+        M.testing = false
+        ns.After(TEST_GAP, function() send(n + 1) end)
+    end
+    send(1)
     return true
 end
 

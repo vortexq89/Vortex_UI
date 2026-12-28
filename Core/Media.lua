@@ -11,8 +11,11 @@ ns.Media = M
 local F, T = ns.C.FONTS, ns.C.TEXTURES
 
 -- Roboto and Roboto Condensed (Apache 2.0) predate the generated set and keep their names and keys.
+-- label: what a picker calls it. The saved names say "Vortex Condensed" and "Vortex Font"; without their first word a
+-- picker listed a "Condensed" and a "Font" (seen in the game), so these are called by family and weight.
 local function core(key, name, file, family, weight)
-    return { key = key, name = name, file = file, family = family, weight = weight }
+    return { key = key, name = name, file = file, family = family, weight = weight,
+        label = weight == "Regular" and family or (family .. " " .. weight) }
 end
 M.fonts = {
     core("Roboto", "Vortex Roboto", "Roboto-Regular.ttf", "Roboto", "Regular"),
@@ -240,7 +243,7 @@ function M:List(kind)
     if kind == "font" then
         for _, m in ipairs(self.fonts) do
             if not (self.needsCyrillic and not m.cyrillic) then
-                out[#out + 1] = { value = m.key, label = m.name:gsub("^Vortex ", ""), font = m.path, group = m.family,
+                out[#out + 1] = { value = m.key, label = m.label or m.name:gsub("^Vortex ", ""), font = m.path, group = m.family,
                     category = m.category }
             end
             seen[m.name] = true

@@ -391,7 +391,7 @@ function S:New(parent, width, height)
             fs:SetWordWrap(false)
             self.texts[self.nt] = fs
         end
-        fs:SetFont(ns.Theme:Font("unit"), size, "")
+        ns.Skin.SetFont(fs, (ns.Theme:Font("unit")), size, "")
         fs:SetShadowOffset(0.6, -0.6); fs:SetShadowColor(0, 0, 0, 1)
         fs:SetTextColor(ns.Theme:Color(token or "text.primary"))
         fs:SetJustifyH(justify)

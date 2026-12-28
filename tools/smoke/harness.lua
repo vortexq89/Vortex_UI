@@ -13427,6 +13427,115 @@ try("raid marker bar merge migration", function()
     assert(ns.modules.Quality.ApplyMarkers == nil and ns.modules.Quality.defaults.markers == nil, "Quality still owns a bar")
 end)
 
+-- The game reads a font file when it is first asked for and answers "no" until it has it (the game, 29 Dec 2026). The offline
+-- game's own texts always say yes, so this one plays the game's part.
+try("fonts: a face the game is still reading is asked for again until the text wears it", function()
+    local Skin = ns.Skin
+    local newTicker, tickers = env.C_Timer.NewTicker, {}
+    env.C_Timer.NewTicker = function(_, fn)
+        local t = { Cancel = function(self) self.cancelled = true end }
+        tickers[#tickers + 1] = { fn = fn, t = t }
+        return t
+    end
+    local function text(first)
+        local font, read, asked = first, false, 0
+        local fs = env.CreateFrame("Frame"):CreateFontString()
+        rawset(fs, "SetFont", function(_, path, size, flags)
+            asked = asked + 1
+            if not read and path:find("Oswald") then return false end
+            font = { path, size, flags }
+            return true
+        end)
+        rawset(fs, "GetFont", function() if font then return unpack(font) end end)
+        return fs, function() return font end, function() read = true end, function() return asked end
+    end
+    local path, other = ns.Media:Font("OswaldRegular"), ns.Media:Font("Roboto")
+    assert(path:find("Oswald") and other:find("Roboto"), "the two faces of this test")
+    local before = Skin.FontsAskedFor()
+    local fs, font, readNow, asked = text({ "Fonts\\FRIZQT__.TTF", 12, "" })
+    assert(Skin.SetFont(fs, path, 16, "OUTLINE") == false, "a face the game has not read yet is refused")
+    assert(font()[1]:find("FRIZ"), "a refused face leaves the text as it was")
+    assert(#tickers == 1 and Skin.FontsAskedFor() == before + 1, "the text waits for its face")
+    tickers[1].fn(tickers[1].t)
+    assert(font()[1]:find("FRIZ") and asked() == 2 and not tickers[1].t.cancelled, "asked again, still not there")
+    readNow()
+    tickers[1].fn(tickers[1].t)
+    assert(font()[1] == path and font()[2] == 16 and font()[3] == "OUTLINE", "the face is put on once the game has it")
+    assert(Skin.FontsAskedFor() == before and tickers[1].t.cancelled, "nothing waits any more, so nothing asks any more")
+    -- a text that wants another face meanwhile gets that one, and is not turned back later
+    local fs2, font2, read2 = text({ "Fonts\\FRIZQT__.TTF", 12, "" })
+    Skin.SetFont(fs2, path, 14, "")
+    assert(Skin.SetFont(fs2, other, 14, "") == true and font2()[1] == other, "another face is put on at once")
+    read2()
+    for _, tk in ipairs(tickers) do if not tk.t.cancelled then tk.fn(tk.t) end end
+    assert(font2()[1] == other, "a face nobody wants any more was put on later")
+    -- a text that never had a face can be written on while it waits
+    local fs3, font3 = text(nil)
+    Skin.SetFont(fs3, path, 18, "")
+    assert(font3() and font3()[1] == env.STANDARD_TEXT_FONT and font3()[2] == 18, "a bare text got no face to wait in")
+    -- after ten seconds a face that never comes is let be
+    for _ = 1, 60 do
+        for _, tk in ipairs(tickers) do if not tk.t.cancelled then tk.fn(tk.t) end end
+    end
+    assert(Skin.FontsAskedFor() == before, "a face that never comes is asked for forever")
+    -- every face Vortex puts on a text goes this way: the pickers, the scrolling lines and their samples
+    for _, file in ipairs({ "UI/Widgets/MediaPicker.lua", "UI/Widgets/Dropdown.lua", "Modules/CombatText/Scroll.lua",
+        "Vortex_UI_Options/Config/Rows.lua", "Vortex_UI_Options/Previews/Combat.lua", "Vortex_UI_Options/Config/Appearance.lua" }) do
+        local h = assert(io.open(ROOT .. "/" .. file, "r"), file)
+        local src = h:read("*a"); h:close()
+        assert(not src:find("[%w%.%]]:SetFont%("), file .. " sets a face past Skin.SetFont")
+    end
+    env.C_Timer.NewTicker = newTicker
+end)
+
+try("fonts: the core faces are called by family and weight in a picker", function()
+    local labels = {}
+    for _, it in ipairs(ns.Media:List("font")) do labels[it.label] = it.value end
+    assert(labels["Vortex Font"] == "VortexFont" and labels["Vortex Font SemiBold"] == "VortexFontSemiBold", "Vortex Font by its name")
+    assert(labels["Roboto Condensed"] == "Condensed" and labels["Roboto Condensed Bold"] == "CondensedBold", "Roboto Condensed by its name")
+    assert(labels["Roboto"] == "Roboto" and not labels["Font"] and not labels["Condensed"], "a picker lists a Font or a Condensed")
+    assert(labels["Luckiest Guy Regular"] == "LuckiestGuyRegular", "the generated faces keep their names")
+end)
+
+try("scrolling text: the sample lines come one after the other, and the window comes back", function()
+    local CT = ns.modules.CombatText
+    local sc = CT.db.scroll
+    local keep, after, oldStyle = sc.enabled, env.C_Timer.After, CT.StyleLine
+    local queue, lines = {}, 0
+    env.C_Timer.After = function(s, fn) queue[#queue + 1] = { s, fn } end
+    CT.StyleLine = function(...) lines = lines + 1; return oldStyle(...) end
+    sc.enabled = true
+    for _, k in ipairs(CT.AREAS) do sc.areas[k].show = true end
+    local done = false
+    assert(CT:TestScroll(function() done = true end), "the sample lines did not start")
+    local first = lines
+    assert(first >= 1 and #queue == 1, "the first line goes at once and the next one waits (" .. first .. " lines, " .. #queue .. " waiting)")
+    local steps, longest = 0, 0
+    while #queue > 0 and steps < 200 do
+        local item = table.remove(queue, 1)
+        steps, longest = steps + 1, math.max(longest, item[1])
+        item[2]()
+    end
+    assert(lines > first + 8, "the other lines never came (" .. lines .. ")")
+    assert(done, "nobody was told when the last line had gone")
+    assert(longest >= 2, "the last line is not given its time on the screen")
+    -- the button on the page: the window steps aside and is back afterwards
+    local page
+    for _, item in ipairs(ns.options.CombatText) do if item.label == "FCT_SCROLL_TEST" then page = item end end
+    assert(page and page.func, "no sample button")
+    local frame = ns.Config.frame
+    local was = frame:IsShown()
+    frame:Show()
+    page.func(CT)
+    assert(not frame:IsShown(), "the window stayed over the lines")
+    steps = 0
+    while #queue > 0 and steps < 200 do steps = steps + 1; table.remove(queue, 1)[2]() end
+    assert(frame:IsShown(), "the window did not come back after the sample lines")
+    frame:SetShown(was)
+    env.C_Timer.After, CT.StyleLine, sc.enabled = after, oldStyle, keep
+    CT:EnableScroll()
+end)
+
 -- scrolling combat text: animation paths, per-event routing and switches, crit area, throttle, combat-only
 try("scrolling combat text: paths, events, crits, throttle", function()
     local CT = ns.modules.CombatText

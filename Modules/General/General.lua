@@ -66,7 +66,7 @@ local function faceFonts(on)
             local p, size, flags = obj:GetFont()
             if not originals[name] and p then originals[name] = p end
             if not size or size <= 0 then size = nil end -- (it has no font of its own yet)
-            if on and size then obj:SetFont(path, size, flags or "")
+            if on and size then ns.Skin.SetFont(obj, path, size, flags or "")
             elseif originals[name] and size then obj:SetFont(originals[name], size, flags or "") end
         end
     end

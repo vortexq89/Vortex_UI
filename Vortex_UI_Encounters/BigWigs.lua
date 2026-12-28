@@ -47,8 +47,8 @@ local function barStopped(bar)
     if not s then return end
     local sb = bar.candyBarBar
     if sb and s.texture then sb:SetStatusBarTexture(s.texture) end
-    if s.label and bar.candyBarLabel then bar.candyBarLabel:SetFont(unpack(s.label)) end
-    if s.duration and bar.candyBarDuration then bar.candyBarDuration:SetFont(unpack(s.duration)) end
+    if s.label and bar.candyBarLabel then ns.Skin.SetFont(bar.candyBarLabel, unpack(s.label)) end
+    if s.duration and bar.candyBarDuration then ns.Skin.SetFont(bar.candyBarDuration, unpack(s.duration)) end
     if bar.candyBarIconFrame then bar.candyBarIconFrame:SetTexCoord(0, 1, 0, 1) end
     if s.edge then s.edge:Hide() end
     s.texture, s.label, s.duration = nil, nil, nil

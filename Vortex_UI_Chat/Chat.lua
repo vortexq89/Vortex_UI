@@ -66,7 +66,8 @@ function M:StyleMessages(frame)
     if spec.font == "" and spec.outline == "NONE" and ChatFontNormal and ChatFontNormal.GetFontObjectForAlphabet then
         Skin.WearFont(frame, Skin:TwinFont(ChatFontNormal, nil, size)) -- (Vortex's letters, the game's own for the alphabets it lacks)
     else
-        frame:SetFont(spec.font ~= "" and Media:Font(spec.font) or Theme:Font("body"), size or 14, Skin.OUTLINES[spec.outline] or "")
+        Skin.SetFont(frame, spec.font ~= "" and Media:Font(spec.font) or (Theme:Font("body")), size or 14,
+            Skin.OUTLINES[spec.outline] or "")
     end
     frame:SetShadowColor(0, 0, 0, spec.shadow and 0.9 or 0)
     frame:SetShadowOffset(spec.shadow and 1 or 0, spec.shadow and -1 or 0)

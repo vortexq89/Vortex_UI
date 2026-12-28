@@ -647,11 +647,56 @@ local function wearFont(fs, object)
 end
 Sk.WearFont = wearFont
 
+--[[ The game reads a font file when something first asks for it. Until it has the file it answers "no" and leaves the text
+    in the face it had (seen in the game on 29 Dec 2026: a font picked for the first time did not show, and the font picker drew
+    its samples in the faces of the cards before; what is used at login is read behind the loading screen and is there at once).
+    So a refused face is asked for again a few times a second, until the game has it or the text wants another one, and is let be
+    after ten seconds. Every face Vortex puts on a text goes through here.
+      Skin.SetFont(text, file, size, flags) -> whether the text wears it now ]]
+local wanted = setmetatable({}, { __mode = "k" }) -- text -> { file, size, flags, tries = n }
+local asking
+local AGAIN, TRIES = 0.2, 50
+
+local function fileOf(path) return path:lower():match("([^\\/]+)$") end
+local function wears(obj, path, answer)
+    if answer ~= nil then return answer end -- (a text says so itself; an edit box, a message frame or a font object says nothing)
+    local now = obj.GetFont and obj:GetFont()
+    if type(now) ~= "string" or not now:find("[\\/]") then return true end
+    return fileOf(now) == fileOf(path)
+end
+
+local function askAgain()
+    local left = false
+    for obj, w in pairs(wanted) do
+        w.tries = w.tries + 1
+        if wears(obj, w[1], obj:SetFont(w[1], w[2], w[3])) or w.tries >= TRIES then wanted[obj] = nil else left = true end
+    end
+    if not left and asking then asking:Cancel(); asking = nil end
+end
+
+function Sk.SetFont(obj, path, size, flags)
+    flags = flags or ""
+    if wears(obj, path, obj:SetFont(path, size, flags)) then
+        wanted[obj] = nil
+        return true
+    end
+    -- a text that never had a face cannot be written on: the game's own stands in until the file is there
+    if obj.GetFont and not obj:GetFont() then obj:SetFont(STANDARD_TEXT_FONT, size, flags) end
+    wanted[obj] = { path, size, flags, tries = 0 }
+    asking = asking or ns.Ticker(AGAIN, askAgain)
+    return false
+end
+function Sk.FontsAskedFor() -- (for the tests) how many texts still wait for their face
+    local n = 0
+    for _ in pairs(wanted) do n = n + 1 end
+    return n
+end
+
 function Sk:Text(fs, role, colorToken, size, flags)
     recordFont(fs)
     local path, rsize, rflags = Theme:Font(role, size)
     -- Vortex's own interface text never goes under 12 (user text specs are left alone: see TextSpec)
-    fs:SetFont(path, math.max(12, rsize), flags or rflags)
+    Sk.SetFont(fs, path, math.max(12, rsize), flags or rflags)
     if flags == nil and rflags == "" then
         fs:SetShadowColor(0, 0, 0, 0.5) -- a hint of depth; stronger, it doubled every stem and read as a smear
         fs:SetShadowOffset(1, -1)
@@ -683,11 +728,16 @@ end
 -- Without a token and a picked colour the element keeps the colour its owner gives it (reaction, class …), and gets that one back
 -- when a picked one is taken away.
 local ownColor = setmetatable({}, { __mode = "k" })
-function Sk:TextSpec(fs, spec, role, token)
-    recordFont(fs)
+-- The file, size and flags a text spec asks for.
+function Sk.SpecFace(spec, role)
     local path, size = Theme:Font(role or "unit", spec.size)
     if spec.font and spec.font ~= "" then path = Media:Font(spec.font) end
-    fs:SetFont(path, size, OUTLINES[spec.outline] or "")
+    return path, size, OUTLINES[spec.outline] or ""
+end
+
+function Sk:TextSpec(fs, spec, role, token)
+    recordFont(fs)
+    Sk.SetFont(fs, Sk.SpecFace(spec, role))
     if role == "unit" then self:Names(fs) end -- (Core/Fonts.lua)
     if spec.shadow then
         fs:SetShadowColor(0, 0, 0, 0.9)
@@ -1035,7 +1085,7 @@ function Sk:Restore(obj)
         end
         if obj.GetJustifyH then wearFont(obj, o.fontObject) else obj:SetFontObject(o.fontObject) end
     elseif o.font and o.font[1] then
-        obj:SetFont(o.font[1], o.font[2], o.font[3])
+        Sk.SetFont(obj, o.font[1], o.font[2], o.font[3])
     end
     if o.color then obj:SetTextColor(o.color[1], o.color[2], o.color[3], o.color[4]) end
     if o.atlas then

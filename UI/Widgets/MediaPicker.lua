@@ -110,7 +110,7 @@ local function dress(c, kind, item)
         c.name:SetPoint("TOPLEFT", 10, -8)
         c.name:SetPoint("TOPRIGHT", -24, -8)
         if item.font then
-            c.sample:SetFont(item.font, 16, "")
+            Skin.SetFont(c.sample, item.font, 16, "")
         else
             Skin:Text(c.sample, "body", "text.primary")
         end
@@ -258,7 +258,7 @@ function W:MediaPicker(parent, kind, items, width)
     local function sample(self)
         local item = self.current
         if self.kind == "font" then
-            if item and item.font then self.label:SetFont(item.font, 13, "") else Skin:Text(self.label, "body", "text.primary") end
+            if item and item.font then Skin.SetFont(self.label, item.font, 13, "") else Skin:Text(self.label, "body", "text.primary") end
         elseif self.kind == "statusbar" and item then
             self.strip:SetTexture(item.texture or Media:Bar(item.value))
             self.strip:SetVertexColor(0.86, 0.86, 0.9, 0.95)

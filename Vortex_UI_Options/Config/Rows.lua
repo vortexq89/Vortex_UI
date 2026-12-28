@@ -496,7 +496,7 @@ end
 local function paintSample(row, enabled)
     local fs, sp = row.sample, row.item.sample(row.m, row.page.scope and row.page.scope.unit)
     if not sp then fs:Hide(); return end
-    fs:SetFont(sp.font, SAMPLE_SIZE, sp.flags or "")
+    Skin.SetFont(fs, sp.font, SAMPLE_SIZE, sp.flags or "")
     fs:SetShadowColor(0, 0, 0, sp.shadow and 0.9 or 0)
     fs:SetShadowOffset(sp.shadow and 1 or 0, sp.shadow and -1 or 0)
     local c = sp.color or {}

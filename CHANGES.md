@@ -18,6 +18,10 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ### Fixed
 - **An empty damage meter flashed up under the mouse** (29 Dec): a window with nothing to show came up whenever the pointer crossed its place. It appears now when the pointer rests on it for a moment, and is gone again when the pointer has left.
 - **The About page counted 89 fonts** (29 Dec): Vortex ships 127 now, in 61 families, and says so.
+- **A font picked for the first time did not show** (29 Dec): the game reads a font file when it is first asked for, and until it had the file a text kept its old face. A newly picked font seemed to do nothing until something else changed, and the font picker drew some samples in the face of another card. Vortex asks again until the font is there, everywhere it sets one.
+- **The font picker listed a "Font" and a "Condensed"** (29 Dec): they are called Vortex Font and Roboto Condensed, as they are.
+- **Sample numbers lay on each other** (29 Dec): "Show sample numbers" sent every line in the same instant, and the settings window stayed closed afterwards. The lines come one after the other now, and the window is back when the last one has gone.
+- **"No bugs caught" was cut off** (29 Dec) in the bug list, in the middle of its second sentence.
 
 ## 2.5.0 (28 Dec 2026)
 

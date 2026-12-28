@@ -129,7 +129,12 @@ local schema = {
     scroll({ type = "toggle", key = "scroll.hideBlizzard", label = "FCT_HIDE_BLIZZARD", desc = "FCT_HIDE_BLIZZARD_DESC",
       keywords = "double duplicate blizzard text" }),
     scroll({ type = "button", label = "FCT_SCROLL_TEST", desc = "FCT_SCROLL_TEST_DESC", button = "FCT_TEST_BUTTON", icon = "test",
-      func = function(m) ns.Config.frame:Hide(); m:TestScroll() end, keywords = "test sample" }),
+      func = function(m)
+          -- the window steps aside for the lines and is back when the last one has gone
+          local frame = ns.Config.frame
+          frame:Hide()
+          m:TestScroll(function() if not ns.modules.Movers:IsUnlocked() then frame:Show() end end)
+      end, keywords = "test sample" }),
     scroll({ type = "input", key = "scroll.subs", label = "FCT_SUBS", desc = "FCT_SUBS_DESC",
       keywords = "substitutions rename abbreviate shorten msbt" }),
     scroll({ type = "toggle", key = "scroll.merge", label = "FCT_MERGE", desc = "FCT_MERGE_DESC", keywords = "merge spam combine hits" }),

@@ -99,7 +99,7 @@ local function blizzardText(stage, m)
         local room = FCT_HEIGHT - 30
         for i, s in ipairs(c.kinds) do
             local fs, t = c.texts[i], (i - 0.5) / #c.kinds
-            fs:SetFont(font, math.floor(15 * (s[4] or 1) * scale + 0.5), "OUTLINE")
+            ns.Skin.SetFont(fs, font, math.floor(15 * (s[4] or 1) * scale + 0.5), "OUTLINE")
             fs:SetTextColor(unpack(s[3]))
             fs:SetText(s[2])
             fs:SetAlpha(on and C_CVar.GetCVarBool(s[1]) and 1 or P.OFF)

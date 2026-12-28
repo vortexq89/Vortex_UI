@@ -29,7 +29,7 @@ local function setFont(font, spec, role)
     end
     local path, size = Theme:Font(role, spec.size + bigger)
     if spec.font and spec.font ~= "" then path = Media:Font(spec.font) end
-    font:SetFont(path, size, Skin.OUTLINES[spec.outline] or "")
+    Skin.SetFont(font, path, size, Skin.OUTLINES[spec.outline] or "")
     if spec.shadow then font:SetShadowOffset(1, -1) else font:SetShadowOffset(0, 0) end
 end
 

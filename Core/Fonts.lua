@@ -22,12 +22,12 @@ local twins, count = setmetatable({}, { __mode = "k" }), 0 -- [the game's object
 local records = {} -- [our object] = what it is made of
 
 local function paintFamily(t, face)
-    for _, alphabet in ipairs(OURS) do t.family:GetFontObjectForAlphabet(alphabet):SetFont(face, t.size, t.flags) end
+    for _, alphabet in ipairs(OURS) do Skin.SetFont(t.family:GetFontObjectForAlphabet(alphabet), face, t.size, t.flags) end
 end
 local function paint(object)
     local t = records[object]
     local face = Theme:Font("body", t.size)
-    if not (t.family and pcall(paintFamily, t, face)) then object:SetFont(face, t.size, t.flags) end
+    if not (t.family and pcall(paintFamily, t, face)) then Skin.SetFont(object, face, t.size, t.flags) end
     local r, g, b, a = t.source:GetTextColor()
     if t.token then r, g, b, a = Theme:Color(t.token) elseif Skin.IsGold(r, g, b) then r, g, b, a = Theme:Color("text.primary") end
     object:SetTextColor(r, g, b, a or 1)
@@ -118,10 +118,10 @@ function Skin:Face(fs)
     local _, size, flags = fs:GetFont()
     if type(size) ~= "number" or ns.Secret.IsSecret(size) or size <= 0 then return end -- (0: a text nobody gave a font yet)
     self.RecordFont(fs)
-    if not source then fs:SetFont((Theme:Font("body", size)), size, flags or "") return end
+    if not source then Skin.SetFont(fs, (Theme:Font("body", size)), size, flags or "") return end
     self.WearFont(fs, self:TwinFont(source))
     local _, now = fs:GetFont()
-    if now ~= size then fs:SetFont((Theme:Font("body", size)), size, flags or "") end -- (a size the game set on this text alone)
+    if now ~= size then Skin.SetFont(fs, (Theme:Font("body", size)), size, flags or "") end -- (a size the game set on this text alone)
 end
 
 local STATES = { "Normal", "Highlight", "Disabled" }

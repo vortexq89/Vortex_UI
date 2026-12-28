@@ -164,7 +164,7 @@ local function lookCard(parent, p, width, onApply, small)
         Skin:Panel(self, self.hover and "hover" or "raised",
             { border = lit and "accent.primary" or "border.subtle", round = W.Metrics.radius.card })
         self.accent:SetColorTexture(pr, pg, pb, 1)
-        self.title:SetFont(g.uiFont ~= "" and Media:Font(g.uiFont) or Theme:Font("body"), 15, "")
+        ns.Skin.SetFont(self.title, g.uiFont ~= "" and Media:Font(g.uiFont) or Theme:Font("body"), 15, "")
         self.title:SetTextColor(Theme:Color("text.primary"))
         self.title:SetText(p.title or L[p.label])
         if self.desc then self.desc:SetText(L[p.desc]) end
@@ -179,7 +179,7 @@ local function lookCard(parent, p, width, onApply, small)
             Skin:BorderSpec(b.edge, { style = g.borderStyle, size = 1, color = false,
                 round = math.min(g.corners or 4, b:GetHeight() / 2) }, "border.black")
         end
-        self.name:SetFont(g.unitFont ~= "" and Media:Font(g.unitFont) or Theme:Font("unit"), 11, "OUTLINE")
+        ns.Skin.SetFont(self.name, g.unitFont ~= "" and Media:Font(g.unitFont) or Theme:Font("unit"), 11, "OUTLINE")
         self.name:SetText(L.PREVIEW_UNIT_PLAYER)
     end
     function c:Paint()
