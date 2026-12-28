@@ -13427,65 +13427,163 @@ try("raid marker bar merge migration", function()
     assert(ns.modules.Quality.ApplyMarkers == nil and ns.modules.Quality.defaults.markers == nil, "Quality still owns a bar")
 end)
 
--- The game reads a font file when it is first asked for and answers "no" until it has it (the game, 29 Dec 2026). The offline
--- game's own texts always say yes, so this one plays the game's part.
-try("fonts: a face the game is still reading is asked for again until the text wears it", function()
+-- The game reads a font file when it is first asked for and answers "no" until it has it; asked again and again it never gets
+-- there (the game, 29 Dec 2026). The offline game's own texts always say yes, so these play the game's part.
+try("fonts: a face the game is still reading is asked for once, waited for, and put on every text that wants it", function()
     local Skin = ns.Skin
-    local newTicker, tickers = env.C_Timer.NewTicker, {}
-    env.C_Timer.NewTicker = function(_, fn)
-        local t = { Cancel = function(self) self.cancelled = true end }
-        tickers[#tickers + 1] = { fn = fn, t = t }
-        return t
+    local after, queue = env.C_Timer.After, {}
+    env.C_Timer.After = function(s, fn) queue[#queue + 1] = { s, fn } end
+    local function later() -- what was put off runs, in its order
+        local item = table.remove(queue, 1)
+        if item then item[2]() end
+        return item and item[1]
     end
+    local game = { read = {}, asked = {} } -- which files the game has, and how often each was asked for
     local function text(first)
-        local font, read, asked = first, false, 0
+        local font = first
         local fs = env.CreateFrame("Frame"):CreateFontString()
         rawset(fs, "SetFont", function(_, path, size, flags)
-            asked = asked + 1
-            if not read and path:find("Oswald") then return false end
+            local file = path:lower():match("([^\\/]+)$")
+            game.asked[file] = (game.asked[file] or 0) + 1
+            if file == "nope.ttf" then error("FontString:SetFont(): Invalid font asset (" .. path .. "): file not found") end
+            if file:find("%.ttf$") and not game.read[file] then return false end
             font = { path, size, flags }
             return true
         end)
         rawset(fs, "GetFont", function() if font then return unpack(font) end end)
-        return fs, function() return font end, function() read = true end, function() return asked end
+        return fs, function() return font end
     end
-    local path, other = ns.Media:Font("OswaldRegular"), ns.Media:Font("Roboto")
-    assert(path:find("Oswald") and other:find("Roboto"), "the two faces of this test")
-    local before = Skin.FontsAskedFor()
-    local fs, font, readNow, asked = text({ "Fonts\\FRIZQT__.TTF", 12, "" })
-    assert(Skin.SetFont(fs, path, 16, "OUTLINE") == false, "a face the game has not read yet is refused")
-    assert(font()[1]:find("FRIZ"), "a refused face leaves the text as it was")
-    assert(#tickers == 1 and Skin.FontsAskedFor() == before + 1, "the text waits for its face")
-    tickers[1].fn(tickers[1].t)
-    assert(font()[1]:find("FRIZ") and asked() == 2 and not tickers[1].t.cancelled, "asked again, still not there")
-    readNow()
-    tickers[1].fn(tickers[1].t)
-    assert(font()[1] == path and font()[2] == 16 and font()[3] == "OUTLINE", "the face is put on once the game has it")
-    assert(Skin.FontsAskedFor() == before and tickers[1].t.cancelled, "nothing waits any more, so nothing asks any more")
-    -- a text that wants another face meanwhile gets that one, and is not turned back later
-    local fs2, font2, read2 = text({ "Fonts\\FRIZQT__.TTF", 12, "" })
-    Skin.SetFont(fs2, path, 14, "")
-    assert(Skin.SetFont(fs2, other, 14, "") == true and font2()[1] == other, "another face is put on at once")
-    read2()
-    for _, tk in ipairs(tickers) do if not tk.t.cancelled then tk.fn(tk.t) end end
-    assert(font2()[1] == other, "a face nobody wants any more was put on later")
+    local FRIZ = { "Fonts\\FRIZQT__.TTX", 12, "" }
+    local path, other, third = ns.Media:Font("OswaldRegular"), ns.Media:Font("Roboto"), ns.Media:Font("RajdhaniBold")
+    local file, file3 = "oswald-regular.ttf", "rajdhani-bold.ttf"
+    assert(path:lower():find(file, 1, true) and other:find("Roboto") and third:lower():find(file3, 1, true), "the faces of this test")
+    game.read["roboto-regular.ttf"] = true
+    local texts0, files0 = Skin.FontsAskedFor()
+    assert(files0 == 0, "a file is still being read before this test begins")
+
+    local fs, font = text(FRIZ)
+    local came
+    assert(Skin.SetFont(fs, path, 16, "OUTLINE", function(_, ok) came = ok end) == false, "a face the game has not read yet is refused")
+    assert(font()[1]:find("FRIZ") and not Skin.FontReady(path), "a refused face leaves the text as it was")
+    assert(#queue == 1 and select(2, Skin.FontsAskedFor()) == 1, "the file is being read, and somebody looks again later")
+    -- a second text that wants the same file waits without asking the game
+    local fs2, font2 = text(FRIZ)
+    assert(Skin.SetFont(fs2, path, 20, "") == false and game.asked[file] == 1, "a second text asked the game for a file it is reading")
+    assert(#queue == 1, "a second look was started for the same file")
+    -- a look while the game is still reading: one more asking, and a longer pause before the next
+    local first = later()
+    assert(game.asked[file] == 2 and font()[1]:find("FRIZ") and came == nil, "one look asks once")
+    assert(#queue == 1 and queue[1][1] > first, "the next look does not come later than the one before")
+    later()
+    assert(game.asked[file] == 3 and queue[1][1] > 2 * first, "a file that stays away is not given more room each time")
+    -- the game has it: everyone who waits gets it, each at its own size
+    game.read[file] = true
+    later()
+    assert(font()[1] == path and font()[2] == 16 and font()[3] == "OUTLINE" and came == true, "the face is put on once the game has it")
+    assert(font2()[1] == path and font2()[2] == 20, "the second text was forgotten")
+    assert(Skin.FontReady(path) and #queue == 0 and select(2, Skin.FontsAskedFor()) == 0, "nothing waits, so nothing looks")
+    local fs3, font3 = text(FRIZ)
+    assert(Skin.SetFont(fs3, path, 14, "") == true and font3()[1] == path, "a file the game has goes on at once")
+
+    -- a text that wants another face meanwhile gets that one, and is not turned back when the first arrives
+    local fs4, font4 = text(FRIZ)
+    Skin.SetFont(fs4, third, 14, "")
+    assert(Skin.SetFont(fs4, other, 14, "") == true and font4()[1] == other, "another face is put on at once")
+    game.read[file3] = true
+    while #queue > 0 do later() end
+    assert(font4()[1] == other, "a face nobody wants any more was put on later")
+    assert(game.asked[file3] == 1, "a file nobody waits for was asked for again")
+
     -- a text that never had a face can be written on while it waits
-    local fs3, font3 = text(nil)
-    Skin.SetFont(fs3, path, 18, "")
-    assert(font3() and font3()[1] == env.STANDARD_TEXT_FONT and font3()[2] == 18, "a bare text got no face to wait in")
-    -- after ten seconds a face that never comes is let be
-    for _ = 1, 60 do
-        for _, tk in ipairs(tickers) do if not tk.t.cancelled then tk.fn(tk.t) end end
-    end
-    assert(Skin.FontsAskedFor() == before, "a face that never comes is asked for forever")
+    game.read[file3] = nil
+    local never = ns.Media:Font("TekoMedium")
+    local fs5, font5 = text(nil)
+    local gone
+    Skin.SetFont(fs5, never, 18, "", function(_, ok) gone = ok end)
+    assert(font5() and font5()[1] == env.STANDARD_TEXT_FONT and font5()[2] == 18, "a bare text got no face to wait in")
+    -- two files at once: while the older one is not there, the newer one is left alone
+    local fs6 = text(FRIZ)
+    Skin.SetFont(fs6, ns.Media:Font("KanitMedium"), 12, "")
+    later()
+    assert(game.asked["teko-medium.ttf"] == 2 and game.asked["kanit-medium.ttf"] == 1, "a file behind one that is not there was asked for too")
+    -- a file that never comes is let be, after a handful of askings and not hundreds
+    local steps = 0
+    while #queue > 0 and steps < 100 do steps = steps + 1; later() end
+    assert(gone == false, "nobody was told that a face never came")
+    assert(game.asked["teko-medium.ttf"] <= 8 and game.asked["kanit-medium.ttf"] <= 8, "the game was asked for one file "
+        .. game.asked["teko-medium.ttf"] .. " times")
+    local texts1, files1 = Skin.FontsAskedFor()
+    assert(files1 == 0 and texts1 == texts0, "something still waits (" .. texts1 .. " texts, " .. files1 .. " files)")
+
+    -- a file that does not exist is an error in the game: nobody sees it, the text keeps its face, and nothing waits
+    local fs7, font7 = text(FRIZ)
+    local missing
+    local ok, got = pcall(Skin.SetFont, fs7, "Interface\\AddOns\\Other\\Nope.ttf", 12, "", function(_, came2) missing = came2 end)
+    assert(ok and got == false and missing == false and font7()[1]:find("FRIZ"), "a missing font file broke the text that asked for it")
+    assert(select(2, Skin.FontsAskedFor()) == 0 and #queue == 0, "a missing file is waited for")
+    -- a row that showed another entry wears the plain face until its own is there, and gets it then
+    game.read["bangers-regular.ttf"] = nil
+    game.read[(ns.Theme:Font("body")):lower():match("([^\\/]+)$")] = true -- (worn since login)
+    local fs8, font8 = text({ path, 13, "" })
+    local late = ns.Media:Font("BangersRegular")
+    assert(late:lower():find("bangers-regular.ttf", 1, true), "the faces of this test")
+    assert(Skin.SampleFont(fs8, late, 13, "") == false and font8()[1] ~= path and font8()[1] ~= late, "a row kept the face of its last entry")
+    game.read["bangers-regular.ttf"] = true
+    later()
+    assert(font8()[1] == late and #queue == 0, "a row did not get its face when the game had it")
+
     -- every face Vortex puts on a text goes this way: the pickers, the scrolling lines and their samples
-    for _, file in ipairs({ "UI/Widgets/MediaPicker.lua", "UI/Widgets/Dropdown.lua", "Modules/CombatText/Scroll.lua",
+    for _, src in ipairs({ "UI/Widgets/MediaPicker.lua", "UI/Widgets/Dropdown.lua", "Modules/CombatText/Scroll.lua",
         "Vortex_UI_Options/Config/Rows.lua", "Vortex_UI_Options/Previews/Combat.lua", "Vortex_UI_Options/Config/Appearance.lua" }) do
-        local h = assert(io.open(ROOT .. "/" .. file, "r"), file)
-        local src = h:read("*a"); h:close()
-        assert(not src:find("[%w%.%]]:SetFont%("), file .. " sets a face past Skin.SetFont")
+        local h = assert(io.open(ROOT .. "/" .. src, "r"), src)
+        local code = h:read("*a"); h:close()
+        assert(not code:find("[%w%.%]]:SetFont%("), src .. " sets a face past Skin.SetFont")
     end
-    env.C_Timer.NewTicker = newTicker
+    env.C_Timer.After = after
+end)
+
+-- The font picker shows a dozen new faces at every letter typed and every notch scrolled: it asks for them when the list has
+-- stood still for a moment, and a card shows its sample when the face has come, not in the face of the card before.
+try("fonts: the picker asks for the faces of the cards that stand there, once the list is still", function()
+    local W, Skin = ns.Widgets, ns.Skin
+    local after, queue = env.C_Timer.After, {}
+    env.C_Timer.After = function(s, fn) queue[#queue + 1] = { s, fn } end
+    local d = W:MediaPicker(env.CreateFrame("Frame"), "font", function() return ns.Media:List("font") end)
+    d:SetValue(ns.Media:List("font")[1].value)
+    scripts[d].OnClick(d)
+    local p = W.MediaPickerPopup()
+    for _, c in ipairs(p.cards) do -- (the offline game's alpha is always 1)
+        local a = 1
+        rawset(c.sample, "SetAlpha", function(_, v) a = v end)
+        rawset(c.sample, "GetAlpha", function() return a end)
+    end
+    p:Render()
+    local fresh
+    for _, c in ipairs(p.cards) do if c:IsShown() and c.late then fresh = c end end
+    assert(fresh, "every face of the first page is known already: nothing to try")
+    assert(fresh.sample:GetAlpha() == 0, "a card shows a sample before its face is there")
+    local waitingFor = fresh.late
+    p.query = "a"; p:Filter()
+    p.query = "an"; p:Filter()
+    local asked = 0
+    for _, item in ipairs(queue) do
+        local before = {}
+        for i, c in ipairs(p.cards) do before[i] = c.late end
+        item[2]()
+        for i, c in ipairs(p.cards) do if before[i] and not c.late then asked = asked + 1 end end
+    end
+    assert(#queue >= 3, "the picker did not put its asking off")
+    local shown = 0
+    for _, c in ipairs(p.cards) do if c:IsShown() then shown = shown + 1 end end
+    assert(asked > 0 and asked <= shown, "the faces were asked for more than once (" .. asked .. " for " .. shown .. " cards)")
+    for _, c in ipairs(p.cards) do
+        if c:IsShown() and c.item.font then
+            assert(not c.late and c.sample:GetAlpha() == 1, "a card of the list that stands there has no sample: " .. tostring(c.item.label))
+        end
+    end
+    assert(type(waitingFor) == "string", "the first page waited for no file")
+    p:Hide()
+    env.C_Timer.After = after
 end)
 
 try("fonts: the core faces are called by family and weight in a picker", function()

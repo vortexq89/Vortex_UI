@@ -595,7 +595,7 @@ end
 local TEST_POWER = { MANA = true, RAGE = true, ENERGY = true, RUNIC_POWER = true } -- (a few stand for all)
 -- One after the other: sent in the same instant, the lines of an area lie on each other (seen in the game). done(): when the
 -- last one has left the screen.
-local TEST_GAP = 0.12
+local TEST_GAP = 0.3
 function M:TestScroll(done)
     if not self.db.scroll.enabled then return false end
     local list, longest = {}, 0

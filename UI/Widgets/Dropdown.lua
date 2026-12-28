@@ -148,7 +148,7 @@ local function getPopup()
                         r.label:SetPoint("LEFT", owner.preview == "bar" and 14 or 10, 0)
                     end
                     if owner.preview == "font" then
-                        Skin.SetFont(r.label, fontOf(item), 13, "")
+                        Skin.SampleFont(r.label, fontOf(item), 13, "") -- (a row is used again for another entry)
                     else
                         Skin:Text(r.label, "body", "text.primary")
                     end

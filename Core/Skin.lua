@@ -647,15 +647,23 @@ local function wearFont(fs, object)
 end
 Sk.WearFont = wearFont
 
---[[ The game reads a font file when something first asks for it. Until it has the file it answers "no" and leaves the text
-    in the face it had (seen in the game on 29 Dec 2026: a font picked for the first time did not show, and the font picker drew
-    its samples in the faces of the cards before; what is used at login is read behind the loading screen and is there at once).
-    So a refused face is asked for again a few times a second, until the game has it or the text wants another one, and is let be
-    after ten seconds. Every face Vortex puts on a text goes through here.
-      Skin.SetFont(text, file, size, flags) -> whether the text wears it now ]]
-local wanted = setmetatable({}, { __mode = "k" }) -- text -> { file, size, flags, tries = n }
-local asking
-local AGAIN, TRIES = 0.2, 50
+--[[ The game reads a font file when something first asks for it, and until it has the file it answers "no" and leaves the
+    text in the face it had. Measured in the game on 29 Dec 2026: a file asked for once is there three tenths of a second later,
+    six asked for at once just the same; one asked for again and again, five times a second or fifty, stays away for half a minute
+    and longer, and other files with it. (A font picked for the first time did not show, and the font picker drew its samples in
+    the faces of the cards before. What is worn at login is read behind the loading screen.)
+    So a file is asked for once. Texts that want it meanwhile wait without asking; a little later one of them asks again, and
+    when the game says yes all of them get it. Every face Vortex puts on a text goes through here.
+      Skin.SetFont(text, file, size, flags[, done]) -> whether the text wears it now; done(text, came) when a late one came or never did
+      Skin.SampleFont(text, file, size, flags[, done]) -> the same for a row that showed another entry before: plain until it comes
+      Skin.FontReady(file)                          -> the game is known to have it
+    A file that does not exist is an error in the game (seen on 29 Dec 2026), and a font another addon registered may be one:
+    the asking is guarded, and such a face counts as one that never comes. ]]
+local ready = {}                                    -- [file name] = true once a text wore it
+local wanting = setmetatable({}, { __mode = "k" }) -- text -> { file, size, flags, done = fn }
+local line, asked = {}, {}                          -- files the game is reading, oldest first; how often each was asked for
+local FIRST, LONGEST, TIMES = 0.4, 5, 6
+local pause, looking = FIRST, false
 
 local function fileOf(path) return path:lower():match("([^\\/]+)$") end
 local function wears(obj, path, answer)
@@ -665,31 +673,115 @@ local function wears(obj, path, answer)
     return fileOf(now) == fileOf(path)
 end
 
-local function askAgain()
-    local left = false
-    for obj, w in pairs(wanted) do
-        w.tries = w.tries + 1
-        if wears(obj, w[1], obj:SetFont(w[1], w[2], w[3])) or w.tries >= TRIES then wanted[obj] = nil else left = true end
+-- true: the text wears it; false: the game is still reading the file; nil: the game will not have it
+local function put(obj, path, size, flags)
+    local ok, answer = pcall(obj.SetFont, obj, path, size, flags)
+    if not ok then return nil end
+    return wears(obj, path, answer)
+end
+local function give(obj)
+    local w = wanting[obj]
+    local got = put(obj, w[1], w[2], w[3])
+    if got == false then return false end
+    wanting[obj] = nil
+    if w.done then ns.SafeCall(w.done, obj, got == true) end
+    return got == true
+end
+local function whoWants(file)
+    for obj, w in pairs(wanting) do
+        if fileOf(w[1]) == file then return obj end
     end
-    if not left and asking then asking:Cancel(); asking = nil end
+end
+local function arrived(file, at)
+    ready[file], asked[file] = true, nil
+    table.remove(line, at)
+    local obj = whoWants(file)
+    while obj and give(obj) do obj = whoWants(file) end
+end
+local function never(file, at)
+    asked[file] = nil
+    table.remove(line, at)
+    local told = {} -- (told after the walk: what they do then may ask for another face)
+    for obj, w in pairs(wanting) do
+        if fileOf(w[1]) == file then
+            wanting[obj] = nil
+            if w.done then told[#told + 1] = { w.done, obj } end
+        end
+    end
+    for _, t in ipairs(told) do ns.SafeCall(t[1], t[2], false) end
 end
 
-function Sk.SetFont(obj, path, size, flags)
+-- One look at what is being read, oldest first. The first file that is not there yet is asked for once more, and the ones
+-- behind it are left alone until it has come: every asking costs the game time.
+local look
+look = function()
+    looking = false
+    local stop, came, i = false, false, 1
+    while line[i] do
+        local file = line[i]
+        local obj = whoWants(file)
+        if not obj then
+            asked[file] = nil
+            table.remove(line, i) -- (nobody wants it any more)
+        elseif stop then
+            i = i + 1
+        elseif give(obj) then
+            arrived(file, i)
+            came = true
+        else
+            asked[file] = asked[file] + 1
+            if asked[file] > TIMES then never(file, i) else stop = true; i = i + 1 end
+        end
+    end
+    if line[1] then
+        looking = true
+        -- (0.4, 0.8, 1.6 ... seconds while nothing comes: a file that is slow gets more room, not more askings)
+        pause = came and FIRST or math.min(pause * 2, LONGEST)
+        ns.After(pause, look)
+    else
+        pause = FIRST
+    end
+end
+
+function Sk.FontReady(path) return ready[fileOf(path)] == true end
+
+function Sk.SetFont(obj, path, size, flags, done)
     flags = flags or ""
-    if wears(obj, path, obj:SetFont(path, size, flags)) then
-        wanted[obj] = nil
-        return true
+    local file = fileOf(path)
+    if not asked[file] then
+        local got = put(obj, path, size, flags)
+        if got then
+            ready[file], wanting[obj] = true, nil
+            return true
+        end
+        if got == nil then
+            wanting[obj] = nil
+            if obj.GetFont and not obj:GetFont() then obj:SetFont(STANDARD_TEXT_FONT, size, flags) end
+            if done then ns.SafeCall(done, obj, false) end
+            return false
+        end
+        ready[file], asked[file] = nil, 1 -- (this asking is what makes the game read it)
+        line[#line + 1] = file
+        if not looking then
+            looking = true
+            ns.After(pause, look)
+        end
     end
     -- a text that never had a face cannot be written on: the game's own stands in until the file is there
     if obj.GetFont and not obj:GetFont() then obj:SetFont(STANDARD_TEXT_FONT, size, flags) end
-    wanted[obj] = { path, size, flags, tries = 0 }
-    asking = asking or ns.Ticker(AGAIN, askAgain)
+    wanting[obj] = { path, size, flags, done = done }
     return false
 end
-function Sk.FontsAskedFor() -- (for the tests) how many texts still wait for their face
+function Sk.SampleFont(obj, path, size, flags, done)
+    if Sk.SetFont(obj, path, size, flags, done) then return true end
+    local body = ns.Theme:Font("body")
+    obj:SetFont(Sk.FontReady(body) and body or STANDARD_TEXT_FONT, size, flags or "")
+    return false
+end
+function Sk.FontsAskedFor() -- (for the tests) how many texts wait for their face, and how many files are being read
     local n = 0
-    for _ in pairs(wanted) do n = n + 1 end
-    return n
+    for _ in pairs(wanting) do n = n + 1 end
+    return n, #line
 end
 
 function Sk:Text(fs, role, colorToken, size, flags)

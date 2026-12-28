@@ -89,9 +89,15 @@ local function makeCard(parent)
     return c
 end
 
+-- A face the game has not read yet shows when it has come (Skin.SetFont), in place of the sample of the card before.
+local function faceCame(sample, came)
+    if not came then Skin:Text(sample, "body", "text.primary") end -- (a file that is not there: its name in the plain face, faint)
+    sample:SetAlpha(came and 1 or 0.4)
+end
+
 -- Lays one card out for its kind.
 local function dress(c, kind, item)
-    c.item = item
+    c.item, c.late = item, nil
     c.strip:Hide(); c.sample:Hide(); c.play:Hide()
     c.name:ClearAllPoints()
     -- a texture another addon shares names that addon ("Smooth · ElvUI"), so players know where it lives
@@ -109,10 +115,16 @@ local function dress(c, kind, item)
     elseif kind == "font" then
         c.name:SetPoint("TOPLEFT", 10, -8)
         c.name:SetPoint("TOPRIGHT", -24, -8)
-        if item.font then
+        c.sample:SetAlpha(1)
+        if not item.font then
+            Skin:Text(c.sample, "body", "text.primary")
+        elseif Skin.FontReady(item.font) then
             Skin.SetFont(c.sample, item.font, 16, "")
         else
-            Skin:Text(c.sample, "body", "text.primary")
+            -- asked for when the list has stood still for a moment (popup:AskFaces): every asking costs the game time, and
+            -- a list that is typed into or scrolled shows a dozen new faces at every step
+            c.late = item.font
+            c.sample:SetAlpha(0)
         end
         c.sample:SetTextColor(Theme:Color("text.primary"))
         c.sample:SetText(Media.needsCyrillic and SAMPLE_RU or SAMPLE)
@@ -193,6 +205,23 @@ local function getPopup()
         self:Render()
     end
 
+    -- The faces of the cards that stand there now, once nothing has moved for a moment.
+    local FACE_WAIT = 0.12
+    function p:AskFaces()
+        self.asked = (self.asked or 0) + 1
+        local mine = self.asked
+        ns.After(FACE_WAIT, function()
+            if self.asked ~= mine or not self:IsShown() then return end
+            for _, c in ipairs(self.cards) do
+                local font = c:IsShown() and c.late
+                if font then
+                    c.late = nil
+                    if Skin.SetFont(c.sample, font, 16, "", faceCame) then c.sample:SetAlpha(1) end
+                end
+            end
+        end)
+    end
+
     function p:Render()
         local spec = SPEC[self.kind]
         local w = (self.grid:GetWidth() - (spec.cols - 1) * GAP) / spec.cols
@@ -214,6 +243,7 @@ local function getPopup()
             end
         end
         for i = n + 1, #self.cards do self.cards[i]:Hide() end
+        if self.kind == "font" then self:AskFaces() end
         self.empty:SetShown(#self.visible == 0)
         self.count:SetText(L.MEDIA_COUNT:format(#self.visible))
         local rows = math.ceil(#self.visible / spec.cols)
