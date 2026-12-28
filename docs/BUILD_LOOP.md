@@ -264,4 +264,9 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   pictures again, hover, off gives everything back), `M.UntilMidnight`, the button's colours, the search case. **Live, both games**: 0 bugs;
   the look switched off and on in the settings gives the game's art back and takes it again. **PC use**: each game's `wow.exe` has to be
   granted while it runs (the launcher's grant does not cover it), and Battle.net is opened with `computer_open_application` when File Explorer
-  covers the desktop. **Open**: the offline screen has no game minimap (bar and buttons are only seen live); CurseForge and Wago pages are next.
+  covers the desktop. **The full test found two things the part tests had not**: the calendar set a new timer for midnight on every
+  refresh (one at a time now, and a timer that runs at once cannot set the next), and the new minus glyph had no art for themes that
+  use the game's icons. Two damage meter settings shared the name "Window background"; the newer one is "Background opacity".
+  **Out as 2.4.0** on 28 Dec, 17:19 (tag on `8dcbd31`; GitHub with both zips checked by SHA-256, website, Discord). **Open**: the offline
+  screen has no game minimap (bar and buttons are only seen live). **Next** (owner, 28 Dec 16:31): the handover on the session board
+  (`claude/VUI_SESSION_BOARD.md` in the project), starting with the boss data; the CurseForge and Wago pages come after it.
