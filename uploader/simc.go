@@ -39,9 +39,10 @@ import (
 //go:embed simc.json
 var embeddedManifest []byte
 
-// defaultManifestURL is the copy in the repository; it lets a new SimulationCraft build be pinned without a new
-// app release. When it cannot be fetched or is not valid, the embedded copy is used.
-var defaultManifestURL = "https://raw.githubusercontent.com/vortexq89/Vortex_UI/main/uploader/simc.json"
+// defaultManifestURL is the copy in the repository, on the branch the releases are made from; it lets a new
+// SimulationCraft build be pinned without a new app release. When it cannot be fetched, is not valid, or pins a
+// build that was checked before the one this exe carries, the embedded copy is used.
+var defaultManifestURL = "https://raw.githubusercontent.com/vortexq89/Vortex_UI/feat/phoenix-colors/uploader/simc.json"
 
 // simcHosts are the only places a pinned build may be downloaded from.
 var simcHosts = map[string]bool{"downloads.simulationcraft.org": true}
@@ -152,9 +153,14 @@ func (s *Simc) Build() SimcBuild {
 	if err != nil {
 		panic("embedded simc.json: " + err.Error()) // caught by the tests
 	}
-	if remote, err := s.fetchManifest(); err == nil {
+	// (the day a build was checked reads as a date, so the later one is the larger text; an old copy on the
+	// server must not take a newer exe back to the build of an older game)
+	if remote, err := s.fetchManifest(); err == nil && remote.Verified >= b.Verified {
 		b = remote
 	} else if s.log != nil && s.build.Version == "" {
+		if err == nil {
+			err = fmt.Errorf("the repository still pins the build of %s", remote.Verified)
+		}
 		s.log.Printf("simc: using the built-in SimulationCraft pin (%v)", err)
 	}
 	s.build, s.buildAt = b, time.Now()

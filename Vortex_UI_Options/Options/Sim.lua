@@ -399,6 +399,12 @@ local function styles()
     return out
 end
 
+local function rotations()
+    local out = {}
+    for _, r in ipairs(Sim().ROTATIONS) do out[#out + 1] = { value = r, label = Sim().RotationLabel(r) } end
+    return out
+end
+
 ns:RegisterOptions("Sim", {
     { type = "header", label = "SIM_START", icon = "sim" },
     { type = "description", text = "SIM_INTRO" },
@@ -415,12 +421,23 @@ ns:RegisterOptions("Sim", {
       keywords = "patchwerk dungeon slice movement cleave simc fight style" },
     { type = "range", key = "fight.targets", label = "SIM_TARGETS", min = 1, max = 10, step = 1 },
     { type = "range", key = "fight.length", label = "SIM_LENGTH", desc = "SIM_LENGTH_DESC", min = 60, max = 600, step = 30 },
+    { type = "select", key = "rotation", label = "SIM_ROTATION", desc = "SIM_ROTATION_DESC", values = rotations,
+      keywords = "apl action priority list assisted highlight one button single rotation simc" },
     { type = "button", label = "SIM_TEST", desc = "SIM_TEST_DESC", button = "SIM_TEST_BUTTON", icon = "test",
       func = function(m)
           m.test = not m.test
           ns.Events:Fire("VUI_SIM_CHANGED")
           Config:SetStatus(m.test and L.SIM_TEST_ON or L.SIM_TEST_OFF, "state.info", "test")
       end },
+
+    { type = "header", label = "SIM_COPY", icon = "copy" },
+    { type = "description", text = "SIM_COPY_INTRO" },
+    { type = "button", label = "SIM_COPY_TEXT", desc = "SIM_COPY_TEXT_DESC", button = "SIM_COPY_BUTTON", icon = "copy",
+      keywords = "raidbots simc simulationcraft export string profile copy paste top gear droptimizer",
+      func = function(m) m:ShowText("") end },
+    { type = "toggle", key = "copyBags", label = "SIM_COPY_BAGS", desc = "SIM_COPY_BAGS_DESC", keywords = "bags bank warband nobags" },
+    { type = "toggle", key = "copyOffspec", label = "SIM_COPY_OFFSPEC", desc = "SIM_COPY_OFFSPEC_DESC",
+      keywords = "off spec loadouts talents other specialization" },
 
     { type = "header", label = "SIM_HISTORY", icon = "clock" },
     { type = "custom", label = "SIM_HISTORY_LIST", fullWidth = true, height = 10 * 24 + 40, get = function() return true end,

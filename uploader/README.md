@@ -4,7 +4,8 @@ The Vortex app. It does two jobs for the Vortex UI addon, which cannot reach the
 
 1. sends the error reports that the **Bugs** module saves in game to vq8s.com, so they can be triaged in the
    Vortex admin (`/vortex/admin`);
-2. runs **SimulationCraft** for the addon's **Sim** page (1.2.0+) and writes the results back for the game.
+2. runs **SimulationCraft** for the addon's **Sim** page (1.2.0+; the rotation choice needs 1.3.0) and writes the
+   results back for the game.
 
 One self-contained Windows exe, no installer, no runtime.
 
@@ -40,24 +41,38 @@ the account is skipped and the log says so. Reports caught while it is off are m
 A missing `share` (addon builds before 2.0.0-beta1's switch) counts as on. `"disabled": true` in `config.json`
 still stops all uploads from this PC.
 
-## Sims (1.2.0)
+## Sims (1.2.0, rotation choice in 1.3.0)
 
-The addon's Sim page (Tooltips & Items) writes a request into `VortexUISimDB` in the same SavedVariables file:
+The addon's Sim page (Combat) writes a request into `VortexUISimDB` in the same SavedVariables file:
 your SimC profile as the addon exports it, the bag items you ticked, the mode (gear, compare, best set, stat
-weights) and the fight. After a `/reload` the app sees it within 5 seconds and:
+weights, rotation cost), how the sim plays and the fight. After a `/reload` the app sees it within 5 seconds and:
 
 - **checks every line** (`sim.go`): only character, talent and item options SimC profiles contain are allowed, with
   bounded values; anything that could write files, read files or change the run (`html=`, `output=`,
   `json2=`, `save=`, `threads=`, includes, ...) is refused, and the item and set counts are capped;
 - **plans the sim** (`simplan.go`): one baseline plus one SimC profileset per compared item (rings and trinkets
   in both slots, one-handers next to a two-hander handled), every combination for "best set" (capped at 400),
-  `calculate_scale_factors` for weights;
+  `calculate_scale_factors` for weights; for "rotation cost" SimulationCraft's own priority list as the baseline
+  and one profileset for each of the game's rotation helps;
+- **plays the way the request names**: SimulationCraft's own list, the game's Assisted Highlight
+  (`use_blizzard_action_list=1`), its One-Button rotation (`one_button_mode=1` on top, which adds the game's
+  penalty on the global cooldown), or your own action list. The option names were read in the engine's source
+  (`engine/player/player.cpp`, branch `midnight`);
 - **runs simc** at below-normal priority with no window, all cores but two (`simThreads` in config.json), with a
   15 minute limit;
 - **writes `Interface\AddOns\Vortex_UI\Sim\Results.lua`** (the last 10 results per character, data only).
   The addon imports it on the next login or reload, keeps it in its saved data and shows DPS per set, the
   deltas, the sim time, stat weights, a tooltip line and the bag upgrade arrows. Updating the addon replaces that
   file with an empty one, so let the game import a finished sim (one reload) before you update.
+
+**Your own action list** is never typed in the game: what the addon saves is a file other programs could edit.
+Put it as `rotation.simc` into the data folder (tray menu > Open data folder) and choose "My own list" on the Sim
+page. Only its action list lines are used (`actions=`, `actions+=/`, `actions.<name>=`); a character, gear or
+any other option in the file is left out, and a line with a sign action lists do not use (quotes, backslashes,
+`$`, `;`) fails the sim with the line's number.
+
+Each result names the SimulationCraft version and the game build its data is made for; the Sim page warns when
+that build is older than the game.
 
 Measured on a 28 thread PC (SimC 1210-01, Midnight 12.1.5 profile): a gear sim takes 0.5 s on Patchwerk and
 2.9 s on a dungeon slice; comparing six items 2.4 s and 17.9 s; stat weights 2.4 s on Patchwerk.
@@ -74,10 +89,13 @@ The download comes from `downloads.simulationcraft.org`, the SimulationCraft tea
 server only works over plain HTTP and the team publishes no checksums or signatures, and `simc.exe` is not signed.
 So the trust anchor is GitHub: SimulationCraft's official build workflow (`simulationcraft/simc-publish`,
 "Nightly") uploads every build as an Actions artifact and GitHub records the artifact's SHA-256 digest.
-`tools/simc/pin.py` downloads that artifact, checks GitHub's digest, hashes the `.7z` inside it and the `simc.exe`
+`tools/simc/pin.py` downloads that artifact (from GitHub with a signed-in `gh`, else through the public relay
+nightly.link, where it counts only if its SHA-256 is the digest GitHub records), checks GitHub's digest, hashes the `.7z` inside it and the `simc.exe`
 inside that, and writes them into `simc.json` together with the artifact ID and digest. The app (`simc.go`):
 
-- reads the newest `simc.json` from this repository over HTTPS (falling back to the copy built into the exe),
+- reads `simc.json` from this repository over HTTPS, on the branch the releases are made from, and uses it when
+  it was checked on the same day as the copy built into the exe or later (an older copy on the server never takes
+  a newer app back to the build of an older game); otherwise the built-in copy is used,
 - downloads to a temporary file, refuses it unless **size and SHA-256 match the pin**, unpacks only `simc.exe`
   and the license, checks the exe's **size and SHA-256** too, and only then moves it into place;
 - follows redirects only to the SimulationCraft hosts, never runs anything it did not verify, and re-checks the

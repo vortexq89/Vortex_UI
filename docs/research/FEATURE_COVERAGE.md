@@ -175,7 +175,7 @@ Overlaps found:
 | RaiderIO | Combat logging helper | Phoenix has | Phoenix `flow.combatLog`, `flow.combatLogWhere`. |
 | RareScanner | Vignette alerts with target button | Phoenix has | Automation > Rare alert (secure target button, waypoint). |
 | RareScanner | World map database and loot | out of scope | Not planned; recommend RareScanner alongside Phoenix. |
-| Simulationcraft | Profile string export | Phoenix has | Phoenix `Phoenix_UI_Wisdom/SimC.lua` (`wisdom.simc`, `wisdom.simcBags`). |
+| Simulationcraft | Profile string export | Vortex has | Since 2.5.0 the same text as that addon, line for line (`Vortex_UI_Sim/Export.lua`, `X.Text`): Sim > Copy for Raidbots, `/vortex simc`, `/simc` when that addon is not loaded. Compared with that addon's own code in `tools/sync/simc_parity.lua`. Not written: the Titan disc belt lines and the bonus roll items. |
 | SpecBisTooltip | BiS line on tooltips | Phoenix has | Tooltip > BiS list (paste item IDs or a PUI-BIS: string). |
 | TrufiGCD | Ability queue | Phoenix has | Phoenix `Phoenix_UI_CastHistory` (`ch.*`: unit, direction, speed, blockSpells/blockItems, showCancelled, showInterrupted, empowerHeld, masque, where). Phoenix also covers |
 | Tust_EUI | Chat replacement | Phoenix has | Phoenix `Phoenix_UI_Chat` (skin, history, whisper windows, channel bar, emoji, keyword alerts). |

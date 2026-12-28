@@ -46,7 +46,7 @@
 |---|---|
 | ❤️ **Frames** | Player, target, focus, pet, boss and arena frames, class resources, totems; party, raid, tank and pet frames; nameplates; cast bars with ticks, kick marker and swing timer; buffs and debuffs |
 | ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows |
-| ⚔️ **Combat** | Cooldown Manager with your own bars and reminders, boss timers and warnings, damage meter with breakdowns, combat text, cooldown numbers, threat (Forever) |
+| ⚔️ **Combat** | Cooldown Manager with your own bars and reminders, boss timers and warnings, damage meter with breakdowns, combat text, cooldown numbers, threat (Forever), your character as text for Raidbots and SimulationCraft (Retail) |
 | 🗺️ **World** | Minimap and button bin, quest tracker, arrow and map pins, group finder filters, Mythic+ timer and keystones (Retail) |
 | 💬 **Every day** | Chat, bags and bank, tooltip, item levels, data bar, automation, AFK screen, 24 game windows in the Vortex look |
 | 🐞 **Care** | Catches errors from every addon, profiles per character and specialization, sharing by code in chat, undo |
@@ -78,6 +78,7 @@ python3 tools/test.py               # everything, for both games, on this machin
 python3 tools/screen.py retail --out pictures   # the game screen as pictures, without the game
 python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.4.1)
 python3 tools/stores.py --tag v2.4.1 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
+python3 tools/test.py --only simc    # the Sim export against the SimulationCraft addon's own code (tools/sync/)
 tools/install_hooks.sh              # once per clone: only a commit that passed can be pushed
 ```
 
@@ -94,7 +95,8 @@ and their keys never leave it.
 
 ## 🙏 Credits and licence
 
-Libraries: LibStub, CallbackHandler, LibSharedMedia, LibEditMode. Icons: [Phosphor](https://phosphoricons.com) (MIT). Fonts under the
+Libraries: LibStub, CallbackHandler, LibSharedMedia, LibEditMode. The text for sim sites follows the format of the
+[SimulationCraft addon](https://github.com/simulationcraft/simc-addon) (Theck, navv_, seriallos; public domain). Icons: [Phosphor](https://phosphoricons.com) (MIT). Fonts under the
 SIL Open Font License, the Ubuntu Font Licence or Apache 2.0. All of it is listed in [CREDITS.md](CREDITS.md) and
 [Media/Fonts/FONTS.md](Media/Fonts/FONTS.md).
 

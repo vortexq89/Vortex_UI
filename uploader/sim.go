@@ -44,7 +44,9 @@ type SimRequest struct {
 	ID       string
 	Created  int64
 	Char     string
-	Mode     string // gear, compare, best, weights
+	Mode     string   // gear, compare, best, weights, rotation
+	Rotation string   // how the sim plays: "" (SimulationCraft's own list), assisted, onebutton, own
+	OwnList  []string // the checked lines of the player's own list (rotation "own"), read by the app from its data folder
 	Fight    SimFight
 	Profile  []string // the checked profile lines
 	Equipped []SimItem
@@ -94,7 +96,55 @@ func slotsOf(group string) []string {
 var simFightStyles = map[string]bool{"Patchwerk": true, "CastingPatchwerk": true, "LightMovement": true,
 	"HeavyMovement": true, "HecticAddCleave": true, "DungeonSlice": true, "DungeonRoute": true}
 
-var simModes = map[string]bool{"gear": true, "compare": true, "best": true, "weights": true}
+var simModes = map[string]bool{"gear": true, "compare": true, "best": true, "weights": true, "rotation": true}
+
+// simRotations are the ways a sim can play the character. "best" and "" are SimulationCraft's own priority list.
+var simRotations = map[string]bool{"": true, "best": true, "assisted": true, "onebutton": true, "own": true}
+
+// OwnListFile is the player's own action priority list, in the app's data folder. It is never typed in the game:
+// what the addon saves could be edited by other programs, a file the player puts beside the app is theirs.
+const OwnListFile = "rotation.simc"
+
+var (
+	actionKey   = regexp.MustCompile(`^actions(\.[a-z0-9_]{1,40})?\+?$`)
+	actionValue = regexp.MustCompile(`^[A-Za-z0-9_.,=<>!&|()+\-*/%:@?^~ \t]+$`)
+)
+
+// CleanActions keeps the action list lines of a .simc file ("actions=", "actions+=/", "actions.name=") and nothing
+// else. Action lists cannot write files, but every line is still checked: a key that is an action list, and a
+// value made of the letters and signs action lists are written in. It returns the lines and how many other lines
+// (a character, gear, comments) were left out.
+func CleanActions(text string) ([]string, int, error) {
+	if len(text) > 256<<10 {
+		return nil, 0, errors.New(OwnListFile + " is larger than 256 KB")
+	}
+	var out []string
+	skipped := 0
+	for n, raw := range strings.Split(strings.ReplaceAll(text, "\r", ""), "\n") {
+		line := strings.TrimSpace(raw)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		k, v, ok := strings.Cut(line, "=")
+		k = strings.TrimSpace(k)
+		if !ok || !actionKey.MatchString(k) {
+			skipped++
+			continue
+		}
+		v = strings.TrimSpace(v)
+		if len(v) > 4000 || !actionValue.MatchString(v) {
+			return nil, 0, fmt.Errorf("%s line %d has a sign that action lists do not use", OwnListFile, n+1)
+		}
+		out = append(out, k+"="+v)
+		if len(out) > 2000 {
+			return nil, 0, errors.New(OwnListFile + " has more than 2000 action lines")
+		}
+	}
+	if len(out) == 0 {
+		return nil, 0, errors.New(OwnListFile + " has no action list line (actions=...)")
+	}
+	return out, skipped, nil
+}
 
 // CleanProfile keeps the character and gear lines of a SimC profile and refuses everything else. It returns the
 // lines in a fixed order: character, talents, then gear.
@@ -320,6 +370,12 @@ func parseRequest(t *Table) (SimRequest, error) {
 	}
 	if !simModes[r.Mode] {
 		return r, fmt.Errorf("unknown mode %q", clip(r.Mode))
+	}
+	if r.Rotation = str(t, "rotation"); !simRotations[r.Rotation] {
+		return r, fmt.Errorf("unknown rotation %q", clip(r.Rotation))
+	}
+	if r.Rotation == "best" || r.Mode == "rotation" { // (the comparison plays SimulationCraft's own list as its baseline)
+		r.Rotation = ""
 	}
 	if len([]rune(r.Char)) > 64 {
 		r.Char = string([]rune(r.Char)[:64])

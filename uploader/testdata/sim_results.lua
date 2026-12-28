@@ -1,4 +1,4 @@
--- Written by the Vortex app (1.2.0). Data only; it is replaced after every sim.
+-- Written by the Vortex app (1.3.0). Data only; it is replaced after every sim.
 VortexUISimResults = {
 	["schema"] = 1,
 	["written"] = 1761130001,
@@ -12,6 +12,8 @@ VortexUISimResults = {
 			["char"] = "Tester-Realm",
 			["spec"] = "frost",
 			["simc"] = "1205-01",
+			["simcBuild"] = "12.0.5.66666",
+			["rotation"] = "assisted",
 			["dps"] = 228081,
 			["dpsError"] = 151,
 			["fight"] = { style = "Patchwerk", length = 300, targets = 1 },

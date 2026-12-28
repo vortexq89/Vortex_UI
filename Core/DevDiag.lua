@@ -938,11 +938,15 @@ function D:Slash(rest)
         end) then ns:Print("dev page audit: not in combat") end
     elseif rest:match("^selftest") then
         ST:Slash(rest:match("^selftest%s*(.-)%s*$"))
+    elseif rest == "simdiff" then
+        -- the Sim export against the SimulationCraft addon's, when both are loaded (Vortex_UI_Sim/Sim.lua)
+        local sim = ns:Loaded("Sim")
+        ns:Print(sim and sim:IsEnabled() and sim:Diff() or "dev simdiff: the Sim plugin is off")
     elseif rest == "clear" then
         db().last = nil
         wipe(taint); wipe(localeMiss); wipe(localeOrder)
         ns:Print("dev diagnostics cleared")
     else
-        ns:Print("/vortex dev [on|off|audit|pages|clear|selftest on|settings|off|shots on|off]")
+        ns:Print("/vortex dev [on|off|audit|pages|clear|simdiff|selftest on|settings|off|shots on|off]")
     end
 end

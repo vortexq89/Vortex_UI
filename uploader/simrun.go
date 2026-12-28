@@ -185,7 +185,10 @@ func (s *SimService) Run(q SimRequest) SimResult {
 	}()
 	res := s.run(ctx, q)
 	s.refreshHave()
-	res.ID, res.Mode, res.Char, res.Fight = q.ID, q.Mode, q.Char, q.Fight
+	res.ID, res.Mode, res.Char, res.Fight, res.Rotation = q.ID, q.Mode, q.Char, q.Fight, q.Rotation
+	if res.State == "done" && s.simc.custom == "" { // (a simc.exe of the player's own is not the pinned build)
+		res.SimcBuild = s.simc.Build().WowBuild
+	}
 	if res.Finished == 0 {
 		res.Finished = time.Now().Unix()
 	}
@@ -225,6 +228,20 @@ func (s *SimService) run(ctx context.Context, q SimRequest) SimResult {
 	exe, ok := s.simc.Exe()
 	if !ok {
 		return fail("failed", "SimulationCraft did not pass its check after the download")
+	}
+	if q.Rotation == "own" {
+		raw, err := os.ReadFile(filepath.Join(s.app.dataDir, OwnListFile))
+		if err != nil {
+			return fail("failed", "no action list of your own: put it as "+OwnListFile+" into the app's data folder (tray menu > Open data folder)")
+		}
+		list, skipped, err := CleanActions(string(raw))
+		if err != nil {
+			return fail("failed", err.Error())
+		}
+		if skipped > 0 {
+			s.app.log.Printf("sim: %s: %d lines that are not action lists were left out", OwnListFile, skipped)
+		}
+		q.OwnList = list
 	}
 	plan, err := BuildPlan(q)
 	if err != nil {

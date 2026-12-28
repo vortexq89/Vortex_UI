@@ -234,7 +234,7 @@ end
 ---------------------------------------------------------------- environment
 -- Globals that must start out nil (libraries create them; SavedVariables start empty).
 local NIL = { PhoenixUIDB = true, PhoenixUIBugsDB = true, PhoenixUIDevDB = true, PhoenixUISimDB = true, VortexUIDB = true, VortexUIBugsDB = true, Phoenix_UIDB = true, Phoenix_UIPerCharDB = true, BugGrabber = true,
-    VortexUISimDB = true, VortexUISimResults = true }
+    VortexUISimDB = true, VortexUISimResults = true, SimulationcraftAPI = true }
 local postCalls = {} -- TooltipDataProcessor.AddTooltipPostCall registrations
 local fakeClock = { precise = 0 } -- what GetTimePreciseSec and (when set) GetTime say; a test moves them
 local env_cbor -- last payload given to the CBOR stub, so export -> decode round-trips
@@ -8731,7 +8731,7 @@ end
 -- Sim: item export, request shape, and importing what the app writes (uploader/testdata/sim_results.lua is
 -- rendered by the Go writer and checked by its tests, so this is the shared file contract)
 retailTry("sim", function()
-    local M, X = ns.modules.Sim, ns.SimExport
+    local M, X, L = ns.modules.Sim, ns.SimExport, ns.L
     assert(M and X and M.db.mode == "compare", "sim defaults")
     local function link(fields, name)
         return ("|cffa335ee|Hitem:%s|h[%s]|h|r"):format(table.concat(fields, ":"), name)
@@ -8764,7 +8764,7 @@ retailTry("sim", function()
         C_Item = { DoesItemExist = function(loc) return loc.slot == 11 or loc.bag == 0 end,
             GetItemLink = function(loc) return loc.slot == 11 and plain or ring end,
             GetCurrentItemLevel = function(loc) return loc.slot and 250 or 263 end,
-            GetItemInfoInstant = function(l) return l:find("212400") and 212400 or 190000, nil, nil, "INVTYPE_FINGER", 1, 4, 0 end,
+            GetItemInfoInstant = function(l) return tostring(l):find("212400") and 212400 or 190000, nil, nil, "INVTYPE_FINGER", 1, 4, 0 end,
             GetItemQualityByID = function() return 4 end, GetItemInfo = function() return nil end },
         C_Container = { GetContainerNumSlots = function(bag) return bag == 0 and 1 or 0 end,
             GetContainerItemInfo = function(bag) return bag == 0 and { hyperlink = ring, itemID = 212400 } or nil end },
@@ -8812,6 +8812,8 @@ retailTry("sim", function()
     local hist = M:History()
     assert(#hist == 2 and hist[1].state == "done" and hist[1].sets[2].label == "Band of | Tests", "history")
     assert(hist[2].error:find("no talents", 1, true), "the failure text was lost")
+    assert(hist[1].simcBuild == "12.0.5.66666" and hist[1].rotation == "assisted" and hist[2].simcBuild == "" and hist[2].rotation == "",
+        "the build of the engine and the way the sim played were lost on the way in")
     -- the request answered by the fixture is closed (its id differs, so the open one stays)
     assert(env.VortexUISimDB.requests[id], "an unrelated request was closed")
     M.index = nil
@@ -8832,6 +8834,102 @@ retailTry("sim", function()
     assert(M:Status() == "idle", "cancel")
     rawset(env, "time", nil)
     M.selected = {}
+    -- how the sim plays: the request names it only when it is not SimulationCraft's own list, and the rotation
+    -- comparison needs no ticked item
+    rawset(env, "time", function() return 1761130000 + 900 end)
+    M.db.mode, M.db.rotation = "gear", "assisted"
+    local way = env.VortexUISimDB.requests[assert(M:Prepare())]
+    assert(way.rotation == "assisted" and way.mode == "gear", "the request lost how to play")
+    M.db.rotation = "best"
+    assert(env.VortexUISimDB.requests[assert(M:Prepare())].rotation == nil, "the default way to play is not written")
+    M.db.mode = "rotation"
+    way = env.VortexUISimDB.requests[assert(M:Prepare())]
+    assert(way.mode == "rotation" and #way.items == 0 and M:SetCount("rotation", {}, {}) == 2, "the rotation comparison")
+    M:Cancel()
+    rawset(env, "time", nil)
+    M.db.mode = "compare"
+    -- its two sets are called what the game calls its rotation helps, an item keeps its name
+    rawset(env, "ASSISTED_COMBAT_HIGHLIGHT_LABEL", "Assisted Highlight (the game's word)")
+    assert(M.SetLabel({ label = "x", keys = { "rotation:assisted" } }) == "Assisted Highlight (the game's word)", "the game's own name")
+    rawset(env, "ASSISTED_COMBAT_HIGHLIGHT_LABEL", nil)
+    assert(M.SetLabel({ label = "x", keys = { "rotation:onebutton" } }) == L.SIM_ROTATION_ONEBUTTON
+        and M.SetLabel({ label = "Band", keys = { "212400:1520" } }) == "Band" and M.SetLabel({ label = "y", keys = { "rotation:made_up" } }) == "y",
+        "set labels")
+    -- a result of a SimulationCraft build older than the game says so
+    saved.GetBuildInfo = rawget(env, "GetBuildInfo")
+    rawset(env, "GetBuildInfo", function() return "12.1.7", "71586", "Dec 18 2026", 120107 end)
+    local old, madeFor = M.EngineAge({ simcBuild = "12.1.5.70448" })
+    assert(old == true and madeFor == "12.1.5" and M.EngineAge({ simcBuild = "12.1.7.71586" }) == false
+        and M.EngineAge({ simcBuild = "" }) == false, "the age of the engine")
+    local card = ns.SimCard:New(env.UIParent)
+    ns.SimCard:Paint(card, { state = "done", finished = 0, seconds = 1, mode = "rotation", rotation = "", spec = "Fire Mage", simc = "1210-01",
+        simcBuild = "12.1.5.70448", dps = 1000, dpsError = 1, fight = { style = "Patchwerk", length = 300, targets = 1 },
+        sets = { { label = "a", dps = 900, delta = -100, pct = -10, keys = { "rotation:onebutton" } } }, weights = {} })
+    assert(card.engine:GetText() == L.SIM_ENGINE_OLD:format("12.1.5", "12.1.7") and card.rows[1].label:GetText() == L.SIM_ROTATION_ONEBUTTON,
+        "the card: " .. tostring(card.engine:GetText()))
+    ns.SimCard:Paint(card, { state = "done", finished = 0, seconds = 1, mode = "gear", rotation = "own", spec = "", simc = "1210-01",
+        simcBuild = "12.1.7.71586", dps = 1, dpsError = 1, fight = { style = "", length = 0, targets = 0 }, sets = {}, weights = {} })
+    assert(card.engine:GetText() == L.SIM_ENGINE:format("1210-01", "12.1.7") and card.sub:GetText():find(L.SIM_ROTATION_OWN, 1, true),
+        "the card of a current build")
+    -- the text for Raidbots: a window with the SimulationCraft addon's text, selected, whose checksum is its own
+    for k, v in pairs({
+        GetLootSpecialization = function() return 0 end, GetRealmName = function() return "Twisting Nether" end,
+        GetAchievementInfo = function(id) return id, "x", 10, id == 42767 end,
+        Constants = setmetatable({ InventoryConstants = { NumBagSlots = 4, NumReagentBagSlots = 1, NumCharacterBankSlots = 6,
+            NumAccountBankSlots = 5 } }, { __index = rawget(env, "Constants") }),
+        C_WeeklyRewards = { HasAvailableRewards = function() return false end },
+        C_CurrencyInfo = { GetCurrencyInfo = function(id) return { quantity = id == 3008 and 500 or 0 } end },
+        C_ItemUpgrade = { GetHighWatermarkForSlot = function(slot) if slot == 0 then return 250, 263 end end },
+    }) do saved[k] = rawget(env, k); rawset(env, k, v) end
+    stub.C_Traits.GetLoadoutSerializationVersion = function() return 2 end
+    stub.C_Traits.GetConfigInfo = function() return { name = "Raid || two", treeIDs = {} } end
+    stub.C_ClassTalents.GetConfigIDsBySpecID = function() return { 7 } end
+    stub.C_Container.GetContainerItemID = function(bag, slot) return bag == 0 and slot == 1 and 212400 or nil end
+    stub.C_Container.GetContainerItemLink = function() return ring end
+    stub.C_Item.GetDetailedItemLevelInfo = function(l) return l:find("212400") and 263 or 250 end
+    stub.C_Item.GetItemCount = function() return 0 end
+    local text = assert(M:ShowText(""))
+    for _, want in ipairs({ "# Tester - Fire - ", "# SimC Addon " .. ns.SimExportData.version, "# WoW 12.1.7.71586, TOC 120107",
+        "# Written by Vortex UI ", 'mage="Tester"', "server=twisting_nether", "role=spell", "# loot_spec=fire", "talents=CABBBBtest",
+        "# Saved Loadout: Raid | two", "# Old Ring (250)", "finger1=,id=190000", "### Gear from Bags", "# Band of Tests (263)",
+        "# finger1=,id=212400,enchant_id=7334", "# upgrade_currencies=c:3008:500", "# slot_high_watermarks=0:250:263",
+        "# upgrade_achievements=42767" }) do
+        assert(text:find(want, 1, true), "the text for Raidbots lacks \"" .. want .. "\":\n" .. text)
+    end
+    local body, sum = text:match("^(.*)# Checksum: (%x+)$")
+    assert(body and sum == X.Checksum((body:gsub("||", "|"))) and X.Checksum("Wikipedia") == "11e60398", "the checksum of the text")
+    local window = M.copyWindow
+    assert(window and window:IsShown() and window.area:GetValue() == text, "the copy window does not show the text")
+    window.area.edit:SetText("typed over")
+    window.area.edit:GetScript("OnTextChanged")(window.area.edit, true)
+    assert(window.area:GetValue() == text, "typing changed the text to copy")
+    -- typed: /vortex simc nobags, with an item link; and /simc, which is Vortex's while that addon is not loaded
+    window:Hide()
+    assert(select(2, M:ShowText(ring)) == "SIM_ERR_NOT_GEAR" and not window:IsShown(), "a link the game does not know as gear was taken")
+    stub.C_Item.GetItemInfo = function(l) return "Band of Tests", l, 4, 263, 1, "Armor", "Miscellaneous", 1, "INVTYPE_FINGER" end
+    ns.TestSlash("simc nobags " .. ring)
+    local typed = window.area:GetValue()
+    assert(window:IsShown() and not typed:find("### Gear from Bags", 1, true) and typed:find("### Linked gear", 1, true)
+        and typed:find("# finger1=,id=212400,enchant_id=7334", 1, true), "/vortex simc nobags [link]:\n" .. typed)
+    window:Hide()
+    assert(slashes.simc, "/simc is not answered although the SimulationCraft addon is not loaded")
+    slashes.simc("")
+    assert(window:IsShown() and window.area:GetValue():find("### Gear from Bags", 1, true), "/simc did not show the text")
+    M.db.copyBags = false
+    assert(not M:ShowText(""):find("### Gear from Bags", 1, true), "the bags stayed in although the setting is off")
+    M.db.copyBags = true
+    -- for developers: Vortex's text beside the other addon's when that one is loaded too
+    assert(M:Diff():find("not loaded", 1, true), "a comparison without the other addon")
+    local theirs = X.Text({ bags = true }):gsub("# Written by Vortex UI[^\n]*\n", "", 1)
+    rawset(env, "SimulationcraftAPI", { GetSimcProfile = function() return theirs end })
+    assert(M:Diff():find(", 0 differ", 1, true), "the same text differs from itself: " .. M:Diff())
+    theirs = theirs:gsub("role=spell", "role=attack", 1)
+    assert(M:Diff():find(", 1 differ", 1, true), "a changed line went unnoticed: " .. M:Diff())
+    rawset(env, "SimulationcraftAPI", nil)
+    rawset(env, "InCombatLockdown", function() return true end)
+    assert(select(2, M:ShowText("")) == "SIM_ERR_COMBAT", "the text was written in a fight")
+    rawset(env, "InCombatLockdown", nil)
+    window:Hide()
     for k, v in pairs(saved) do rawset(env, k, v) end
 end)
 

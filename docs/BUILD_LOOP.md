@@ -317,3 +317,29 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   all of it without a network. The dry run for v2.4.1 on the PC shows both zips with the SHA-256 of the GitHub release, Wago knowing
   12.1.7 and 1.60.1, and "key not found" twice. **On hold** (owner, 28 Dec 18:31): no upload, by key or by hand, until he says so; the
   keys are his to put into the PC's `.env`. The first one goes out with `--hold`. **Next**: handover row 2, Sim.
+- **28 Dec 2026, turn 97 (handover row 2: Sim; 2.5.0, app 1.3.0)**: looked first at what Vortex has: the Sim plugin writes a short profile
+  for the Vortex app and nothing a player could take to a site. **The same text as the SimulationCraft addon** (public domain, the
+  Unlicense, read in its own LICENSE): `X.Text` in Vortex_UI_Sim/Export.lua writes its header, the saved loadouts (and those of the
+  other specs on request, with the spec number patched as that addon patches it), each item under its name and level, bags, bank and
+  warband bank, the Great Vault, linked items, the upgrade currencies, watermarks and achievements, and the Adler-32 checksum; one
+  line of its own says that Vortex wrote it. What that text names by number is data (`ExportData.lua`, made by
+  `tools/sync/simc_export.py` from a reference copy of the addon in `tools/sync/simc-addon/`, never packed). **The proof runs without
+  the game**: `tools/sync/simc_parity.lua` loads that addon's own files and Vortex's exporter into one made-up game and compares four
+  characters line by line (335 lines, 0 differences; `python3 tools/test.py --only simc`); `/vortex dev simdiff` does the same in the
+  game when both addons are loaded. **Found by it**: Vortex wrote `role=heal` for healers, so SimulationCraft measured healing; that
+  addon writes attack or spell (and nothing for two specs its list forgot, which Vortex follows). **Copy window**: a button on the Sim
+  page, `/vortex simc`, and `/simc` while that addon is not loaded; `nobags` and item links as that addon takes them. **Rotation**:
+  the engine's options were read in its source (`use_blizzard_action_list`, `one_button_mode`, player.cpp at `2c9ccad`); a request
+  names how it plays, the mode "Rotation cost" sims the game's two helps beside the best play, and an own list is a file in the app's
+  data folder, checked line by line (`CleanActions`), never typed in the game. **Engine**: `tools/simc/pin.py` knows today's artifact
+  names, reads the game build from the engine's own source and, without a signed-in gh, takes the artifact through nightly.link only
+  when its SHA-256 is the digest GitHub records; pinned the nightly of 28 Dec (`caaaf73`, data 12.1.7.71586; it was 22 Oct for
+  12.1.5). A result names that build and the page warns when it is older than the game. **Found in the app**: a copy of the pin on
+  GitHub replaced the one in the exe even when it was older, and it was read from `main`, which this loop never touches; the app now
+  reads the release branch and keeps the later of the two. **Watch**: SimulationCraft addon and engine, LittleWigs (LittleWigs_Forever
+  ships inside it), BigWigs Forever, and by their installed copy Auctionator and MrGanksBattleText (no public source found), each with
+  what to do when it moves, and the app's pin against the live game. **Setup**: nothing of this belongs there (a plugin the player
+  turns on; no place on the screen). **Open**: the Vortex app has no download today (the last exe on GitHub is the Phoenix one of
+  2.0.0-beta1; a new one needs the ingest key, the owner's), so the rotation choice and the new pin wait for app 1.3.0; whether
+  Raidbots takes Vortex's header line was not tried on the site; the watch of 28 Dec also names EllesmereUI 10.2.6, BigWigs v433,
+  DBM 12.1.30 and WindTools as moved since 5 Dec, to read in a later turn.

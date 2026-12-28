@@ -20,6 +20,14 @@ folders named).
 - Phosphor icons (MIT) - `Media/Icons/LICENSE`.
 - game-icons.net by Lorc, Delapouite and others (CC BY 3.0): the symbols on the spec badges - `Media/Icons/LICENSE-SPECS`.
 
+## Text for sim sites
+
+- The text the Sim plugin writes for Raidbots and SimulationCraft follows the export of the **SimulationCraft addon**
+  (simulationcraft/simc-addon, by Theck, navv_ and seriallos), which is public domain under the Unlicense. Its format is
+  followed line for line, and `Vortex_UI_Sim/ExportData.lua` holds the game numbers that format uses, made from that addon by
+  `tools/sync/simc_export.py`. A reference copy of its files, with its licence, lives in `tools/sync/simc-addon/` for the
+  test that compares both exports; it is not part of the addon players download.
+
 ## Spec icon styles
 
 The spec icon styles (UI/SpecIcon.lua) use the game's own spec icons as the client draws them; nothing is

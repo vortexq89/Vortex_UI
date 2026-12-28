@@ -67,7 +67,8 @@ AURA_READS = re.compile(r"\b(?:GetUnitAuras|GetUnitAuraInstanceIDs|GetAuraDataBy
                         r"|CancelAuraByInstanceID|C_TooltipInfo\.GetUnit(?:Aura|Buff|Debuff)\w*|ForEachAura)\b")
 AURA_LOOKUPS = re.compile(r"\b(?:GetPlayerAuraBySpellID|GetUnitAuraBySpellID|GetAuraDataBySpellName)\b")
 AURA_READERS = {"Vortex_UI_Tooltip/Extras.lua", "Vortex_UI_Options/Config/SpellList.lua"}
-AURA_ASKERS = {"Vortex_UI_Tracker/Reminders.lua", "Vortex_UI_UnitFrames/Resources.lua", "UI/Auras/Spells.lua"}
+AURA_ASKERS = {"Vortex_UI_Tracker/Reminders.lua", "Vortex_UI_UnitFrames/Resources.lua", "UI/Auras/Spells.lua",
+               "Vortex_UI_Sim/Export.lua"}
 # who has to look first whether the game answers: an error, or no answer that would be taken for "you do not have it"
 AURA_LOOKS_FIRST = AURA_READERS | {"Vortex_UI_Tracker/Reminders.lua"}
 

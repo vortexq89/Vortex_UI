@@ -84,6 +84,12 @@ local COMMANDS = {
     end,
     install = function() ns.Config:ShowSetup(1) end,
     whatsnew = function() ns.ShowWhatsNew() end,
+    -- the character as text for Raidbots and SimulationCraft (item links keep their capitals, so this is not m:OnSlash)
+    simc = function(rest)
+        local sim = ns:Loaded("Sim")
+        if sim and sim:IsEnabled() then return sim:ShowText(rest) end
+        ns.Config:Show("Sim")
+    end,
     diag = function() ns.Diag:Run(false) end,
     dev = function(rest) ns.DevDiag:Slash(rest) end, -- developer diagnostics (opt-in), see Core/DevDiag.lua
     debug = function() ns.SetDebug(not ns.debug) end,

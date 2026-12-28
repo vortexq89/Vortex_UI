@@ -82,6 +82,12 @@ func (w *luaWriter) result(indent int, r SimResult) {
 	if r.Simc != "" {
 		w.kv(indent+1, "simc", luaString(r.Simc))
 	}
+	if r.SimcBuild != "" {
+		w.kv(indent+1, "simcBuild", luaString(r.SimcBuild))
+	}
+	if r.Rotation != "" {
+		w.kv(indent+1, "rotation", luaString(r.Rotation))
+	}
 	if r.DPS > 0 {
 		w.kv(indent+1, "dps", luaNumber(math.Round(r.DPS)))
 		w.kv(indent+1, "dpsError", luaNumber(math.Round(r.DPSError)))
@@ -180,6 +186,7 @@ func num(t *Table, k string) float64 {
 func resultFromTable(t *Table) SimResult {
 	r := SimResult{ID: str(t, "id"), State: str(t, "state"), Error: str(t, "error"), Finished: integer(t, "finished"),
 		Seconds: num(t, "seconds"), Mode: str(t, "mode"), Char: str(t, "char"), Spec: str(t, "spec"), Simc: str(t, "simc"),
+		SimcBuild: str(t, "simcBuild"), Rotation: str(t, "rotation"),
 		DPS: num(t, "dps"), DPSError: num(t, "dpsError")}
 	if fv, ok := t.Get("fight"); ok {
 		if ft, ok := fv.(*Table); ok {

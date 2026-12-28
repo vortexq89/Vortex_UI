@@ -2,6 +2,18 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.5.0 (28 Dec 2026)
+
+### New
+- **Copy for Raidbots** (28 Dec): the Sim page has a button, and the chat has `/vortex simc`, that show your character as the same text the SimulationCraft addon writes: its header, your talents with the saved loadouts, every item with its name and item level, the gear in your bags, bank and warband bank, the Great Vault's choices, the currencies and achievements of the upgrade system, and the checksum. Paste it at raidbots.com or into the SimulationCraft program; no app is needed. `/simc` answers too while that addon is not installed, item links typed after the command are added, and `nobags` leaves the bags out. Two switches on the page do the same for the bags and add the loadouts of your other specs.
+- **Rotation** (28 Dec): on the Sim page you choose how a sim plays your character: SimulationCraft's own priority list, the game's Assisted Highlight, its One-Button rotation, or an action list of your own (a file named `rotation.simc` in the Vortex app's data folder). A new mode, Rotation cost, sims the game's two rotation helps beside the best play and shows what they cost you in percent. This part needs the Vortex app 1.3.0, which is not out yet.
+
+### Changed
+- **A sim result names its SimulationCraft** (28 Dec): the build that made it and the game version that build is made for, with a warning when it is older than the game (results of the Vortex app 1.3.0 and later).
+
+### Fixed
+- **Healers were simmed as healers** (28 Dec): Vortex wrote `role=heal` for them, so SimulationCraft measured healing. It writes what the SimulationCraft addon writes now: a healer is simmed for damage, as on Raidbots.
+
 ## 2.4.1 (28 Dec 2026)
 
 ### Changed

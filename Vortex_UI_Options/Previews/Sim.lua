@@ -10,7 +10,8 @@ local ROWS, ROW_H = 6, 22
 local STYLE_KEY = { Patchwerk = "PATCHWERK", CastingPatchwerk = "CASTING", LightMovement = "LIGHT",
     HeavyMovement = "HEAVY", HecticAddCleave = "HECTIC", DungeonSlice = "SLICE", DungeonRoute = "ROUTE" }
 local STAT_KEY = { Str = "STR", Agi = "AGI", Int = "INT", Crit = "CRIT", Haste = "HASTE", Mastery = "MASTERY", Vers = "VERS" }
-local MODES = { gear = true, compare = true, best = true, weights = true }
+local MODES = { gear = true, compare = true, best = true, weights = true, rotation = true }
+local ROTATIONS = { assisted = true, onebutton = true, own = true }
 
 function C.ModeLabel(mode) return MODES[mode] and L["SIM_MODE_" .. mode:upper()] or tostring(mode or "") end
 function C.StyleLabel(style) return STYLE_KEY[style] and L["SIM_FIGHT_" .. STYLE_KEY[style]] or tostring(style or "") end
@@ -32,7 +33,11 @@ function C:New(parent)
     c.note = W.Text(c, "desc", "text.muted")
     c.note:SetPoint("TOPLEFT", c.sub, "BOTTOMLEFT", 0, -10)
     c.note:SetWordWrap(true)
-    ns.HookScript(c, "OnSizeChanged", function(_, w) c.sub:SetWidth(w); c.note:SetWidth(w) end)
+    -- which SimulationCraft made the result, and a warning when that build is older than the game
+    c.engine = W.Text(c, "small", "text.muted")
+    c.engine:SetPoint("BOTTOMLEFT", 0, 0)
+    c.engine:SetWordWrap(true)
+    ns.HookScript(c, "OnSizeChanged", function(_, w) c.sub:SetWidth(w); c.note:SetWidth(w); c.engine:SetWidth(w) end)
     c.rows = {}
     for i = 1, ROWS do
         local r = CreateFrame("Frame", nil, c)
@@ -67,7 +72,7 @@ function C:New(parent)
         end
         if self.last then C:Paint(self, self.last) end
     end)
-    c.height = 44 + 8 + ROWS * ROW_H
+    c.height = 44 + 8 + ROWS * ROW_H + 30
     return c
 end
 
@@ -114,7 +119,7 @@ local function paintSets(c, r)
     for i = 1, math.min(#sets, ROWS) do
         local s = sets[i]
         local delta = (s.delta >= 0 and "+" or "-") .. big(math.abs(s.delta)) .. "  " .. signed(s.pct, "%.1f%%")
-        setRow(c.rows[i], s.label, big(s.dps), delta, maxAbs > 0 and math.abs(s.pct) / maxAbs or 0,
+        setRow(c.rows[i], ns.modules.Sim.SetLabel(s), big(s.dps), delta, maxAbs > 0 and math.abs(s.pct) / maxAbs or 0,
             s.delta >= 0 and "state.success" or "state.danger")
     end
     if r.mode ~= "gear" and #sets == 0 then c.note:SetText(L.SIM_NO_SETS) end
@@ -128,9 +133,17 @@ local function paintHead(c, r)
     local sub = {}
     if r.spec ~= "" then sub[#sub + 1] = r.spec end
     if MODES[r.mode] then sub[#sub + 1] = C.ModeLabel(r.mode) end
+    if ROTATIONS[r.rotation] then sub[#sub + 1] = Sim.RotationLabel(r.rotation) end
     local fight = fightText(r.fight)
     if fight ~= "" then sub[#sub + 1] = fight end
     c.sub:SetText(table.concat(sub, " · "))
+    local old, madeFor = Sim.EngineAge(r)
+    if old then
+        c.engine:SetText(L.SIM_ENGINE_OLD:format(madeFor, (GetBuildInfo())))
+    else
+        c.engine:SetText(r.simc ~= "" and (madeFor and L.SIM_ENGINE:format(r.simc, madeFor) or L.SIM_ENGINE_ONLY:format(r.simc)) or "")
+    end
+    c.engine:SetTextColor(Theme:Color(old and "state.warning" or "text.muted"))
 end
 
 -- result: a saved result (Sim.lua cleanResult) or nil (empty state).
@@ -139,7 +152,7 @@ function C:Paint(c, r)
     for _, row in ipairs(c.rows) do row:Hide() end
     c.note:SetText("")
     if not r then
-        c.dps:SetText("—"); c.unit:SetText(""); c.when:SetText(""); c.sub:SetText("")
+        c.dps:SetText("—"); c.unit:SetText(""); c.when:SetText(""); c.sub:SetText(""); c.engine:SetText("")
         c.note:SetText(L.SIM_EMPTY)
         return
     end

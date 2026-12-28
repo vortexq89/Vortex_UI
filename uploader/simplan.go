@@ -2,10 +2,15 @@ package main
 
 // From a checked request to a SimulationCraft input file, and from SimC's json2 report back to results.
 //
-// compare: one profileset per ticked item and slot (a ring is tried in both ring slots, the better counts).
-// best:    every combination of equipped and ticked items (rings and trinkets as pairs, two-handers clear the
-//          off hand), capped at maxCombos; the equipped set is the baseline actor.
-// weights: the baseline with calculate_scale_factors, reported relative to the primary stat.
+// compare:  one profileset per ticked item and slot (a ring is tried in both ring slots, the better counts).
+// best:     every combination of equipped and ticked items (rings and trinkets as pairs, two-handers clear the
+//           off hand), capped at maxCombos; the equipped set is the baseline actor.
+// weights:  the baseline with calculate_scale_factors, reported relative to the primary stat.
+// rotation: SimulationCraft's own list as the baseline, and one profileset for each of the game's rotation helps.
+//
+// Every mode but "rotation" plays the way the request names: SimulationCraft's own priority list, the game's
+// Assisted Highlight (use_blizzard_action_list), its One-Button rotation (one_button_mode on top of it, which adds
+// the game's penalty on the global cooldown), or the player's own action list.
 
 import (
 	"encoding/json"
@@ -49,12 +54,40 @@ func mainIsTwoHand(r SimRequest) bool {
 	return false
 }
 
+// rotationLines are the options that make a sim play another way than SimulationCraft's own list.
+func rotationLines(way string, own []string) []string {
+	switch way {
+	case "assisted":
+		return []string{"use_blizzard_action_list=1"}
+	case "onebutton":
+		return []string{"use_blizzard_action_list=1", "one_button_mode=1"}
+	case "own":
+		return own
+	}
+	return nil
+}
+
+// rotationSets are the two profilesets of the rotation comparison. Their keys tell the addon which is which, so it
+// can name them in the player's language.
+func rotationSets() []simSet {
+	return []simSet{
+		{Name: "r_assisted", Lines: rotationLines("assisted", nil), Keys: []string{"rotation:assisted"}, Label: "Assisted Highlight"},
+		{Name: "r_onebutton", Lines: rotationLines("onebutton", nil), Keys: []string{"rotation:onebutton"}, Label: "One-Button rotation"},
+	}
+}
+
 // BuildPlan writes the SimC input for a request. threads and paths are added on the command line.
 func BuildPlan(r SimRequest) (SimPlan, error) {
 	var p SimPlan
 	var b strings.Builder
 	b.WriteString("# Vortex UI sim " + r.ID + "\n")
 	for _, l := range r.Profile {
+		b.WriteString(l + "\n")
+	}
+	if r.Rotation == "own" && len(r.OwnList) == 0 {
+		return p, errors.New("no action list: put yours as " + OwnListFile + " into the Vortex app's data folder")
+	}
+	for _, l := range rotationLines(r.Rotation, r.OwnList) {
 		b.WriteString(l + "\n")
 	}
 	fmt.Fprintf(&b, "fight_style=%s\nmax_time=%d\ndesired_targets=%d\ntarget_error=0.2\n", r.Fight.Style, r.Fight.Length, r.Fight.Targets)
@@ -71,6 +104,8 @@ func BuildPlan(r SimRequest) (SimPlan, error) {
 			return p, err
 		}
 		p.Sets = sets
+	case "rotation":
+		p.Sets = rotationSets()
 	}
 	if (r.Mode == "compare" || r.Mode == "best") && len(p.Sets) == 0 {
 		return p, errors.New("none of the ticked items fits a slot that can be compared")
@@ -292,21 +327,23 @@ type SimSetResult struct {
 
 // SimResult is what goes back into the game for one request.
 type SimResult struct {
-	ID       string
-	State    string // done, failed, declined, waiting
-	Error    string
-	Finished int64
-	Seconds  float64
-	Mode     string
-	Char     string
-	Spec     string
-	Simc     string
-	DPS      float64
-	DPSError float64
-	Sets     []SimSetResult
-	Items    map[string]SimSetResult // best result per ticked item key
-	Weights  map[string]float64
-	Fight    SimFight
+	ID        string
+	State     string // done, failed, declined, waiting
+	Error     string
+	Finished  int64
+	Seconds   float64
+	Mode      string
+	Char      string
+	Spec      string
+	Simc      string // SimulationCraft's version, from its report
+	SimcBuild string // the game build that SimulationCraft's data is made for, from the pin
+	Rotation  string // how the sim played, as the request named it
+	DPS       float64
+	DPSError  float64
+	Sets      []SimSetResult
+	Items     map[string]SimSetResult // best result per ticked item key
+	Weights   map[string]float64
+	Fight     SimFight
 }
 
 // ReadReport turns SimC's json2 output into a result.
@@ -353,6 +390,9 @@ func ReadReport(path string, r SimRequest, plan SimPlan) (SimResult, error) {
 	res.Items = map[string]SimSetResult{}
 	for _, sr := range best {
 		res.Sets = append(res.Sets, sr)
+		if r.Mode == "rotation" { // (a way to play is not an item: nothing for a tooltip)
+			continue
+		}
 		for _, k := range sr.Keys {
 			if old, ok := res.Items[k]; !ok || sr.DPS > old.DPS {
 				res.Items[k] = sr

@@ -1,5 +1,5 @@
 local _, ns = ...
-local L, Secret = ns.L, ns.Secret
+local L, Secret, W = ns.L, ns.Secret, ns.Widgets
 
 --[[ Sim: SimulationCraft for Vortex, run by the Vortex app on your PC.
 
@@ -12,14 +12,22 @@ local L, Secret = ns.L, ns.Secret
          nothing) and shows it on the Sim page, on item tooltips and on the bag upgrade arrows.
 
     Contract with the app (uploader/sim.go): VortexUISimDB = { schema = 1, requests = { [id] = { id, created,
-    char, mode, fight = { style, length, targets }, profile, equipped = { item… }, items = { item… } } } } with
-    item = { key, slot, line, name, level, itemID, twoHand }. Results arrive as VortexUISimResults (schema 1).
-    Item keys are "itemID:bonusIDs…" (sorted), the same on both sides and on tooltips. ]]
+    char, mode, rotation, fight = { style, length, targets }, profile, equipped = { item… }, items = { item… } } } }
+    with item = { key, slot, line, name, level, itemID, twoHand }. Results arrive as VortexUISimResults (schema 1).
+    Item keys are "itemID:bonusIDs…" (sorted), the same on both sides and on tooltips. rotation says how the sim
+    plays (M.ROTATIONS; an app that does not know the field plays SimulationCraft's own list); the mode "rotation"
+    sims the game's two rotation helps beside it, and its sets carry the keys "rotation:assisted" and
+    "rotation:onebutton".
+
+    The other way to a sim needs no app: Copy for Raidbots (or /vortex simc, /simc) shows the character as the
+    text the SimulationCraft addon writes (Export.lua), to paste into a site or the SimulationCraft program. ]]
 local M = ns:NewModule("Sim", {
     label = "SIM", desc = "SIM_DESC", category = "utility", order = 74, icon = "sim", feature = "sim",
     defaults = {
         mode = "compare",
         fight = { style = "Patchwerk", length = 300, targets = 1 },
+        rotation = "best",
+        copyBags = true, copyOffspec = false,
         tooltip = true,
         maxAge = 14,
         bank = false, vault = false,
@@ -29,7 +37,10 @@ local M = ns:NewModule("Sim", {
 local SCHEMA = 1
 local HISTORY = 10
 local IMPORT_DAYS = 30 -- results and import marks older than this are ignored
-M.MODES = { "gear", "compare", "best", "weights" }
+M.MODES = { "gear", "compare", "best", "weights", "rotation" }
+-- How a sim plays the character: SimulationCraft's own priority list, the game's Assisted Highlight, the game's
+-- One-Button rotation, or the list the player gave the Vortex app as a file.
+M.ROTATIONS = { "best", "assisted", "onebutton", "own" }
 M.STYLES = { "Patchwerk", "CastingPatchwerk", "LightMovement", "HeavyMovement", "HecticAddCleave", "DungeonSlice",
     "DungeonRoute" }
 M.MAX_COMBOS = 400
@@ -76,7 +87,8 @@ local function cleanResult(r)
     if type(r) ~= "table" or type(r.id) ~= "string" then return nil end
     local out = { id = r.id, state = str(r.state, 16), error = str(r.error, 300), finished = num(r.finished),
         seconds = num(r.seconds), mode = str(r.mode, 16), char = str(r.char, 64), spec = str(r.spec, 40),
-        simc = str(r.simc, 20), dps = num(r.dps), dpsError = num(r.dpsError), sets = {}, items = {}, weights = {} }
+        simc = str(r.simc, 20), simcBuild = str(r.simcBuild, 24), rotation = str(r.rotation, 16),
+        dps = num(r.dps), dpsError = num(r.dpsError), sets = {}, items = {}, weights = {} }
     local f = type(r.fight) == "table" and r.fight or {}
     out.fight = { style = str(f.style, 24), length = num(f.length), targets = num(f.targets) }
     for _, s in ipairs(type(r.sets) == "table" and r.sets or {}) do out.sets[#out.sets + 1] = cleanSet(s) end
@@ -187,6 +199,27 @@ function M:Describe(r)
     local delta = BreakUpLargeNumbers(math.floor(math.abs(r.delta) + 0.5))
     return ("|c%s%s%.1f%% (%s%s)|r"):format(color, up and "+" or (r.pct < 0 and "-" or "±"), math.abs(r.pct),
         r.delta < 0 and "-" or "+", delta)
+end
+
+-- A way to play by its name. The game's two rotation helps are called what the game calls them in its own settings.
+local GAME_NAME = { assisted = "ASSISTED_COMBAT_HIGHLIGHT_LABEL", onebutton = "ASSISTED_COMBAT_ROTATION" }
+function M.RotationLabel(way)
+    local name = GAME_NAME[way] and _G[GAME_NAME[way]]
+    if type(name) == "string" and name ~= "" then return name end
+    return L["SIM_ROTATION_" .. tostring(way):upper()]
+end
+
+-- What a set is called: an item by its name, a way to play by its own.
+function M.SetLabel(set)
+    local way = set.keys and set.keys[1] and set.keys[1]:match("^rotation:(%l+)$")
+    return way and tContains(M.ROTATIONS, way) and M.RotationLabel(way) or set.label
+end
+
+-- Is the SimulationCraft build that made this result older than the game? old, the game version it was made for.
+function M.EngineAge(r)
+    local madeFor = (r.simcBuild or ""):match("^(%d+%.%d+%.%d+)")
+    if not madeFor then return false end
+    return madeFor ~= (GetBuildInfo()), madeFor
 end
 
 function M:Age(finished)
@@ -400,9 +433,10 @@ function M:Combos(items, equipped)
     return total - 1
 end
 
--- Sets a sim of this mode would run: 1 for gear / weights, one per item and slot for compare.
+-- Sets a sim of this mode would run: 1 for gear / weights, one per item and slot for compare, the two rotation helps.
 function M:SetCount(mode, items, equipped)
     if mode == "best" then return self:Combos(items, equipped) end
+    if mode == "rotation" then return 2 end
     if mode ~= "compare" then return 0 end
     local n = 0
     for _, it in ipairs(items) do n = n + ((it.slot == "finger" or it.slot == "trinket" or it.slot == "weapon") and 2 or 1) end
@@ -434,6 +468,7 @@ function M:Prepare()
         if r.char == me then sv.requests[id] = nil end -- one open request per character
     end
     local req = { id = newID(), created = time(), char = me, mode = mode,
+        rotation = mode ~= "rotation" and self.db.rotation ~= "best" and self.db.rotation or nil,
         fight = { style = self.db.fight.style, length = self.db.fight.length, targets = self.db.fight.targets },
         profile = profile, equipped = {}, items = {} }
     for _, slot in ipairs(self.PAPERDOLL) do
@@ -482,6 +517,103 @@ function M:Status()
     return "idle", L.SIM_STATUS_IDLE
 end
 
+---------------------------------------------------------------- the text to copy
+-- Item links typed after the command, in their order.
+local function linksIn(text)
+    local out = {}
+    for link in tostring(text or ""):gmatch("|c.-|h|r") do out[#out + 1] = link end
+    return out
+end
+
+-- Shows the character as the text for Raidbots and SimulationCraft. rest is what was typed after the command: item
+-- links to add, and "nobags" (or "nobag", "nb", the words the SimulationCraft addon takes) to leave the bags out.
+function M:ShowText(rest)
+    rest = tostring(rest or "")
+    local noBags = false
+    for word in rest:gsub("|c.-|h|r", " "):lower():gmatch("%S+") do
+        if word == "nobags" or word == "nobag" or word == "nb" then noBags = true end
+    end
+    local text, err = X.Text({ bags = self.db.copyBags and not noBags, offspec = self.db.copyOffspec, links = linksIn(rest) })
+    if not text then
+        ns:Print(L[err] or err)
+        return nil, err
+    end
+    local f = self.copyWindow
+    if not f then
+        f = W:Popup(L.SIM_COPY_TITLE, 720, 470, "sim")
+        f.hint = W.Text(f, "desc", "text.secondary")
+        f.hint:SetPoint("BOTTOMLEFT", 16, 14)
+        f.hint:SetPoint("BOTTOMRIGHT", -16, 14)
+        f.hint:SetJustifyH("LEFT")
+        f.hint:SetText(L.SIM_COPY_HINT)
+        f.area = W:TextArea(f, 688, 380)
+        f.area:SetPoint("TOP", 0, -44)
+        -- the text is there to be copied whole: it stays selected, and typing into it changes nothing
+        ns.HookScript(f.area.edit, "OnEscapePressed", function() f:Hide() end)
+        ns.HookScript(f.area.edit, "OnTextChanged", function(edit, user)
+            if user then edit:SetText(f.text or ""); edit:HighlightText() end
+        end)
+        ns.HookScript(f.area.edit, "OnEditFocusGained", function(edit) edit:HighlightText() end)
+        self.copyWindow = f
+    end
+    f.text = text
+    f:Show()
+    f.area:SetValue(text)
+    f.area.edit:SetFocus()
+    f.area.edit:HighlightText()
+    return text
+end
+
+-- For developers (/vortex dev simdiff): Vortex's text beside the SimulationCraft addon's, when that addon is loaded
+-- too. The same three things may differ as in the offline comparison (tools/sync/simc_parity.lua): Vortex's own line,
+-- the order inside the currency lists, and the checksum. Returns one line to print; the differences go to the chat.
+function M:Diff()
+    local api = _G.SimulationcraftAPI
+    if not (type(api) == "table" and api.GetSimcProfile) then return "dev simdiff: the SimulationCraft addon is not loaded" end
+    local opts = { bags = self.db.copyBags, offspec = false }
+    local ok, theirs = pcall(api.GetSimcProfile, {}, false, not opts.bags, false, nil)
+    local mine, err = X.Text(opts)
+    if not (ok and type(theirs) == "string" and mine) then return "dev simdiff: no text (" .. tostring(err or theirs) .. ")" end
+    local function lines(text)
+        local out = {}
+        for line in (text .. "\n"):gmatch("(.-)\n") do
+            local key, list = line:match("^# ([a-z_]+_currencies)=(.*)$")
+            if key then
+                local parts = { strsplit("/", list) }
+                table.sort(parts)
+                line = "# " .. key .. "=" .. table.concat(parts, "/")
+            end
+            -- (the minute can turn between the two texts)
+            out[#out + 1] = #out == 0 and line:gsub("%d%d%d%d%-%d%d%-%d%d %d%d:%d%d", "date") or line
+        end
+        return out
+    end
+    local a, b = lines(theirs), lines(mine)
+    if (b[5] or ""):find("^# Written by Vortex UI") then table.remove(b, 5) end
+    a[#a], b[#b] = nil, nil
+    local n = 0
+    for i = 1, math.max(#a, #b) do
+        if a[i] ~= b[i] then
+            n = n + 1
+            if n <= 8 then ns:Print(("line %d: theirs [%s] Vortex [%s]"):format(i, tostring(a[i]), tostring(b[i]))) end
+        end
+    end
+    return ("dev simdiff: %d lines of the SimulationCraft addon, %d of Vortex, %d differ"):format(#a, #b, n)
+end
+
+-- "/vortex sim ..." is the page; with "copy" (or the SimulationCraft addon's own words) it is the text.
+function M:OnSlash(rest)
+    if rest == "" then return ns.Config:Show("Sim") end
+    self:ShowText(rest)
+end
+
+-- /simc is the SimulationCraft addon's command: Vortex answers it only when that addon is not loaded.
+function M:RegisterSimc()
+    if self.simcRegistered or C_AddOns.IsAddOnLoaded("Simulationcraft") then return end
+    self.simcRegistered = true
+    RegisterNewSlashCommand(function(msg) if M:IsEnabled() then M:ShowText(msg) end end, "simc", "vortexsimc")
+end
+
 ---------------------------------------------------------------- sample data (page test mode, preview)
 M.SAMPLE = {
     id = "sample", state = "done", finished = 0, seconds = 2.4, mode = "compare", spec = "Fire Mage",
@@ -525,6 +657,7 @@ function M:OnEnable()
     ns.Events:On("BANKFRAME_OPENED", self, function() self.bankOpen = true; self:ScanBank() end)
     ns.Events:On("BANKFRAME_CLOSED", self, function() self.bankOpen = false end)
     ns.Events:On("WEEKLY_REWARDS_UPDATE", self, function() ns.Events:Fire("VUI_SIM_CHANGED") end)
+    self:RegisterSimc()
 end
 
 -- Settings changed (the age limit): tooltips and bag arrows read the index again.
@@ -536,5 +669,6 @@ end
 function M:OnDisable()
     self.active = false
     self.index = nil
+    if self.copyWindow then self.copyWindow:Hide() end
     ns.Events:OffAll(self)
 end

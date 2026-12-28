@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -303,7 +304,7 @@ func installFixture(t *testing.T) (*Simc, SimcBuild, func(code int)) {
 	simcHosts["127.0.0.1"] = true
 	t.Cleanup(func() { delete(simcHosts, "127.0.0.1") })
 	sum := sha256.Sum256(raw)
-	b := SimcBuild{Version: "1210-99", File: "simc-test.7z", URL: srv.URL + "/simc-test.7z", Size: int64(len(raw)), SHA256: hex.EncodeToString(sum[:]),
+	b := SimcBuild{Version: "1210-99", WowBuild: "12.1.7.71586", File: "simc-test.7z", URL: srv.URL + "/simc-test.7z", Size: int64(len(raw)), SHA256: hex.EncodeToString(sum[:]),
 		Exe: "simc-test/simc.exe", ExeSize: 23, ExeSHA256: "c2b0f1804a03fc265ae347c9623f3cbfdd55681d9b0ddcf38e1bc7624e9dc491", License: "simc-test/COPYING"}
 	if err := b.Validate(); err != nil {
 		t.Fatal(err)
@@ -421,6 +422,148 @@ func TestSimServiceRun(t *testing.T) {
 	if ans, _ := app.state.SimConsent(); ans != "yes" {
 		t.Fatal("consent not stored")
 	}
+	// the result names the game build of the pinned SimulationCraft and how the sim played
+	written := false
+	for _, g := range got {
+		written = written || (g.ID == "ghi789" && g.SimcBuild == "12.1.7.71586")
+	}
+	if res.SimcBuild != "12.1.7.71586" || !written {
+		t.Fatalf("simcBuild: result %q, written %v", res.SimcBuild, written)
+	}
+	// "my own list" comes from a file in the app's data folder, never from the game: without the file the sim
+	// fails with words that say where it goes; with it, its action lines are in the input and nothing else of it
+	q.ID, q.Rotation = "own001", "own"
+	if res := s.Run(q); res.State != "failed" || !strings.Contains(res.Error, OwnListFile) {
+		t.Fatalf("own list without a file: %+v", res)
+	}
+	list := "# mine\nmage=\"Somebody\"\nhtml=evil.html\nactions=fireball\nactions+=/pyroblast,if=buff.hot_streak.react&!prev_gcd.1.pyroblast\n"
+	_ = os.WriteFile(filepath.Join(data, OwnListFile), []byte(list), 0o644)
+	q.ID = "own002"
+	res = s.Run(q)
+	input, _ := os.ReadFile(filepath.Join(data, "sims", "own002", "input.simc"))
+	if res.State != "done" || res.Rotation != "own" || !strings.Contains(string(input), "\nactions=fireball\nactions+=/pyroblast,if=buff.hot_streak.react&!prev_gcd.1.pyroblast\n") ||
+		strings.Contains(string(input), "evil") || strings.Contains(string(input), "Somebody") {
+		t.Fatalf("own list: %+v\n%s", res, input)
+	}
+}
+
+// A copy of the pin on the server replaces the one in the exe only when it was checked on the same day or later:
+// an old copy must not take a newer app back to the build of an older game.
+func TestManifestNewerWins(t *testing.T) {
+	serve := func(verified string) *Simc {
+		b, err := ParseManifest(embeddedManifest)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b.Verified, b.Commit = verified, "fromserver"
+		raw, _ := json.Marshal(SimcManifest{Schema: 1, Builds: []SimcBuild{b}})
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write(raw) }))
+		t.Cleanup(srv.Close)
+		return NewSimc(t.TempDir(), srv.URL+"/simc.json", "", NewLogger(t.TempDir(), nil))
+	}
+	if got := serve("2026-01-01").Build(); got.Commit == "fromserver" {
+		t.Error("an older pin on the server replaced the one in the exe")
+	}
+	if got := serve("2099-01-01").Build(); got.Commit != "fromserver" {
+		t.Error("a newer pin on the server was not taken")
+	}
+}
+
+func TestRotationPlan(t *testing.T) {
+	for way, want := range map[string][]string{
+		"":          nil,
+		"assisted":  {"use_blizzard_action_list=1"},
+		"onebutton": {"use_blizzard_action_list=1", "one_button_mode=1"},
+	} {
+		r := testRequest(t, "gear", nil)
+		r.Rotation = way
+		p, err := BuildPlan(r)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, opt := range []string{"use_blizzard_action_list=1", "one_button_mode=1"} {
+			if strings.Contains(p.Input, "\n"+opt+"\n") != contains(want, opt) {
+				t.Errorf("rotation %q: %s in the input is %v:\n%s", way, opt, !contains(want, opt), p.Input)
+			}
+		}
+		if len(p.Sets) != 0 {
+			t.Errorf("rotation %q made sets: %+v", way, p.Sets)
+		}
+	}
+	// the comparison: SimulationCraft's own list as the baseline, one profileset for each of the game's rotation helps
+	p, err := BuildPlan(testRequest(t, "rotation", nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`profileset."r_assisted"+=use_blizzard_action_list=1`, `profileset."r_onebutton"+=use_blizzard_action_list=1`,
+		`profileset."r_onebutton"+=one_button_mode=1`} {
+		if !strings.Contains(p.Input, want+"\n") {
+			t.Errorf("input lacks %q:\n%s", want, p.Input)
+		}
+	}
+	if strings.Contains(p.Input, "\nuse_blizzard_action_list=1\n") || strings.Contains(p.Input, `profileset."r_assisted"+=one_button_mode`) ||
+		len(p.Sets) != 2 || p.Sets[0].Keys[0] != "rotation:assisted" || p.Sets[1].Keys[0] != "rotation:onebutton" {
+		t.Errorf("the comparison: %+v\n%s", p.Sets, p.Input)
+	}
+	// an own list without lines is no sim
+	r := testRequest(t, "gear", nil)
+	r.Rotation = "own"
+	if _, err := BuildPlan(r); err == nil || !strings.Contains(err.Error(), OwnListFile) {
+		t.Errorf("an own list without lines: %v", err)
+	}
+}
+
+func TestCleanActions(t *testing.T) {
+	got, skipped, err := CleanActions("# a comment\r\n\r\nactions.precombat=flask\nactions = fireball , if = x\nactions+=/call_action_list,name=cds,if=target.time_to_die<30|fight_remains>=1.5*gcd\n" +
+		"mage=\"X\"\noutput=C:\\evil.txt\nactions.cds+=/use_items,slots=trinket1:trinket2\n")
+	if err != nil || skipped != 2 || len(got) != 4 || got[1] != "actions=fireball , if = x" || got[3] != "actions.cds+=/use_items,slots=trinket1:trinket2" {
+		t.Fatalf("lines %q, skipped %d, %v", got, skipped, err)
+	}
+	for name, text := range map[string]string{
+		"a quote":             "actions=fireball\nactions+=/pyroblast,if=\"x\"",
+		"a backslash":         "actions=fire\\ball",
+		"a dollar":            "actions=$(x)",
+		"a semicolon":         "actions=fireball;html=x",
+		"no action line":      "mage=\"X\"\nhtml=x.html\n",
+		"a list name in caps": "actions.CDS=x\nhtml=x",
+		"an empty value":      "actions=\nhtml=x",
+	} {
+		if got, _, err := CleanActions(text); err == nil {
+			t.Errorf("%s was accepted: %q", name, got)
+		}
+	}
+	if _, _, err := CleanActions("actions=" + strings.Repeat("a", 4001)); err == nil {
+		t.Error("a line of 4001 letters was accepted")
+	}
+}
+
+func TestRotationRequest(t *testing.T) {
+	text := func(mode, rotation, items string) string {
+		return `VortexUISimDB = { ["schema"] = 1, ["requests"] = { ["aaa111"] = { ["id"] = "aaa111", ["created"] = 1, ["char"] = "A-B", ["mode"] = "` + mode +
+			`", ` + rotation + `["fight"] = { ["style"] = "Patchwerk", ["length"] = 300, ["targets"] = 1 }, ["profile"] = "mage=\"A\"\nlevel=90\nrace=human\nspec=fire\ntalents=CABBBBBBBBBB", ["equipped"] = {}, ["items"] = {` + items + `} } } }`
+	}
+	read := func(body string) ([]SimRequest, []error) {
+		path := filepath.Join(t.TempDir(), "Vortex_UI.lua")
+		_ = os.WriteFile(path, []byte(body), 0o644)
+		reqs, bad, err := ReadSimRequests(path, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return reqs, bad
+	}
+	if reqs, bad := read(text("gear", `["rotation"] = "onebutton", `, "")); len(bad) != 0 || len(reqs) != 1 || reqs[0].Rotation != "onebutton" {
+		t.Fatalf("a request that names a rotation: %+v %v", reqs, bad)
+	}
+	if reqs, bad := read(text("gear", "", "")); len(bad) != 0 || len(reqs) != 1 || reqs[0].Rotation != "" {
+		t.Fatalf("a request of an addon that knows no rotation: %+v %v", reqs, bad)
+	}
+	// the comparison needs no item and plays its baseline as SimulationCraft does, whatever the request says
+	if reqs, bad := read(text("rotation", `["rotation"] = "assisted", `, "")); len(bad) != 0 || len(reqs) != 1 || reqs[0].Rotation != "" {
+		t.Fatalf("the comparison: %+v %v", reqs, bad)
+	}
+	if reqs, bad := read(text("gear", `["rotation"] = "actions=evil", `, "")); len(reqs) != 0 || len(bad) != 1 {
+		t.Fatalf("a made-up rotation was taken: %+v %v", reqs, bad)
+	}
 }
 
 // TestResultsFixture keeps testdata/sim_results.lua (which the addon's smoke test imports) in step with the
@@ -428,7 +571,7 @@ func TestSimServiceRun(t *testing.T) {
 func TestResultsFixture(t *testing.T) {
 	results := []SimResult{
 		{ID: "68f8e510c0ffee", State: "done", Finished: 1761130000, Seconds: 2.43, Mode: "compare", Char: "Tester-Realm",
-			Spec: "frost", Simc: "1205-01", DPS: 228081.4, DPSError: 151.2,
+			Spec: "frost", Simc: "1205-01", SimcBuild: "12.0.5.66666", Rotation: "assisted", DPS: 228081.4, DPSError: 151.2,
 			Fight: SimFight{Style: "Patchwerk", Length: 300, Targets: 1},
 			Sets: []SimSetResult{
 				{Label: "Equipped", DPS: 228081.4},
