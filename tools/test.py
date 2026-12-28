@@ -146,6 +146,9 @@ def main():
         for future in concurrent.futures.as_completed([pool.submit(run, j) for j in todo]):
             name, game, ok, took, lines = future.result()
             print(f"{'ok  ' if ok else 'FAIL'} {game:8} {name:16} {took:5.0f}s  {(lines or [''])[-1]}", flush=True)
+            if not ok:  # every failure of the part, not only its last line (29 Dec: a second failing test stood unseen)
+                for line in lines[-41:-1]:
+                    print(f"     {line}", flush=True)
             if ok and clean(head):
                 done.add(f"{game} {name}")
                 path.parent.mkdir(exist_ok=True)

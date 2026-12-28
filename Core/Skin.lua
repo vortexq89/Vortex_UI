@@ -812,10 +812,11 @@ function Sk.FontsAskedFor() -- (for the tests) how many texts wait for their fac
     for _ in pairs(wanting) do n = n + 1 end
     return n, #line
 end
--- (for the tests) another maker of the texts that read files, in place of the game's; gives back the one before
+-- (for the tests) another maker of the texts that read files, in place of the game's, and nothing counts as read any more;
+-- gives back the maker of before
 function Sk.FontReaders(make)
     local was = newReader
-    newReader, spare = make or was, {}
+    newReader, spare, ready = make or was, {}, {}
     return was
 end
 

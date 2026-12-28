@@ -13472,10 +13472,11 @@ try("fonts: a file the game has not read is read by a text of our own, and no te
     local function frame() for _, layout in ipairs(game.texts) do layout() end end
     local was = Skin.FontReaders(function() return (text({ "Fonts\\FRIZQT__.TTX", 10, "" }, true)) end)
     local FRIZ = { "Fonts\\FRIZQT__.TTX", 12, "" }
-    local path, other, third = ns.Media:Font("OswaldRegular"), ns.Media:Font("Roboto"), ns.Media:Font("RajdhaniBold")
-    local file, file3 = "oswald-regular.ttf", "rajdhani-bold.ttf"
-    assert(path:lower():find(file, 1, true) and other:find("Roboto") and third:lower():find(file3, 1, true), "the faces of this test")
-    game.read["roboto-regular.ttf"] = true
+    -- (files of this test alone: what a test before this one put on a text counts as read, and the whole run would differ)
+    local DIR = "Interface\\AddOns\\FontTest\\"
+    local path, other, third = DIR .. "Slow-One.ttf", DIR .. "Read-One.ttf", DIR .. "Slow-Two.ttf"
+    local file, file3 = "slow-one.ttf", "slow-two.ttf"
+    game.read["read-one.ttf"] = true
     game.read[name((ns.Theme:Font("body")))] = true -- (worn since login)
     local texts0, files0 = Skin.FontsAskedFor()
     assert(files0 == 0, "a file is still being read before this test begins")
@@ -13516,7 +13517,7 @@ try("fonts: a file the game has not read is read by a text of our own, and no te
         local wants = {}
         for k = 1, (round % 3) + 1 do
             local f8, font8 = text(FRIZ)
-            local p8 = "Interface\\AddOns\\Other\\Round" .. round .. "x" .. k .. ".ttf"
+            local p8 = DIR .. "Round" .. round .. "x" .. k .. ".ttf"
             Skin.SetFont(f8, p8, 12, "")
             wants[#wants + 1] = { p8, font8 }
         end
@@ -13530,10 +13531,10 @@ try("fonts: a file the game has not read is read by a text of our own, and no te
 
     -- a text that never had a face can be written on while it waits; a file that never comes is let be after a while,
     -- with two askings at most (a new text of our own tries once more)
-    game.never["teko-medium.ttf"] = true
+    game.never["never-one.ttf"] = true
     local fs5, font5 = text(nil)
     local gone
-    Skin.SetFont(fs5, ns.Media:Font("TekoMedium"), 18, "", function(_, ok) gone = ok end)
+    Skin.SetFont(fs5, DIR .. "Never-One.ttf", 18, "", function(_, ok) gone = ok end)
     assert(font5() and font5()[1] == env.STANDARD_TEXT_FONT and font5()[2] == 18, "a bare text got no face to wait in")
     game.hidden = true -- (the interface is hidden: nothing is laid out, and that time does not count)
     for _ = 1, 200 do later() end
@@ -13542,7 +13543,7 @@ try("fonts: a file the game has not read is read by a text of our own, and no te
     local steps = 0
     while #queue > 0 and steps < 300 do steps = steps + 1; frame(); later() end
     assert(gone == false and steps < 300, "nobody was told that a face never came")
-    assert(game.asked["teko-medium.ttf"] == 2, "the game was asked " .. game.asked["teko-medium.ttf"] .. " times for one file")
+    assert(game.asked["never-one.ttf"] == 2, "the game was asked " .. game.asked["never-one.ttf"] .. " times for one file")
     assert(font5()[1] == env.STANDARD_TEXT_FONT, "a face that never came is worn")
 
     -- a file that does not exist is an error in the game: nobody sees it, the text keeps its face, and nothing waits
@@ -13553,8 +13554,7 @@ try("fonts: a file the game has not read is read by a text of our own, and no te
     assert(select(2, Skin.FontsAskedFor()) == 0 and #queue == 0, "a missing file is waited for")
     -- a row that showed another entry wears the plain face until its own is there, and gets it then
     local fs8, font8 = text({ path, 13, "" })
-    local late = ns.Media:Font("BangersRegular")
-    assert(late:lower():find("bangers-regular.ttf", 1, true), "the faces of this test")
+    local late = DIR .. "Slow-Three.ttf"
     assert(Skin.SampleFont(fs8, late, 13, "") == false and font8()[1] ~= path and font8()[1] ~= late, "a row kept the face of its last entry")
     frame(); later()
     assert(font8()[1] == late and #queue == 0, "a row did not get its face when the game had it")
@@ -13580,6 +13580,7 @@ try("fonts: the picker asks for the faces of the cards that stand there, once th
     local W, Skin = ns.Widgets, ns.Skin
     local after, queue = env.C_Timer.After, {}
     env.C_Timer.After = function(s, fn) queue[#queue + 1] = { s, fn } end
+    Skin.FontReaders() -- (what the tests before this one put on a text counts as read: all of it is forgotten)
     local d = W:MediaPicker(env.CreateFrame("Frame"), "font", function() return ns.Media:List("font") end)
     d:SetValue(ns.Media:List("font")[1].value)
     scripts[d].OnClick(d)
@@ -13678,8 +13679,11 @@ try("scrolling text: lines that come fast are moved apart", function()
     CT.StyleLine = function(self, fs, ...) lines[#lines + 1] = fs; return oldStyle(self, fs, ...) end
     sc.enabled, sc.merge, sc.throttle, sc.onlyCombat = true, false, 0, false
     local a = sc.areas.notify
+    a.show = false
+    CT:EnableScroll() -- (lines that tests before this one left in the area leave; here no line ever lands)
     a.show, a.anim, a.dir, a.align, a.height, a.duration = true, "straight", "UP", "CENTER", 120, 2
     CT:EnableScroll()
+    lines = {} -- (switching the areas on dresses the lines that stand in the others)
     local function riseOf(fs) -- where the line stands above the area's edge now: its anchor and what it has flown
         local list = Geo.points[fs.holder] -- (the offline game keeps every SetPoint; in the game the last one of an edge stands)
         local pt = list[#list]
@@ -13698,7 +13702,9 @@ try("scrolling text: lines that come fast are moved apart", function()
     CT.AddLine("notify", "text.primary", "word")
     assert(riseOf(lines[2]) == y2 and riseOf(lines[1]) == y1, "a line that had risen out of the way was moved")
     -- an area that hangs its lines from the top moves them downwards
-    a.dir = "DOWN"
+    a.show = false
+    CT:EnableScroll()
+    a.show, a.dir = true, "DOWN"
     CT:EnableScroll()
     lines = {}
     fakeClock.game = 200
