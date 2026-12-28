@@ -1,5 +1,5 @@
 local _, ns = ...
-local Skin, W = ns.Skin, ns.Widgets
+local Skin, W, Style = ns.Skin, ns.Widgets, ns.Style
 local M = ns:GetModule("Skins")
 
 --[[ Micro menu, skins plan window 2: each micro button becomes a flat 1 px-bordered tile with a Vortex glyph
@@ -12,17 +12,17 @@ local M = ns:GetModule("Skins")
 -- global button name -> Vortex glyph
 M.MICRO = {
     -- { button, glyph }
-    { "CharacterMicroButton", "user" }, { "ProfessionMicroButton", "items" },
-    { "PlayerSpellsMicroButton", "spec" }, { "SpellbookMicroButton", "spec" },
-    { "TalentMicroButton", "spec" }, { "AchievementMicroButton", "success" },
-    { "QuestLogMicroButton", "tracker" }, { "HousingMicroButton", "home" },
-    { "GuildMicroButton", "guild" }, { "LFDMicroButton", "friends" },
-    { "CollectionsMicroButton", "palette" }, { "EJMicroButton", "encounters" },
-    { "StoreMicroButton", "gold" }, { "MainMenuMicroButton", "cog" },
+    { "CharacterMicroButton", "user" }, { "ProfessionMicroButton", "recipe" },
+    { "PlayerSpellsMicroButton", "spec" }, { "SpellbookMicroButton", "journal" },
+    { "TalentMicroButton", "spec" }, { "AchievementMicroButton", "trophy" }, { "LegacyMicroButton", "defensive" },
+    { "QuestLogMicroButton", "quest" }, { "HousingMicroButton", "home" },
+    { "GuildMicroButton", "guild" }, { "LFDMicroButton", "eye" },
+    { "CollectionsMicroButton", "mount" }, { "EJMicroButton", "boss" },
+    { "StoreMicroButton", "vendor" }, { "MainMenuMicroButton", "cog" },
     { "HelpMicroButton", "question" },
 }
 local ART = { "GetNormalTexture", "GetPushedTexture", "GetDisabledTexture", "GetHighlightTexture" }
-local REGIONS = { "Background", "PushedBackground", "Portrait", "PortraitMask", "Shadow", "PushedShadow" }
+local REGIONS = { "Background", "PushedBackground", "Portrait", "PortraitMask", "Shadow", "PushedShadow", "Emblem", "HighlightEmblem" }
 
 local tiles = setmetatable({}, { __mode = "k" }) -- [micro button] = our tile
 
@@ -97,36 +97,67 @@ end
 -- by alpha and the circle mask taken off the icon; both come back with the switch off. Clicks, drags and the
 -- bag tooltips stay Blizzard's.
 local BAG_BUTTONS = { "MainMenuBarBackpackButton", "CharacterBag0Slot", "CharacterBag1Slot", "CharacterBag2Slot",
-    "CharacterBag3Slot", "CharacterReagentBag0Slot" }
-local bagSkinned = setmetatable({}, { __mode = "k" })
+    "CharacterBag3Slot", "CharacterReagentBag0Slot", "KeyRingButton" }
+local bagSkinned = setmetatable({}, { __mode = "k" }) -- [bag button] = our frame round its icon
+local EDGE = Style.Border()
+
+local function bagArt(b, how)
+    for _, g in ipairs(ART) do
+        local tex = b[g] and b[g](b)
+        if tex then how(Skin, tex) end
+    end
+end
+
 function M.SkinBagButton(b, on)
     local icon = b and (b.icon or b.Icon)
     if not icon then return end
     if on then
-        for _, g in ipairs(ART) do
-            local tex = b[g] and b[g](b)
-            if tex then Skin:HideRegion(tex) end
-        end
+        bagArt(b, Skin.HideRegion)
         Skin:KeepHidden(b.IconBorder)
-        if b.CircleMask and not bagSkinned[b] then icon:RemoveMaskTexture(b.CircleMask) end
-        bagSkinned[b] = true
-        Skin:IconFrame(b, icon, {}, 0.08, "border.subtle")
-    elseif bagSkinned[b] then
-        bagSkinned[b] = nil
-        for _, g in ipairs(ART) do
-            local tex = b[g] and b[g](b)
-            if tex then Skin:Restore(tex) end
+        Skin:KeepHidden(b.SlotHighlightTexture)
+        if not bagSkinned[b] then
+            for _, key in ipairs({ "CircleMask", "SquareMask" }) do if b[key] then icon:RemoveMaskTexture(b[key]) end end
         end
-        if b.IconBorder then Skin:Restore(b.IconBorder) end
-        if b.CircleMask then icon:AddMaskTexture(b.CircleMask) end
+        local first = bagSkinned[b] == nil
+        bagSkinned[b] = Skin:IconFrame(b, icon, EDGE, 0.08)
+        if first and b.HookScript then
+            local function edge(token) if bagSkinned[b] then Skin:SetBorderColor(bagSkinned[b], token) end end
+            ns.HookScript(b, "OnEnter", function() edge("accent.primary") end)
+            ns.HookScript(b, "OnLeave", function() edge("border.black") end)
+            -- a bag put in or taken out draws the game's frame again
+            if b.UpdateTextures then ns.Hook(b, "UpdateTextures", function() if bagSkinned[b] then bagArt(b, Skin.HideRegion) end end) end
+        end
+    elseif bagSkinned[b] then
+        bagSkinned[b] = false
+        bagArt(b, Skin.Restore)
+        for _, key in ipairs({ "IconBorder", "SlotHighlightTexture" }) do if b[key] then Skin:Restore(b[key]) end end
+        for _, key in ipairs({ "CircleMask", "SquareMask" }) do if b[key] then icon:AddMaskTexture(b[key]) end end
         Skin:HideIconFrame(icon)
     end
 end
 M.BAG_BUTTONS = BAG_BUTTONS
 
+-- WoW Forever lays a gold frame round each of the two rows, and gold posts between the bags.
+local function rowFrames(on)
+    for _, row in ipairs({ _G.MicroMenu or false, _G.BagsBar or false }) do
+        if type(row) == "table" then
+            for _, key in ipairs({ "BorderArt", "BackgroundArt" }) do
+                if row[key] then if on then Skin:KeepHidden(row[key]) else Skin:Restore(row[key]) end end
+            end
+            for _, key in ipairs({ "HorizontalDividersPool", "VerticalDividersPool" }) do
+                local pool = row[key]
+                if type(pool) == "table" and pool.EnumerateActive then
+                    for post in pool:EnumerateActive() do post:SetAlpha(on and 0 or 1) end
+                end
+            end
+        end
+    end
+end
+
 function M:SkinMicroMenu()
     local on = self:IsEnabled() and self.db.microMenu and true or false
     for _, name in ipairs(BAG_BUTTONS) do M.SkinBagButton(_G[name], on) end
+    rowFrames(on)
     for _, entry in ipairs(self.MICRO) do
         local b = _G[entry[1]]
         if b then

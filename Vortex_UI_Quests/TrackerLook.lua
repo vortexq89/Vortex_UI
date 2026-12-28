@@ -159,7 +159,8 @@ function M.TitleColor(questID)
     if questID and db.difficulty and GetQuestDifficultyColor then
         local _, level = M.LevelTag(questID)
         local c = level and GetQuestDifficultyColor(level)
-        if c and not Skin.IsGold(c.r, c.g, c.b) then return c.r, c.g, c.b end -- (gold: your own level, nothing to tell)
+        local own = c and c.r > 0.9 and c.g > 0.75 and c.b < 0.3 -- (yellow, or gold: your own level, nothing to tell)
+        if c and not own then return c.r, c.g, c.b end
     end
     return Theme:Color("text.primary")
 end

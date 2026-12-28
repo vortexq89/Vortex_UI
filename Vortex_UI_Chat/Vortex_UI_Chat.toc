@@ -18,6 +18,7 @@
 Bridge.lua
 Chat.lua
 Window.lua
+Side.lua
 Pills.lua
 Messages.lua
 Bar.lua

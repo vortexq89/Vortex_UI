@@ -146,10 +146,8 @@ function M:StyleWindow(cf)
     placeEditBox(cf, s)
     styleEditBox(cf)
     if cf == DEFAULT_CHAT_FRAME then
-        for _, f in ipairs({ ChatFrameMenuButton, ChatFrameChannelButton, QuickJoinToastButton,
-            ChatFrameToggleVoiceDeafenButton, ChatFrameToggleVoiceMuteButton }) do
-            tuck(f, db.sideButtons)
-        end
+        for _, name in ipairs(self.SIDE) do tuck(_G[name], db.sideButtons) end
+        self:DressSideButtons(true)
     end
 end
 
@@ -225,4 +223,5 @@ function M:RestoreWindows()
         end
     end
     for frame in pairs(tucked) do tuck(frame, true) end
+    self:DressSideButtons(false)
 end

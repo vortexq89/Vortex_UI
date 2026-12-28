@@ -21,7 +21,7 @@ local M = ns:NewModule("Chat", {
         tabFlash = true, whisperTabs = true,
         bubbles = false, bubbleText = Style.Text(13), -- (Bubbles.lua)
         urlColor = false,                                  -- false = the theme's info colour
-        styleText = false,
+        styleText = true,
         messages = Style.Text(14, { outline = "NONE", shadow = true }),  -- size stays the chat window's own
         tabs = Style.Text(11),
         -- window
@@ -54,12 +54,20 @@ function M:URLHex() return ns.Util.Hex(Skin:SpecColor(self.db.urlColor, "state.i
 function M:Linkify(url) return LINK:format(self:URLHex(), url, url) end
 
 -- Message text: face, outline and shadow from the settings; the size stays the window's (Blizzard's menu).
+local given = setmetatable({}, { __mode = "k" }) -- [chat window] = the font it had
 function M:StyleMessages(frame)
-    if not self.db.styleText then return end
+    local file, size, flags = frame:GetFont()
+    if not self.db.styleText then
+        if given[frame] then frame:SetFont(given[frame].file, size, given[frame].flags); given[frame] = nil end
+        return
+    end
+    given[frame] = given[frame] or { file = file, flags = flags }
     local spec = self.db.messages
-    local _, size = frame:GetFont()
-    local path = spec.font ~= "" and Media:Font(spec.font) or Theme:Font("body")
-    frame:SetFont(path, size or 14, Skin.OUTLINES[spec.outline] or "")
+    if spec.font == "" and spec.outline == "NONE" and ChatFontNormal and ChatFontNormal.GetFontObjectForAlphabet then
+        frame:SetFontObject(Skin:TwinFont(ChatFontNormal, nil, size)) -- (Vortex's letters, the game's own for the alphabets it lacks)
+    else
+        frame:SetFont(spec.font ~= "" and Media:Font(spec.font) or Theme:Font("body"), size or 14, Skin.OUTLINES[spec.outline] or "")
+    end
     frame:SetShadowColor(0, 0, 0, spec.shadow and 0.9 or 0)
     frame:SetShadowOffset(spec.shadow and 1 or 0, spec.shadow and -1 or 0)
 end
