@@ -145,11 +145,11 @@ local function ruleFor(info)
     if id == nil or Secret.IsSecret(id) or type(id) ~= "number" then return nil end
     M.seenAbilities = M.seenAbilities or {}
     M.seenAbilities[id] = true
-    -- your choice on the Boss modules tab, then the typed rules, then Vortex's data default (Journal.lua)
+    -- your choice on the Boss modules tab, then the typed rules, then what the game's journal marks it with (Journal.lua)
     local own = type(db.abilities) == "table" and db.abilities[id]
     if own then return own end
     if ruleCache[id] then return ruleCache[id] end
-    -- the game's "Hide abilities for other roles" now covers Vortex bars too, by the role in Vortex's boss data
+    -- the game's "Hide abilities for other roles" covers Vortex bars too, by the roles the journal marks the ability for
     if M.ForOtherRole and M.ForOtherRole(id) and C_CVar and C_CVar.GetCVarBool
         and C_CVar.GetCVarBool("encounterTimelineHideForOtherRoles") then
         return "hide"

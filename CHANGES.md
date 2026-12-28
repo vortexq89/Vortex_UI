@@ -2,6 +2,14 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.4.1 (28 Dec 2026)
+
+### Changed
+- **Boss abilities from the game's journal** (28 Dec): whose an ability is (tank, healer, damage dealer) and what is deadly comes from the marks the game's own journal sets beside it, read for the dungeon or raid you are in. Encounters > Boss modules shows those marks after each ability, and what the journal calls deadly is emphasised on the bars unless you choose otherwise. "Hide abilities for other roles" follows the same marks, damage dealers included.
+
+### Fixed
+- **Boss data from other addons** (28 Dec): Vortex no longer ships a table of boss abilities made from BigWigs and LittleWigs files. Their work is theirs; the game's journal is the source now.
+
 ## 2.4.0 (28 Dec 2026)
 
 ### New

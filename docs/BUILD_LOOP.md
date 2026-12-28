@@ -69,8 +69,17 @@ Vortex error goes before this list.
    Only Vortex's own windows are used; nobody plays the character or writes to anyone.
    **One WoW at a time** (owner, 28 Dec): close every running WoW, start the one to look at from Battle.net, close it when done. Two
    games on one account sign each other out.
-2. **CurseForge and Wago** (owner, 27 Dec: after the GitHub release): names, pictures and texts of both pages, uploads for Retail and Forever.
-   The licence there is All Rights Reserved.
+2. **The handover of 28 Dec** (owner, 16:31; `claude/VUI_SESSION_BOARD.md` and `claude/VUI_ONE_ADDON_STUDY.md` in the project): ten
+   rows in its order. Row 1, boss data from the game's journal, is done (turn 95). Next: Sim (engine for 12.1.7, the same text as the
+   original addon, a copy window, the rotation choice, the watch list), then Vortex Scrolling Text T1 with the Layout list, the small
+   round (glows on the game's animations, one Effects switch, colour-blind and high-contrast palettes, spoken alerts), Victonator M1
+   and M2, Scrolling Text T2, Victonator M3 and M4, boss packs on Retail, Scrolling Text T3 and T4 with Victonator M5, the visual
+   round. Every finding is checked against the newest commit first; look at what Vortex has before building, no second module for one
+   job. **Waiting for the owner**: boss timers from enemy casts on Forever (the plan forbids them), and what happens to the releases
+   2.1.0 to 2.4.0 that still hold the old boss table.
+   **CurseForge and Wago** (owner, 27 Dec) come after it: names, pictures and texts of both pages (both exist from the Phoenix time:
+   project 1242528, last file 11.0.58 of May 2025, and Wago jK8XQjKy), uploads for Retail and Forever. The licence there is All Rights
+   Reserved; the pictures in docs/pictures are from 26 Dec and older than the setup, the layouts and the new looks.
 3. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).
 4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
    only, never their code.
@@ -83,10 +92,10 @@ Vortex error goes before this list.
    and 87 MB once every settings page was open (widgets are never given back: build a page's hidden tabs only when they are opened).
 8. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
 9. **From the comparison of 27 Dec with EllesmereUI 10.2.3**, not built yet: a loot-roll window of our own, distance to the target as
-   text, a potion-ready alert, map coordinates and a see-through map, restocking at a merchant, "current expansion only" in the auction
-   house, cast lists of the enemies around you.
+   text, a potion-ready alert, a see-through map, restocking at a merchant, "current expansion only" in the auction house, cast lists
+   of the enemies around you. (Map coordinates are built: on the world map, under the minimap and as a data text.)
 10. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
-   Profiles; the game is at build 12.1.7.71586 (25 Dec) and the pinned snapshot at 71263: refresh it and run the id check.
+   Profiles. (The id snapshots are at the game's builds since turn 94: 12.1.7.71586 and 1.60.1.71619.)
 
 Not built because the game does it: potions, healthstone and trinkets in the Cooldown Manager (its spec-agnostic entries since 12.1).
 Kept as text on purpose, though everything else is picked (no more typing, turns 49 to 51): encounter rules, group finder expressions,
@@ -270,3 +279,15 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **Out as 2.4.0** on 28 Dec, 17:19 (tag on `8dcbd31`; GitHub with both zips checked by SHA-256, website, Discord). **Open**: the offline
   screen has no game minimap (bar and buttons are only seen live). **Next** (owner, 28 Dec 16:31): the handover on the session board
   (`claude/VUI_SESSION_BOARD.md` in the project), starting with the boss data; the CurseForge and Wago pages come after it.
+- **28 Dec 2026, turn 95 (handover row 1: boss data from the game's journal; 2.4.1)**: `Vortex_UI_Encounters/Data.lua` (2,912 lines, about
+  960 bosses) was made by `tools/sync/boss_data.py` from the option lists of BigWigs and LittleWigs boss files, whose licence reserves all
+  rights; it was in the public tags 2.1.0 to 2.4.0. Both files are gone. What an ability is now comes from the marks the game's journal
+  sets beside it (`C_EncounterJournal.GetSectionIconFlags`, in both games): `J.Marks`, `J.SpellMarks` and `J.InstanceHere` in
+  Core/Journal.lua, and `Vortex_UI_Encounters/Journal.lua` reads the instance you are in, boss by boss ahead of time (`ns.Spread`) and at
+  once when a bar asks first. Roles are a set now, so an ability marked for damage dealers is another role's for a tank; what the journal
+  calls deadly is emphasised by default (there is no journal mark for "count in", so that default is gone). The Boss modules list says
+  the marks in the game's own words. **Read on the way, not seen in a fight**: a timeline event's spell is secret during an encounter
+  (`ruleFor` skips a secret ID), so roles, defaults and the choices per ability reach only events whose spell the game leaves readable;
+  the game's own "Hide abilities for other roles" works inside the client. Row 8 of the handover (boss packs by an event's length and
+  order) is what makes choices per ability work in a fight. **Not done here, the owner's to decide**: a message to BigWigsMods, and the
+  old releases and the Git history, which keep the table.

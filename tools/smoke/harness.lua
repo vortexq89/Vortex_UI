@@ -10306,20 +10306,73 @@ try("encounters: boss modules from the journal, per-ability choices (t201)", fun
     assert(E.RuleFor({ spellID = 12345 }) == "emph", "choice drives the bars")
     assert(E:SetAbilityChoice(12345, "default") and E:AbilityChoice(12345) == "default", "back to default")
     assert(not E:SetAbilityChoice(12345, "bogus"), "unknown choice")
-    assert(ns.EncounterData and ns.EncounterData.schema == 1, "data schema")
-    -- roles from the data: a tank-only ability is hidden for a damage dealer while the game's role switch is on
+    assert(ns.EncounterData == nil, "boss data is shipped again")
+    --[[ What an ability is comes from the game's journal, for the instance you are in. A made-up one: instance 77 on game
+        map 2600 with two bosses; 428889 is for tanks and deadly, 428668 has no mark, 429048 is for healers on one
+        difficulty and for tanks on another, 430001 is for damage dealers, 430002 for all three. ]]
+    local names = { "EJ_GetInstanceByIndex", "EJ_GetEncounterInfoByIndex", "EJ_GetEncounterInfo", "C_EncounterJournal", "IsInInstance",
+        "GetInstanceInfo", "ENCOUNTER_JOURNAL_SECTION_FLAG0", "ENCOUNTER_JOURNAL_SECTION_FLAG4" }
+    local had = {}
+    for _, k in ipairs(names) do had[k] = rawget(env, k) end
+    local inside, asked = true, 0
+    local sections = {
+        [1] = { title = "Stage One", firstChildSectionID = 2 },
+        [2] = { title = "Crush", spellID = 428889, siblingSectionID = 3 },
+        [3] = { title = "Wave", spellID = 428668, siblingSectionID = 4 },
+        [4] = { title = "Drain", spellID = 429048, siblingSectionID = 5, filteredByDifficulty = true },
+        [5] = { title = "Drain", spellID = 429048 },
+        [10] = { title = "Burn", spellID = 430001, siblingSectionID = 11 },
+        [11] = { title = "Roar", spellID = 430002 },
+    }
+    local flags = { [2] = { 0, 4 }, [4] = { 2 }, [5] = { 0 }, [10] = { 1 }, [11] = { 0, 1, 2 } }
+    rawset(env, "EJ_GetInstanceByIndex", function() end)
+    rawset(env, "EJ_GetEncounterInfoByIndex", function(i, inst)
+        if inst == 77 and i <= 2 then return "Boss " .. i, "", 500 + i end
+    end)
+    rawset(env, "EJ_GetEncounterInfo", function(id) return "Boss", "", id, id == 501 and 1 or 10 end)
+    rawset(env, "C_EncounterJournal", {
+        GetSectionInfo = function(id) asked = asked + 1; return sections[id] end,
+        GetSectionIconFlags = function(id) return flags[id] end,
+        GetInstanceForGameMap = function(map) return map == 2600 and 77 or 0 end,
+    })
+    rawset(env, "IsInInstance", function() return inside, inside and "party" or "none" end)
+    rawset(env, "GetInstanceInfo", function() return "Made-up Halls", "party", 8, "Mythic", 5, 0, false, inside and 2600 or 0 end)
+    rawset(env, "ENCOUNTER_JOURNAL_SECTION_FLAG0", "Tank Alert"); rawset(env, "ENCOUNTER_JOURNAL_SECTION_FLAG4", "Deadly")
+    local J = ns.Journal
+    assert(J.InstanceHere() == 77, "the journal's instance for where you stand")
+    local marks = J.SpellMarks(501)
+    assert(marks[428889].tank and marks[428889].deadly and not marks[428889].healer and marks[428668] == nil, "the journal's marks")
+    assert(marks[429048].tank and marks[429048].healer, "a spell marked on another difficulty too has both marks")
+    local list = E.BossAbilities(501)
+    assert(list[1].label == "Crush (Tank Alert, Deadly)" and list[2].label == "Wave", "the list says the marks: " .. list[1].label)
+    -- roles: a tank-only ability is hidden for a damage dealer while the game's role switch is on
     local SI = env.C_SpecializationInfo
     local hadRole, hadSpec = rawget(env, "GetSpecializationRole"), SI.GetSpecialization
     SI.GetSpecialization = function() return 1 end
     rawset(env, "GetSpecializationRole", function() return "DAMAGER" end)
-    assert(E.DataRole(428889) == "tank", "data role")
+    assert(E.DataRole(428889) == "tank" and E.DataDefault(428889) == "emph", "a tank's, and deadly: emphasised")
+    assert(E.DataRole(429048) == "tank_healer" and E.DataRole(430001) == "damage" and E.DataRole(430002) == "all", "roles from marks")
+    assert(E.DataRole(428668) == nil and E.DataDefault(428668) == nil and E.DataDefault(430001) == nil, "no mark, no word")
     assert(E.ForOtherRole(428889) and E.RuleFor({ spellID = 428889 }) == "hide", "tank ability hidden for dps")
-    assert(not E.ForOtherRole(428668), "ability for everyone stays")
+    assert(not E.ForOtherRole(428668) and not E.ForOtherRole(430001) and not E.ForOtherRole(430002), "what is for you, or for everyone, stays")
     rawset(env, "GetSpecializationRole", function() return "TANK" end)
-    assert(not E.ForOtherRole(428889) and E.RuleFor({ spellID = 428889 }) ~= "hide", "tank sees it")
+    assert(not E.ForOtherRole(428889) and E.RuleFor({ spellID = 428889 }) == "emph", "the tank sees it, emphasised")
+    assert(E.ForOtherRole(430001), "a damage dealer's ability is another role's for a tank")
     rawset(env, "GetSpecializationRole", function() return "DAMAGER" end)
     assert(E:SetAbilityChoice(428889, "emph") and E.RuleFor({ spellID = 428889 }) == "emph", "own choice wins")
     E:SetAbilityChoice(428889, "default")
+    -- read once for an instance, not again for every bar
+    local before = asked
+    for _ = 1, 20 do E.RuleFor({ spellID = 428889 }) end
+    assert(asked == before, "the journal is read again for every bar")
+    -- read ahead in pieces, and what a bar needs before that is done is there at once; outside, nothing is known
+    inside = false
+    assert(E.DataRole(428889) == nil and not E.ForOtherRole(428889), "outside an instance the journal is not asked")
+    inside = true
+    E.ReadJournal(true)
+    assert(E.DataRole(430001) == "damage", "the second boss was not read")
+    for _, k in ipairs(names) do rawset(env, k, had[k]) end
+    E.ReadJournal()
     rawset(env, "GetSpecializationRole", hadRole); SI.GetSpecialization = hadSpec
 end)
 
@@ -10500,9 +10553,6 @@ end)
 
 try("boss data and important-cast announcements (t201)", function()
     local E = ns.modules.Encounters
-    local n = 0
-    for _ in pairs(ns.EncounterData.encounters) do n = n + 1 end
-    assert(n > 500, "boss data for every expansion")
     assert(E:AnnounceCast("Mob", "Spell", 1, false) == false, "a plain unimportant cast is not announced")
     assert(E:AnnounceCast("Mob", "Spell", 1, nil) == false, "no flag, no line")
     E:AnnounceCast("Mob", "Spell", 1, true)

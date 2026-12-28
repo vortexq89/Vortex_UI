@@ -47,8 +47,8 @@ function J.Bosses(instanceID)
 end
 
 --[[ Walks the ability tree from rootID. visit(info, id, depth) returns true to descend into the children.
-    Sections filtered out by the current difficulty are skipped. ]]
-function J.Walk(rootID, visit)
+    Sections filtered out by the current difficulty are skipped, unless all is set. ]]
+function J.Walk(rootID, visit, all)
     if not (C_EncounterJournal and C_EncounterJournal.GetSectionInfo) then return end
     local guard = 0
     local function walk(id, depth)
@@ -56,7 +56,7 @@ function J.Walk(rootID, visit)
             guard = guard + 1
             local info = C_EncounterJournal.GetSectionInfo(id)
             if type(info) ~= "table" then return end
-            if not info.filteredByDifficulty and visit(info, id, depth) then
+            if (all or not info.filteredByDifficulty) and visit(info, id, depth) then
                 walk(tonumber(info.firstChildSectionID), depth + 1)
             end
             id = tonumber(info.siblingSectionID)
@@ -82,4 +82,70 @@ function J.Abilities(encounterID)
         return true
     end)
     return out
+end
+
+--[[ The marks the journal sets beside an ability (the small icons after its name): the roles it is for, and what
+    kind of danger it is. The numbers are the game's own (Enum.JournalEncounterIconFlags, a bit each; the journal
+    answers with the bit's place). ]]
+local MARKS = { tank = 0, damage = 1, healer = 2, deadly = 4, important = 5, interruptible = 6, enrage = 11 }
+do
+    local bits = Enum and Enum.JournalEncounterIconFlags
+    local function place(flag)
+        local n = 0
+        while flag > 1 do flag, n = flag / 2, n + 1 end
+        return n
+    end
+    for name, key in pairs({ tank = "Tank", damage = "Dps", healer = "Healer", deadly = "Deadly", important = "Important",
+        interruptible = "Interruptible", enrage = "Enrage" }) do
+        if bits and type(bits[key]) == "number" and bits[key] > 0 then MARKS[name] = place(bits[key]) end
+    end
+end
+local NAMED = {}
+for name, at in pairs(MARKS) do NAMED[at] = name end
+
+-- { tank = true, deadly = true, … } for a section, or nil when it has no mark; numbers: the game's, in its order.
+function J.Marks(sectionID)
+    if not (C_EncounterJournal and C_EncounterJournal.GetSectionIconFlags and sectionID) then return nil end
+    local flags = C_EncounterJournal.GetSectionIconFlags(sectionID)
+    if type(flags) ~= "table" then return nil end
+    local out
+    for _, at in ipairs(flags) do
+        if plain(at) and NAMED[at] then
+            out = out or { numbers = {} }
+            out[NAMED[at]] = true
+            out.numbers[#out.numbers + 1] = at
+        end
+    end
+    return out
+end
+
+-- A boss's abilities with their marks, on every difficulty: { [spellID] = marks }. A spell in two places has both marks.
+function J.SpellMarks(encounterID)
+    local out = {}
+    J.Walk(J.RootSection(encounterID), function(info, id)
+        local spell, marks = tonumber(info.spellID), J.Marks(id)
+        if spell and spell > 0 and marks then
+            local have = out[spell]
+            if have then
+                for k, v in pairs(marks) do if k ~= "numbers" then have[k] = v end end
+                for _, n in ipairs(marks.numbers) do have.numbers[#have.numbers + 1] = n end
+            else
+                out[spell] = marks
+            end
+        end
+        return true
+    end, true)
+    return out
+end
+
+-- The journal's instance for the dungeon or raid the player stands in, or nil.
+function J.InstanceHere()
+    if not (J.Has() and IsInInstance and GetInstanceInfo and C_EncounterJournal and C_EncounterJournal.GetInstanceForGameMap) then
+        return nil
+    end
+    local inside, kind = IsInInstance()
+    if not inside or (kind ~= "party" and kind ~= "raid" and kind ~= "scenario") then return nil end
+    local map = select(8, GetInstanceInfo())
+    local id = type(map) == "number" and C_EncounterJournal.GetInstanceForGameMap(map)
+    return type(id) == "number" and id > 0 and id or nil
 end
