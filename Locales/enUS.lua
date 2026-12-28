@@ -3010,7 +3010,7 @@ ns.RegisterLocale("enUS", {
     CHAT_EDITBOX_TOP_DESC = "Move where you type above the chat window, above its tabs.",
     CHAT_FADE = "Fade old lines",
     CHAT_FADE_AFTER = "Fade after (seconds)",
-    CHAT_FADE_DESC = "Messages fade out after a while; scrolling or hovering brings them back.",
+    CHAT_FADE_DESC = "Messages fade out after a while, and the window's background goes with them. A new line, scrolling or pointing at the window brings both back.",
     CHAT_FADE_TABS = "Fade idle tabs",
     CHAT_FADE_TABS_DESC = "Tabs you are not using fade until you point at the window. Off keeps every tab fully visible.",
     CHAT_HIDE_COMBAT = "Hide chat in combat",

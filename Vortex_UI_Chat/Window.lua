@@ -113,6 +113,38 @@ local function jumpButton(cf, s)
     return b
 end
 
+---------------------------------------------------------------- quiet ground
+-- A window whose lines have faded is an empty box on the world: its ground goes with them, and is back at once with the next
+-- line, under the pointer and while you type.
+local function awake(cf)
+    return not M.db.fade or cf:IsMouseOver() or (cf.editBox and cf.editBox:HasFocus()) or not cf:AtBottom()
+end
+
+local function look(cf)
+    local s = state[cf]
+    s.watch = nil
+    if not (s.bg and s.bg:IsShown()) then return end
+    local left = (s.rest or 0) - GetTime()
+    if left > 0 or awake(cf) then
+        s.watch = true
+        ns.After(math.max(left, 3), function() look(cf) end)
+    elseif InCombatLockdown() then
+        s.bg:SetAlpha(0)
+    else
+        ns.Anim:Tween(s.bg, 0.8, s.bg:GetAlpha(), 0, function(v) s.bg:SetAlpha(v) end)
+    end
+end
+
+function M.WakeGround(cf)
+    local s = state[cf]
+    if not (s and s.bg) then return end
+    s.rest = GetTime() + math.max(5, M.db.fadeAfter or 120)
+    if s.watch then return end -- (up already, and somebody looks after it)
+    ns.Anim:Tween(s.bg, 0, 1, 1, function(v) s.bg:SetAlpha(v) end)
+    s.watch = true
+    ns.After(math.max(5, M.db.fadeAfter or 120), function() look(cf) end)
+end
+
 ---------------------------------------------------------------- window
 function M:StyleWindow(cf)
     if not (cf and cf.GetName) then return end
@@ -122,11 +154,13 @@ function M:StyleWindow(cf)
             s.bg = CreateFrame("Frame", nil, cf)
             s.bg:SetPoint("TOPLEFT", cf, "TOPLEFT", -4, 4)
             s.bg:SetPoint("BOTTOMRIGHT", cf, "BOTTOMRIGHT", 4, -6)
+            ns.Hook(cf, "AddMessage", M.WakeGround)
         end
         s.bg:SetFrameLevel(math.max(0, cf:GetFrameLevel() - 1))
         Skin:Backdrop(s.bg, db.background, "bg.sunken")
         Skin:BorderSpec(s.bg, db.border, "border.strong")
         s.bg:Show()
+        M.WakeGround(cf)
         windowTextures(cf, false)
     else
         if s.bg then s.bg:Hide() end
@@ -195,13 +229,17 @@ end
 
 function M:HookWindows()
     if FCFTab_UpdateAlpha then ns.Hook("FCFTab_UpdateAlpha", tabAlpha) end
+    if FCF_FadeInChatFrame then ns.Hook("FCF_FadeInChatFrame", M.WakeGround) end -- (the pointer came over the window)
     ns.Events:On("PLAYER_REGEN_DISABLED", self, onCombat)
     ns.Events:On("PLAYER_REGEN_ENABLED", self, onCombat)
     -- typing in combat shows the window while its edit box has focus
     ChatFrameUtil.ForEachChatFrame(function(cf)
         local box = cf.editBox
         if box then
-            ns.HookScript(box, "OnEditFocusGained", function() if hiddenForCombat then cf:SetAlpha(1) end end)
+            ns.HookScript(box, "OnEditFocusGained", function()
+                M.WakeGround(cf)
+                if hiddenForCombat then cf:SetAlpha(1) end
+            end)
             ns.HookScript(box, "OnEditFocusLost", function() if hiddenForCombat then cf:SetAlpha(0) end end)
         end
     end)

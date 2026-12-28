@@ -64,7 +64,7 @@ function M:StyleMessages(frame)
     given[frame] = given[frame] or { file = file, flags = flags }
     local spec = self.db.messages
     if spec.font == "" and spec.outline == "NONE" and ChatFontNormal and ChatFontNormal.GetFontObjectForAlphabet then
-        frame:SetFontObject(Skin:TwinFont(ChatFontNormal, nil, size)) -- (Vortex's letters, the game's own for the alphabets it lacks)
+        Skin.WearFont(frame, Skin:TwinFont(ChatFontNormal, nil, size)) -- (Vortex's letters, the game's own for the alphabets it lacks)
     else
         frame:SetFont(spec.font ~= "" and Media:Font(spec.font) or Theme:Font("body"), size or 14, Skin.OUTLINES[spec.outline] or "")
     end

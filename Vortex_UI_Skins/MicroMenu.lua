@@ -15,7 +15,7 @@ M.MICRO = {
     { "CharacterMicroButton", "user" }, { "ProfessionMicroButton", "recipe" },
     { "PlayerSpellsMicroButton", "spec" }, { "SpellbookMicroButton", "journal" },
     { "TalentMicroButton", "spec" }, { "AchievementMicroButton", "trophy" }, { "LegacyMicroButton", "defensive" },
-    { "QuestLogMicroButton", "quest" }, { "HousingMicroButton", "home" },
+    { "QuestLogMicroButton", "tracker" }, { "HousingMicroButton", "home" },
     { "GuildMicroButton", "guild" }, { "LFDMicroButton", "eye" },
     { "CollectionsMicroButton", "mount" }, { "EJMicroButton", "boss" },
     { "StoreMicroButton", "vendor" }, { "MainMenuMicroButton", "cog" },
@@ -137,6 +137,34 @@ function M.SkinBagButton(b, on)
 end
 M.BAG_BUTTONS = BAG_BUTTONS
 
+-- On Retail the backpack is no icon but a picture of its frame, and the little arrow that folds the row is gold.
+local pack
+local function backpack(on)
+    local b, arrow = _G.MainMenuBarBackpackButton, _G.BagBarExpandToggle
+    if b and not b.bagIcon and b.CreateTexture then
+        if on and not pack then
+            pack = CreateFrame("Frame", nil, b)
+            pack:SetAllPoints()
+            pack.bg = W.Texture(pack, "BACKGROUND", 0)
+            pack.bg:SetAllPoints()
+            Skin:Clip(pack, pack.bg, true)
+            pack.glyph = W.Icon(pack, "items", 20, "text.primary", "ARTWORK")
+            pack.glyph:SetPoint("CENTER")
+            pack:SetFrameLevel(b:GetFrameLevel())
+        end
+        if pack then
+            W.Color(pack.bg, "bg.raised", 0.92)
+            pack:SetShown(on)
+        end
+    end
+    if type(arrow) == "table" and arrow.GetNormalTexture then
+        for _, get in ipairs(ART) do
+            local tex = arrow[get] and arrow[get](arrow)
+            if tex and tex.SetDesaturated then tex:SetDesaturated(on) end
+        end
+    end
+end
+
 -- WoW Forever lays a gold frame round each of the two rows, and gold posts between the bags.
 local function rowFrames(on)
     for _, row in ipairs({ _G.MicroMenu or false, _G.BagsBar or false }) do
@@ -158,6 +186,7 @@ function M:SkinMicroMenu()
     local on = self:IsEnabled() and self.db.microMenu and true or false
     for _, name in ipairs(BAG_BUTTONS) do M.SkinBagButton(_G[name], on) end
     rowFrames(on)
+    backpack(on)
     for _, entry in ipairs(self.MICRO) do
         local b = _G[entry[1]]
         if b then
