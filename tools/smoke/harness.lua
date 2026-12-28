@@ -7982,10 +7982,17 @@ try("setup", function()
     ui.setup, ui.setupDone, ns.DB.fresh = nil, nil, true
     local start = state()
     local f = C:ShowSetup()
-    assert(f and f:IsShown() and I.index == 1 and #I.STEPS == 5 and not f.back:IsShown(), "the setup did not open at its first step")
+    local last = #I.STEPS
+    assert(f and f:IsShown() and I.index == 1 and not f.back:IsShown(), "the setup did not open at its first page")
+    for _, part in ipairs(C.SETUP_PARTS) do
+        assert(not I:Exists(part.module) or I.STEPS[I:Index(part.module)].module == part.module, "no page for " .. part.module)
+    end
     assert(I:State().first and I:State().layout == "vortex" and G:ScaleMode() == "auto" and G.db.fitAuto, "a first install does not start with Vortex's layout")
     assert(G.db.layoutSet == "healer", "the layout set does not follow the specialization's role")
-    for i = 2, 5 do f.next.onClick(); assert(I.index == i and f.pages[i]:IsShown() and f.back:IsShown(), "step " .. i .. " did not show") end
+    for i = 2, last do
+        f.next.onClick()
+        assert(I.index == i and f:IsShown() and f.pages[i]:IsShown() and f.back:IsShown(), "page " .. i .. " did not show")
+    end
     assert(Q.db.alerts.deaths and Q.db.cursorRing and Q.db.feed.enabled, "a healer's helpers are off")
     assert((Q.db.raid.lust == true) == ns:Supports("raidCooldowns"), "raid cooldowns")
     I:Cancel()
@@ -7997,13 +8004,29 @@ try("setup", function()
     -- the game's frames with Vortex's look, and back to Vortex's
     ui.setupDone = nil
     C:ShowSetup(1)
-    I:UseLayout("own"); I:Refresh()
-    assert(UF.db.mode == "blizzard" and G.db.layoutSet == "classic" and not G.db.fitAuto and G:ScaleMode() == "game", "your own style moved something: " .. table.concat({ UF.db.mode, G.db.layoutSet, tostring(G.db.fitAuto), G:ScaleMode() }, " "))
+    I:Way("own")
+    assert(I.index == 2, "a way was picked and nothing followed")
+    assert(UF.db.mode == "blizzard" and G.db.layoutSet == "classic" and not G.db.fitAuto and G:ScaleMode() == "game", "your own style moved something")
     I:UseSize("custom", 0.9)
     I:UseTheme("grove")
-    I:UseLayout("vortex")
+    I:UsePart("CastBars", "off")
+    I:Way("parts")
     assert(UF.db.mode == "vortex" and G:ScaleMode() == "custom" and G.db.scale.value == 0.9 and C:CurrentTheme() == "grove",
         "later choices were lost with another layout")
+    assert(I:Part("CastBars") == "off", "a part left to the game came back")
+    -- each part: the game's own, the game's in Vortex's look, Vortex's
+    for _, part in ipairs(C.SETUP_PARTS) do
+        local key = part.module
+        if I:Part(key) then
+            for _, who in ipairs(I:CanDress(key) and { "game", "off", "vortex" } or { "off", "vortex" }) do
+                I:UsePart(key, who)
+                assert(I:Part(key) == who, key .. " is " .. tostring(I:Part(key)) .. ", not " .. who)
+            end
+        end
+    end
+    -- everything at once: the parts too, straight to the last page
+    I:UsePart("Chat", "off"); I:Open("start"); I:Way("all")
+    assert(I.index == last and I:Part("Chat") == "vortex" and I:Part("CastBars") == "vortex", "not everything is Vortex's")
     -- a helper switched by hand stays, whatever is played afterwards
     local ring
     for _, h in ipairs(I.HELPERS) do if h.key == "ring" then ring = h end end
@@ -8014,46 +8037,97 @@ try("setup", function()
     I:UseSet("low"); I:UseRole("DAMAGER")
     assert(G.db.layoutSet == "low", "a layout set picked by hand was changed by the role")
 
-    -- a reload in the middle: the window is gone, the setup goes on at its step
-    I:Go(4); f:Hide(); I.visited = nil; ns.DB.fresh = false
+    -- a reload in the middle: the window is gone, the setup goes on at its page
+    I:Open("Minimap"); f:Hide(); I.visited = nil; ns.DB.fresh = false
     C:ShowSetup()
-    assert(I.index == 4 and I:State().set == "low" and I.visited[2], "the setup did not go on where it was")
+    assert(I.STEPS[I.index].key == "Minimap" and I:State().set == "low" and I.visited[2], "the setup did not go on where it was")
+    -- a fight: it steps aside and comes back by itself
+    local fight, run, waiting = rawget(env, "InCombatLockdown"), ns.Combat.Run, nil
+    ns.Combat.Run = function(_, key, fn) if key == "setup" then waiting = fn else return run(ns.Combat, key, fn) end end
+    fire("PLAYER_REGEN_DISABLED")
+    ns.Combat.Run = run
+    assert(not f:IsShown() and waiting, "the setup stays over a fight")
+    rawset(env, "InCombatLockdown", fight); waiting()
+    assert(f:IsShown() and I.STEPS[I.index].key == "Minimap", "the setup did not come back after the fight")
 
     -- Finish makes the game layout once and asks for the reload
-    I:Go(5)
+    I:Go(last)
     local EM, reload = ns.EditMode, rawget(env, "ReloadUI")
     local use, active, made, reloads = EM.UseVortexLayout, EM.VortexLayoutActive, 0, 0
     EM.UseVortexLayout = function() made = made + 1; return true end
     EM.VortexLayoutActive = function() return false end
     rawset(env, "ReloadUI", function() reloads = reloads + 1 end)
     I:Refresh()
-    assert(I:GameLayout() and f.next.label:GetText() == ns.L.INST_DONE_RELOAD, "the last step does not offer the game layout")
+    assert(I:GameLayout() and f.next.label:GetText() == ns.L.INST_DONE_RELOAD, "the last page does not offer the game layout")
     f.next.onClick()
     assert(made == 1 and reloads == 0, "Finish did not make the game layout once, or reloaded with a click the game no longer takes")
     local ask = ns.Widgets:AskReload(); ask.go.onClick(); ask:Hide()
     assert(reloads == 1, "the reload button did nothing")
     assert(ui.setup == nil and ui.setupDone and not f:IsShown() and G.db.layoutSet == "low", "Finish did not keep the choices")
 
-    -- later: nothing moves until something is picked, and the close button keeps everything without the game layout
+    -- later: nothing moves until something is picked; the close button is a question, and leaving keeps what was chosen
     ns.DB:Set(UF, "units.player.x", -333); ns.DB:Set(UF, "units.player.width", 260)
     local mine = state()
     slashes.vui("install")
     assert(f:IsShown() and I.index == 1 and not I:State().first and I:State().layout == "own", "/vortex install does not open the setup")
-    for i = 2, 5 do I:Go(i) end
+    for i = 2, last do I:Go(i) end
     same(mine, state(), "walking through")
     I:UseLayout("vortex")
     assert(UF.db.units.player.x == UF.defaults.units.player.x and UF.db.units.player.width == UF.defaults.units.player.width,
         "Vortex's layout left a frame where the player had put it")
     I:UseLayout("own")
     same(mine, state(), "your own style")
+    local asked
+    local W, q = ns.Widgets, ns.Widgets.Ask
+    W.Ask = function(o) asked = o end
     f.close.onClick()
-    assert(made == 1 and ui.setupDone and not ui.setup, "the close button did more than close")
+    W.Ask = q
+    assert(asked and f:IsShown() and ui.setup, "the close button closes without a question")
+    asked.onCancel()
+    assert(made == 1 and ui.setupDone and not ui.setup and not f:IsShown(), "leaving did more than leave")
 
     EM.UseVortexLayout, EM.VortexLayoutActive = use, active
     rawset(env, "ReloadUI", reload)
     rawset(UI, "__w", ow); rawset(UI, "__h", oh)
     rawset(env, "GetPhysicalScreenSize", screen); rawset(env, "GetSpecializationRole", roleOf)
     ns.DB:SetProfile(was); ns.DB:DeleteProfile("SetupCheck")
+    ui.setup, ui.setupDone, ns.DB.fresh = kept[1], kept[2], kept[3]
+end)
+-- an installer stays until it is finished (owner, 28 Dec): every card, switch, chip and slider of every page is used, and the
+-- setup is still there, on the page the choice belongs to
+try("setup stays open", function()
+    local C, ui, I = ns.Config, ns.DB.sv.global.ui, ns.Config.Setup
+    local kept = { ui.setup, ui.setupDone, ns.DB.fresh }
+    local was = ns.DB:GetProfileName()
+    ns.DB:NewProfile("SetupStays"); ns.DB:SetProfile("SetupStays")
+    ui.setup, ui.setupDone, ns.DB.fresh = nil, nil, true
+    local f = C:ShowSetup(1)
+    local pressed = 0
+    local MOVES = { start = true, done = true } -- (their cards lead to another page: that is what they are for)
+    for i, s in ipairs(I.STEPS) do
+        I:Go(i)
+        local body = f.pages[i]
+        for _, fr in ipairs(frames) do
+            local o, inside = Geo.parent[fr], false
+            while o do if o == body then inside = true break end; o = Geo.parent[o] end
+            if inside and fr:IsShown() then
+                local click = scripts[fr] and scripts[fr].OnClick
+                local arrange = body.arrange == fr
+                if click and not arrange and not (s.key == "done" and fr == body.game) then
+                    I:Go(i)
+                    local ok, err = pcall(click, fr, "LeftButton")
+                    assert(ok, s.key .. ": " .. tostring(err))
+                    pressed = pressed + 1
+                    assert(f:IsShown() and I:State(), s.key .. ": a choice closed the setup")
+                    assert(MOVES[s.key] or I.index == i, s.key .. ": a choice left the page")
+                    ns.Widgets.HidePopover()
+                end
+            end
+        end
+    end
+    assert(pressed > 80, "only " .. pressed .. " choices tried")
+    I:Cancel(); ns.Widgets:AskReload():Hide()
+    ns.DB:SetProfile(was); ns.DB:DeleteProfile("SetupStays")
     ui.setup, ui.setupDone, ns.DB.fresh = kept[1], kept[2], kept[3]
 end)
 -- tab consistency: every tab of every module page has settings, no setting appears on two tabs

@@ -388,7 +388,8 @@ function S.Run(ctx)
         tex:SetTexCoord(c / 4, (c + 1) / 4, r / 4, (r + 1) / 4)
     end)
     Geo.root, Geo.rootW, Geo.rootH = UI, W0, H0
-    rawset(UI, "__w", W0); rawset(UI, "__h", H0)
+    rawset(UI, "__w", W0); rawset(UI, "__h", H0); UI.GetSize = function() return W0, H0 end; UI.SetScale = function() end
+        ns.Theme.settings.reduceMotion = true -- (a page is drawn as it stands, not on its way in)
     -- VUI_SHOT_LOCALE=deDE: the settings in that language (its strings over enUS, as the client does)
     local loc = os.getenv("VUI_SHOT_LOCALE")
     if loc and loc ~= "enUS" then
@@ -728,11 +729,12 @@ function S.Run(ctx)
         local pw, ph = (os.getenv("VUI_SHOT_SCREEN") or "2560x1440"):match("(%d+)x(%d+)")
         rawset(env, "GetPhysicalScreenSize", function() return tonumber(pw), tonumber(ph) end)
         rawset(env, "GetSpecializationRole", function() return os.getenv("VUI_SHOT_ROLE") or "DAMAGER" end)
+        rawset(UI, "__w", W0); rawset(UI, "__h", H0)
         f = C:ShowSetup(1)
-        f:SetScale(1); f:ClearAllPoints(); f:SetPoint("CENTER", UI, "CENTER", 0, 0)
         local function scene(name)
             for _ = 1, 2 do
                 sizeTexts(); settle()
+                for _, s in ipairs(ns.Previews.stages or {}) do if shown(s) and s.MeasureContent then s:Redraw(); s:MeasureContent() end end
                 for _, fr in ipairs(frames) do
                     local sc = scripts[fr] and scripts[fr].OnSizeChanged
                     if sc and shown(fr) then pcall(sc, fr, rawget(fr, "__w"), rawget(fr, "__h")) end

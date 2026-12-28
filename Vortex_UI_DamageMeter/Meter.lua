@@ -700,6 +700,14 @@ local function visible(db)
     return true
 end
 
+-- The fight clock gives way when the window is too narrow for it beside the names of mode and fight (the compact fit).
+local CLOCK_W = 44
+function M.FitClock(win)
+    local names = win.mode:GetWidth() + (win.segment:IsShown() and win.segment:GetWidth() + 3 or 0)
+    local keys = win.more:GetWidth() + (win.reset:IsShown() and win.reset:GetWidth() or 0)
+    win.clock:SetShown(win:GetWidth() - names - keys - 12 >= CLOCK_W)
+end
+
 -- Lays out the window frame; returns the body width and row area height.
 function M:LayoutWindow(win)
     local db = self.db.meter
@@ -783,6 +791,7 @@ function M:PaintWindow(win)
     end
     if not view then
         win.mode:SetLabel(L[mode.text] .. (db.filter ~= "all" and (" · " .. L["DM_FILTER_" .. db.filter]) or ""))
+        M.FitClock(win)
         local s = session(cfg)
         local list = M.VisibleSources(s and s.combatSources or {}, db, (select(2, M.WindowSize(win.id))))
         for i, e in ipairs(list) do self:PaintSource(row(i), mode, e.src, s.maxAmount, e.rank) end

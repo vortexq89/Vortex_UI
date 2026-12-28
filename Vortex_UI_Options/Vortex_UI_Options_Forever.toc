@@ -56,6 +56,7 @@ Config\SpellList.lua
 Config\Indicators.lua
 Config\SetupScreen.lua
 Config\SetupChoices.lua
+Config\SetupParts.lua
 Config\Setup.lua
 Config\About.lua
 Config\Plugins.lua

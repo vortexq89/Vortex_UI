@@ -1,4 +1,5 @@
 local _, ns = ...
+local L = ns.L
 local W, Skin, Media = ns.Widgets, ns.Skin, ns.Media
 local Config = ns.Config
 local U = ns.Util
@@ -168,71 +169,116 @@ function S.Now()
 end
 
 ---------------------------------------------------------------- drawing
-local CLASSES = { "WARRIOR", "PRIEST", "MAGE", "DRUID", "HUNTER", "PALADIN", "ROGUE", "SHAMAN", "WARLOCK", "MONK" }
-local LINES = { 0.86, 0.62, 0.94, 0.48, 0.74, 0.9, 0.56 }
+-- Everything wears what the real frames wear: the theme's bar texture and fonts, class colours, the player's own spells.
+local GROUP = { { "WARRIOR", "PREVIEW_PARTY_TANK", 0.92 }, { "PRIEST", "PREVIEW_PARTY_HEALER", 1 }, { "MAGE", "PREVIEW_UNIT_PLAYER",
+    0.74 },
+    { "DRUID", "PREVIEW_PARTY_DPS1", 0.86 }, { "HUNTER", "PREVIEW_PARTY_DPS2", 0.55 } }
+local METER = { { 3, "2.4M", 1 }, { 5, "2.1M", 0.87 }, { 4, "1.8M", 0.75 }, { 1, "1.1M", 0.46 }, { 2, "420K", 0.18 } }
+local WHO = { player = { nil, 0.79, "412K  79%" }, target = { "PREVIEW_MOB_HOSTILE", 0.57, "1.8M  57%", true },
+    focus = { "PREVIEW_PARTY_DPS2", 0.9, "90%" },
+    targettarget = { "PREVIEW_PARTY_TANK", 0.92 }, pet = { "PREVIEW_UNIT_PET", 1 } }
 
 local draw = {}
 function draw.icons(p, it)
     local rows = math.max(1, it.rows or 1)
     local cols = math.max(1, math.ceil((it.n or 12) / rows))
     local cw, ch = it.w / cols, it.h / rows
+    local gap = math.min(cw, ch) * 0.05
     for i = 0, (it.n or 12) - 1 do
         local x, y = it.x + (i % cols) * cw, it.y + it.h - (math.floor(i / cols) + 1) * ch
-        p:Icon((it.from or 0) + i + 1, x, y, cw * 0.95, ch * 0.95, it.faint and 0.25 or 1)
+        p:Icon((it.from or 0) + i + 1, x + gap / 2, y + gap / 2, cw - gap, ch - gap, it.faint and 0.25 or 1)
     end
 end
 function draw.auras(p, it)
     for i = 0, it.n - 1 do p:Icon(40 + i * 3, it.x + it.w - it.size - i * it.step, it.y + it.h - it.size, it.size, it.size, 1) end
 end
-function draw.unit(p, it, y, h)
-    y, h = y or it.y, h or it.h
-    local r, g, b
-    if it.who == "player" then r, g, b = U.ClassColor(select(2, UnitClass("player"))) end
-    p:Fill(it.x, y, it.w, h, "bg.sunken", 0.95, 0)
-    local foot = h > 40 and h * 0.24 or 0
-    local foe = it.who == "target" or it.who == "boss"
-    p:Fill(it.x, y + foot, it.w * 0.82, h - foot, r and { r, g, b } or foe and "state.danger" or "state.success", 0.9)
-    if foot > 0 then p:Fill(it.x, y, it.w * 0.64, foot, "state.info", 0.9) end
+
+-- One frame: portrait, health with name and value, power.
+local function frame(p, x, y, w, h, class, name, value, share, foe, portrait)
+    p:Edge(x, y, w, h)
+    local left = 0
+    if portrait then left = h; p:Face(portrait, x, y, h, h) end
+    local foot = h > 40 and h * 0.26 or 0
+    local color = foe and "state.danger" or "state.success"
+    if class then local r, g, b = U.ClassColor(class); color = { r, g, b } end
+    p:Bar(x + left, y + foot, w - left, h - foot, share, color)
+    if foot > 0 then p:Bar(x + left, y, w - left, foot, 0.8, "state.info") end
+    local size = math.min(15, (h - foot) * 0.46)
+    p:Write(name, x + left + 5, y + foot + (h - foot) / 2, size, "LEFT", w - left - (value and 88 or 8))
+    if value then p:Write(value, x + w - 5, y + foot + (h - foot) / 2, size, "RIGHT") end
+end
+function draw.unit(p, it)
+    local u = WHO[it.who] or WHO.pet
+    local mine = it.who == "player"
+    frame(p, it.x, it.y, it.w, it.h, mine and select(2, UnitClass("player")) or nil, mine and UnitName("player") or L[u[1]],
+        it.w > 170 and u[3] or nil, u[2],
+        u[4], it.h > 40 and (mine and "player" or "target") or nil)
 end
 function draw.bosses(p, it)
     local gap = (it.h - it.n * it.each) / (it.n - 1)
-    it.who = "boss"
-    for i = 0, it.n - 1 do draw.unit(p, it, it.y + i * (it.each + gap), it.each) end
+    for i = 0, it.n - 1 do
+        frame(p, it.x, it.y + i * (it.each + gap), it.w, it.each, nil, L.PREVIEW_MOB_HOSTILE, ("%d%%"):format(100 - i * 11),
+            1 - i * 0.11, true)
+    end
 end
 function draw.group(p, it)
     local cw, ch = it.w / it.cols, it.h / it.rows
     for c = 0, it.cols - 1 do
         for r = 0, it.rows - 1 do
-            local cr, cg, cb = U.ClassColor(CLASSES[(c * 3 + r) % #CLASSES + 1])
-            p:Fill(it.x + c * cw, it.y + it.h - (r + 1) * ch, cw * 0.95, ch * 0.92, { cr, cg, cb }, 0.85)
+            local g = GROUP[(c * 2 + r) % #GROUP + 1]
+            local x, y, w, h = it.x + c * cw, it.y + it.h - (r + 1) * ch, cw - 4, ch - 3
+            p:Edge(x, y, w, h)
+            local cr, cg, cb = U.ClassColor(g[1])
+            p:Bar(x, y, w, h, g[3], { cr, cg, cb })
+            p:Write(L[g[2]], x + w / 2, y + h / 2, math.min(13, h * 0.32), "CENTER", w - 4)
         end
     end
 end
 function draw.cast(p, it)
-    p:Fill(it.x, it.y, it.w, it.h, "bg.sunken", 0.95, 0)
-    p:Fill(it.x, it.y, it.w * 0.6, it.h, "accent.primary", 1)
+    p:Edge(it.x, it.y, it.w, it.h)
+    p:Icon(1, it.x, it.y, it.h, it.h, 1)
+    p:Bar(it.x + it.h, it.y, it.w - it.h, it.h, 0.62, "accent.primary")
+    if it.h > 14 then p:Write("1.3", it.x + it.w - 5, it.y + it.h / 2, 12, "RIGHT") end
 end
 function draw.meter(p, it)
-    p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.9, 0)
-    p:Fill(it.x, it.y + it.h * 0.86, it.w, it.h * 0.14, "bg.control", 1)
-    for i = 1, 5 do
-        local r, g, b = U.ClassColor(CLASSES[i * 2])
-        p:Fill(it.x + it.w * 0.02, it.y + it.h * (0.86 - i * 0.165), it.w * (1 - i * 0.15), it.h * 0.12, { r, g, b }, 0.85)
+    p:Edge(it.x, it.y, it.w, it.h)
+    p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.95, 1)
+    local head = it.h * 0.145
+    p:Fill(it.x, it.y + it.h - head, it.w, head, "bg.control", 1, 2)
+    p:Write(L.DAMAGEMETER, it.x + 6, it.y + it.h - head / 2, 13, "LEFT", it.w - 12, "accent.text")
+    local row = (it.h - head) / 7
+    for i, m in ipairs(METER) do
+        local g = GROUP[m[1]]
+        local r, gr, b = U.ClassColor(g[1])
+        local y = it.y + it.h - head - i * row
+        p:Bar(it.x + 2, y + 1, it.w - 4, row - 2, m[3], { r, gr, b }, true)
+        p:Write(i .. ". " .. L[g[2]], it.x + 8, y + row / 2, 12, "LEFT", it.w - 70)
+        p:Write(m[2], it.x + it.w - 8, y + row / 2, 12, "RIGHT")
     end
 end
 function draw.chat(p, it)
-    p:Fill(it.x, it.y, it.w, it.h, "bg.sunken", 0.55, 0)
-    for i = 1, 6 do p:Fill(it.x + it.w * 0.03, it.y + it.h * (i - 0.7) / 6, it.w * 0.9 * LINES[i], it.h * 0.05, "text.primary", 0.32) end
+    p:Fill(it.x, it.y, it.w, it.h, "bg.sunken", 0.62, 0)
+    local lines = { { 1, "15?" }, { 3, L.PREVIEW_ITEM }, { 2, "1, 2, 3!" }, { 4, "gg" }, { 2, "+15" }, { 5, "vq8s.com" } }
+    for i, l in ipairs(lines) do
+        local g = GROUP[l[1]]
+        p:Write("|cff40ff40[G]|r " .. U.WrapClass(g[1], L[g[2]]) .. ": " .. l[2], it.x + 10, it.y + it.h * (i - 0.4) / #lines, 14,
+            "LEFT", it.w - 20)
+    end
 end
 function draw.quests(p, it)
-    for i = 1, 6 do
-        local head = i % 3 == 1
-        p:Fill(it.x + (head and 0 or it.w * 0.06), it.y + it.h * (1 - i / 6), it.w * (head and 0.55 or LINES[i] * 0.85), it.h * 0.035,
-            head and "accent.primary" or "text.primary", head and 0.9 or 0.32)
+    p:Write(QUESTS_LABEL or "Quests", it.x, it.y + it.h - 8, 16, "LEFT", it.w, "accent.text")
+    p:Fill(it.x, it.y + it.h - 22, it.w, 2, "accent.primary", 0.9, 1)
+    for i = 1, 2 do
+        local y = it.y + it.h - 40 - (i - 1) * 62
+        if y > it.y + 20 then
+            p:Write(L["SETUP_QUEST_" .. i], it.x + 8, y, 15, "LEFT", it.w - 8, "state.warning")
+            p:Write(L["SETUP_GOAL_" .. i], it.x + 8, y - 18, 13, "LEFT", it.w - 8, "text.secondary")
+            p:Bar(it.x + 8, y - 36, it.w * 0.8, 6, i == 1 and 0.7 or 0.35, "accent.primary", true)
+        end
     end
 end
 function draw.menu(p, it)
-    for i = 0, 9 do p:Fill(it.x + i * it.w / 10, it.y, it.w / 10 * 0.8, it.h, "text.primary", 0.22) end
+    for i = 0, 9 do p:Fill(it.x + i * it.w / 10, it.y, it.w / 10 * 0.8, it.h, "bg.control", 1, 1) end
 end
 function draw.map(p, it) p:Round(it.x, it.y, it.w, it.h) end
 
@@ -241,14 +287,24 @@ function S:New(parent, width, height)
     local p = CreateFrame("Frame", nil, parent)
     p:SetSize(width, height)
     p.glass = CreateFrame("Frame", nil, p)
-    p.glass:SetPoint("CENTER")
-    p.back = W.Texture(p.glass, "BACKGROUND", 1)
-    p.back:SetAllPoints()
-    p.fills, p.icons = {}, {}
+    p.glass:SetPoint("TOP")
+    p.glass:SetClipsChildren(true)
+    -- the world: an evening sky over dark ground, and the vortex far away in it
+    p.sky = W.Texture(p.glass, "BACKGROUND", 1); p.sky:SetPoint("TOPLEFT", 1, -1); p.sky:SetPoint("BOTTOMRIGHT", p.glass, "RIGHT", -1,
+        -20)
+    p.ground = W.Texture(p.glass, "BACKGROUND", 1); p.ground:SetPoint("TOPLEFT", p.sky,
+        "BOTTOMLEFT"); p.ground:SetPoint("BOTTOMRIGHT", -1, 1)
+    p.star = p.glass:CreateTexture(nil, "BACKGROUND", nil, 2)
+    p.star:SetTexture("Interface\\AddOns\\Vortex_UI\\Media\\Window\\SetupDust.png"); p.star:SetBlendMode("ADD")
+    p.star:SetPoint("CENTER", 0, height * 0.12); p.star:SetSize(width, width)
+    p.fills, p.icons, p.texts = {}, {}, {}
+    p.over = CreateFrame("Frame", nil, p.glass); p.over:SetAllPoints() -- (the words, over everything)
     p.map = CreateFrame("Frame", nil, p.glass)
     p.map.rim = W.Texture(p.map, "ARTWORK", 1); p.map.rim:SetAllPoints()
     p.map.land = W.Texture(p.map, "ARTWORK", 2); p.map.land:SetPoint("TOPLEFT", 2, -2); p.map.land:SetPoint("BOTTOMRIGHT", -2, 2)
+    p.map.me = W.Icon(p.map, "waypoint", 12, "text.primary", "OVERLAY"); p.map.me:SetPoint("CENTER")
     Skin:ClipCircle(p.map, p.map.rim); Skin:ClipCircle(p.map, p.map.land)
+    p.faces = {}
 
     local function lay(t, x, y, w, h)
         local k = p.k
@@ -257,42 +313,88 @@ function S:New(parent, width, height)
         t:SetSize(math.max(1, w * k), math.max(1, h * k))
         t:Show()
     end
-    function p:Fill(x, y, w, h, color, alpha, layer) -- layer 0: what lies under the rest of a piece
+    function p:Fill(x, y, w, h, color, alpha, layer, texture) -- layer 0: what lies under the rest of a piece
         self.nf = self.nf + 1
         local t = self.fills[self.nf]
         if not t then
             t = W.Texture(self.glass, "ARTWORK", 0, Media.textures.WHITE)
             self.fills[self.nf] = t
         end
+        t:SetTexture(texture or Media.textures.WHITE)
         t:SetDrawLayer("ARTWORK", layer or 1)
         if type(color) == "table" then t:SetVertexColor(color[1], color[2], color[3], alpha) else W.Color(t, color, alpha) end
         lay(t, x, y, w, h)
+    end
+    -- the black line and the dark ground around a frame
+    function p:Edge(x, y, w, h)
+        local one = 1 / self.k
+        self:Fill(x - one, y - one, w + 2 * one, h + 2 * one, "border.black", 1, 0)
+    end
+    function p:Bar(x, y, w, h, share, color, bare)
+        if not bare then self:Fill(x, y, w, h, "bg.sunken", 1, 1) end
+        self:Fill(x, y, w * share, h, color, 1, 2, ns.Theme:Bar())
     end
     function p:Icon(i, x, y, w, h, alpha)
         self.ni = self.ni + 1
         local t = self.icons[self.ni]
         if not t then
-            t = self.glass:CreateTexture(nil, "ARTWORK", nil, 1)
+            t = self.glass:CreateTexture(nil, "ARTWORK", nil, 3)
             t:SetTexCoord(0.08, 0.92, 0.08, 0.92)
             self.icons[self.ni] = t
         end
+        if alpha == 1 then self:Edge(x, y, w, h) end
         local list = ns.Previews.SAMPLE.icons
         t:SetTexture(list[(i - 1) % #list + 1])
         t:SetAlpha(alpha)
         lay(t, x, y, w, h)
     end
+    -- the player's portrait; another's place is dark with a sign
+    function p:Face(who, x, y, w, h)
+        local t = self.faces[who]
+        if not t then
+            t = self.glass:CreateTexture(nil, "ARTWORK", nil, 3)
+            t:SetTexCoord(0.12, 0.88, 0.12, 0.88)
+            self.faces[who] = t
+        end
+        SetPortraitTexture(t, "player")
+        lay(t, x, y, w, h)
+    end
+    function p:Write(str, x, y, size, justify, most, token)
+        size = size * self.k
+        if size < 4.5 then return end
+        self.nt = self.nt + 1
+        local fs = self.texts[self.nt]
+        if not fs then
+            fs = self.over:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+            fs:SetWordWrap(false)
+            self.texts[self.nt] = fs
+        end
+        fs:SetFont(ns.Theme:Font("unit"), size, "")
+        fs:SetShadowOffset(0.6, -0.6); fs:SetShadowColor(0, 0, 0, 1)
+        fs:SetTextColor(ns.Theme:Color(token or "text.primary"))
+        fs:SetJustifyH(justify)
+        fs:ClearAllPoints()
+        fs:SetPoint(justify, self.glass, "BOTTOMLEFT", x * self.k, y * self.k)
+        fs:SetWidth(most and math.max(4, most * self.k) or 0)
+        fs:SetText(str)
+        fs:Show()
+    end
     function p:Round(x, y, w, h) lay(self.map, x, y, w, h) end
 
     function p:Paint()
-        Skin:Panel(self.glass, "sunken", { border = "border.strong" })
-        Skin:Gradient(self.back, "VERTICAL", "bg.raised", "bg.control")
+        Skin:Panel(self.glass, "sunken", { border = "border.strong", shadow = 14 })
+        Skin:Gradient(self.sky, "VERTICAL", "bg.hover", "bg.sunken")
+        Skin:Gradient(self.ground, "VERTICAL", "bg.sunken", "bg.raised")
+        W.Color(self.star, "accent.primary", 0.35)
         if not self.items then return end
-        W.Color(self.map.rim, "accent.primary", 1); self.map.land:SetVertexColor(0.17, 0.33, 0.27, 1)
-        self.nf, self.ni = 0, 0
+        W.Color(self.map.rim, "accent.primary", 1); self.map.land:SetVertexColor(0.12, 0.25, 0.22, 1)
+        self.nf, self.ni, self.nt = 0, 0, 0
         self.map:Hide()
+        for _, t in pairs(self.faces) do t:Hide() end
         for _, it in ipairs(self.items) do draw[it.kind](self, it) end
         for i = self.nf + 1, #self.fills do self.fills[i]:Hide() end
         for i = self.ni + 1, #self.icons do self.icons[i]:Hide() end
+        for i = self.nt + 1, #self.texts do self.texts[i]:Hide() end
     end
     function p:Draw(items, uw, uh)
         self.items = items

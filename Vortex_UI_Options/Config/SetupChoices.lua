@@ -22,6 +22,7 @@ local PLACE = { "point", "x", "y", "width", "height", "size", "scale", "rows", "
     "spacingX", "spacingY", "hSpacing", "vSpacing", "groupSpacing", "growth", "grow", "wrap", "groupGrowth", "attach", "own" }
 
 local function general() return ns.modules.General end
+local draw -- who draws a part (below)
 local function ui() return ns.DB.sv.global.ui end
 function I:State() return ui().setup end
 
@@ -38,7 +39,7 @@ function I:Begin()
         profile = ns.DB:GetProfileName(), modules = ns.DB:SnapshotProfile().modules or {},
         layouts = CopyTable(ns.DB.sv.global.layouts or {}),
         useUiScale = C_CVar.GetCVar("useUiScale"), uiScale = C_CVar.GetCVar("uiScale"),
-        play = {}, helpers = {},
+        play = {}, helpers = {}, parts = {},
     }
 end
 
@@ -122,6 +123,7 @@ function I:UseLayout(kind)
     if kind == "vortex" or st.size then self:UseSize(st.size or "auto", st.value, not st.size) end
     if kind == "vortex" then self:UseSet(self:Set(), true) end
     if st.played then self:Suggest() end
+    for key, who in pairs(st.parts) do draw(key, who) end
     if st.theme then Config:ApplyPreset(st.theme) end
     ns.Theme:Release()
     return true
@@ -133,6 +135,45 @@ function I:UseSet(name, suggested)
     if busy() then return false end
     if not suggested then st.set = name end
     return general():ApplyLayoutSet(name)
+end
+
+---------------------------------------------------------------- the parts: who draws what
+-- "vortex", "game" (the game's own frame in Vortex's look) or "off" (Vortex leaves it alone); nil: not in this game.
+function I:Part(key)
+    local m = ns.modules[key]
+    if not (m and m.db) or not ns:Supports(m.feature) then return nil end
+    if m.db.enabled == false then return "off" end
+    return DRAWN[key] and m.db[DRAWN[key]] == "blizzard" and "game" or "vortex"
+end
+-- Whether a part belongs to this game at all (its settings may still be loading).
+function I:Exists(key)
+    local m = ns.modules[key]
+    return m ~= nil and ns:Supports(m.feature)
+end
+-- Whether the game's own frame can wear Vortex's look for this part.
+function I:CanDress(key) return DRAWN[key] ~= nil end
+function draw(key, who)
+    local m, how = ns.modules[key], DRAWN[key]
+    if how and who ~= "off" then ns.DB:Set(m, how, who == "game" and "blizzard" or "vortex") end
+    if not m.locked and (m.db.enabled ~= false) ~= (who ~= "off") then ns:SetModuleEnabled(key, who ~= "off") end
+end
+function I:UsePart(key, who)
+    local st = self:State()
+    if busy() or not self:Part(key) then return false end
+    st.parts[key] = who
+    draw(key, who)
+    return true
+end
+-- Everything from Vortex, at its planned place, with the helpers for the role.
+function I:UseEverything()
+    local st = self:State()
+    if busy() then return false end
+    wipe(st.parts)
+    st.way = "all"
+    if st.layout ~= "vortex" then self:UseLayout("vortex") end
+    for _, part in ipairs(Config.SETUP_PARTS) do if self:Part(part.module) then draw(part.module, "vortex") end end
+    if not next(st.play) then st.play = { dungeons = true, quests = true } end
+    return self:Suggest()
 end
 
 ---------------------------------------------------------------- the size
@@ -199,17 +240,17 @@ end
 --[[ The helpers the setup offers: a setting of a module, and who gets it switched on without asking (role, play). A new
     helper that belongs to a role or to what somebody plays gets its line here. ]]
 I.HELPERS = {
-    { key = "res", module = "Quality", path = "raid.battleRes", label = "QUALITY_RAID_RES",
+    { key = "res", icon = "battleres", module = "Quality", path = "raid.battleRes", label = "QUALITY_RAID_RES",
       desc = "QUALITY_RAID_RES_DESC", feature = "raidCooldowns", want = function(_, p) return p.dungeons or p.raids end },
-    { key = "lust", module = "Quality", path = "raid.lust", label = "QUALITY_RAID_LUST",
+    { key = "lust", icon = "bolt", module = "Quality", path = "raid.lust", label = "QUALITY_RAID_LUST",
       desc = "QUALITY_RAID_LUST_DESC", feature = "raidCooldowns", want = function(_, p) return p.dungeons or p.raids end },
-    { key = "deaths", module = "Quality", path = "alerts.deaths", label = "QUALITY_ALERTS_DEATH",
+    { key = "deaths", icon = "deaths", module = "Quality", path = "alerts.deaths", label = "QUALITY_ALERTS_DEATH",
       desc = "QUALITY_ALERTS_DEATH_DESC", want = function(r, p) return r ~= "DAMAGER" and (p.dungeons or p.raids) end },
-    { key = "ring", module = "Quality", path = "cursorRing", label = "QUALITY_RING",
+    { key = "ring", icon = "cursor", module = "Quality", path = "cursorRing", label = "QUALITY_RING",
       desc = "QUALITY_RING_DESC", want = function(r, p) return r == "HEALER" or p.pvp end },
-    { key = "stats", module = "Quality", path = "stats.enabled", label = "QUALITY_STATS",
+    { key = "stats", icon = "stats", module = "Quality", path = "stats.enabled", label = "QUALITY_STATS",
       desc = "QUALITY_STATS_DESC", want = function() return false end },
-    { key = "meters", module = "DamageMeter", label = "INST_METERS", desc = "INST_METERS_DESC",
+    { key = "meters", icon = "damagemeter", module = "DamageMeter", label = "INST_METERS", desc = "INST_METERS_DESC",
       has = function() return meters() ~= nil and meterRoom() > 1 end,
       get = function() return meters().db.meter.windows > 1 end,
       set = function(on)
@@ -220,13 +261,13 @@ I.HELPERS = {
       end,
       stale = function() local r = I:State().meterRole; return r ~= nil and r ~= I:Role() end, -- set for another role before
       want = function(_, p) return p.dungeons or p.raids end },
-    { key = "durability", module = "Quality", path = "alerts.durability", label = "QUALITY_ALERTS_REPAIR",
+    { key = "durability", icon = "durability", module = "Quality", path = "alerts.durability", label = "QUALITY_ALERTS_REPAIR",
       desc = "QUALITY_ALERTS_REPAIR_DESC", want = function() return true end },
-    { key = "keys", module = "Skins", path = "dialogKeys", label = "DIALOG_KEYS",
+    { key = "keys", icon = "keyboard", module = "Skins", path = "dialogKeys", label = "DIALOG_KEYS",
       desc = "DIALOG_KEYS_DESC", want = function(_, p) return p.quests end },
-    { key = "feed", module = "Quality", path = "feed.enabled", label = "QUALITY_FEED_SHOW",
+    { key = "feed", icon = "loot", module = "Quality", path = "feed.enabled", label = "QUALITY_FEED_SHOW",
       desc = "QUALITY_FEED_DESC", want = function(_, p) return p.quests end },
-    { key = "sky", module = "Quality", path = "skyriding.enabled", label = "QUALITY_SKYRIDING",
+    { key = "sky", icon = "skyriding", module = "Quality", path = "skyriding.enabled", label = "QUALITY_SKYRIDING",
       desc = "QUALITY_SKYRIDING_DESC", feature = "skyriding", want = function(_, p) return p.quests end },
 }
 
@@ -255,7 +296,7 @@ local function put(h, on)
     if h.set then h.set(on) else ns.DB:Set(ns.modules[h.module], h.path, on) end
 end
 function I:UseHelper(h, on)
-    if busy() then return false end
+    if busy() or not self:Offers(h) then return false end
     self:State().helpers[h.key] = on
     put(h, on)
     return true
@@ -296,9 +337,13 @@ end
 
 ---------------------------------------------------------------- the end
 local loaded -- who drew what when the interface loaded
-local function modes()
+local function modes() -- (off is off, whoever would draw it)
     local out = {}
-    for key, how in pairs(DRAWN) do local m = ns.modules[key]; out[key] = m and m.db and m.db[how] end
+    for _, m in ipairs(ns.moduleList) do
+        if m.db and (m.reloadOnToggle or DRAWN[m.key]) then
+            out[m.key] = m.db.enabled == false and "off" or DRAWN[m.key] and m.db[DRAWN[m.key]] or "on"
+        end
+    end
     return out
 end
 function I:NoteLoaded() loaded = loaded or modes() end

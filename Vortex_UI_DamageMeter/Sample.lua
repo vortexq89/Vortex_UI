@@ -27,6 +27,7 @@ local function paintWindow(win)
     win.mode:SetLabel(L[mode.text])
     win.segment:SetLabel(cfg.overall and L.DM_SEG_OVERALL or L.DM_SEG_CURRENT)
     win.clock:SetText(db.clock and "2:41" or "")
+    M.FitClock(win)
     win.empty:Hide()
     for i = 1, math.max(rows, #win.rows) do
         local r = win.rows[i] or M.MakeRow(win, i)

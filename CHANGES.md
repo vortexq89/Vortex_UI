@@ -5,18 +5,20 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ## 2.2.0 (28 Dec 2026)
 
 ### New
-- **A new setup** (28 Dec): five steps, each with a picture of your whole screen that shows what you get. Start with **Vortex's layout**, with every bar, frame and window at its planned place, or keep **your own style**, where nothing moves.
-- **The right size for your screen** (28 Dec): Automatic works out a sharp, readable size with room for everything, Smallest recommended gives the most room, or pick your own. The setup says whether everything fits. Also under General > Display.
-- **Tell it what you play** (28 Dec): your role and dungeons, raids, PvP or quests decide where things stand and which helpers are on. Every helper can be changed right there.
+- **A new setup over the whole screen** (28 Dec): build your interface part by part, or take everything from Vortex with one click. Action bars, unit frames, nameplates, bags, chat and ten more each have a page with the real thing, large and live. Open it with `/vortex install`.
+- **Your choice for every part** (28 Dec): Vortex's own, the game's in Vortex's look, or left to the game, with the settings that matter beside it. Whole features have a page of switches.
+- **The right size for your screen** (28 Dec): Automatic works out a sharp, readable size with room for everything, Smallest recommended gives the most room, or pick your own. A picture of your screen shows the result. Also under General > Display.
+- **Tell it what you play** (28 Dec): your role and dungeons, raids, PvP or quests decide where things stand and which helpers are on.
 - **The layout follows your screen** (28 Dec): a new resolution or size, and Vortex's frames find their places again by themselves (General > Display > Layout fit: Automatic).
 
 ### Changed
-- **The setup goes on where it was** (28 Dec) after a reload or a crash, and "Cancel setup" puts back everything it changed, places included.
+- **The setup stays until you finish** (28 Dec): after a reload, a fight or a crash it goes on at the same page, and "Cancel setup" puts back everything it changed.
 - **The healer layout** (28 Dec) moves the raid cooldowns and the skyriding bar beside the group frames.
 
 ### Fixed
 - **Stats on the screen** (28 Dec) stood on the party frames by default. They are above the chat now, unless you moved them.
 - **The loot feed** (28 Dec) touched the cooldown icons on small screens.
+- **The damage meter's clock** (28 Dec) lay on the word beside it in narrow windows.
 
 ## 2.1.1 (28 Dec 2026)
 

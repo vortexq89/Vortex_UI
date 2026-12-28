@@ -3,16 +3,18 @@ local _, ns = ...
 ns.CHANGELOG = {
     { version = "2.2.0",
         new = {
-            { "28 Dec", "A new setup", "Five steps, each with a picture of your whole screen that shows what you get" },
+            { "28 Dec", "A new setup over the whole screen", "Build your interface part by part, or take everything from Vortex with one click" },
+            { "28 Dec", "Your choice for every part", "Vortex's own, the game's in Vortex's look, or left to the game, with the settings that matter beside it" },
             { "28 Dec", "The right size for your screen", "Automatic works out a sharp, readable size with room for everything, Smallest recommended gives the most room, or pick your own" },
             { "28 Dec", "Tell it what you play", "Your role and dungeons, raids, PvP or quests decide where things stand and which helpers are on" },
             { "28 Dec", "The layout follows your screen", "A new resolution or size, and Vortex's frames find their places again by themselves (General > Display > Layout fit: Automatic)" },
-            { "28 Dec", "The setup goes on where it was", "After a reload or a crash, and \"Cancel setup\" puts back everything it changed, places included" },
+            { "28 Dec", "The setup stays until you finish", "After a reload, a fight or a crash it goes on at the same page, and \"Cancel setup\" puts back everything it changed" },
             { "28 Dec", "The healer layout", "Moves the raid cooldowns and the skyriding bar beside the group frames" },
         },
         fixed = {
             { "28 Dec", "Stats on the screen", "Stood on the party frames by default" },
             { "28 Dec", "The loot feed", "Touched the cooldown icons on small screens" },
+            { "28 Dec", "The damage meter's clock", "Lay on the word beside it in narrow windows" },
         },
     },
     { version = "2.1.1",
