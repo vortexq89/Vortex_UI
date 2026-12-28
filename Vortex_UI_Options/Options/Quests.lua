@@ -64,7 +64,7 @@ ns:RegisterOptions("Quests", {
       keywords = "hide collapse instance dungeon raid combat fade" },
     { type = "toggle", key = "superTrack", label = "QUESTS_SUPERTRACK", desc = "QUESTS_SUPERTRACK_DESC",
       keywords = "focus click super track arrow" },
-    Opt.With(Opt.Text("header", "QUESTS_HEADER_FONT", { token = "accent.primary" }), { disabled = restyleOff }),
+    Opt.With(Opt.Text("header", "QUESTS_HEADER_FONT"), { disabled = restyleOff }),
     Opt.With(Opt.Text("objective", "QUESTS_OBJECTIVE_FONT"), { disabled = restyleOff }),
     { type = "header", label = "QUESTS_ITEMS", icon = "items" },
     mirror("ActionBars", "bars.items.enabled", { label = "QUESTS_ITEM_BAR", desc = "QUESTS_ITEM_BAR_DESC",

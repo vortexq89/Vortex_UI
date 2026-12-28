@@ -248,11 +248,24 @@ P:Register("setup-quests", { module = "Quests", width = 620, height = 200, build
     a.icon = W.Icon(a, "waypoint", 72, "accent.primary"); a.icon:SetPoint("CENTER", 0, 14)
     a.far = W.Text(a, "heading", "text.primary", "CENTER"); a.far:SetPoint("BOTTOM", 0, 4)
     return function()
-        Skin:Gradient(f.line, "HORIZONTAL", "accent.primary", "accent.secondary")
+        local on, gold = m.db.restyle, { 1, 0.82, 0 }
+        Skin:Text(f.head, "heading", "text.primary")
+        if on then
+            Skin:Gradient(f.line, "HORIZONTAL", "accent.primary", "accent.primary", 0.95, 0)
+        else -- (the game's own look)
+            f.head:SetTextColor(unpack(gold))
+            f.line:SetGradient("HORIZONTAL", CreateColor(0.7, 0.55, 0.1, 1), CreateColor(0.7, 0.55, 0.1, 1))
+        end
         for i, bar in ipairs(f.bars) do
             bar:SetStatusBarTexture(Theme:Bar()); bar:SetStatusBarColor(Theme:Color("accent.primary"))
             W.Color(bar.bg, "bg.sunken", 0.9); Skin:Border(bar, "border.black")
-            Skin:Text(f.rows[i][1], "heading", m.db.difficulty and (i == 1 and "state.warning" or "state.success") or "text.primary")
+            local row = f.rows[i]
+            Skin:Text(row[1], "heading", on and i == 1 and "accent.text" or "text.primary") -- (the first one is being followed)
+            if not on then row[1]:SetTextColor(unpack(gold))
+            elseif i == 2 and m.db.difficulty then row[1]:SetTextColor(0.25, 0.75, 0.25) end
+            local goal = L["SETUP_GOAL_" .. i]
+            row[2]:SetText(on and m.MarkCount(goal) or goal)
+            ns.Icons:Tint(row.dot, on and (i == 1 and "accent.primary" or "text.secondary") or "state.warning")
         end
         a:SetShown(m.db.arrow)
         a.far:SetText(L.SETUP_QUEST_FAR:format(184))

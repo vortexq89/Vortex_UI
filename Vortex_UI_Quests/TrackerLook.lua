@@ -151,14 +151,15 @@ end
 
 local function trackedQuest() return C_SuperTrack and C_SuperTrack.GetSuperTrackedQuestID and C_SuperTrack.GetSuperTrackedQuestID() end
 
+local written = {} -- [questID] = { r, g, b } the game wrote into its title (WoW Forever): how hard it is for you
+
 -- r, g, b of a title. questID: nil for what is not a quest of your log.
 function M.TitleColor(questID)
     local db = M.db
     if questID and questID == trackedQuest() then return Theme:Color("accent.text") end
-    if type(db.header.color) == "table" then return Skin:SpecColor(db.header.color) end
     if questID and db.difficulty and GetQuestDifficultyColor then
         local _, level = M.LevelTag(questID)
-        local c = level and GetQuestDifficultyColor(level)
+        local c = written[questID] or level and GetQuestDifficultyColor(level)
         local own = c and c.r > 0.9 and c.g > 0.75 and c.b < 0.3 -- (yellow, or gold: your own level, nothing to tell)
         if c and not own then return c.r, c.g, c.b end
     end
@@ -231,8 +232,12 @@ end
 
 -- WoW Forever writes the colour of a quest's level into the title itself, and the level in front of it. The words stay as they
 -- are, so they take the room they were given: the colour becomes ours, and the level steps back.
-function M.PlainTitle(text)
+function M.PlainTitle(text, questID)
     if ns.Secret.IsSecret(text) or type(text) ~= "string" then return nil end
+    local red, green, blue = text:match("^|c%x%x(%x%x)(%x%x)(%x%x)%[")
+    if red and questID and text:find("|r$") then
+        written[questID] = { r = tonumber(red, 16) / 255, g = tonumber(green, 16) / 255, b = tonumber(blue, 16) / 255 }
+    end
     local plain = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|cn[%w_]+:", ""):gsub("|r", "")
     local tag = plain:match("^%[%d+[^%]]*%]")
     if tag then plain = "|cff9a9da8" .. tag .. "|r" .. plain:sub(#tag + 1) end
@@ -247,7 +252,7 @@ function M.BlockLook(block, isQuest, show)
             if titled[title] then titled[title] = nil; Skin.WearFont(title, ObjectiveTrackerLineFont) end
         elseif not block.isHighlighted then
             if questID and M.db.level then levelTag(title, questID) end
-            local plain = questID and M.PlainTitle(title:GetText())
+            local plain = questID and M.PlainTitle(title:GetText(), questID)
             if plain then title:SetText(plain) end
             title:SetTextColor(M.TitleColor(questID))
         end

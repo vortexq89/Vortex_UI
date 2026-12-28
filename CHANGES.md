@@ -2,6 +2,20 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.3.0 (28 Dec 2026)
+
+### New
+- **The quest list in Vortex's look** (28 Dec): calm headings instead of the gold ones, small round buttons in grey, white titles, and colour only where it says something: the quest you follow and every count wear your accent, "Ready for turn-in" is green, and a quest that is easier or harder than your level keeps its colour. A soft shade behind it keeps the words readable over snow and sand. The game still runs the list; Quests > Tracker switches the look off.
+- **An empty damage meter is out of the way** (28 Dec): a window with nothing to show stays out of sight between fights, until you point at its place or the first fight fills it (Damage Meter > Hide empty windows). Its background lets the world through; how much is a setting.
+- **A quiet chat** (28 Dec): when the lines have faded, the window's background goes with them. A new line, the pointer or typing brings both back.
+
+### Changed
+- **The menu row and the bags** (28 Dec) wear Vortex's look from the start: flat tiles with clear pictures. On WoW Forever the gold frames around both rows are gone, and the key ring, the legacy and the profession button match.
+- **The buttons beside the chat** (28 Dec: friends, channels, voice, menu) are quiet tiles as well, no longer yellow.
+- **Keys on the action buttons** (28 Dec) are shorter and always fit: `s1` for Shift-1, `cF` for Ctrl-F, `sM4` for Shift and mouse button 4. A slot with nothing in it shows no key, until you drag something or set keys.
+- **Chat in Vortex's letters** (28 Dec), at the size of each window. Chat > Restyle chat text takes it back.
+- **The setup shows the new quest list** (28 Dec), with and without Vortex's look.
+
 ## 2.2.0 (28 Dec 2026)
 
 ### New

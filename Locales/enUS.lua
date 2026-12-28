@@ -557,7 +557,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Layouts for Damage, Tank and Healer: action bars in one tidy block, cooldowns, cast bar and frames together under your character, the group where your role looks. Your own layout stays until you pick one.\n- A new setup: build your interface part by part, with the real thing before your eyes, or take everything from Vortex at once. Open it with /vortex install.\n- The right size: worked out for your screen, the smallest that is still readable, or your own.\n- Fixed: the stats on the screen stood on the party frames.", -- (written for 2.2.0)
+    WHATS_NEW_BODY = "- The quest list in Vortex's look: calm headings, white titles, and your accent on the quest you follow and on every count.\n- A calmer screen: an empty damage meter and the chat's background stay out of sight until there is something to see.\n- The menu row, the bags and the buttons beside the chat are quiet tiles now, without the gold.\n- Keys on the action buttons are shorter and always fit; empty slots show none.", -- (written for 2.3.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -4015,8 +4015,8 @@ ns.RegisterLocale("enUS", {
     QUESTS_WIDTH_DESC = "0 keeps Blizzard's width. Applied out of combat.",
     QUESTS_MAX_HEIGHT = "Maximum height",
     QUESTS_MAX_HEIGHT_DESC = "Caps how tall the tracker grows; 0 lets Edit Mode decide. Applied out of combat.",
-    QUESTS_HEADER_FONT = "Header and quest title font",
-    QUESTS_OBJECTIVE_FONT = "Objective font",
+    QUESTS_HEADER_FONT = "Heading font",
+    QUESTS_OBJECTIVE_FONT = "Quest and objective font",
     QUESTS_BAR = "Progress bar texture",
     QUESTS_BAR_DESC = "Bars for bonus objectives and percentage quests.",
     QUESTS_DIFFICULTY = "Colour titles by difficulty",

@@ -11466,7 +11466,7 @@ try("quest list look", function()
     assert(Q.FontStep({}, "ObjectiveTrackerFont16") == 4 and Q.FontStep({}, "ObjectiveTrackerFont12") == 0, "text size of Edit Mode")
     assert(Q.FontStep({}, "GameFontNormal") == nil and (not header or Q.FontStep(header, "ObjectiveTrackerFont16") == 2), "another font")
     -- Forever writes a colour and the level into the title: the colour goes, the level turns grey, every word stays
-    local plain = Q.PlainTitle("|cffffff00[60] Mother's Milk (Dungeon)|r")
+    local plain = Q.PlainTitle("|cff40c040[60] Mother's Milk (Dungeon)|r", 9)
     assert(plain == "|cff9a9da8[60]|r Mother's Milk (Dungeon)" and Q.PlainTitle(plain) == nil, "title of Forever: " .. tostring(plain))
     assert(Q.PlainTitle("Time to Fly") == nil, "a plain title was written again")
     -- white unless the colour says something: the followed quest, or a level that is not yours
@@ -11479,6 +11479,8 @@ try("quest list look", function()
     assert(select(3, Q.TitleColor(8)) == 1, "a quest of your level is not white")
     own = { r = 0.25, g = 0.75, b = 0.25 }
     assert(select(2, Q.TitleColor(8)) == 0.75, "an easy quest lost its colour")
+    own = { r = 1, g = 1, b = 0 }
+    assert(math.abs(select(2, Q.TitleColor(9)) - 0.75) < 0.01, "the colour the game wrote into the title is lost")
     rawset(env, "C_SuperTrack", was[1]); rawset(env, "GetQuestDifficultyColor", was[2]); Q.LevelTag = was[3]
 end)
 try("quests depth (S14)", function()

@@ -242,3 +242,11 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   were read one place off), and the miniature bars offline were drawn upside down. Live in both games on the owner's characters, with his say-so to
   change his own style; the click that rebuilds everything takes 235 ms instead of 460 (one refresh per module, one module per frame).
   **Out as 2.2.0** on 28 Dec, 06:52 (GitHub, Discord, website).
+- **28 Dec 2026, turn 93 (a calmer screen, owner: "Still the design can be improved overall"; 2.3.0)**: judged on this morning's pictures of
+  his own game, weakest first (docs/SCREEN_DESIGN.md, "Nothing to say, nothing to see"). The **quest list** has its look back: it had been switched off on
+  7 Nov because it changed fonts after the game had measured them; now nothing is touched after measuring. **Empty meters** and the ground of a
+  **quiet chat** stay out of sight, **keys** are short, fit and leave empty slots alone, the **menu row, bags and chat buttons** lost the game's gold (on
+  Forever two gold frames, posts between the bags and three buttons nobody had dressed). Offline the list is laid out by the game's own code now
+  (`tools/smoke/blizzard_quests.lua`). **Seen only in the game**: Forever writes level and colour into the title itself; the chat's lines stood in the
+  middle, because a font object brings its alignment along; Retail's backpack has no icon, only a frame. Live in both games: 0 bugs, no stutter in play.
+  In the setup: the quest page shows the new list.

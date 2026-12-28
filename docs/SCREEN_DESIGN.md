@@ -63,6 +63,21 @@ Two sizes of icons at most: what you look for (debuffs) is larger than what you 
 Everything is a setting: Square corners, a flat bar, the game's own colours and boxed portraits are one click away, and the six
 themes differ in shape as well as colour.
 
+## Nothing to say, nothing to see (28 Dec 2026, turn 93)
+
+Judged on the owner's own screen in both games. What looked weak was not the frames but what stood around them: the game's gold (quest
+headings, menu row, bags, buttons beside the chat), and boxes with nothing in them (three empty meter windows, an empty chat, keys on
+empty slots).
+
+- **An empty box is out of sight.** A meter without data and the ground of a chat whose lines have faded go; the pointer, a fight or a
+  new line brings them back at once. A key stands only on a slot that holds something.
+- **White is the voice, colour is the news.** In the quest list a title is white; the accent marks the quest you follow and a count
+  that moves, green what is ready to hand in, and a level that is not yours keeps the colour the game gives it.
+- **Gold is the game's.** Rows of the game's buttons become flat tiles with one glyph in `text.secondary`, the accent under the pointer.
+- **What the game measures is changed before it measures.** The quest list: its two font objects right after the game sets them, a
+  title's when its block is handed out (`Vortex_UI_Quests/TrackerLook.lua`). `tools/windows.py --windows quests` runs the game's own layout
+  code over it, so text on text would show.
+
 ## Rules for new parts of the screen
 
 - Name every texture that reaches a frame's edge once with `Skin:Clip` when it is built; `Skin:BorderSpec` does the rest.
