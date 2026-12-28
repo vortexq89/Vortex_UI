@@ -690,6 +690,7 @@ local newReader = function()
         holder = CreateFrame("Frame", nil, UIParent)
         holder:SetSize(1, 1)
         holder:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -50, 50) -- (off the screen; a text has to be laid out to be read for)
+        holder.offstage = true -- (for the screen check, which takes a text off the screen for a mistake: these stand there on purpose)
     end
     local t = holder:CreateFontString(nil, "ARTWORK")
     t:SetPoint("CENTER")

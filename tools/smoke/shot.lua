@@ -546,7 +546,10 @@ function S.Run(ctx)
         end
         local function alpha(o)
             local a = rawget(o, "__alpha") or 1
-            for _, p in ipairs(ancestors(o)) do a = a * (rawget(p, "__alpha") or 1) end
+            for _, p in ipairs(ancestors(o)) do
+                if rawget(p, "offstage") then return 0 end -- (parked off the screen on purpose: Skin's font-reading texts)
+                a = a * (rawget(p, "__alpha") or 1)
+            end
             return a
         end
         -- a colour texture's own colour times its vertex colour, as the game multiplies them
