@@ -725,7 +725,10 @@ function S.Run(ctx)
     local function setup()
         local window = f
         C:Toggle()
-        f = C:ShowInstaller(1)
+        local pw, ph = (os.getenv("VUI_SHOT_SCREEN") or "2560x1440"):match("(%d+)x(%d+)")
+        rawset(env, "GetPhysicalScreenSize", function() return tonumber(pw), tonumber(ph) end)
+        rawset(env, "GetSpecializationRole", function() return os.getenv("VUI_SHOT_ROLE") or "DAMAGER" end)
+        f = C:ShowSetup(1)
         f:SetScale(1); f:ClearAllPoints(); f:SetPoint("CENTER", UI, "CENTER", 0, 0)
         local function scene(name)
             for _ = 1, 2 do
@@ -737,7 +740,7 @@ function S.Run(ctx)
             end
             dump(name)
         end
-        for i, st in ipairs(C.Installer.STEPS) do C:ShowInstaller(i); scene("setup_" .. st.key) end
+        for i, st in ipairs(C.Setup.STEPS) do C:ShowSetup(i); scene("setup_" .. st.key) end
         f:Hide()
         -- the window a chat link opens, in each of its states
         local look = { look = true, schema = ns.C.SCHEMA, title = "Moonlit raid", profile = { modules = { General = {

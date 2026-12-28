@@ -59,7 +59,7 @@ Whatever WoW Forever does not have is left out there instead of shown broken.
 1. Download the newest [release](https://github.com/vortexq89/Vortex_UI/releases): the Retail zip or the Forever zip.
 2. Put **every** folder of the zip (`Vortex_UI` and all `Vortex_UI_*`) into `World of Warcraft/_retail_/Interface/AddOns`, or into
    `_forever_/Interface/AddOns`.
-3. Log in. The setup asks how you want it to look and which parts you want.
+3. Log in. The setup shows you Vortex's layout or keeps your own, finds the right size for your screen, and asks what you play.
 
 Open the settings with `/vortex`, from the Esc menu or from the minimap button.
 

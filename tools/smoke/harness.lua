@@ -3114,20 +3114,20 @@ try("design v2: rounded fills, window art, arrange my UI", function()
     mv.SetUnlocked = function(_, on) unlocked = on end
     ns.EditMode.Open = function() edited = edited + 1 end
     assert(C:OpenLayout() and (unlocked == true or edited == 1), "Arrange did not open Layout mode")
-    local I = ns.Config.Installer or {}
-    if I.Finish then
-        local keepReload = rawget(env, "ReloadUI")
-        local reloaded = false
-        rawset(env, "ReloadUI", function() reloaded = true end)
-        I.reload = true
-        I:Finish(true)
-        assert(not reloaded, "Finish reloads by itself: the game blocks that after settings were written (23 Dec report)")
-        local ask = ns.Widgets:AskReload(); ask.go.onClick(); ask:Hide()
-        assert(reloaded and ns.DB.sv.global.ui.arrangeOnLoad == true, "a pending reload lost the Arrange request")
-        ns.DB.sv.global.ui.arrangeOnLoad = nil
-        I.reload = false
-        rawset(env, "ReloadUI", keepReload)
-    end
+    local I, ui = C.Setup, ns.DB.sv.global.ui
+    local keepReload, needs, was, over = rawget(env, "ReloadUI"), I.NeedsReload, ui.setup, ui.setupDone
+    local reloaded = false
+    rawset(env, "ReloadUI", function() reloaded = true end)
+    ui.setupDone = true
+    C:ShowSetup(1)
+    I.NeedsReload = function() return true end
+    I:Finish(true)
+    I.NeedsReload = needs
+    assert(not reloaded, "Finish reloads by itself: the game blocks that after settings were written (23 Dec report)")
+    local ask = ns.Widgets:AskReload(); ask.go.onClick(); ask:Hide()
+    assert(reloaded and ui.arrangeOnLoad == true, "a pending reload lost the Arrange request")
+    ui.arrangeOnLoad, ui.setup, ui.setupDone = nil, was, over
+    rawset(env, "ReloadUI", keepReload)
     mv.SetUnlocked, ns.EditMode.Open = keepSet, keepOpen
 end)
 -- card pickers: every kind opens, filters, renders cards and picks
@@ -3336,14 +3336,11 @@ try("encounters", function()
     bar.candyBarDuration = env.CreateFrame("Frame"):CreateFontString()
     style.ApplyStyle(bar); style.BarStopped(bar)
     rawset(env, "BigWigsAPI", nil)
-    -- preview, options page and the module picker
+    -- preview and options page
     local stage = ns.Previews:Create("encounters", env.CreateFrame("Frame"), M, {})
     M.db.timeline.emphasize = false
     stage:Redraw()
     M.db.timeline.emphasize = true
-    local picker = ns.Config:ShowModulePicker(true)
-    assert(picker and picker.rows and #picker.rows > 10, "module picker has no rows")
-    picker.keep.onClick()
     for k, v in pairs(saved) do rawset(env, k, v or nil) end
 end)
 -- flavour gating: retail-only features are present on retail and cleanly absent on WoW Forever
@@ -3422,12 +3419,6 @@ try("flavor", function()
         assert(not (r:IsShown() and r.entry and r.entry.key == "MythicPlus"), "search reaches the hidden Mythic+ page")
     end
     C:Search("")
-    local picker = C:ShowModulePicker(true)
-    for _, row in ipairs(picker.rows) do
-        local k = row.module and row.module.key or row.key
-        assert(k ~= "MythicPlus" and k ~= "Sim", "the module picker offers " .. tostring(k))
-    end
-    picker.keep.onClick()
 end)
 -- unit frames: boss scope, test frames (never in combat), portraits and range fade options exist
 try("unit frames depth", function()
@@ -3734,17 +3725,6 @@ try("presets", function()
     assert(not C:CanUndoPreset(), "Undo is still offered")
     assert(C:ShowLooks() == C.pages.appearance and C.current == "appearance", "the Appearance page did not open")
     assert(not C.builders.presets, "the Presets page is still registered")
-    local ui = ns.DB.sv.global.ui
-    local fresh, picked = ns.DB.fresh, ui.stylePicked
-    ns.DB.fresh, ui.stylePicked = false, nil
-    assert(C:ShowStylePicker() == nil, "the picker opened for an existing install")
-    ns.DB.fresh = true
-    local pk = C:ShowStylePicker()
-    assert(pk and pk == C.Installer.window, "the setup did not open on a fresh install")
-    ui.stylePicked = "phoenix"
-    assert(C:ShowStylePicker() == nil, "the setup opened again after a look was picked")
-    pk:Hide()
-    ns.DB.fresh, ui.stylePicked = fresh, picked
 end)
 -- the themes: each is whole, says when it is in use, and Undo brings back what was there; one repaint per theme
 try("themes", function()
@@ -4225,8 +4205,9 @@ end)
 -- stay on screen (the in-game diagnostics of 5 Dec found the defaults stacked). Screens in UI units (768 / scale tall):
 -- the game's default scale on 16:9 and 21:9, the owner's 1440p at the 64 % floor, and 1080p pixel-perfect.
 -- VUI_LAYOUT_DUMP=1 prints every rect; VUI_LAYOUT_SIZE=WxH tests one screen only.
-local LAYOUT_SCREENS = { { 1366, 768 }, { 1792, 768 }, { 1920, 1080 }, { 2133, 1200 }, { 2800, 1200 } }
-local function defaultLayout(W, H, all)
+local LAYOUT_SCREENS = { { 1366, 768 }, { 1792, 768 }, { 1536, 960 }, { 1920, 1080 }, { 1920, 1200 }, { 2133, 1200 }, { 2800, 1200 },
+    { 3840, 1080 }, { 2576, 1449 } }
+local function defaultLayout(W, H, all, helpers) -- helpers: the ones the setup switches on count too
     local UI, M = env.UIParent, ns:GetModule("Movers")
     local oldRoot, oldW, oldH = Geo.root, Geo.rootW, Geo.rootH
     local oldUW, oldUH = rawget(UI, "__w"), rawget(UI, "__h")
@@ -4244,6 +4225,7 @@ local function defaultLayout(W, H, all)
     -- Vortex's own elements only (not the Blizzard windows Movers can also hold)
     local FAMILY = { ab = true, uf = true, gf = true, cb = true, auras = true, em = true, dm = true, tr = true }
     local list, out = {}, {}
+    if helpers then FAMILY.quality = true end
     Geo.Measure(function()
     for _, e in ipairs(M:GetEntries()) do
         local f = e.owned and e.target
@@ -4318,7 +4300,7 @@ local function defaultLayout(W, H, all)
     rawset(UI, "__w", oldUW); rawset(UI, "__h", oldUH)
     assert(#list > 10, "default layout measured too few frames: " .. #list)
     for _, o in ipairs(out) do hits[#hits + 1] = o end
-    return hits
+    return hits, list
 end
 -- T1-4 layout sets: each one lays out cleanly on every test screen, switching back gives the defaults, and a value
 -- the player set by hand is never moved
@@ -4378,32 +4360,6 @@ try("layout sets", function()
     ns.DB:SetProfile(was)
     ns.DB:DeleteProfile("SetCheck")
     assert(#bad == 0, "layout set overlaps: " .. table.concat(bad, " | "))
-end)
-
--- T1-4 the setup commits only at Finish: Cancel puts back what it changed; the close button pauses a first setup
-try("setup cancel and resume", function()
-    local I, G = ns.Installer, ns.modules.General
-    local ui = ns.DB.sv.global.ui
-    local keep = { ui.setupDone, ui.setupStarted, ui.setupSnapshot, ui.setupStep, ui.stylePicked }
-    ui.setupSnapshot, ui.setupDone = nil, false
-    local before = G.db.layoutSet
-    ns.Config:ShowInstaller(3)
-    assert(type(ui.setupSnapshot) == "table" and ui.setupStep == 3, "the setup did not keep its start or step")
-    G:ApplyLayoutSet("wide")
-    I:Close()
-    assert(ui.setupSnapshot and not ui.setupDone, "closing a first setup ended it")
-    ns.Config:ShowSetupFinish()
-    assert(I.index == 3, "the setup did not come back at its step (" .. tostring(I.index) .. ")")
-    I:Cancel()
-    assert(G.db.layoutSet == before and ns.modules.UnitFrames.db.units.player.x == ns.modules.UnitFrames.defaults.units.player.x,
-        "Cancel did not put the layout back")
-    assert(ui.setupSnapshot == nil and ui.setupDone, "Cancel left the setup open")
-    ns.Config:ShowInstaller(1)
-    G:ApplyLayoutSet("low")
-    I:Finish(false)
-    assert(ui.setupSnapshot == nil and G.db.layoutSet == "low", "Finish did not keep the choice")
-    G:ApplyLayoutSet(before)
-    ui.setupDone, ui.setupStarted, ui.setupSnapshot, ui.setupStep, ui.stylePicked = keep[1], keep[2], keep[3], keep[4], keep[5]
 end)
 
 try("default layout", function()
@@ -7887,72 +7843,213 @@ try("mover popup", function()
     Mv:ClosePopup()
     assert(not p:IsShown(), "popup did not close")
 end)
--- setup wizard: style -> modules -> scale and layout; rerunnable from Presets
-try("setup wizard", function()
-    local C, ui = ns.Config, ns.DB.sv.global.ui
-    local gen = ns.modules.General
-    local before = gen.db.scale.enabled
-    local pk = C:RunSetupWizard()
-    assert(pk and pk:IsShown(), "wizard did not start")
-    pk.skip.onClick()
-    local mp = C:ShowModulePicker(true)
-    mp.keep.onClick()
-    local f = C:ShowSetupFinish(true)
-    assert(f and f:IsShown(), "the last step did not open")
-    f.scale.onChange(f.scale, "pixel")
-    assert(gen.db.scale.enabled and gen.db.scale.auto, "pixel-perfect choice not applied")
-    f.done.onClick()
-    assert(ui.setupDone and not f:IsShown(), "finish did not close the wizard")
-    assert(C:ShowSetupFinish() == nil, "the last step reopened after it was done")
-    ns.DB:Set(gen, "scale.enabled", before)
-end)
--- installer: nine steps, live choices, Back/Next/Skip, /vortex install
-try("installer", function()
-    local C, ui, I = ns.Config, ns.DB.sv.global.ui, ns.Config.Installer
-    local gen, ab, ch, sk = ns.modules.General, ns.modules.ActionBars, ns.modules.Chat, ns.modules.Skins
-    local saved = { gen.db.theme.preset, gen.db.scale.enabled, ab.db.bars.bar2.enabled, ch.db.urls, sk.db.mail }
-    ui.setupDone = nil
-    local f = C:ShowInstaller()
-    assert(f and f:IsShown() and I.index == 1, "installer did not open on welcome")
-    assert(#I.STEPS == 9 and not f.back:IsShown(), "nine steps, no Back on the first")
-    for i = 2, #I.STEPS do
-        f.next.onClick()
-        assert(I.index == i and f.pages[i]:IsShown() and f.previews[i]:IsShown(), "step " .. i .. " did not show")
-        assert(f.back:IsShown(), "Back missing on step " .. i)
-        local rows = f.pages[i].rows
-        if I.STEPS[i].key == "accent" then rows[1].onChange(rows[1], "azure")
-            assert(gen.db.theme.preset == "azure", "accent not applied live") end
-        if I.STEPS[i].key == "scale" then rows[1].onChange(rows[1], "pixel")
-            assert(gen.db.scale.enabled, "scale not applied") end
-        if I.STEPS[i].key == "bars" then rows[3].toggle.onChange(rows[3].toggle, not saved[3])
-            assert(ab.db.bars.bar2.enabled == not saved[3], "bar toggle not applied") end
-        if I.STEPS[i].key == "chat" then rows[3].toggle.onChange(rows[3].toggle, not saved[4])
-            assert(ch.db.urls == not saved[4], "chat toggle not applied") end
-        if I.STEPS[i].key == "skins" then rows[5].toggle.onChange(rows[5].toggle, not saved[5])
-            assert(sk.db.mail == not saved[5], "skin toggle not applied") end
+-- the setup's pictures show what the game will show: every bar, frame and window of S.Plan where the real one stands
+try("setup picture", function()
+    local S, G = ns.Config.SetupScreen, ns.modules.General
+    local was = ns.DB:GetProfileName()
+    ns.DB:NewProfile("PictureCheck"); ns.DB:SetProfile("PictureCheck")
+    local UI, bad, seen = env.UIParent, {}, 0
+    local GF = ns:GetModule("GroupFrames")
+    local raid = GF.db.profiles.raid
+    local keepGroups = raid.groups
+    raid.groups = 4; GF:Layout()
+    for _, sz in ipairs({ { 1366, 768 }, { 2133, 1200 }, { 2800, 1200 } }) do
+        local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
+        rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
+        for _, set in ipairs(G.LAYOUT_SET_ORDER) do
+            G:ApplyLayoutSet(set)
+            G:ApplyFit(G.IsShort() and "compact" or "standard")
+            local _, list = defaultLayout(sz[1], sz[2], true)
+            local real = {}
+            for _, x in ipairs(list) do real[x.key] = x.r end
+            for _, state in ipairs({ { raid = false }, { raid = true } }) do
+                for _, it in ipairs(S.Plan(set, sz[1], sz[2], state)) do
+                    local r = it.key and real[it.key]
+                    if r then
+                        seen = seen + 1
+                        if math.abs(r[1] - it.x) > 3 or math.abs(r[2] - it.y) > 3 or math.abs(r[3] - it.w) > 3 or math.abs(r[4] - it.h) > 3 then
+                            bad[#bad + 1] = ("%s %dx%d %s: picture %d,%d %dx%d, game %d,%d %dx%d"):format(set, sz[1], sz[2], it.key,
+                                it.x, it.y, it.w, it.h, r[1], r[2], r[3], r[4])
+                        end
+                    end
+                end
+            end
+            G:ApplyFit("standard")
+        end
+        G:ApplyLayoutSet("classic")
+        rawset(UI, "__w", ow); rawset(UI, "__h", oh)
     end
-    f.back.onClick(); assert(I.index == 8, "Back")
-    C:ShowInstaller(2); f.skip.onClick(); assert(I.index == 9, "Skip goes to the finish")
-    -- a first setup offers the game layout switched on; Finish makes it, then reloads
+    raid.groups = keepGroups; GF:Layout()
+    ns.DB:SetProfile(was); ns.DB:DeleteProfile("PictureCheck")
+    assert(seen > 200, "only " .. seen .. " pieces compared")
+    assert(#bad == 0, #bad .. " pieces off: " .. table.concat(bad, " | ", 1, math.min(6, #bad)))
+end)
+-- the sizes: what each choice comes to, and that every screen of today gets one its layout fits on
+try("setup sizes", function()
+    local G, I = ns.modules.General, ns.Config.Setup
+    local keep = rawget(env, "GetPhysicalScreenSize")
+    local function on(w, h) rawset(env, "GetPhysicalScreenSize", function() return w, h end) end
+    local function near(a, b) return math.abs(a - b) < 0.005 end
+    for _, c in ipairs({ { 1920, 1080, 0.711, 0.711 }, { 2560, 1440, 0.64, 0.533 }, { 3840, 2160, 0.64, 0.53 }, { 3440, 1440, 0.64, 0.533 },
+        { 5120, 1440, 0.64, 0.533 }, { 1920, 1200, 0.64, 0.64 }, { 1366, 768, 1, 1 }, { 1280, 800, 0.9, 0.9 } }) do
+        on(c[1], c[2])
+        assert(near(G.ScaleFor("auto"), c[3]) and near(G.ScaleFor("small"), c[4]),
+            ("%dx%d: auto %.3f, small %.3f"):format(c[1], c[2], G.ScaleFor("auto"), G.ScaleFor("small")))
+        for _, kind in ipairs({ "auto", "small" }) do
+            local uw, uh = 768 / G.ScaleFor(kind) * c[1] / c[2], 768 / G.ScaleFor(kind)
+            assert(uw >= 1364 and uh >= 767, ("%dx%d %s leaves %dx%d"):format(c[1], c[2], kind, uw, uh))
+            assert((I:FitOf(G.ScaleFor(kind))) ~= "tight", "a size Vortex picks is called too large")
+        end
+    end
+    on(1920, 1200)
+    assert(I:FitOf(1) == "tight" and I:FitOf(0.85) == "compact" and I:FitOf(0.7) == "fits", "what a size of your own is told")
+    rawset(env, "GetPhysicalScreenSize", keep)
+    -- the fit follows the screen by itself, and gives back what it took
+    local UI, A = env.UIParent, ns.modules.Auras
+    local ow, oh, auto, fit, set = rawget(UI, "__w"), rawget(UI, "__h"), G.db.fitAuto, G.db.fit, G.db.layoutSet
+    ns.DB:Set(G, "fitAuto", true)
+    rawset(UI, "__w", 1366); rawset(UI, "__h", 768)
+    G:FitToScreen()
+    assert(G.db.fit == "compact" and A.db.headers.buffs.perRow == 7, "a short screen keeps the full layout")
+    rawset(UI, "__w", 2133); rawset(UI, "__h", 1200)
+    G:FitToScreen()
+    assert(G.db.fit == "standard" and A.db.headers.buffs.perRow == 12, "a tall screen keeps the compact layout")
+    G:ApplyLayoutSet("healer")
+    local before = ns.modules.GroupFrames.db.profiles.party.x
+    rawset(UI, "__w", 1366)
+    G:FitToScreen()
+    assert(ns.modules.GroupFrames.db.profiles.party.x ~= before, "the layout set was not worked out again for another width")
+    rawset(UI, "__w", ow); rawset(UI, "__h", oh)
+    G:ApplyLayoutSet(set)
+    G:ApplyFit(fit)
+    ns.DB:Set(G, "fitAuto", auto)
+end)
+-- the helpers the setup switches on stand clear of the layout, on every screen and with every set
+try("setup helpers' places", function()
+    local G, I, Q = ns.modules.General, ns.Config.Setup, ns.modules.Quality
+    local was = ns.DB:GetProfileName()
+    ns.DB:NewProfile("HelperCheck"); ns.DB:SetProfile("HelperCheck")
+    for _, h in ipairs(I.HELPERS) do if h.path and I:Offers(h) then ns.DB:Set(ns.modules[h.module], h.path, true) end end
+    ns.modules.GroupFrames.db.profiles.raid.groups = 4; ns.modules.GroupFrames:Layout() -- (20 players, as in "default layout")
+    local UI, bad = env.UIParent, {}
+    for _, sz in ipairs(LAYOUT_SCREENS) do
+        local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
+        rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
+        for _, set in ipairs(G.LAYOUT_SET_ORDER) do
+            G:ApplyLayoutSet(set); G:ApplyFit(G.IsShort() and "compact" or "standard")
+            for _, e in ipairs(ns.modules.Movers:GetEntries()) do if e.key:find("^quality") and e.store and e.store.preview then e.store.preview(true) end end
+            local hits, list = defaultLayout(sz[1], sz[2], true, true)
+            if os.getenv("HELPER_DUMP") and set == "classic" then for _, x in ipairs(list) do if x.key:find("^quality") then print(("HELPER %dx%d %s %d %d %d %d"):format(sz[1], sz[2], x.key, unpack(x.r))) end end end
+            for _, h in ipairs(hits) do 
+                -- (a short screen with the groups in the middle has no room left for the stats; the setup never switches them on)
+                local full = set == "healer" and sz[2] < 1080 and h:find("quality.stats", 1, true)
+                if h:find("quality") and not full then bad[#bad + 1] = set .. " " .. sz[1] .. "x" .. sz[2] .. ": " .. h end end
+            G:ApplyFit("standard")
+        end
+        G:ApplyLayoutSet("classic")
+        rawset(UI, "__w", ow); rawset(UI, "__h", oh)
+    end
+    for _, e in ipairs(ns.modules.Movers:GetEntries()) do if e.key:find("^quality") and e.store and e.store.preview then e.store.preview(false) end end
+    ns.DB:SetProfile(was); ns.DB:DeleteProfile("HelperCheck")
+    assert(Q and #bad == 0, #bad .. " overlaps: " .. table.concat(bad, " | "))
+end)
+-- the setup itself: a first install, every choice, back again, and a reload in the middle
+try("setup", function()
+    local C, ui, I, G = ns.Config, ns.DB.sv.global.ui, ns.Config.Setup, ns.modules.General
+    local UF, Q = ns.modules.UnitFrames, ns.modules.Quality
+    local kept = { ui.setup, ui.setupDone, ns.DB.fresh }
+    local was = ns.DB:GetProfileName()
+    ns.DB:NewProfile("SetupCheck"); ns.DB:SetProfile("SetupCheck")
+    local screen, roleOf = rawget(env, "GetPhysicalScreenSize"), rawget(env, "GetSpecializationRole")
+    rawset(env, "GetPhysicalScreenSize", function() return 2560, 1440 end)
+    rawset(env, "GetSpecializationRole", function() return "HEALER" end)
+    local UI = env.UIParent
+    local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
+    rawset(UI, "__w", 2133); rawset(UI, "__h", 1200)
+    local function state() return ns.DB:SnapshotProfile().modules end
+    local function same(a, b, what)
+        for _, m in ipairs(ns.moduleList) do
+            assert(ns.Util.Equal(a[m.key] or {}, b[m.key] or {}), what .. ": " .. m.key .. " differs")
+        end
+    end
+
+    -- a first install: Vortex's layout is on from the start, and Cancel leaves no trace of it
+    ui.setup, ui.setupDone, ns.DB.fresh = nil, nil, true
+    local start = state()
+    local f = C:ShowSetup()
+    assert(f and f:IsShown() and I.index == 1 and #I.STEPS == 5 and not f.back:IsShown(), "the setup did not open at its first step")
+    assert(I:State().first and I:State().layout == "vortex" and G:ScaleMode() == "auto" and G.db.fitAuto, "a first install does not start with Vortex's layout")
+    assert(G.db.layoutSet == "healer", "the layout set does not follow the specialization's role")
+    for i = 2, 5 do f.next.onClick(); assert(I.index == i and f.pages[i]:IsShown() and f.back:IsShown(), "step " .. i .. " did not show") end
+    assert(Q.db.alerts.deaths and Q.db.cursorRing and Q.db.feed.enabled, "a healer's helpers are off")
+    assert((Q.db.raid.lust == true) == ns:Supports("raidCooldowns"), "raid cooldowns")
+    I:Cancel()
+    ns.Widgets:AskReload():Hide()
+    same(start, state(), "Cancel")
+    assert(ui.setup == nil and ui.setupDone and not f:IsShown(), "Cancel left the setup open")
+    assert(ui.stylePicked == nil and ui.setupStarted == nil, "marks of the old setup are still there")
+
+    -- the game's frames with Vortex's look, and back to Vortex's
+    ui.setupDone = nil
+    C:ShowSetup(1)
+    I:UseLayout("own"); I:Refresh()
+    assert(UF.db.mode == "blizzard" and G.db.layoutSet == "classic" and not G.db.fitAuto and G:ScaleMode() == "game", "your own style moved something: " .. table.concat({ UF.db.mode, G.db.layoutSet, tostring(G.db.fitAuto), G:ScaleMode() }, " "))
+    I:UseSize("custom", 0.9)
+    I:UseTheme("grove")
+    I:UseLayout("vortex")
+    assert(UF.db.mode == "vortex" and G:ScaleMode() == "custom" and G.db.scale.value == 0.9 and C:CurrentTheme() == "grove",
+        "later choices were lost with another layout")
+    -- a helper switched by hand stays, whatever is played afterwards
+    local ring
+    for _, h in ipairs(I.HELPERS) do if h.key == "ring" then ring = h end end
+    I:UseRole("TANK"); I:UsePlay({ pvp = true })
+    assert(Q.db.cursorRing and G.db.layoutSet == "classic" and not Q.db.feed.enabled, "role and content are not followed")
+    I:UseHelper(ring, false); I:UsePlay({ pvp = true, quests = true })
+    assert(not Q.db.cursorRing and Q.db.feed.enabled, "a helper switched off by hand came back on")
+    I:UseSet("low"); I:UseRole("DAMAGER")
+    assert(G.db.layoutSet == "low", "a layout set picked by hand was changed by the role")
+
+    -- a reload in the middle: the window is gone, the setup goes on at its step
+    I:Go(4); f:Hide(); I.visited = nil; ns.DB.fresh = false
+    C:ShowSetup()
+    assert(I.index == 4 and I:State().set == "low" and I.visited[2], "the setup did not go on where it was")
+
+    -- Finish makes the game layout once and asks for the reload
+    I:Go(5)
     local EM, reload = ns.EditMode, rawget(env, "ReloadUI")
-    local use, made, reloads = EM.UseVortexLayout, 0, 0
+    local use, active, made, reloads = EM.UseVortexLayout, EM.VortexLayoutActive, 0, 0
     EM.UseVortexLayout = function() made = made + 1; return true end
+    EM.VortexLayoutActive = function() return false end
     rawset(env, "ReloadUI", function() reloads = reloads + 1 end)
-    assert(I.gameLayout, "finish does not offer the game layout")
+    I:Refresh()
+    assert(I:GameLayout() and f.next.label:GetText() == ns.L.INST_DONE_RELOAD, "the last step does not offer the game layout")
     f.next.onClick()
-    EM.UseVortexLayout = use; rawset(env, "ReloadUI", reload); I.reload = false
-    assert(made == 1 and reloads == 0 and not I.gameLayout, "finish did not make the game layout once, or reloaded with a click the game no longer takes")
-    rawset(env, "ReloadUI", function() reloads = reloads + 1 end)
+    assert(made == 1 and reloads == 0, "Finish did not make the game layout once, or reloaded with a click the game no longer takes")
     local ask = ns.Widgets:AskReload(); ask.go.onClick(); ask:Hide()
-    rawset(env, "ReloadUI", reload)
     assert(reloads == 1, "the reload button did nothing")
-    assert(ui.setupDone and not f:IsShown(), "finish did not close the installer")
+    assert(ui.setup == nil and ui.setupDone and not f:IsShown() and G.db.layoutSet == "low", "Finish did not keep the choices")
+
+    -- later: nothing moves until something is picked, and the close button keeps everything without the game layout
+    ns.DB:Set(UF, "units.player.x", -333); ns.DB:Set(UF, "units.player.width", 260)
+    local mine = state()
     slashes.vui("install")
-    assert(f:IsShown() and I.index == 1, "/vortex install reopens the installer")
+    assert(f:IsShown() and I.index == 1 and not I:State().first and I:State().layout == "own", "/vortex install does not open the setup")
+    for i = 2, 5 do I:Go(i) end
+    same(mine, state(), "walking through")
+    I:UseLayout("vortex")
+    assert(UF.db.units.player.x == UF.defaults.units.player.x and UF.db.units.player.width == UF.defaults.units.player.width,
+        "Vortex's layout left a frame where the player had put it")
+    I:UseLayout("own")
+    same(mine, state(), "your own style")
     f.close.onClick()
-    ns.DB:Set(gen, "theme.preset", saved[1]); ns.Theme:Apply(gen.db.theme)
-    ns.DB:Set(gen, "scale.enabled", saved[2]); ns.DB:Set(ab, "bars.bar2.enabled", saved[3])
-    ns.DB:Set(ch, "urls", saved[4]); ns.DB:Set(sk, "mail", saved[5])
+    assert(made == 1 and ui.setupDone and not ui.setup, "the close button did more than close")
+
+    EM.UseVortexLayout, EM.VortexLayoutActive = use, active
+    rawset(env, "ReloadUI", reload)
+    rawset(UI, "__w", ow); rawset(UI, "__h", oh)
+    rawset(env, "GetPhysicalScreenSize", screen); rawset(env, "GetSpecializationRole", roleOf)
+    ns.DB:SetProfile(was); ns.DB:DeleteProfile("SetupCheck")
+    ui.setup, ui.setupDone, ns.DB.fresh = kept[1], kept[2], kept[3]
 end)
 -- tab consistency: every tab of every module page has settings, no setting appears on two tabs
 try("tab consistency", function()

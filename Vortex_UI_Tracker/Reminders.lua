@@ -224,12 +224,6 @@ function M.ParseCustomReminders(text)
     return out
 end
 
-local function playerRole()
-    local s = spec()
-    local role = type(s) == "number" and GetSpecializationRole and GetSpecializationRole(s)
-    return plain(role) and role or nil
-end
-
 local function ruleApplies(e, class, role)
     if e.class and e.class ~= class then return false end
     if e.role and e.role ~= role then return false end
@@ -239,7 +233,7 @@ end
 function M:CustomMissing(r)
     local out = {}
     local _, class = UnitClass("player")
-    local role = playerRole()
+    local role = ns.Util.PlayerRole()
     for _, e in ipairs(M.ParseCustomReminders(r.custom)) do
         if ruleApplies(e, class, role) and not hasAura(e.id) then out[#out + 1] = "custom:" .. e.id end
     end

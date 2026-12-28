@@ -250,6 +250,15 @@ function U.PlayerMapXY()
     return x, y
 end
 
+-- "TANK", "HEALER" or "DAMAGER" by the player's specialization; nil without one (or while the game keeps it to itself).
+function U.PlayerRole()
+    local spec = C_SpecializationInfo.GetSpecialization()
+    if ns.Secret.IsSecret(spec) or type(spec) ~= "number" then return nil end
+    local role = GetSpecializationRole(spec)
+    if ns.Secret.IsSecret(role) or role == "NONE" then return nil end
+    return role
+end
+
 function U.PlayerKey()
     return UnitName("player") .. " - " .. GetRealmName()
 end

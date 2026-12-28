@@ -193,11 +193,7 @@ function M:IsTank(sample)
     if sample then return sample.tank and true or false end
     if self.db.threatRole == "tank" then return true end
     if self.db.threatRole == "dps" then return false end
-    local api = C_SpecializationInfo
-    local spec = api and api.GetSpecialization and api.GetSpecialization()
-    if not plain(spec) or type(spec) ~= "number" then return false end
-    local role = GetSpecializationRole and GetSpecializationRole(spec)
-    return plain(role) and role == "TANK"
+    return ns.Util.PlayerRole() == "TANK"
 end
 
 --[[ The threat colour for a plain threat status (0 none … 3 securely tanking) and the player's role, or nil to keep

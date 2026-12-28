@@ -118,7 +118,7 @@ local START = {
     { label = "HOME_START_TEXT", icon = "fonts", open = function() Config:Show("fonts") end },
     { label = "HOME_START_HEAL", icon = "groupframes", open = function() Config:Show("GroupFrames") end },
     { label = "HOME_START_SHARE", icon = "profiles", open = function() Config:Show("profiles") end },
-    { label = "HOME_START_SETUP", icon = "test", open = function() Config:RunSetupWizard() end },
+    { label = "HOME_START_SETUP", icon = "test", open = function() Config:ShowSetup(1) end },
 }
 local START_ROW = 38
 

@@ -29,7 +29,7 @@ local M = ns:NewModule("Quality", {
         -- your stats (Stats.lua)
         stats = { enabled = false, crit = true, haste = true, mastery = true, versatility = true, leech = false, avoidance = false,
             speed = false, dodge = false, parry = false, block = false, labels = true, colors = true, side = "LEFT",
-            text = Style.Text(13), spacing = 3, point = "LEFT", x = 24, y = 60 },
+            text = Style.Text(13), spacing = 3, point = "BOTTOMLEFT", x = 24, y = 252 }, -- (over the chat's tabs, under the party)
         crosshair = { enabled = false, style = "cross", size = 22, width = 2, gap = 5, color = false, alpha = 0.9, outline = true,
             combatOnly = false, point = "CENTER", x = 0, y = 0 },
         -- vigor, speed, Second Wind and Whirling Surge (Skyriding.lua)
@@ -39,7 +39,7 @@ local M = ns:NewModule("Quality", {
         flight = { enabled = true, mapTimes = true, land = true, width = 260, point = "TOP", x = 0, y = -170 },
         -- loot feed (LootFeed.lua)
         feed = { enabled = false, items = true, money = true, currency = true, minQuality = 0, duration = 6, rows = 6,
-            width = 240, grow = "up", point = "RIGHT", x = -320, y = -40 },
+            width = 240, grow = "up", point = "RIGHT", x = -320, y = 0 },
     },
     -- learned flight times per route and the learned flight speed (Flight.lua), shared by every character
     -- soundLedger: the sound CVars a boss fight turned off (restored at the end, or at the next login after a

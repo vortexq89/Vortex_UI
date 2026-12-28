@@ -28,11 +28,14 @@ local function screenReadout(row)
     return f
 end
 local SCALE_MODES = {
-    { value = "game", label = "GEN_SCALE_MODE_GAME" },
+    { value = "auto", label = "GEN_SCALE_MODE_AUTO" },
+    { value = "small", label = "GEN_SCALE_MODE_SMALL" },
     { value = "pixel", label = "GEN_SCALE_MODE_PIXEL" },
+    { value = "game", label = "GEN_SCALE_MODE_GAME" },
     { value = "custom", label = "GEN_SCALE_MODE_CUSTOM" },
 }
-local FITS = { { value = "standard", label = "GEN_FIT_STANDARD" }, { value = "compact", label = "GEN_FIT_COMPACT" } }
+local FITS = { { value = "auto", label = "GEN_FIT_AUTO" },
+    { value = "standard", label = "GEN_FIT_STANDARD" }, { value = "compact", label = "GEN_FIT_COMPACT" } }
 local CHANNELS = {
     { value = "Master", label = "GEN_CHANNEL_MASTER" }, { value = "SFX", label = "GEN_CHANNEL_SFX" },
     { value = "Music", label = "GEN_CHANNEL_MUSIC" }, { value = "Ambience", label = "GEN_CHANNEL_AMBIENCE" },
@@ -178,7 +181,11 @@ local generalRows = {
       get = function(m) return m.db.layoutSet end, set = function(m, v) m:ApplyLayoutSet(v) end,
       keywords = "layout set preset classic wide ultrawide low profile arrangement" },
     { type = "select", label = "GEN_FIT_LAYOUT", desc = "GEN_FIT_LAYOUT_DESC", values = FITS, combat = true,
-      get = function(m) return m.db.fit end, set = function(m, v) m:ApplyFit(v) end,
+      get = function(m) return m.db.fitAuto and "auto" or m.db.fit end,
+      set = function(m, v)
+          ns.DB:Set(m, "fitAuto", v == "auto")
+          if v == "auto" then m:FitToScreen() else m:ApplyFit(v) end
+      end,
       keywords = "compact layout short screen fit 768 laptop" },
     { type = "header", label = "GEN_GAME_LAYOUT", icon = "editmode", desc = "GEN_GAME_LAYOUT_DESC" },
     { type = "custom", label = "GEN_GAME_LAYOUT_NOW", height = 30, build = screenReadout, keywords = LAYOUT_WORDS,

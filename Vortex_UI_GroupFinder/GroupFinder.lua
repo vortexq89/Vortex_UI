@@ -76,8 +76,7 @@ end
 M.Plain = plain
 
 local function myRole()
-    local spec = C_SpecializationInfo.GetSpecialization()
-    local role = type(spec) == "number" and GetSpecializationRole(spec)
+    local role = ns.Util.PlayerRole()
     return role == "TANK" and "tank" or role == "HEALER" and "heal" or "dps"
 end
 M.MyRole = myRole

@@ -4,7 +4,7 @@
 ## Notes: The Vortex UI settings window. Loads only when you open it (/vortex).
 ## Author: VortexQ8
 #@debug@
-## Version: 2.1.1
+## Version: 2.2.0
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@
@@ -54,7 +54,9 @@ Config\Look.lua
 Config\ShareWindow.lua
 Config\SpellList.lua
 Config\Indicators.lua
-Config\Installer.lua
+Config\SetupScreen.lua
+Config\SetupChoices.lua
+Config\Setup.lua
 Config\About.lua
 Config\Plugins.lua
 Options\General.lua

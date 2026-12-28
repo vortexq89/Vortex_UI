@@ -86,8 +86,7 @@ function M.CharacterStats()
     if GetLifesteal then rate(STAT_LIFESTEAL, GetLifesteal()) end
     if GetAvoidance then rate(STAT_AVOIDANCE, GetAvoidance()) end
     if GetSpeed then rate(STAT_SPEED, GetSpeed()) end
-    local getRole = SI.GetSpecializationRole or _G.GetSpecializationRole
-    local tank = spec and getRole and getRole(spec) == "TANK"
+    local tank = ns.Util.PlayerRole() == "TANK"
     if tank and GetDodgeChance then add(_G.STAT_DODGE, pct(GetDodgeChance())) end
     if tank and GetParryChance then rate(_G.STAT_PARRY, GetParryChance()) end
     local PD = _G.C_PaperDollInfo

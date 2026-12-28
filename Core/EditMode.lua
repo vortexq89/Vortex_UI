@@ -251,6 +251,8 @@ function EM:LeaveVortexLayout()
     return true
 end
 
-LEM:RegisterCallback("layout", function(layoutName)
+-- Every frame to its saved place again (the saved places were swapped as a whole, or the game layout changed).
+function EM:ApplyPlaces(layoutName)
     for _, entry in pairs(registered) do ns.SafeCall(apply, entry, layoutName) end
-end)
+end
+LEM:RegisterCallback("layout", function(layoutName) EM:ApplyPlaces(layoutName) end)

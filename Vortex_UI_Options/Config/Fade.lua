@@ -15,7 +15,7 @@ local KEY = {}
 
 -- The window to paint: the setup while it is open, else the settings window.
 local function root()
-    local setup = Config.Installer and Config.Installer.window
+    local setup = Config.Setup and Config.Setup.window
     if setup and setup:IsVisible() then return setup end
     local f = Config.frame
     return f and f:IsVisible() and f or nil

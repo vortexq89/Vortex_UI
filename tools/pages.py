@@ -7,6 +7,7 @@
      --pages Bags,UnitFrames__tab2   only these       --focus units.@.health.font   scrolled to that setting
      --theme moonlight               in that theme    --locale deDE                 in that language
      --unit raid                     with that element picked   --lua "ns.modules.Bags.db.x = 1"   after running that
+     --screen 3440x1440                       the setup on that screen
 
 tools/test.py runs the check for both games (about three minutes each). Pictures need Pillow, numpy and fontTools."""
 import argparse
@@ -27,7 +28,7 @@ def run(cmd, env=None):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("game", choices=("retail", "forever"))
-    for name in ("--out", "--pages", "--focus", "--theme", "--locale", "--unit", "--lua"):
+    for name in ("--out", "--pages", "--focus", "--theme", "--locale", "--unit", "--lua", "--screen"):
         p.add_argument(name)
     a = p.parse_args()
     try:
@@ -42,7 +43,7 @@ def main():
         out.mkdir(parents=True, exist_ok=True)
         run([sys.executable, "tools/smoke/shot_metrics.py", str(tmp / "metrics.lua")])
         env = {"VUI_SHOT_PAGES": a.pages or "ALL", "VUI_SHOT_OUT": str(out), "VUI_SHOT_METRICS": str(tmp / "metrics.lua")}
-        for key, value in (("FOCUS", a.focus), ("THEME", a.theme), ("LOCALE", a.locale), ("UNIT", a.unit), ("LUA", a.lua)):
+        for key, value in (("FOCUS", a.focus), ("THEME", a.theme), ("LOCALE", a.locale), ("UNIT", a.unit), ("LUA", a.lua), ("SCREEN", a.screen)):
             if value:
                 env["VUI_SHOT_" + key] = value
         r = run(["lua5.1", "tools/smoke/harness.lua", ".", a.game], env)

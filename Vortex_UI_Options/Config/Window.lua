@@ -133,13 +133,6 @@ local function setScale(f, v)
     Skin:Reapply(f)
 end
 
--- 768 / physical height: the UI scale at which one UI pixel is one screen pixel.
-local function pixelPerfect()
-    local _, ph = GetPhysicalScreenSize()
-    if not ph or ph <= 0 then return nil end
-    return 768 / ph
-end
-
 ---------------------------------------------------------------- top bar
 local function profileItems()
     local out = {}
@@ -625,7 +618,7 @@ local function buildFooter(f)
     ft.reload.onClick = function() ReloadUI() end
     ft.status:SetPoint("RIGHT", ft.reload, "LEFT", -16, 0)
     W.AttachTooltip(ft.scale.bar, L.WINDOW_SCALE, function()
-        local pp = pixelPerfect()
+        local pp = ns.modules.General.ScaleFor("pixel")
         return pp and L.PIXEL_PERFECT:format(pp) or nil
     end)
     -- resize grip, bottom-right corner

@@ -84,6 +84,16 @@ function J.Install(ctx)
     rawset(ui, "__w", W); rawset(ui, "__h", H)
     rawset(env, "UIParent", ui)
     Geo.root, Geo.rootW, Geo.rootH = ui, W, H
+    -- another interface scale is another number of units on the same screen
+    local scale = 768 / H
+    rawset(env, "GetPhysicalScreenSize", function() return 2560, 1440 end)
+    rawset(ui, "GetScale", function() return scale end)
+    rawset(ui, "SetScale", function(self, v)
+        scale = v
+        Geo.rootW, Geo.rootH = 768 / v * W / H, 768 / v
+        rawset(self, "__w", Geo.rootW); rawset(self, "__h", Geo.rootH)
+        Geo.Touch()
+    end)
     rawset(env, "GetTime", function() return clock end)
     rawset(env, "InCombatLockdown", function() return combat end)
     local function add(delay, fn, every, n)
@@ -286,10 +296,10 @@ function STAGES.install()
     step("setup opens", function()
         J.wait(5)
         slashes.vui("install")
-        local I = ns.Config.Installer
+        local I = ns.Config.Setup
         assert(ns.DB.fresh, "a new player is not seen as new")
         for i = 1, #I.STEPS do assert(I.index == i, "setup stuck on step " .. I.index); if i < #I.STEPS then I:Go(i + 1); J.wait(0.5) end end
-        assert(I.gameLayout, "the game layout is not offered")
+        assert(I:GameLayout(), "the game layout is not offered")
         I:Finish(false)
         assert(not J.reloaded, "Finish reloaded with a click that is used up")
         J.clickUsed = false

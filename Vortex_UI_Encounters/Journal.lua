@@ -57,13 +57,7 @@ end
 
 -- Your current role ("TANK" / "HEALER" / "DAMAGER"), from your spec, else the group role; nil when unknown.
 local function myRole()
-    local r
-    local SI = C_SpecializationInfo
-    if SI and SI.GetSpecialization and GetSpecializationRole then
-        local spec = SI.GetSpecialization()
-        if spec then r = GetSpecializationRole(spec) end
-    end
-    if (r == nil or r == "NONE") and UnitGroupRolesAssigned then r = UnitGroupRolesAssigned("player") end
+    local r = ns.Util.PlayerRole() or UnitGroupRolesAssigned("player")
     if r == "NONE" then return nil end
     return r
 end

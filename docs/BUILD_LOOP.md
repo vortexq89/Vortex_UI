@@ -36,7 +36,7 @@ One turn, in this order:
 4. **Build** in the module's own code path: previews call the builders that draw the real frames, never a mock.
 5. **Check the page end to end** with the page checklist.
 6. **Gates**, then commit, push, pull on the PC, install to retail and Forever.
-7. **Setup**: does what is new belong in the first setup (`Config/Installer.lua`)? Say so in the log.
+7. **Setup**: does what is new belong in the setup (a line in `I.HELPERS`, `Config/SetupChoices.lua`)? Say so in the log.
 8. **Log** the turn (date, what changed, what needs an in-game look) and re-rank the backlog.
 
 ## Page checklist (every page touched in a turn)
@@ -69,9 +69,7 @@ Vortex error goes before this list.
    Only Vortex's own windows are used; nobody plays the character or writes to anyone.
 2. **CurseForge and Wago** (owner, 27 Dec: after the GitHub release): names, pictures and texts of both pages, uploads for Retail and Forever.
    The licence there is All Rights Reserved.
-3. **The setup, with that step** (owner, 27 and 28 Dec): dedicated, professional and tailored to the player, with a complete default
-   layout or the player's own style, every element placed for every scale. Plan, sizes and order: `docs/SETUP_PLAN.md`. **Next.** From
-   then on every new feature is asked: does it belong in the setup?
+3. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).
 4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
    only, never their code.
 5. **Gallery of looks** on vq8s.com/vortex-ui (T2-9): profiles and looks are shared as text and chat links since turn 66.

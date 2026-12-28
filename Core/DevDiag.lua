@@ -668,13 +668,16 @@ local function buildSteps()
             steps[#steps + 1] = { page = key, expand = true }
         end
     end
-    -- installer: every step opens and draws (no choice is made; the window is closed again)
-    if C.ShowInstaller and ns.Installer then
-        steps[#steps + 1] = { page = "installer", label = "installer steps", run = function()
-            local win = C:ShowInstaller(1)
-            if not win then return end
-            for i = 2, #(ns.Installer.STEPS or {}) do ns.Installer:Go(i) end
-            win:Hide()
+    -- the setup: every step opens and draws (nothing is chosen; a setup that was open already stays open)
+    if C.Setup then
+        steps[#steps + 1] = { page = "setup", label = "setup steps", run = function()
+            local ui = ns.DB.sv.global.ui
+            local was, done = ui.setup, ui.setupDone
+            ui.setupDone = true -- (on a new account too: only look)
+            local win = C:ShowSetup(1)
+            for i = 2, win and #C.Setup.STEPS or 0 do C.Setup:Go(i) end
+            if win then win:Hide() end
+            ui.setup, ui.setupDone = was, done
         end }
     end
     -- share strings: the current profile exports, decodes, checksums and diffs against itself without changes

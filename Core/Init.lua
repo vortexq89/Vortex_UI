@@ -82,7 +82,7 @@ local COMMANDS = {
         for _, line in ipairs(ns.Perf:Lines(true)) do ns:Print("%s", line) end
         ns:Print(L.SLASH_PERF_MORE)
     end,
-    install = function() ns.Config:RunSetupWizard() end,
+    install = function() ns.Config:ShowSetup(1) end,
     whatsnew = function() ns.ShowWhatsNew() end,
     diag = function() ns.Diag:Run(false) end,
     dev = function(rest) ns.DevDiag:Slash(rest) end, -- developer diagnostics (opt-in), see Core/DevDiag.lua

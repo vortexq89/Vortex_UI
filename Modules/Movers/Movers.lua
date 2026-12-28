@@ -627,11 +627,14 @@ function M:PickFrame(done)
     return true
 end
 
-function M:ResetAll()
+-- own: Vortex's frames only, the game's windows stay where they were put.
+function M:ResetAll(own)
     wipe(self.db.links)
     for _, e in ipairs(entries) do
-        if not e.store then self.db.frames[e.key] = nil end
-        restore(e)
+        if e.owned or not own then
+            if not e.store then self.db.frames[e.key] = nil end
+            restore(e)
+        end
     end
     for _, o in pairs(overlays) do syncOverlay(o) end
     if toolbar then toolbar:Update() end
@@ -978,7 +981,7 @@ function M:OnEnable()
         ns.After(0, function() queued = nil; if self:IsEnabled() then self:ApplyAll() end end)
     end
     ns.Events:On("PLAYER_ENTERING_WORLD", self, again)
-    -- "Arrange my UI" in the installer when a module switch needed a reload first: open Layout mode now
+    -- "Arrange my UI" in the setup when a reload had to come first: open Layout mode now
     local ui = ns.DB.sv.global.ui
     if ui and ui.arrangeOnLoad then
         ui.arrangeOnLoad = nil

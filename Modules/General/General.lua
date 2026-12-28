@@ -32,9 +32,11 @@ local M = ns:NewModule("General", {
         blizzardFonts = false, mute = "",
         specIconStyle = "zoomed", -- the shared spec icon look (UI/SpecIcon.lua); sites may override it
         -- Vortex's UI scale (UIParent), below the game's 64 % floor too. Off: the game's own setting rules.
-        scale = { enabled = false, auto = true, value = 0.71 },
+        -- fit: which size "auto" works out (M.ScaleFor)
+        scale = { enabled = false, auto = true, value = 0.71, fit = "pixel" },
         -- layout fit (screen fit): "standard" or "compact" (M.COMPACT, for screens under M.SHORT UI units tall)
         fit = "standard",
+        fitAuto = false, -- the fit and the layout set follow the screen and the scale by themselves (the setup turns it on)
         -- layout set: "classic" (the defaults), "wide" (ultrawide: frames further apart), "healer" (group
         -- frames in the middle), "low" (low profile)
         layoutSet = "classic",
@@ -101,19 +103,35 @@ end
 M.SCALE_MIN, M.SCALE_MAX = 0.4, 1.15
 local gameScale -- UIParent's scale before Vortex first changed it (restored when the setting is turned off)
 
--- 768 / physical screen height: one UI unit per screen pixel.
-function M.PixelPerfectScale()
+--[[ The size that suits this screen (docs/SETUP_PLAN.md has the measurements).
+    pixel: 768 / physical height, one UI unit per screen pixel.
+    auto:  the same, but on a screen of many pixels not so small that text is hard to read.
+    small: the smallest that is still readable, for the most room.
+    The last two never leave Vortex's layout less than the room it needs. ]]
+M.ROOM_W, M.ROOM_H = 1365, 768 -- UI units; every layout set was measured free of overlaps from here up
+local FLOOR = { auto = 0.64, small = 0.53 }
+function M.LargestScale()
+    local w, h = GetPhysicalScreenSize()
+    w, h = tonumber(w), tonumber(h)
+    if not (w and h) or w <= 0 or h <= 0 then return nil end
+    return math.min(768 / M.ROOM_H, w / h * 768 / M.ROOM_W)
+end
+function M.ScaleFor(kind)
     local _, h = GetPhysicalScreenSize()
     h = tonumber(h)
     if not h or h <= 0 then return nil end
-    return 768 / h
+    local pixel = 768 / h
+    if not FLOOR[kind] then return pixel end
+    return math.min(M.LargestScale(), math.max(FLOOR[kind], pixel))
 end
+
+function M.GameScale() return gameScale or UIParent:GetScale() end
 
 -- The scale Vortex wants, or nil when the game's own setting applies.
 function M:WantedScale()
     local s = self.db.scale
     if not (s and s.enabled) then return nil end
-    local v = s.auto and M.PixelPerfectScale() or tonumber(s.value)
+    local v = s.auto and M.ScaleFor(s.fit) or tonumber(s.value)
     if not v then return nil end
     return math.max(M.SCALE_MIN, math.min(M.SCALE_MAX, v))
 end
@@ -128,17 +146,19 @@ local function applyScale()
         UIParent:SetScale(gameScale)
         gameScale = nil
     end
+    M:FitToScreen()
 end
 function M:ApplyScale() ns.Combat:Run("general.scale", applyScale) end
 
--- The UI scale as one choice: "game" (the game's own setting), "pixel" (one UI unit per screen pixel) or "custom".
+-- The UI scale as one choice: "game" (the game's own setting), "auto", "small" or "pixel" (M.ScaleFor), or "custom".
 function M:ScaleMode()
     local s = self.db.scale
     if not s.enabled then return "game" end
-    return s.auto and "pixel" or "custom"
+    return s.auto and s.fit or "custom"
 end
 function M:SetScaleMode(mode)
-    if mode ~= "game" then ns.DB:Set(self, "scale.auto", mode == "pixel") end
+    if mode ~= "game" and mode ~= "custom" then ns.DB:Set(self, "scale.fit", mode) end
+    if mode ~= "game" then ns.DB:Set(self, "scale.auto", mode ~= "custom") end
     ns.DB:Set(self, "scale.enabled", mode ~= "game")
 end
 
@@ -147,7 +167,7 @@ end
 -- 1366x768 UI units, too short to hold every boss-fight overlay beside the raid frames, debuffs and boss frames
 -- (smoke test "default layout"). The player picks the answer: a smaller scale (pixel perfect or any custom value)
 -- for more room, or the compact layout, which keeps the size and makes room in the top right instead.
-M.SHORT = 900
+M.SHORT = 1080
 M.COMPACT = {
     { module = "Auras", path = "headers.buffs.perRow", value = 7 },       -- buffs and debuffs narrower in the top right
     { module = "Auras", path = "headers.debuffs.perRow", value = 6 },
@@ -158,6 +178,11 @@ M.COMPACT = {
     { place = "EncounterWarnings", pos = { point = "TOP", x = 0, y = -12 } },
     { place = "EncounterBars", pos = { point = "BOTTOM", x = 34, y = 500 } },
     { module = "DamageMeter", path = "meter.win1.x", value = 348 },
+    { module = "Quality", path = "stats.point", value = "TOPLEFT" },      -- the party frames reach down to the chat
+    { module = "Quality", path = "stats.x", value = 262 },
+    { module = "Quality", path = "stats.y", value = -12 },
+    { module = "Quality", path = "feed.y", value = 120 },                 -- between the debuffs and the threat meter
+    { module = "Quality", path = "feed.grow", value = "down" },
 }
 
 function M.ScreenInfo()
@@ -191,6 +216,14 @@ function M:ApplyFit(name, only)
         end
     end
     if not only then ns.DB:Set(self, "fit", name) end
+end
+
+-- With fitAuto: the fit this screen needs at this scale, and the layout set worked out for its width.
+function M:FitToScreen()
+    if not self.db.fitAuto then return end
+    local fit = M.IsShort() and "compact" or "standard"
+    if self.db.fit ~= fit then self:ApplyFit(fit) end
+    if self.db.layoutWidth ~= select(3, M.ScreenInfo()) then self:ApplyLayoutSet(self.db.layoutSet) end
 end
 
 -- Layout sets: the whole layout in one choice, in the same shape as the compact
@@ -236,6 +269,11 @@ M.LAYOUT_SETS = {
         -- timer to the left edge (it sat where a dungeon party now is)
         { place = "EncounterBars", pos = function(_, uw) return { point = "BOTTOM", x = M.HealerShift(uw) + 400, y = 500 } end },
         { place = "MythicPlusTimer", pos = { point = "TOPLEFT", x = 24, y = -230 } },
+        -- the raid cooldowns to the left of them (never over the main tanks at the edge), the skyriding bar to the right
+        { module = "Quality", path = "raid.x",
+          value = function(_, uw) return math.max(M.HealerShift(uw) - 236, 178 - math.floor(uw / 2)) end },
+        { module = "Quality", path = "raid.y", value = -12 },
+        { module = "Quality", path = "skyriding.x", value = function(_, uw) return M.HealerShift(uw) + 190 end },
     },
     low = {
         { module = "ActionBars", path = "bars.bar2.vis.mouseover", value = true },
@@ -274,10 +312,10 @@ function M:ApplyLayoutSet(name)
     if not M.LAYOUT_SETS[name] then return false end
     local old = M.LAYOUT_SETS[self.db.layoutSet]
     -- the spread the old set was put on with comes back off with the same numbers, whatever the screen is now
-    if old and self.db.layoutSet ~= name then
+    local uw = select(3, M.ScreenInfo())
+    if old and (self.db.layoutSet ~= name or self.db.layoutWidth ~= uw) then
         for _, e in ipairs(old) do applyEntry(e, false, tonumber(self.db.layoutSpread) or 0, tonumber(self.db.layoutWidth) or 0) end
     end
-    local uw = select(3, M.ScreenInfo())
     local d = M.WideSpread(uw)
     for _, e in ipairs(M.LAYOUT_SETS[name]) do applyEntry(e, true, d, uw) end
     ns.DB:Set(self, "layoutSpread", d)
@@ -296,13 +334,14 @@ function M:OnInitialize()
         if state == "enabled" and self.db.fit == "compact" and key ~= self.key then self:ApplyFit("compact", key) end
     end)
     for _, ev in ipairs({ "PLAYER_ENTERING_WORLD", "UI_SCALE_CHANGED", "DISPLAY_SIZE_CHANGED" }) do
-        ns.Events:On(ev, self, function() if self.db.scale.enabled then self:ApplyScale() end end)
+        ns.Events:On(ev, self, function() if self.db.scale.enabled or self.db.fitAuto then self:ApplyScale() end end)
     end
 end
 
 function M:OnSettingChanged(path)
     if path == "specIconStyle" then return ns.Events:Fire("VUI_SPECICON_STYLE") end
     if path == "theme.soundChannel" or path == "theme.reduceMotion" then return end -- (asked when a sound plays or something moves)
+    if path == "fit" or path == "fitAuto" or path:find("^layout") then return end -- (notes about what was laid out already)
     self:Refresh()
 end
 

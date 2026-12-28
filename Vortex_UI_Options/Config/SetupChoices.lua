@@ -1,0 +1,350 @@
+local _, ns = ...
+local L = ns.L
+local W = ns.Widgets
+local Config = ns.Config
+local U = ns.Util
+
+--[[ The setup's choices, without its window (Config/Setup.lua): the layout, the size, what the player plays, the theme.
+    Every choice is live the moment it is made. What was there before is kept (I:Begin) until Finish, so Cancel, a crash or
+    a reload in the middle loses nothing; the choices are kept beside it (ui.setup), so the setup goes on where it was.
+
+    Vortex's layout   every place and size of Vortex's frames at its default, the layout set for the role and the screen,
+                      the fit and the size worked out for the screen (docs/SETUP_PLAN.md), the game's own pieces clear of it.
+    Your own style    nothing moves. On a first install the game keeps its frames and Vortex dresses them. ]]
+local I = {}
+Config.Setup = I
+
+-- The modules that draw what the game draws too, and the setting that says who does it.
+local DRAWN = { ActionBars = "mode", UnitFrames = "mode", CastBars = "mode", Auras = "mode", GroupFrames = "mode",
+    NamePlates = "mode", DamageMeter = "engine" }
+-- What decides where a frame stands and how much room it takes.
+local PLACE = { "point", "x", "y", "width", "height", "size", "scale", "rows", "buttons", "perRow", "perColumn", "spacing",
+    "spacingX", "spacingY", "hSpacing", "vSpacing", "groupSpacing", "growth", "grow", "wrap", "groupGrowth", "attach", "own" }
+
+local function general() return ns.modules.General end
+local function ui() return ns.DB.sv.global.ui end
+function I:State() return ui().setup end
+
+-- Moving secure frames and swapping modules is not for a fight.
+local function busy()
+    if InCombatLockdown() then ns:Print(L.INST_COMBAT) return true end
+end
+
+---------------------------------------------------------------- what was there before
+function I:Begin()
+    if type(ui().setup) == "table" then return end
+    ui().setup = {
+        first = ns.DB.fresh and not ui().setupDone or false,
+        profile = ns.DB:GetProfileName(), modules = ns.DB:SnapshotProfile().modules or {},
+        layouts = CopyTable(ns.DB.sv.global.layouts or {}),
+        useUiScale = C_CVar.GetCVar("useUiScale"), uiScale = C_CVar.GetCVar("uiScale"),
+        play = {}, helpers = {},
+    }
+end
+
+-- The settings, places and scale from before, live.
+local function restore(st)
+    if st.profile ~= ns.DB:GetProfileName() then return end
+    local map = {}
+    for key in pairs(ns.DB:SnapshotProfile().modules or {}) do map[key] = st.modules[key] or {} end
+    for key, v in pairs(st.modules) do map[key] = v end
+    ns.DB:ReplaceModules(map)
+    ns.DB.sv.global.layouts = CopyTable(st.layouts or {})
+    ns.EditMode:ApplyPlaces()
+    for _, name in ipairs({ "useUiScale", "uiScale" }) do
+        if st[name] and C_CVar.GetCVar(name) ~= st[name] then C_CVar.SetCVar(name, st[name]) end
+    end
+end
+
+---------------------------------------------------------------- the layout
+local function clear(t, d)
+    for k, v in pairs(d) do
+        if type(v) == "table" and type(t[k]) == "table" then
+            if v.point ~= nil then for _, p in ipairs(PLACE) do if v[p] ~= nil then t[k][p] = nil end end end
+            clear(t[k], v)
+        end
+    end
+end
+
+-- Every place and size of Vortex's frames back to the plan, in one step; how they look stays.
+local function plan()
+    local G, now, map = general(), ns.DB:SnapshotProfile().modules or {}, {}
+    for key, how in pairs(DRAWN) do
+        local m = ns.modules[key]
+        if m and m.defaults then
+            local t = now[key] or {}
+            clear(t, m.defaults)
+            t[how] = nil
+            map[key] = t
+        end
+    end
+    local function unset(list)
+        for _, e in ipairs(list) do
+            local t = e.module and (map[e.module] or now[e.module])
+            if t and U.GetPath(t, e.path) ~= nil then U.SetPath(t, e.path, nil); map[e.module] = t end
+        end
+    end
+    for _, set in pairs(G.LAYOUT_SETS) do unset(set) end
+    unset(G.COMPACT)
+    local g = now.General or {}
+    g.layoutSet, g.layoutSpread, g.layoutWidth, g.fit, g.fitAuto = nil, nil, nil, nil, true
+    map.General = g
+    ns.DB:ReplaceModules(map)
+    ns.modules.Movers:ResetAll(true)
+end
+
+-- The layout set for the role and the shape of the screen.
+function I:SuggestedSet()
+    local st = self:State()
+    local pw, ph = general().ScreenInfo()
+    if self:Role() == "HEALER" then return "healer" end
+    return st and pw > 0 and ph > 0 and pw / ph >= 2.2 and "wide" or "classic"
+end
+function I:Set() return self:State().set or self:SuggestedSet() end
+
+function I:UseLayout(kind)
+    local st = self:State()
+    if busy() or st.layout == kind then return false end
+    local before = st.layout ~= nil
+    st.layout = kind
+    if before then restore(st) end
+    if kind == "vortex" then
+        plan()
+    elseif st.first then
+        for key, how in pairs(DRAWN) do
+            local m = ns.modules[key]
+            if m and m.db and U.GetPath(m.defaults, how) ~= nil then ns.DB:Set(m, how, "blizzard") end
+        end
+    end
+    -- the later steps' choices go over the new start
+    if kind == "vortex" or st.size then self:UseSize(st.size or "auto", st.value, not st.size) end
+    if kind == "vortex" then self:UseSet(self:Set(), true) end
+    if st.played then self:Suggest() end
+    if st.theme then Config:ApplyPreset(st.theme) end
+    return true
+end
+
+-- suggested: worked out, not picked; the next role may change it again.
+function I:UseSet(name, suggested)
+    local st = self:State()
+    if busy() then return false end
+    if not suggested then st.set = name end
+    return general():ApplyLayoutSet(name)
+end
+
+---------------------------------------------------------------- the size
+-- "auto" | "small" | "game" | "custom" (value): General's scale setting. suggested: it came with the layout, nobody picked it.
+function I:UseSize(mode, value, suggested)
+    local G, st = general(), self:State()
+    if busy() then return false end
+    if mode == "custom" then
+        st.value = value or st.value or G:WantedScale() or UIParent:GetScale()
+        ns.DB:Set(G, "scale.value", st.value)
+    end
+    if not suggested then st.size = mode end
+    G:SetScaleMode(mode)
+    if st.layout == "vortex" then G:FitToScreen(); self:FitMeters() end
+    return true
+end
+-- What the setup shows as chosen: its own choice, or what stands.
+function I:Size() return self:State().size or general():ScaleMode() end
+
+-- The scale a size comes to, and the room in UI units it leaves.
+function I:ScaleOf(mode)
+    local G = general()
+    if mode == "custom" then return self:State().value or G.db.scale.value end
+    local cvar = mode == "game" and C_CVar.GetCVarBool("useUiScale") and tonumber(C_CVar.GetCVar("uiScale"))
+    return cvar or mode ~= "game" and G.ScaleFor(mode) or G.GameScale()
+end
+function I:Room(scale)
+    local pw, ph = general().ScreenInfo()
+    if not (scale and scale > 0 and ph > 0) then return UIParent:GetSize() end
+    return pw / ph * 768 / scale, 768 / scale
+end
+-- "fits", "compact" (fits, with the compact arrangement) or "tight", and the largest scale without overlaps.
+function I:FitOf(scale)
+    local G = general()
+    local largest = G.LargestScale() or 1
+    if scale > largest + 0.005 then return "tight", largest end
+    return 768 / scale < G.SHORT and "compact" or "fits", largest
+end
+
+---------------------------------------------------------------- what the player plays
+function I:Role() local st = self:State(); return st and st.role or U.PlayerRole() or "DAMAGER" end
+I.ROLES = { "TANK", "HEALER", "DAMAGER" }
+I.PLAY = { "dungeons", "raids", "pvp", "quests" }
+
+local function meters()
+    local D = ns:GetModule("DamageMeter")
+    return D and D.db.enabled and D.db.engine == "vortex" and D.SetupMeter and D or nil
+end
+local METERS = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
+-- How many meter windows stand clear of everything else (smoke test "default layout").
+local function meterRoom()
+    local _, _, _, uh = general().ScreenInfo()
+    return uh >= 1200 and 3 or uh >= general().SHORT and 2 or 1
+end
+
+--[[ The helpers the setup offers: a setting of a module, and who gets it switched on without asking (role, play). A new
+    helper that belongs to a role or to what somebody plays gets its line here. ]]
+I.HELPERS = {
+    { key = "res", module = "Quality", path = "raid.battleRes", label = "QUALITY_RAID_RES",
+      desc = "QUALITY_RAID_RES_DESC", feature = "raidCooldowns", want = function(_, p) return p.dungeons or p.raids end },
+    { key = "lust", module = "Quality", path = "raid.lust", label = "QUALITY_RAID_LUST",
+      desc = "QUALITY_RAID_LUST_DESC", feature = "raidCooldowns", want = function(_, p) return p.dungeons or p.raids end },
+    { key = "deaths", module = "Quality", path = "alerts.deaths", label = "QUALITY_ALERTS_DEATH",
+      desc = "QUALITY_ALERTS_DEATH_DESC", want = function(r, p) return r ~= "DAMAGER" and (p.dungeons or p.raids) end },
+    { key = "ring", module = "Quality", path = "cursorRing", label = "QUALITY_RING",
+      desc = "QUALITY_RING_DESC", want = function(r, p) return r == "HEALER" or p.pvp end },
+    { key = "stats", module = "Quality", path = "stats.enabled", label = "QUALITY_STATS",
+      desc = "QUALITY_STATS_DESC", want = function() return false end },
+    { key = "meters", module = "DamageMeter", label = "INST_METERS", desc = "INST_METERS_DESC",
+      has = function() return meters() ~= nil and meterRoom() > 1 end,
+      get = function() return meters().db.meter.windows > 1 end,
+      set = function(on)
+          local D = meters()
+          I:State().meterRole = on and I:Role() or nil
+          D:ApplyPreset(on and METERS[I:Role()] or "solo")
+          I:FitMeters()
+      end,
+      stale = function() local r = I:State().meterRole; return r ~= nil and r ~= I:Role() end, -- set for another role before
+      want = function(_, p) return p.dungeons or p.raids end },
+    { key = "durability", module = "Quality", path = "alerts.durability", label = "QUALITY_ALERTS_REPAIR",
+      desc = "QUALITY_ALERTS_REPAIR_DESC", want = function() return true end },
+    { key = "keys", module = "Skins", path = "dialogKeys", label = "DIALOG_KEYS",
+      desc = "DIALOG_KEYS_DESC", want = function(_, p) return p.quests end },
+    { key = "feed", module = "Quality", path = "feed.enabled", label = "QUALITY_FEED_SHOW",
+      desc = "QUALITY_FEED_DESC", want = function(_, p) return p.quests end },
+    { key = "sky", module = "Quality", path = "skyriding.enabled", label = "QUALITY_SKYRIDING",
+      desc = "QUALITY_SKYRIDING_DESC", feature = "skyriding", want = function(_, p) return p.quests end },
+}
+
+-- The windows beyond what the screen has room for stay closed.
+function I:FitMeters()
+    local D = meters()
+    if D and D.db.meter.windows > meterRoom() then
+        D.db.meter.windows = meterRoom()
+        D:SetupMeter()
+    end
+end
+
+-- Whether a helper is in this game, with its module on.
+function I:Offers(h)
+    local m = ns:GetModule(h.module)
+    if not (m and m.db and m.db.enabled ~= false and ns:Supports(h.feature)) then return false end
+    if h.has then return h.has() end
+    return U.GetPath(m.defaults, h.path) ~= nil
+end
+function I:HelperOn(h)
+    if h.get then return h.get() end
+    return U.GetPath(ns.modules[h.module].db, h.path) and true or false
+end
+local function put(h, on)
+    if I:HelperOn(h) == on and not (on and h.stale and h.stale()) then return end
+    if h.set then h.set(on) else ns.DB:Set(ns.modules[h.module], h.path, on) end
+end
+function I:UseHelper(h, on)
+    if busy() then return false end
+    self:State().helpers[h.key] = on
+    put(h, on)
+    return true
+end
+
+-- Helpers and layout set for the role and what is played; what the player switched by hand stays as it is.
+function I:Suggest()
+    local st = self:State()
+    if busy() then return false end
+    st.played = true
+    for _, h in ipairs(self.HELPERS) do
+        if self:Offers(h) then
+            local own = st.helpers[h.key]
+            if own == nil then own = h.want(self:Role(), st.play) and true or false end
+            put(h, own)
+        end
+    end
+    if st.layout == "vortex" then self:UseSet(self:Set(), true) end
+    return true
+end
+function I:UseRole(role)
+    if busy() then return false end
+    self:State().role = role
+    return self:Suggest()
+end
+function I:UsePlay(play)
+    if busy() then return false end
+    self:State().play = CopyTable(play)
+    return self:Suggest()
+end
+
+function I:UseTheme(key)
+    if busy() then return false end
+    self:State().theme = key
+    Config:ApplyPreset(key)
+    return true
+end
+
+---------------------------------------------------------------- the end
+local loaded -- who drew what when the interface loaded
+local function modes()
+    local out = {}
+    for key, how in pairs(DRAWN) do local m = ns.modules[key]; out[key] = m and m.db and m.db[how] end
+    return out
+end
+function I:NoteLoaded() loaded = loaded or modes() end
+function I:NeedsReload()
+    for key, v in pairs(modes()) do if loaded[key] ~= v then return true end end
+    return self:GameLayout()
+end
+
+-- Whether Finish switches to the game layout made for Vortex: with Vortex's layout, unless the player says no.
+function I:OffersGameLayout() return self:State().layout == "vortex" and not ns.EditMode:VortexLayoutActive() end
+function I:GameLayout() return self:OffersGameLayout() and self:State().game ~= false end
+
+local function done()
+    local u = ui()
+    u.setup, u.setupDone = nil, true
+    u.setupSnapshot, u.setupStep, u.setupStarted, u.stylePicked, u.modulesPicked = nil, nil, nil, nil, nil -- (the setup before 2.2)
+    if I.window then I.window:Hide() end
+end
+
+-- Everything back as it was when the setup opened.
+function I:Cancel()
+    if busy() then return false end
+    local st = self:State()
+    if not st then return true end
+    restore(st)
+    local reload = false
+    for key, v in pairs(modes()) do if loaded[key] ~= v then reload = true end end
+    done()
+    if reload then W:AskReload() end
+    return true
+end
+
+--[[ arrange: Layout mode opens then. The game takes a reload only straight from a click, and writing the settings has used
+    this one up: the reload is asked for, and Layout mode opens after it (Movers.lua). ]]
+function I:Finish(arrange)
+    if busy() then return false end
+    local reload = self:NeedsReload()
+    if self:GameLayout() then
+        local ok, why = ns.EditMode:UseVortexLayout()
+        if not ok then
+            ns:Print(why)
+            self:State().game = false
+            reload = self:NeedsReload()
+        end
+    end
+    done()
+    if reload then
+        if arrange then ui().arrangeOnLoad = true end
+        W:AskReload()
+    elseif arrange then
+        Config:OpenLayout()
+    end
+    return true
+end
+
+-- The close button: what was chosen stays; the game's layout changes only from the last step.
+function I:Close()
+    if self:State() then self:State().game = false end
+    return self:Finish(false)
+end
