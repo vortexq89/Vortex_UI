@@ -221,6 +221,34 @@ local function flight(a, line, style, sx, span)
     return sx * 14, 0, 0, span, 0
 end
 
+-- A line starts at the area's edge. Every line that has not yet risen a line's height above the one below it is moved
+-- on by what is missing, so no two lie on each other however fast they come (in the game, 29 Dec 2026: three notices
+-- within a second stood in one heap). Only when a line starts: nothing runs while they fly.
+local sweep = {}
+local function byRise(x, y) return x.rise < y.rise end
+local function makeRoom(f, new, now)
+    local n = 0
+    for _, l in ipairs(f.active) do
+        if l ~= new and (l.travel or 0) > 0 then
+            n = n + 1
+            sweep[n] = l
+            l.rise = l.push + l.travel * math.min(1, (now - l.t0) / l.dur)
+        end
+    end
+    for i = #sweep, n + 1, -1 do sweep[i] = nil end
+    table.sort(sweep, byRise)
+    local need = new.h
+    for i = 1, n do
+        local l = sweep[i]
+        if l.rise < need then
+            l.push = l.push + need - l.rise
+            l.rise = need
+            l.fs.holder:SetPoint(l.edge, f, l.edge, l.ax, l.ay + (l.down and -l.push or l.push))
+        end
+        need = l.rise + l.h
+    end
+end
+
 -- Start (or restart, for a merged line) the line's flight for its area's style.
 local function fly(f, line)
     local a = areaDB(f.key)
@@ -237,6 +265,9 @@ local function fly(f, line)
     local edge = (down and "TOP" or "BOTTOM") .. side
     h:ClearAllPoints(); h:SetPoint(edge, f, edge, x0 + inset, y0)
     fs:ClearAllPoints(); fs:SetPoint(edge, h, edge, 0, 0)
+    line.edge, line.ax, line.ay, line.down = edge, x0 + inset, y0, down
+    line.travel, line.dur, line.t0, line.push = math.abs(dy), dur, GetTime(), 0
+    if line.travel > 0 then makeRoom(f, line, line.t0) end
     local g = h.anim
     g:Stop()
     h.move:SetOffset(dx, dy); h.move:SetDuration(dur); h.move:SetSmoothing("NONE")

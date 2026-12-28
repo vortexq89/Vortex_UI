@@ -13668,6 +13668,58 @@ try("scrolling text: the sample lines come one after the other, and the window c
 end)
 
 -- scrolling combat text: animation paths, per-event routing and switches, crit area, throttle, combat-only
+-- In the game three notices within a second stood in one heap (29 Dec 2026): a line that starts moves on every line that
+-- has not yet risen a line's height above the one below it.
+try("scrolling text: lines that come fast are moved apart", function()
+    local CT = ns.modules.CombatText
+    local sc = CT.db.scroll
+    local saved = ns.Util.DeepCopy(sc)
+    local oldStyle, lines = CT.StyleLine, {}
+    CT.StyleLine = function(self, fs, ...) lines[#lines + 1] = fs; return oldStyle(self, fs, ...) end
+    sc.enabled, sc.merge, sc.throttle, sc.onlyCombat = true, false, 0, false
+    local a = sc.areas.notify
+    a.show, a.anim, a.dir, a.align, a.height, a.duration = true, "straight", "UP", "CENTER", 120, 2
+    CT:EnableScroll()
+    local function riseOf(fs) -- where the line stands above the area's edge now: its anchor and what it has flown
+        local list = Geo.points[fs.holder] -- (the offline game keeps every SetPoint; in the game the last one of an edge stands)
+        local pt = list[#list]
+        return pt.y, pt.p
+    end
+    fakeClock.game = 100
+    for _ = 1, 3 do CT.AddLine("notify", "text.primary", "word") end
+    assert(#lines == 3, "three lines were not added")
+    local y1, y2, y3 = riseOf(lines[1]), riseOf(lines[2]), riseOf(lines[3])
+    local _, h = lines[3]:GetFont()
+    h = (h or 18) + 4
+    assert(y3 == 0, "the newest line does not start at the edge")
+    assert(y2 >= h and y1 >= y2 + h, "lines of the same moment lie on each other (" .. y1 .. ", " .. y2 .. ", " .. y3 .. ")")
+    -- a second later the others have risen far enough by themselves: nothing is moved
+    fakeClock.game = 101.5
+    CT.AddLine("notify", "text.primary", "word")
+    assert(riseOf(lines[2]) == y2 and riseOf(lines[1]) == y1, "a line that had risen out of the way was moved")
+    -- an area that hangs its lines from the top moves them downwards
+    a.dir = "DOWN"
+    CT:EnableScroll()
+    lines = {}
+    fakeClock.game = 200
+    for _ = 1, 2 do CT.AddLine("notify", "text.primary", "word") end
+    local d1, edge = riseOf(lines[1])
+    assert(edge:find("TOP") and d1 <= -h and riseOf(lines[2]) == 0, "a hanging area does not move its lines downwards")
+    -- lines that stand in rows keep their rows
+    a.show = false
+    CT:EnableScroll() -- (the lines of before leave)
+    a.show, a.dir, a.anim = true, "UP", "static"
+    CT:EnableScroll()
+    lines = {}
+    for _ = 1, 2 do CT.AddLine("notify", "text.primary", "word") end
+    assert(riseOf(lines[1]) == 0 and riseOf(lines[2]) == h, "rows of a standing area")
+    fakeClock.game = nil
+    CT.StyleLine = oldStyle
+    for k, v in pairs(saved) do sc[k] = v end
+    sc.enabled = false
+    CT:EnableScroll()
+end)
+
 try("scrolling combat text: paths, events, crits, throttle", function()
     local CT = ns.modules.CombatText
     local sc = CT.db.scroll

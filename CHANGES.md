@@ -20,7 +20,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **The About page counted 89 fonts** (29 Dec): Vortex ships 127 now, in 61 families, and says so.
 - **A font picked for the first time did not show** (29 Dec): the game reads a font file only when a text that asks for it is next drawn, and a wish that waited won over any font set in between. A newly picked font showed late or not at all, and the font picker drew its samples in the fonts of other cards. Vortex now has the game read a font first and puts it on a text only when it is there, everywhere it sets one; a card in the picker shows its sample when its font has come.
 - **The font picker listed a "Font" and a "Condensed"** (29 Dec): they are called Vortex Font and Roboto Condensed, as they are.
-- **Sample numbers lay on each other** (29 Dec): "Show sample numbers" sent every line in the same instant, and the settings window stayed closed afterwards. The lines come one after the other now, and the window is back when the last one has gone.
+- **Sample numbers lay on each other** (29 Dec): "Show sample numbers" sent every line in the same instant, and the settings window stayed closed afterwards. The lines come one after the other now, and the window is back when the last one has gone. And in a fight too: a line that starts moves the ones before it on, so lines that come fast no longer lie on each other.
 - **"No bugs caught" was cut off** (29 Dec) in the bug list, in the middle of its second sentence.
 
 ## 2.5.0 (28 Dec 2026)
