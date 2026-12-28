@@ -250,3 +250,5 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   (`tools/smoke/blizzard_quests.lua`). **Seen only in the game**: Forever writes level and colour into the title itself; the chat's lines stood in the
   middle, because a font object brings its alignment along; Retail's backpack has no icon, only a frame. Live in both games: 0 bugs, no stutter in play.
   In the setup: the quest page shows the new list.
+  **Out as 2.3.0** on 28 Dec, 09:55 (GitHub, website, Discord). **Left**: a real dungeon or raid with it; next to judge are the frames, the cooldown rows,
+  the minimap's bar on Forever and the game's yellow help bubbles.
