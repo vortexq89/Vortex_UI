@@ -119,6 +119,7 @@ P:Register("setup-minimap", { module = "Minimap", width = 420, height = 210, bui
     f.hills = f:CreateTexture(nil, "BACKGROUND", nil, 2); f.hills:SetAllPoints()
     f.hills:SetTexture("Interface\\AddOns\\Vortex_UI\\Media\\Window\\SetupArms.png")
     f.hills:SetTexCoord(0.18, 0.62, 0.30, 0.74); f.hills:SetVertexColor(0.30, 0.62, 0.42, 1); f.hills:SetBlendMode("ADD")
+    f.edge = CreateFrame("Frame", nil, f); f.edge:SetAllPoints() -- (a square map's border)
     f.ring = f:CreateTexture(nil, "OVERLAY", nil, 2)
     f.ring:SetTexture(Media.textures.MAP_RING); f.ring:SetPoint("TOPLEFT", -8, 8); f.ring:SetPoint("BOTTOMRIGHT", 8, -8)
     f.me = W.Icon(f, "waypoint", 18, "text.primary", "OVERLAY"); f.me:SetPoint("CENTER")
@@ -129,7 +130,7 @@ P:Register("setup-minimap", { module = "Minimap", width = 420, height = 210, bui
     for i, name in ipairs({ "mail", "maps", "clock", "addon" }) do
         local b = CreateFrame("Frame", nil, stage)
         b:SetSize(26, 26)
-        local a = math.rad(150 + i * 26)
+        local a = math.rad(108 + i * 26)
         b:SetPoint("CENTER", f, "CENTER", 104 * math.cos(a), 104 * math.sin(a))
         b.icon = W.Icon(b, name, 14, "accent.primary"); b.icon:SetPoint("CENTER")
         f.pins[i] = b
@@ -137,7 +138,8 @@ P:Register("setup-minimap", { module = "Minimap", width = 420, height = 210, bui
     return function()
         local round = m.db.shape == "ROUND"
         for _, t in ipairs({ f.land, f.hills }) do if round then Skin:ClipCircle(f, t) else Skin:Unclip(t) end end
-        Skin:Panel(f, nil, { border = not round and "border.strong" or nil })
+        f.edge:SetShown(not round)
+        Skin:Border(f.edge, "border.strong")
         f.ring:SetShown(round)
         f.ring:SetVertexColor(Theme:Color("accent.primary"))
         f.zone:SetText(GetMinimapZoneText and GetMinimapZoneText() or ""); f.zone:SetShown(m.db.zoneText)

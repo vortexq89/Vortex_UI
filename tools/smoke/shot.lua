@@ -147,7 +147,7 @@ function S.Install(ctx)
     end
     rm.SetGradient = function(self, o, c1, c2)
         local function rgba(c) if type(c) == "table" and c.r then return { c.r, c.g, c.b, c.a or 1 } end return { 1, 1, 1, 1 } end
-        rawset(self, "__grad", { o, rgba(c1), rgba(c2) })
+        rawset(self, "__alpha", nil); rawset(self, "__grad", { o, rgba(c1), rgba(c2) })
     end
     rm.SetTexture = function(self, t)
         rawset(self, "__atlas", nil)
@@ -170,7 +170,8 @@ function S.Install(ctx)
     rm.SetDrawLayer = function(self, l, sub) rawset(self, "__layer", l); rawset(self, "__sub", tonumber(sub) or 0) end
     rm.GetDrawLayer = function(self) return rawget(self, "__layer") or "ARTWORK", rawget(self, "__sub") or 0 end
     rm.GetParent = function(self) return Geo.parent[self] end
-    rm.SetAlpha = fm.SetAlpha
+    -- a gradient brings its own transparency and the game ignores SetAlpha on it (seen on 28 Dec: the light on the setup's cards)
+    rm.SetAlpha = function(self, a) if not rawget(self, "__grad") then rawset(self, "__alpha", a) end end
     rm.GetAlpha = fm.GetAlpha
     local checked = rm.SetFont
     rm.SetFont = function(self, path, size, flags) checked(self, path, size); rawset(self, "__font", { path, size, flags }); return true end

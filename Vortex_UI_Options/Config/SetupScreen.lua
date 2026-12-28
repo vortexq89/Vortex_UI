@@ -156,6 +156,7 @@ function S.Now()
                 local it = { kind = KIND[family], x = l * s, y = b * s, w = w * s, h = h * s, key = e.key, who = e.key:sub(4) }
                 it.n = family == "auras" and 5 or cfg.buttons
                 it.rows, it.cols = family == "gf" and 5 or cfg.rows, 1
+                if family == "ab" and h > w then it.rows = math.ceil((cfg.buttons or 12) / (cfg.rows or 1)) end -- (a bar down the side)
                 it.size, it.step = 30, 35 -- (auras)
                 out[#out + 1] = it
                 if OWNER[family] then mine[OWNER[family]] = true end
@@ -361,7 +362,7 @@ function S:New(parent, width, height)
     end
     function p:Write(str, x, y, size, justify, most, token)
         size = size * self.k
-        if size < 4.5 then return end
+        if size < 3 then return end
         self.nt = self.nt + 1
         local fs = self.texts[self.nt]
         if not fs then

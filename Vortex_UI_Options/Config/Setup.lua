@@ -17,7 +17,7 @@ local RAIL_X, RAIL_W = 36, 248
 local X, WIDTH = 328, 1232      -- where a page begins, and how wide it is
 local TOP = 148                 -- under its title and line
 local GAP = 14
-local PLATE_H = 300             -- the stage a sample stands on
+local PLATE_H = 288             -- the stage a sample stands on
 local EYE_X, EYE_Y = 144, 182   -- the vortex turns around the emblem of the first page
 local ART = "Interface\\AddOns\\Vortex_UI\\Media\\Window\\"
 
@@ -54,8 +54,8 @@ local function card(parent, width, height, iconName, title, desc, onClick)
     function c:Paint()
         Skin:Panel(self, self.picked and "hover" or "raised",
             { border = (self.picked or self.hover) and "accent.primary" or "border.subtle", round = W.Metrics.radius.card })
-        Skin:Gradient(self.glow, "HORIZONTAL", "accent.primary", "bg.raised")
-        self.glow:SetAlpha(self.picked and 0.16 or self.hover and 0.07 or 0)
+        -- (a gradient carries its own transparency: the game ignores SetAlpha on it)
+        Skin:Gradient(self.glow, "HORIZONTAL", "accent.primary", "accent.primary", self.picked and 0.22 or self.hover and 0.10 or 0, 0)
         self.check:SetShown(self.picked)
         ns.Icons:Tint(self.icon, (self.picked or self.hover) and "accent.primary" or "text.secondary")
         Skin:Text(self.title, "heading", self.picked and "accent.text" or "text.primary", 16)
