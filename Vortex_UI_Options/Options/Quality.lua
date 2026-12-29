@@ -78,6 +78,8 @@ ns:RegisterOptions("Quality", {
     { type = "toggle", key = "alerts.durability", label = "QUALITY_ALERTS_REPAIR", desc = "QUALITY_ALERTS_REPAIR_DESC",
       keywords = "durability repair broken armor",
       cog = { { type = "range", key = "alerts.durabilityAt", label = "QUALITY_ALERTS_REPAIR_AT", min = 5, max = 60, step = 5 } } },
+    { type = "toggle", key = "alerts.scroll", label = "QUALITY_ALERTS_SCROLL", desc = "QUALITY_ALERTS_SCROLL_DESC", disabled = noAlerts,
+      keywords = "scrolling combat text notices" },
     { type = "range", key = "alerts.duration", label = "QUALITY_FEED_DURATION", min = 1, max = 8, step = 0.5, disabled = noAlerts },
     Opt.With(Opt.Text("alerts.text", "QUALITY_STATS_TEXT", { min = 12, max = 40, colorless = true }), { disabled = noAlerts }),
 

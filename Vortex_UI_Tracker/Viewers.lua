@@ -230,7 +230,11 @@ end
 
 -- The viewer's ready sound, at most once in a short moment (several cooldowns ending together make one sound).
 local lastReady = 0
-function M.PlayReady(v)
+-- frame: the icon whose spell is back (its picture goes into the scrolling text; it may be secret and is only handed on).
+function M.PlayReady(v, frame)
+    if v and v.readyText and frame and frame.Icon then
+        ns.modules.CombatText.Notice(ns.L.TRACKER_READY_LINE, "state.success", frame.Icon:GetTexture())
+    end
     local s = v and v.readySound
     if type(s) ~= "string" or s == "" then return end
     local now = GetTime()
@@ -251,7 +255,7 @@ local function onDone(frame)
     local v = M:Viewer(key)
     if not realReady[frame] then return end
     realReady[frame] = nil
-    M.PlayReady(v)
+    M.PlayReady(v, frame)
     if v.readyGlow == "none" then return end
     local r, g, b, a = M:GlowColor(key, "readyColor")
     ns.Glow:Show(frame, v.readyGlow, r, g, b, a, "ready")

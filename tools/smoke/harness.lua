@@ -11304,6 +11304,22 @@ try("scrolling text: whose hit it was, from casts, swings and what a spell was s
     Mine.Reset()
     assert(add == nil and type(text) == "string", "text")
 end)
+try("scrolling text takes the words of alerts and cooldowns, while it is on", function()
+    local CT, Q, T = ns.modules.CombatText, ns.modules.Quality, ns.modules.Tracker
+    local on, scroll, show = CT.db.scroll.enabled, Q.db.alerts.scroll, CT.db.scroll.areas.notify.show
+    CT.db.scroll.enabled, CT.db.scroll.areas.notify.show = false, true
+    assert(CT.Notice("x", "state.success") == false, "off, but it took the words")
+    CT.db.scroll.enabled, Q.db.alerts.scroll = true, true
+    local said, add = {}, CT.Notice
+    CT.Notice = function(text, ...) said[#said + 1] = text; return add(text, ...) end
+    Q:Say("Somebody died", "text.primary", "deaths")
+    T.PlayReady({ readyText = true, readySound = "" }, { Icon = { GetTexture = function() return 135812 end } })
+    T.PlayReady({ readyText = false, readySound = "" }, { Icon = {} })
+    assert(#said == 2 and said[2] == ns.L.TRACKER_READY_LINE, "words: " .. #said)
+    CT.Notice = add
+    CT.db.scroll.enabled, Q.db.alerts.scroll, CT.db.scroll.areas.notify.show = on, scroll, show
+    CT:EnableScroll()
+end)
 try("boss timers learned from your own pulls: what is regular gets a bar, what is not gets none", function()
     local M = ns.modules.Encounters
     local Learn, keep = M.Learn, { M.HasFeature, M.BossMod, M.global.learned, rawget(env, "GetTime"), rawget(env, "UnitClassification"),

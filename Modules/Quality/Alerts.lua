@@ -53,6 +53,8 @@ end
 -- text may hold a colour of its own (a name in its class colour)
 function M:Say(text, token, icon)
     local d = self.db.alerts
+    -- (among the scrolling text instead of a place of their own, while that is on)
+    if d.scroll and ns.modules.CombatText.Notice(text, token, { glyph = icon, color = { ns.Theme:Color(token) } }) then return end
     table.insert(lines, 1, { text = text, token = token, icon = icon, ends = GetTime() + d.duration - 0.05 })
     lines[LINES + 1] = nil
     self:ApplyAlerts()

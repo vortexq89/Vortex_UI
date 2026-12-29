@@ -237,6 +237,8 @@ ns:RegisterOptions("Tracker", {
         disabled = noReady },
         { type = "range", key = "viewers.@.readyTime", label = "TRACKER_READY_TIME", min = 0.5, max = 5, step = 0.5,
           disabled = noReady } } },
+    { type = "toggle", key = "viewers.@.readyText", label = "TRACKER_READY_TEXT", desc = "TRACKER_READY_TEXT_DESC",
+      disabled = unstyled, keywords = "scrolling combat text ready line notice" },
     { type = "sound", key = "viewers.@.readySound", label = "TRACKER_READY_SOUND", desc = "TRACKER_READY_SOUND_DESC",
       disabled = unstyled, keywords = "sound alert ready off cooldown audio" },
     ------------------------------------------------------------ Text

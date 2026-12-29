@@ -21,7 +21,8 @@ local M = ns:NewModule("Quality", {
         ringDot = false, ringTrail = false, ringGcd = true, ringCast = true, ringCastColor = false,
         -- one place for the short lines (Alerts.lua); entering and leaving combat keeps its own two settings
         combatAlert = false, combatSound = "",
-        alerts = { deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
+        alerts = { scroll = false,
+            deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
             duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -290 },
         -- the group's battle resurrections and Bloodlust (RaidCooldowns.lua)
         raid = { battleRes = false, lust = false, where = "instances", size = 38, spacing = 6,

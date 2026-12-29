@@ -388,6 +388,13 @@ local function add(key, color, prefix, amount, crit, mergeKey, scale, sound, ico
     fly(f, line)
 end
 M.AddLine = add
+-- A word from another part of Vortex (a cooldown that is back, an alert) in the area for notices. false: scrolling text is off.
+function M.Notice(text, color, icon)
+    local a = M.db.scroll.areas.notify
+    if not (M.db.scroll.enabled and a and a.show) then return false end
+    add("notify", color, text, nil, false, nil, 1, nil, icon)
+    return true
+end
 
 -- Your last cast's icon, for outgoing and power lines: UNIT_SPELLCAST_SUCCEEDED "player", only a spell ID that is not
 -- secret, kept for CAST_WINDOW seconds. 12.x gives these lines no spell of their own, so it is labelled "your last
