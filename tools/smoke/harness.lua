@@ -9302,6 +9302,51 @@ try("effects: a glow stands still with Effects off or Reduce motion, and is not 
     G:Hide(owner)
     set(keepFx, keepStill)
 end)
+try("vcursive: squares by role, what a click casts, keys on the right player, and nothing of it while it is off", function()
+    local M = ns.modules.GroupFrames
+    local C, v = M.Vcursive, M.db.vcursive
+    local keep = ns.Util.DeepCopy(v)
+    -- clicks: the first spell left, the second right, a target without one
+    assert(select(2, C.Click("auto", "", { "A", "B" }, 1)) == "A" and select(2, C.Click("auto", "", { "A", "B" }, 2)) == "B", "auto")
+    assert(C.Click("auto", "", { "A" }, 2) == "target" and C.Click("spell", " ", {}, 1) == "target", "no spell: target")
+    assert(select(2, C.Click("spell", " Purify ", {}, 1)) == "Purify" and C.Click("focus", "", {}, 3) == "focus", "own spell, focus")
+    -- the header: roles left out, sorted by role, rows
+    v.tank, v.healer, v.damage, v.sort, v.perRow = true, true, true, "role", 10
+    local a = C.Attributes(v)
+    assert(a.roleFilter == nil and a.groupBy == "ASSIGNEDROLE" and a.maxColumns == 4 and a.unitsPerColumn == 10, "everybody, by role")
+    v.damage = false
+    assert(C.Attributes(v).roleFilter == "TANK,HEALER", "only tanks and healers")
+    v.tank, v.healer = false, false
+    assert(select(2, C.Attributes(v)) == false, "nobody left")
+    -- off by default, and on without an error; the squares of a header the harness makes itself
+    assert(M.DEFAULTS.vcursive.enabled == false, "on for everybody")
+    v.enabled, v.tank, v.healer, v.damage = true, true, true, true
+    C:Refresh()
+    local header = env.VortexUI_Vcursive
+    assert(header and header.VortexInit and C.store.active(), "no header")
+    local name = "VortexUI_VcursiveTest"
+    rawset(env, name, env.CreateFrame("Button", name, header, "SecureUnitButtonTemplate"))
+    header.VortexInit(header, name)
+    rawset(env, name, nil)
+    assert(#C.squares >= 1, "the square was not dressed")
+    C:Apply()
+    C.store.preview(true); C.store.preview(false)
+    -- the tank of the group, never yourself
+    local roles, units = env.UnitGroupRolesAssigned, env.GetNumSubgroupMembers
+    env.UnitGroupRolesAssigned = function(u) return u == "party2" and "TANK" or "DAMAGER" end
+    env.GetNumSubgroupMembers = function() return 4 end
+    local raid = env.IsInRaid
+    env.IsInRaid = function() return false end
+    local same = rawget(env, "UnitIsUnit")
+    env.UnitIsUnit = function(x, y) return x == y end
+    local tank, healer = C.UnitOfRole("TANK"), C.UnitOfRole("HEALER")
+    env.UnitGroupRolesAssigned, env.GetNumSubgroupMembers, env.IsInRaid = roles, units, raid
+    rawset(env, "UnitIsUnit", same)
+    assert(tank == "party2" and healer == nil, "the tank: " .. tostring(tank))
+    for k in pairs(v) do v[k] = keep[k] end
+    C:Refresh()
+    assert(not C.store.active(), "still on")
+end)
 try("effects: a flame burns along the edges, rests in a fight when subtle, and never into a neighbour", function()
     local F, E, T = ns.Flame, ns.Effects, ns.Theme
     local keepFx, keepStill, keepFlame = T.settings.effects, T.settings.reduceMotion, T.settings.flame

@@ -98,6 +98,25 @@ local INDICATORS = Opt.IndicatorRows({ path = "profiles.@.indicators.", slots = 
     source = function() return Opt.SpellsToPick(ns.SpellAuras.Group()) end,
     desc = "GF_INDICATORS_DESC", list = { desc = "GF_IND_LIST_DESC" }, missing = { desc = "GF_SPELL_MISSING_DESC" } })
 
+-- Vcursive: every row but the switch waits for it, and nothing of it changes in a fight
+local VC_LOOK = { { value = "color", label = "VCURSIVE_LOOK_COLOR" }, { value = "icon", label = "VCURSIVE_LOOK_ICON" } }
+local VC_SORT = { { value = "role", label = "VCURSIVE_SORT_ROLE" }, { value = "group", label = "VCURSIVE_SORT_GROUP" },
+    { value = "index", label = "VCURSIVE_SORT_INDEX" } }
+local VC_CLICK = { { value = "auto", label = "VCURSIVE_AUTO" }, { value = "spell", label = "UF_CLICK_SPELL" },
+    { value = "target", label = "UF_CLICK_TARGET" }, { value = "focus", label = "UF_CLICK_FOCUS" },
+    { value = "togglemenu", label = "UF_CLICK_MENU" } }
+local function vc(item)
+    item.combat, item.disabled = true, function(m) return not m.db.vcursive.enabled end
+    item.keywords = (item.keywords or "") .. " vcursive decursive dispel"
+    return item
+end
+local function vcClick(side, item)
+    local key = "vcursive." .. side
+    item.type, item.key, item.values = "select", key, VC_CLICK
+    item.cog = { Opt.SpellList({ key = key .. "Text", label = "UF_CLICK_SPELL_PICK", desc = "GF_CC_SPELL_DESC", rows = 1,
+        single = true, store = "name", hidden = function(m) return m.db.vcursive[side] ~= "spell" end }) }
+    return item
+end
 local function ccOff(m) return not m.db.clickCast.enabled end
 local function mkOff(m) return not m.db.markers.show end
 local function mk(row) return Opt.With(row, { disabled = mkOff }) end
@@ -391,6 +410,32 @@ ns:RegisterOptions("GroupFrames", splice({
     mk({ type = "range", key = "markers.size", label = "ICON_SIZE", min = 16, max = 40, step = 1, combat = true }),
     mk({ type = "range", key = "markers.spacing", label = "ICON_SPACING", min = 0, max = 10, step = 1, combat = true }),
     { type = "description", text = "GF_NOTE", hidden = vortex },
+    { type = "tab", label = "VCURSIVE", preview = false },
+    { type = "header", label = "VCURSIVE", icon = "dispel" },
+    { type = "description", text = "VCURSIVE_TEXT" },
+    { type = "toggle", key = "vcursive.enabled", label = "VCURSIVE_ENABLE", desc = "VCURSIVE_ENABLE_DESC", combat = true,
+      keywords = "vcursive decursive dispel cleanse purify curse poison disease magic remove click" },
+    vc({ type = "select", key = "vcursive.look", label = "VCURSIVE_LOOK", desc = "VCURSIVE_LOOK_DESC", values = VC_LOOK }),
+    vc({ type = "range", key = "vcursive.size", label = "VCURSIVE_SIZE", min = 12, max = 48, step = 1 }),
+    vc({ type = "range", key = "vcursive.spacing", label = "VCURSIVE_SPACING", min = 0, max = 12, step = 1 }),
+    vc({ type = "range", key = "vcursive.perRow", label = "VCURSIVE_ROW", min = 1, max = 40, step = 1 }),
+    vc({ type = "range", key = "vcursive.idle", label = "VCURSIVE_IDLE", desc = "VCURSIVE_IDLE_DESC", min = 0, max = 1, step = 0.05,
+      percent = true }),
+    vc({ type = "toggle", key = "vcursive.solo", label = "VCURSIVE_SOLO", desc = "VCURSIVE_SOLO_DESC" }),
+    { type = "header", label = "VCURSIVE_CLICKS", icon = "mouse" },
+    vc(vcClick("left", { label = "VCURSIVE_LEFT", desc = "VCURSIVE_CLICK_DESC" })),
+    vc(vcClick("right", { label = "VCURSIVE_RIGHT", desc = "VCURSIVE_CLICK_DESC" })),
+    vc(vcClick("middle", { label = "VCURSIVE_MIDDLE", desc = "VCURSIVE_CLICK_DESC" })),
+    { type = "header", label = "VCURSIVE_ROLES", icon = "groupframes" },
+    { type = "description", text = "VCURSIVE_ROLES_TEXT" },
+    vc({ type = "select", key = "vcursive.sort", label = "VCURSIVE_SORT", values = VC_SORT }),
+    vc({ type = "toggle", key = "vcursive.tank", label = "INST_ROLE_TANK", desc = "VCURSIVE_ROLE_DESC" }),
+    vc({ type = "toggle", key = "vcursive.healer", label = "INST_ROLE_HEALER", desc = "VCURSIVE_ROLE_DESC" }),
+    vc({ type = "toggle", key = "vcursive.damage", label = "INST_ROLE_DAMAGER", desc = "VCURSIVE_ROLE_DESC" }),
+    vc({ type = "key", key = "vcursive.keys.tank", label = "VCURSIVE_KEY_TANK", desc = "VCURSIVE_KEY_DESC" }),
+    vc({ type = "key", key = "vcursive.keys.healer", label = "VCURSIVE_KEY_HEALER", desc = "VCURSIVE_KEY_DESC" }),
+    vc({ type = "key", key = "vcursive.keys.self", label = "VCURSIVE_KEY_SELF", desc = "VCURSIVE_KEY_DESC" }),
+    vc({ type = "key", key = "vcursive.keys.mouse", label = "VCURSIVE_KEY_MOUSE", desc = "VCURSIVE_KEY_DESC" }),
     ------------------------------------------------------------ click casting (ClickCast.lua)
     { type = "tab", label = "TAB_BEHAVIOUR", preview = false },
     { type = "header", label = "GF_TAB_CLICK", icon = "mouse" },

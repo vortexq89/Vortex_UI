@@ -537,6 +537,9 @@
   "1120": {
    "name": "Drain Soul"
   },
+  "1152": {
+   "name": "Purify"
+  },
   "12051": {
    "name": "Evocation"
   },
@@ -558,8 +561,35 @@
   "2139": {
    "name": "Counterspell"
   },
+  "2782": {
+   "name": "Remove Curse"
+  },
+  "2870": {
+   "name": "Cure Disease"
+  },
+  "2893": {
+   "name": "Abolish Poison"
+  },
+  "475": {
+   "name": "Remove Lesser Curse"
+  },
+  "4987": {
+   "name": "Cleanse"
+  },
   "5143": {
    "name": "Arcane Missiles"
+  },
+  "526": {
+   "name": "Cure Poison"
+  },
+  "527": {
+   "name": "Dispel Magic"
+  },
+  "528": {
+   "name": "Cure Disease"
+  },
+  "552": {
+   "name": "Abolish Disease"
   },
   "6552": {
    "name": "Pummel"
@@ -578,6 +608,9 @@
   },
   "8042": {
    "name": "Earth Shock"
+  },
+  "8946": {
+   "name": "Cure Poison"
   }
  }
 }

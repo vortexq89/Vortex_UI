@@ -99,6 +99,14 @@ local DEFAULTS = {
             { mod = "shift", button = 3, action = "none", text = "" },
         },
     },
+    -- Vcursive (Vcursive.lua): a square for everybody that takes a debuff off with one click
+    vcursive = {
+        enabled = false, look = "color", size = 24, spacing = 3, perRow = 10, idle = 0.35, sort = "role", solo = false,
+        tank = true, healer = true, damage = true,
+        left = "auto", leftText = "", right = "auto", rightText = "", middle = "target", middleText = "",
+        keys = { tank = "", healer = "", self = "", mouse = "" },
+        point = "CENTER", x = 0, y = -110, scale = 1,
+    },
     hideManager = false,          -- Blizzard's raid manager (ready check, markers) stays unless asked
     testSize = 20,
     -- the 2.0 keys (Blizzard mode, Blizzard.lua)
@@ -291,20 +299,28 @@ function M:OnEnable()
         self:EnableBlizzard() -- Blizzard.lua
     end
     self:EnableMarkers() -- Markers.lua
+    self.Vcursive:Refresh() -- Vcursive.lua
     ns.Events:ListenInTurn("VUI_THEME_CHANGED", self, function() M:Refresh() end)
     ns.Events:On("PLAYER_REGEN_DISABLED", self, function() if M.testShown then M:ShowTest(false) end end)
 end
 
-function M:OnDisable() self:ShowTest(false) end
+function M:OnDisable()
+    self:ShowTest(false)
+    self.Vcursive:Apply()
+end
 
 function M:Refresh()
     M.ResetAuras()
     if self:IsVortex() then self:RefreshVortex(); self:ApplyAllClickCast() else self:RefreshBlizzard() end
     self:EnableMarkers()
+    self.Vcursive:Refresh()
     if self.testShown then self:ShowTest(true) end
 end
 
-function M:OnSettingChanged() self:Refresh() end
+function M:OnSettingChanged(path)
+    if type(path) == "string" and path:find("^vcursive%.") then return self.Vcursive:Refresh() end
+    self:Refresh()
+end
 
 -- Test frames: a fake group of 5, 20 or 40 (db.testSize) where the frames sit (out of combat only).
 function M:ShowTest(show, size)

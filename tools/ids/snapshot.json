@@ -546,6 +546,9 @@
   "115175": {
    "name": "Soothing Mist"
   },
+  "115450": {
+   "name": "Detox"
+  },
   "116705": {
    "name": "Spear Hand Strike"
   },
@@ -666,11 +669,20 @@
   "20594": {
    "name": "Stoneform"
   },
+  "213634": {
+   "name": "Purify Disease"
+  },
+  "213644": {
+   "name": "Cleanse Toxins"
+  },
   "2139": {
    "name": "Counterspell"
   },
   "21562": {
    "name": "Power Word: Fortitude"
+  },
+  "218164": {
+   "name": "Detox"
   },
   "230935": {
    "name": "Drums of the Mountain"
@@ -695,6 +707,9 @@
   },
   "264689": {
    "name": "Fatigued"
+  },
+  "2782": {
+   "name": "Remove Corruption"
   },
   "2823": {
    "name": "Deadly Poison"
@@ -747,17 +762,26 @@
   "356995": {
    "name": "Disintegrate"
   },
+  "360823": {
+   "name": "Naturalize"
+  },
   "361584": {
    "name": "Whirling Surge"
   },
   "364342": {
    "name": "Blessing of the Bronze"
   },
+  "365585": {
+   "name": "Expunge"
+  },
   "368970": {
    "name": "Tail Swipe"
   },
   "372608": {
    "name": "Surge Forward"
+  },
+  "374251": {
+   "name": "Cauterizing Flame"
   },
   "381301": {
    "name": "Feral Hide Drums"
@@ -813,11 +837,17 @@
   "466904": {
    "name": "Harrier's Cry"
   },
+  "475": {
+   "name": "Remove Curse"
+  },
   "47528": {
    "name": "Mind Freeze"
   },
   "47540": {
    "name": "Penance"
+  },
+  "4987": {
+   "name": "Cleanse"
   },
   "51005": {
    "name": "Milling"
@@ -825,8 +855,14 @@
   "5143": {
    "name": "Arcane Missiles"
   },
+  "51886": {
+   "name": "Cleanse Spirit"
+  },
   "52127": {
    "name": "Water Shield"
+  },
+  "527": {
+   "name": "Purify"
   },
   "53563": {
    "name": "Beacon of Light"
@@ -882,6 +918,9 @@
   "755": {
    "name": "Health Funnel"
   },
+  "77130": {
+   "name": "Purify Spirit"
+  },
   "7744": {
    "name": "Will of the Forsaken"
   },
@@ -899,6 +938,9 @@
   },
   "883": {
    "name": "Call Pet 1"
+  },
+  "88423": {
+   "name": "Nature's Cure"
   },
   "95809": {
    "name": "Insanity"

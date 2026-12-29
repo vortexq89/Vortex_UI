@@ -22,6 +22,7 @@ Pinned.lua
 Headers.lua
 Update.lua
 ClickCast.lua
+Vcursive.lua
 Auras.lua
 Spells.lua
 Markers.lua
