@@ -66,6 +66,8 @@ local function build()
     bar.text:SetWordWrap(false)
 end
 
+function M.BuildBar() build(); return bar end
+
 ---------------------------------------------------------------- the full scan
 local function finish(said)
     state, asked, M.progress = "idle", nil, nil

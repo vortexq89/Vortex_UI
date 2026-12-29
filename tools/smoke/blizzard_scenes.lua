@@ -919,7 +919,9 @@ return function(B, ctx)
     for key in pairs(default) do M.db[key] = false end
     apply()
     local function dress(window, on)
-        M.db[switch[window]] = on and default[switch[window]]
+        local key = switch[window]
+        if not key then return end -- (one of Vortex's own)
+        M.db[key] = on and default[key]
         apply()
     end
     local drawnNow = 0

@@ -162,6 +162,9 @@ local function hook()
     later()
 end
 
+function M.HookProfessions() hook(); return card end
+function M.ShowRecipe(recipeID) current = recipeID; paint() end
+
 function M.StartProfessions()
     ns.Events:On("ADDON_LOADED", M, function(_, _, name) if name == "Blizzard_Professions" then hook() end end)
     ns.Events:On("BAG_UPDATE_DELAYED", M, function() if card and card:IsVisible() then later() end end)

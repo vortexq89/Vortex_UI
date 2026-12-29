@@ -462,6 +462,28 @@ return function(B, ctx, U)
         g("AuctionHouseFrame").CommoditiesBuyFrame.BuyDisplay:SetWidth(262) -- (as wide as what stands in it)
     end)
 
+    ---------------------------------------------------------------- Victonator's two lines: over the auction house, under a recipe
+    local Market = not os.getenv("VUI_BLIZZARD_CHECK") and not os.getenv("VUI_BLIZZARD_ART") and ctx.ns:Loaded("Market")
+    if Market and B.scenes.auction and B.scenes.professions then
+        rawset(env, "VortexUI_MarketBar", Market.BuildBar()); rawset(env, "VortexUI_MarketCraft", Market.HookProfessions())
+        B.has.VortexUI_MarketBar, B.has.VortexUI_MarketCraft = true, true
+        local function money(copper) return ("%dg"):format(copper / 10000) end
+        local was = Market.Money
+        B.scenes.victonator_scan = { window = "VortexUI_MarketBar", fill = function()
+            B.scenes.auction.fill()
+            local book = Market.Book()
+            book.n, book.at = 41230, env.GetServerTime() - 7300
+            Market.PaintScan()
+        end }
+        B.scenes.victonator_craft = { window = "VortexUI_MarketCraft", fill = function()
+            B.scenes.professions.fill()
+            Market.Money = money
+            Market.Recipe = function() return { cheap = 1842000, best = 3120000, buy = 460000, sells = 4100000, profit = 2053000, unknown = 0,
+                missing = { { id = 1, count = 2, price = 230000 } } } end
+            return function() Market.ShowRecipe(1) end
+        end, done = function() Market.Money = was end }
+    end
+
     ---------------------------------------------------------------- the character, spells, the calendar
     page("spellbook_specializations", "spellbook", { title = "Specialization", off = { "PlayerSpellsFrame.SpellBookFrame" },
         on = { "PlayerSpellsFrame.SpecFrame" } }, function()
