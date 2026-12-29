@@ -11443,7 +11443,7 @@ try("each theme has its own corners, and one shape can be picked for all", funct
         Skin:BorderSpec(f, { style = "solid", size = 1, shadow = "none" })
         return T.cornerShape, art(f)
     end
-    for _, c in ipairs({ { "vortex", nil, "ROUND", "Shapes" }, { "phoenix", nil, "CUT", "ShapesCut" }, { "violet", nil, "SCOOP", "ShapesScoop" },
+    for _, c in ipairs({ { "vortex", nil, "ROUND", "Shapes" }, { "phoenix", nil, "CUT", "ShapesCut" }, { "silver", nil, "SCOOP", "ShapesScoop" },
         { "phoenix", "ROUND", "ROUND", "Shapes" }, { "vortex", "CUT", "CUT", "ShapesCut" } }) do
         local shape, file = look(c[1], c[2])
         assert(shape == c[3] and file == c[4], ("%s: %s, %s"):format(c[1], shape, file))
@@ -11453,7 +11453,7 @@ try("each theme has its own corners, and one shape can be picked for all", funct
     Skin:SetRound(still, 6); Skin:Border(still); watch(still)
     local pill = CreateFrame("Frame", nil, UIParent); pill:SetSize(40, 20)
     Skin:SetRound(pill, Skin.PILL); Skin:Border(pill); watch(pill)
-    look("violet")
+    look("silver")
     assert(art(still) == "ShapesScoop", "an old border kept its corners")
     assert(art(pill) == "Shapes", "a pill lost its round ends")
     S.preset, S.cornerShape, S.corners = preset, picked, corners

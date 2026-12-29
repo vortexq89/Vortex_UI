@@ -11,7 +11,7 @@ ns.CHANGELOG = {
             { "29 Dec", "VigWigs and LittleVigs", "A browser of every raid and dungeon boss with its abilities, under Encounters" },
             { "29 Dec", "Boss timers on WoW Forever", "That game gives addons no timers, so Vortex learns them" },
             { "29 Dec", "Scrolling Text knows your hits", "Your own white hits, damage over time, pet, misses and interrupts have lines of their own, with the spell's icon, the colour of its school, and what was absorbed, blocked or resisted" },
-            { "29 Dec", "Every theme has its own corners", "Phoenix, Red and Silver are cut, Violet is scooped, the others stay round, on every bar, icon, frame and window" },
+            { "29 Dec", "Every theme has its own corners", "Phoenix and Crimson are cut, Moonlight is scooped, the others stay round, on every bar, icon, frame and window" },
             { "29 Dec", "One icon on the minimap for all your addons", "Point at the Vortex button on the map's edge and the buttons of your other addons open under it" },
             { "29 Dec", "A better Layout mode", "Lines show what a box lines up with while you drag it, and buttons put a box in the middle of the screen or on its mirror side" },
             { "29 Dec", "Pick a frame on the screen", "Straight from the Layout bar: click any frame of the game or of another addon and it gets a box to move it by" },
