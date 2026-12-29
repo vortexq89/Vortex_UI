@@ -23,7 +23,7 @@ local M = ns:NewModule("Quality", {
         combatAlert = false, combatSound = "",
         alerts = { scroll = false,
             deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
-            duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -290 },
+            duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -312 },
         -- the group's battle resurrections and Bloodlust (RaidCooldowns.lua)
         raid = { battleRes = false, lust = false, where = "instances", size = 38, spacing = 6,
             text = Style.Text(15, { outline = "OUTLINE" }), border = Style.Border(), point = "TOP", x = -230, y = -40 },

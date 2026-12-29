@@ -280,6 +280,15 @@ end
 local function inRaid() local r = IsInRaid(); return M.plain(r) and r and true or false end
 local function members() local n = GetNumGroupMembers(); return M.plain(n) and n or 0 end
 
+-- How many groups the raid's place holds: as many as have somebody in them, so a layout that centres the raid centres what is
+-- there and not eight groups. used: { [group] = true }, empty outside a raid.
+function M.GroupsThere(groups, used)
+    local last = 0
+    for i in pairs(used) do last = math.max(last, i) end
+    if last == 0 then last = M.raidProfile == "large" and 8 or 4 end
+    return math.min(groups, math.max(last, 4))
+end
+
 -- Everything: the raid profile for the roster, each header's attributes, places and visibility (out of combat).
 local function layoutNow()
     if not spawned then return end
@@ -317,7 +326,7 @@ local function layoutNow()
     rh:ClearAllPoints()
     rh:SetPoint(c, holders.raid, c, 0, 0)
     applyHeader(rh, rp, M.HeaderAttributes(rp, "raid", nil, groups), not split)
-    placeHolder(holders.raid, rp, M.GroupSize(rp, math.min(40, groups * 5), split and 5 or rp.perColumn))
+    placeHolder(holders.raid, rp, M.GroupSize(rp, math.min(40, M.GroupsThere(groups, used) * 5), split and 5 or rp.perColumn))
     for _, hkey in ipairs(M.SMALL) do
         local own = M.db[hkey]
         local h = headers[hkey]

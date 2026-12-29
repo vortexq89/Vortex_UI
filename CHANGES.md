@@ -30,6 +30,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - Group Frames: texts and status icons share a tab, and the raid marker bar is under More.
 
 ### Fixed
+- **Escape left Layout mode only with the pointer on a box** (29 Dec), and opened the game menu otherwise.
+- **Raid frames in the middle stood off centre** (29 Dec) when fewer than eight groups were there: they are centred on the groups that have somebody in them.
 - **The Vortex button stood away from a square minimap** (29 Dec): it follows the sides of the map now.
 
 ## 2.8.0 (29 Dec 2026)

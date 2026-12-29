@@ -292,9 +292,10 @@ end
 function draw.chat(p, it)
     p:Edge(it.x, it.y, it.w, it.h)
     p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.92, 1)
-    p:Fill(it.x + 6, it.y + it.h, 90, 20, "bg.raised", 1, 1) -- (the tab in front)
-    p:Fill(it.x + 6, it.y + it.h, 90, 2, "accent.primary", 1, 2)
-    p:Write(it.loot and L.CHAT_PANEL_NAME or GENERAL or "", it.x + 51, it.y + it.h + 11, 12, "CENTER", 84)
+    local tab = it.loot and 130 or 90
+    p:Fill(it.x + 6, it.y + it.h, tab, 20, "bg.raised", 1, 1) -- (the tab in front)
+    p:Fill(it.x + 6, it.y + it.h, tab, 2, "accent.primary", 1, 2)
+    p:Write(it.loot and L.CHAT_PANEL_NAME or GENERAL or "", it.x + 6 + tab / 2, it.y + it.h + 11, 12, "CENTER", tab - 6)
     if it.loot then -- (what the second panel is for)
         local list = { "|cffffff00+1,204 XP|r", "|cff1eff00" .. L.PREVIEW_ITEM .. "|r x3", "|cffffd100+12 g 40 s|r",
             "|cff8080ff+75|r Argent Dawn",

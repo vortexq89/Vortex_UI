@@ -236,6 +236,7 @@ local function role(b, who, uw, uh, chat)
         y = top + 74
     end
     b:Set("UnitFrames", "totems.y", y - 34)
+    if broad and not short then b:Set("Quality", "feed.x", -385) end -- (clear of the quests)
     column(b, y, centre)
     local line = centre and y - 8 or y + 58
     local x = frames(b, half + (centre and narrow and 5 or SEAM), line, who == "tank" and 56 or 48)

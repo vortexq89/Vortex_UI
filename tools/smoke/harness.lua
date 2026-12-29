@@ -4428,6 +4428,21 @@ try("layout sets", function()
     assert(#bad == 0, "layout set overlaps: " .. table.concat(bad, " | "))
 end)
 
+try("a raid is centred on the groups it has, and Escape leaves Layout mode", function()
+    local GF, Mv = ns.modules.GroupFrames, ns.modules.Movers
+    local was = GF.raidProfile
+    GF.raidProfile = "large"
+    assert(GF.GroupsThere(8, {}) == 8 and GF.GroupsThere(8, { true, true, true, true, true, [6] = true }) == 6, "large")
+    GF.raidProfile = "raid"
+    assert(GF.GroupsThere(8, {}) == 4 and GF.GroupsThere(8, { true, true }) == 4 and GF.GroupsThere(8, { true, [7] = true }) == 7
+        and GF.GroupsThere(4, { [7] = true }) == 4, "raid")
+    GF.raidProfile = was
+    Mv:SetUnlocked(true)
+    assert(Mv:IsUnlocked(), "not in Layout mode")
+    env.VortexUI_LayoutEscape:GetScript("OnHide")(env.VortexUI_LayoutEscape)
+    assert(not Mv:IsUnlocked(), "Escape did not leave it")
+end)
+
 -- the second chat panel is written into the game's saved windows, and given back
 try("two chat panels", function()
     local G, UI = ns.modules.General, env.UIParent
@@ -4600,7 +4615,7 @@ try("vortex game layout", function()
         local o = {} for k, v in pairs(x) do o[k] = c(v) end return o end return c(t) end)
     lend("Enum", setmetatable({ EditModePresetLayoutsMeta = { NumValues = 3 }, EditModeLayoutType = { Preset = 0, Account = 1, Character = 2 },
         EditModeSystem = { ChatFrame = 8, ObjectiveTracker = 12, MicroMenu = 13, Bags = 14, StatusTrackingBar = 15 },
-        EditModeObjectiveTrackerSetting = { Height = 0 },
+        EditModeObjectiveTrackerSetting = { Height = 0 }, EditModeBagsSetting = { Size = 2 },
         EditModeStatusTrackingBarSystemIndices = { StatusTrackingBar1 = 1, StatusTrackingBar2 = 2 } }, { __index = env.Enum }))
     lend("Constants", { EditModeConsts = { EditModeMaxLayoutsPerType = 5 } })
     lend("EditModePresetLayoutManager", { GetCopyOfPresetLayouts = function() return { { layoutIndex = 0, layoutName = "Modern", layoutType = 0, systems = modern(micro) } } end })

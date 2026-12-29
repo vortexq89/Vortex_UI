@@ -1664,7 +1664,7 @@ ns.RegisterLocale("enUS", {
     GEN_GAME_LAYOUT_DESC = "The quest tracker, cooldown rows, micro menu, bags and experience bar stand where the game's Edit Mode layout puts them.",
     GEN_GAME_LAYOUT_NOW = "Edit Mode layout in use",
     GEN_GAME_LAYOUT_USE = "Use the Vortex layout",
-    GEN_GAME_LAYOUT_USE_DESC = "Adds an Edit Mode layout made for Vortex, with the game's own pieces clear of Vortex's frames, and switches to it. Your layouts and your chat window stay as they are. Reloads the UI.",
+    GEN_GAME_LAYOUT_USE_DESC = "Adds an Edit Mode layout made for Vortex, with the game's own pieces clear of Vortex's frames, and switches to it. Your own layouts stay as they are. Reloads the UI.",
     GEN_GAME_LAYOUT_BACK = "Back to my layout",
     GEN_GAME_LAYOUT_BACK_DESC = "Switches back to the Edit Mode layout you used before. The Vortex layout stays in the list. Reloads the UI.",
     GEN_GAME_LAYOUT_COMBAT = "Not in combat: the game's layout can be changed after the fight.",

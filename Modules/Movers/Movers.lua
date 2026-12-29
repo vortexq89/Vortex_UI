@@ -891,6 +891,17 @@ local function showBoxes()
     end
 end
 
+-- Escape leaves Layout mode wherever the pointer is: the game closes what stands in its list before it opens its menu.
+local escape
+local function holdEscape(on)
+    if not escape then
+        escape = CreateFrame("Frame", "VortexUI_LayoutEscape", UIParent)
+        escape:Hide()
+        tinsert(UISpecialFrames, "VortexUI_LayoutEscape")
+        ns.Script(escape, "OnHide", function() if unlocked then M:SetUnlocked(false) end end)
+    end
+    escape:SetShown(on)
+end
 function M:SetUnlocked(on)
     if on and InCombatLockdown() then
         ns:Print(L.MOVERS_COMBAT)
@@ -903,6 +914,7 @@ function M:SetUnlocked(on)
         return
     end
     unlocked = on and true or false
+    if on or escape then holdEscape(unlocked) end
     if on then stepAside() end
     -- frames that only show now and then (flight timer, threat meter) put up a sample first, so they get a box
     for _, e in ipairs(entries) do

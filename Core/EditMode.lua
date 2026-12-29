@@ -197,6 +197,12 @@ local function trackerHeight(tracker)
 end
 -- The bags where the corner has room for them. (Beside the micro menu, or over it.)
 local function placeBags(systems, beside)
+    -- (under a chat panel at their smallest size: the strip is 40 high, the backpack 50)
+    for _, s in ipairs(systems) do
+        for _, set in ipairs(s.system == Enum.EditModeSystem.Bags and s.settings or {}) do
+            if set.setting == Enum.EditModeBagsSetting.Size and (beside or set.value == 0) then set.value = beside and 0 or 5 end
+        end
+    end
     if beside then return moveSystem(systems, Enum.EditModeSystem.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "BOTTOMLEFT", -8, 0) end
     return moveSystem(systems, Enum.EditModeSystem.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "TOPRIGHT", 0, 4)
 end
