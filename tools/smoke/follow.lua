@@ -57,11 +57,12 @@ local QUIET = {
     Quality = {
         { "^QUALITY_", "^hide", "^mute", "^filterErrors$", "^achievementScreenshot$", why = "the game's own frames and settings" },
         { "^flight%.", "^feed%.", why = "stand on the screen when there is something to show" }, { "^ringTrail$", why = "in motion only" },
+        { "^alerts%.scroll$", why = "a line in the scrolling text" },
         { "%.where$", "[cC]ombatOnly$", "%.hideGround$", "%.duration$", "%.durabilityAt$", why = "when it is there at all" },
     },
     Tracker = {
         { "^viewers%.@%.enabled$", why = "when it is there at all" }, { "%.tooltips$", why = "what the pointer does" },
-        { "%.hideGCD$", "%.readyTime$", why = "in motion only" }, { "%.position%.mode$", why = "a place on the screen" },
+        { "%.readyText$", why = "a line in the scrolling text" }, { "%.hideGCD$", "%.readyTime$", why = "in motion only" }, { "%.position%.mode$", why = "a place on the screen" },
         { " ?COOLDOWN_MANAGER$", why = "the game's own switch" },
     },
     UnitFrames = {

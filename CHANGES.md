@@ -2,7 +2,7 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
-## 2.9.0 (29 Dec 2026)
+## 2.9.0 (30 Dec 2026)
 
 ### New
 - **A new default layout with both corners filled** (29 Dec): a chat panel at the left for talk and one just as large at the right for loot, money, experience, reputation and trade; over the right one two damage meter windows side by side, damage and healing, your role's first. Bosses, quests, bags and tooltips stand clear of them, and the micro menu and bags lie in one strip under the panel. For damage, tank and healer, on every screen with the room for it. The setup shows it in the picture and lets you leave out either part; later it is under General > Display.

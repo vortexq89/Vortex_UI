@@ -119,7 +119,8 @@ end
 -- Bars, texts, auras and status icons are set up on three players side by side, as large as fits: the tank, the healer and somebody
 -- with a debuff. Between them they wear everything the tab is about.
 local CLOSE, CLOSE_GAP, CLOSE_SCALE, CLOSE_W = { [1] = 1, [2] = 2, [4] = 3 }, 10, 2.2, 880 -- (which player stands where)
-local WEARS = { health = {}, texts = { [2] = { offline = true } }, icons = { [2] = { ready = "ready" }, [4] = { phase = true } } }
+local WEARS = { health = {},
+    texts = { { ready = "ready" }, [2] = { offline = true }, [4] = { phase = true } } }
 -- Whether the tab asks for the closer look, and what the players wear for it and for the states switched on over the sample.
 local function wears(m, view)
     local all = m.SAMPLE_DEBUFFS
@@ -223,7 +224,7 @@ P:Register("groupframe", {
             drawSmall(view.close == "layout", root:GetHeight())
             -- (range fading acts on the real frames; the preview shows it only when asked)
             if not view.states.range then for _, f in ipairs(pool) do f:SetAlpha(1) end end
-            local bar = view.close == "icons" and m.db.markers.show
+            local bar = view.close == "texts" and m.db.markers.show
             if bar and not markers then markers, drawMarkers = m:BuildMarkerPreview(stage) end
             if markers then markers:SetShown(bar) end
             if bar then

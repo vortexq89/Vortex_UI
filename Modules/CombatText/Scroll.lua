@@ -260,9 +260,10 @@ local function makeRoom(f, new, now)
     end
 end
 
--- Which way the lines of an area bend: to a side of their own, in turn, or away from the edge the text stands at.
+-- Which way the lines of an area bend: to a side of their own, in turn, or away from the edge the text stands at (the settings'
+-- sample asks it too).
 local TO = { LEFT = -1, RIGHT = 1 }
-local function bendsTo(a, turn)
+function M.BendsTo(a, turn)
     if a.side == "TURN" then return turn end
     return TO[a.side] or a.align == "LEFT" and 1 or a.align == "RIGHT" and -1 or turn
 end
@@ -274,7 +275,7 @@ local function fly(f, line)
     local dur = math.max(0.5, a.duration or 2.4)
     local span = math.max(20, a.height - line.h)
     local down = a.dir == "DOWN"
-    local sx = bendsTo(a, line.side)
+    local sx = M.BendsTo(a, line.side)
     local style = line.sticky and "sticky" or a.anim
     local x0, y0, dx, dy, bend = flight(a, line, style, sx, span)
     if down then y0, dy = -y0, -dy end

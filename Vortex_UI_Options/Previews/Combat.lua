@@ -229,7 +229,7 @@ P:Register("combattext", {
                 for i = 0, #box.lines do
                     local fs = i == 0 and box.guest or box.lines[i]
                     local t = ((clock / dur) + (i == 0 and 0.5 or (i - 1) / #box.lines)) % 1
-                    local x, y = m.Path(a.anim, t, a.height, a.width, i % 2 == 0 and 1 or -1, math.max(0, i - 1), 26)
+                    local x, y = m.Path(a.anim, t, a.height, a.width, m.BendsTo(a, i % 2 == 0 and 1 or -1), math.max(0, i - 1), 26)
                     local side = a.align == "LEFT" and "LEFT" or (a.align == "RIGHT" and "RIGHT" or "")
                     local inset = (side == "LEFT" and (a.iconSize + 6)) or (side == "RIGHT" and -(a.iconSize + 6)) or 0
                     local sc = fs:GetScale() or 1
