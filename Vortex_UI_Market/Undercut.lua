@@ -36,7 +36,7 @@ M.lowestForeign = {} -- [itemID] = lowest price for one from someone else (this 
 
 -- Lowest price among results that are not yours; `get(i)` returns the i-th result info.
 function M.LowestForeign(get, n, field)
-    for i = 1, math.min(n or 0, 50) do
+    for i = 1, math.min(M.Count(n), 50) do
         local ok, info = pcall(get, i)
         if not (ok and info) then break end
         if not info.containsOwnerItem and not info.containsAccountItem then return info[field] end
@@ -54,7 +54,7 @@ local function onCommodity(_, _, itemID)
 end
 
 local function onItem(_, _, itemKey)
-    if not itemKey then return end
+    if not (itemKey and itemKey.itemID) then return end
     local function get(i) return C_AuctionHouse.GetItemSearchResultInfo(itemKey, i) end
     M.lowestForeign[itemKey.itemID] = M.LowestForeign(get, C_AuctionHouse.GetNumItemSearchResults(itemKey), "buyoutAmount") or false
     M.RefreshPanel()

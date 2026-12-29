@@ -22,6 +22,9 @@ local M = ns:NewModule("Market", {
     },
 })
 
+-- What the auction house counts: a number, or 0 for anything else (nothing there yet, a value the game keeps to itself).
+function M.Count(v) return not Secret.IsSecret(v) and type(v) == "number" and v or 0 end
+
 local KEEP = 60 -- days a price is worth anything
 local SHELF = 256
 function M.Today() return math.floor(GetServerTime() / 86400) end

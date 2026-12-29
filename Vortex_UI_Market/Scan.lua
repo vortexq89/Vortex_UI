@@ -128,24 +128,24 @@ end
 ---------------------------------------------------------------- what you look at
 local function teach(low) if next(low) then ns.Spread(M.Learn, low) end end
 local function put(low, itemKey, price)
-    if not (itemKey and price and price > 0) then return end
+    if not itemKey or M.Count(price) <= 0 then return end
     local key, plain = M.KeysOfItemKey(itemKey)
     if not low[key] or price < low[key] then low[key] = price end
     if plain and (not low[plain] or price < low[plain]) then low[plain] = price end
 end
 local function browsed(list)
     local low = {}
-    for _, r in ipairs(list or {}) do put(low, r.itemKey, r.minPrice) end
+    for _, r in ipairs(type(list) == "table" and list or {}) do put(low, r.itemKey, r.minPrice) end
     teach(low)
 end
 local function offers(kind, what)
     local low = {}
     if kind == "item" then
-        local info = (C_AuctionHouse.GetNumItemSearchResults(what) or 0) > 0 and C_AuctionHouse.GetItemSearchResultInfo(what, 1)
+        local info = M.Count(C_AuctionHouse.GetNumItemSearchResults(what)) > 0 and C_AuctionHouse.GetItemSearchResultInfo(what, 1)
         if info then put(low, what, info.buyoutAmount) end
     else
-        local info = (C_AuctionHouse.GetNumCommoditySearchResults(what) or 0) > 0 and C_AuctionHouse.GetCommoditySearchResultInfo(what, 1)
-        if info then low[tostring(what)] = info.unitPrice end
+        local info = M.Count(C_AuctionHouse.GetNumCommoditySearchResults(what)) > 0 and C_AuctionHouse.GetCommoditySearchResultInfo(what, 1)
+        if info and M.Count(info.unitPrice) > 0 then low[tostring(what)] = info.unitPrice end
     end
     teach(low)
 end
