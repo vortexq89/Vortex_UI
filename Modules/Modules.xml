@@ -16,6 +16,7 @@
     <!-- combat -->
     <Script file="CombatText\CombatText.lua"/>
     <Script file="CombatText\Scroll.lua"/>
+    <Script file="CombatText\Mine.lua"/>
     <!-- social -->
     <!-- utility -->
     <Script file="Quality\Quality.lua"/>

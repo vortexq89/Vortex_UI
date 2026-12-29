@@ -108,6 +108,12 @@ local DIRS = { { value = "UP", label = "GROW_UP" }, { value = "DOWN", label = "G
 local CRIT = { { value = "sticky", label = "FCT_CRIT_STICKY" },
     { value = "grow", label = "FCT_CRIT_GROW" }, { value = "flash", label = "FCT_CRIT_FLASH" },
     { value = "none", label = "FCT_CRIT_NONE" } }
+local CRIT_HERE = { { value = "", label = "FCT_CRIT_SAME" } }
+for _, v in ipairs(CRIT) do CRIT_HERE[#CRIT_HERE + 1] = v end
+local SIDES = { { value = "", label = "FCT_SIDE_AUTO" }, { value = "LEFT", label = "ANCHOR_LEFT" },
+    { value = "RIGHT", label = "ANCHOR_RIGHT" },
+    { value = "TURN", label = "FCT_SIDE_TURN" } }
+local WHOSE = { { value = "mine", label = "FCT_WHOSE_MINE" }, { value = "all", label = "FCT_WHOSE_ALL" } }
 local modeGet, modeSet = CVar("floatingCombatTextFloatMode_v2", "number")
 
 -- On a tab about Vortex's own numbers while they are off: says so, with the switch.
@@ -163,6 +169,10 @@ local schema = {
     scroll({ type = "select", key = "scroll.areas.@.anim", label = "FCT_ANIM", desc = "FCT_ANIM_DESC", values = ANIM,
       keywords = "animation parabola curve angled static straight msbt xct" }),
     scroll({ type = "select", key = "scroll.areas.@.dir", label = "FCT_AREA_DIR", values = DIRS, keywords = "direction up down" }),
+    scroll({ type = "select", key = "scroll.areas.@.side", label = "FCT_SIDE", desc = "FCT_SIDE_DESC", values = SIDES,
+      keywords = "curve bend left right alternate direction" }),
+    scroll({ type = "select", key = "scroll.areas.@.crit", label = "FCT_CRIT_HERE", desc = "FCT_CRIT_HERE_DESC", values = CRIT_HERE,
+      keywords = "critical crit sticky style area" }),
     scroll({ type = "select", key = "scroll.areas.@.align", label = "FCT_ALIGN", values = ALIGN }),
     scroll({ type = "range", key = "scroll.areas.@.duration", label = "FCT_DURATION", min = 0.6, max = 6, step = 0.1 }),
     scroll({ type = "range", key = "scroll.areas.@.scale", label = "FCT_AREA_SCALE", min = 0.5, max = 2, step = 0.05, percent = true }),
@@ -199,7 +209,18 @@ local schema = {
     event("hot", { label = "FCT_EV_HOT", desc = "FCT_EV_HOT_DESC", keywords = "heal over time periodic" }),
     event("avoid", { label = "FCT_EV_AVOID", desc = "FCT_EV_AVOID_DESC", keywords = "miss dodge parry block absorb" }),
     { type = "header", label = "FCT_EV_TARGET", icon = "arrow-up" },
+    scroll({ type = "select", key = "scroll.whose", label = "FCT_WHOSE", desc = "FCT_WHOSE_DESC", values = WHOSE,
+      keywords = "my own hits damage group everyone outgoing" }),
+    scroll({ type = "toggle", key = "scroll.schools", label = "FCT_SCHOOLS", desc = "FCT_SCHOOLS_DESC",
+      keywords = "school colour color fire frost shadow arcane nature holy" }),
+    scroll({ type = "toggle", key = "scroll.partial", label = "FCT_PARTIAL", desc = "FCT_PARTIAL_DESC",
+      keywords = "crushing glancing blocked absorbed resisted" }),
     event("hit", { label = "FCT_EV_HIT", desc = "FCT_EV_HIT_DESC", keywords = "outgoing damage target" }),
+    event("swing", { label = "FCT_EV_SWING", desc = "FCT_EV_SWING_DESC", keywords = "white hit melee auto attack swing" }),
+    event("tick", { label = "FCT_EV_TICK", desc = "FCT_EV_TICK_DESC", keywords = "damage over time dot periodic" }),
+    event("pet", { label = "FCT_EV_PET", desc = "FCT_EV_PET_DESC", keywords = "pet minion damage" }),
+    event("missed", { label = "FCT_EV_MISSED", desc = "FCT_EV_MISSED_DESC", keywords = "miss dodge parry immune resist" }),
+    event("kick", { label = "FCT_EV_KICK", desc = "FCT_EV_KICK_DESC", keywords = "interrupt kick counterspell" }),
     event("theal", { label = "FCT_EV_THEAL", desc = "FCT_EV_THEAL_DESC", keywords = "target heals" }),
     { type = "header", label = "FCT_AREA_NOTIFY", icon = "about" },
     event("buff", { label = "FCT_EV_BUFF", desc = "FCT_EV_BUFF_DESC", keywords = "aura gained buff" }),

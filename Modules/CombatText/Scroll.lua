@@ -7,8 +7,8 @@ local M = ns:GetModule("CombatText")
     Sources:
     * COMBAT_TEXT_UPDATE (the event Blizzard's own combat text uses; values from C_CombatText.GetCurrentEventInfo,
       documented SecretReturns): damage, heals, avoidance, auras, reactive spells, honour and reputation;
-    * UNIT_COMBAT "target": damage and heals your target takes from everyone (12.x gives addons no source for
-      "only your own outgoing damage", so the outgoing area is labelled for what it is).
+    * UNIT_COMBAT "target": damage and heals your target takes. The game does not say from whom; which of them are yours is
+      worked out from your casts and swings (Mine.lua), with the spell that made them.
     Every event type has its own switch, colour, size, area and sound; each area has its own animation
     (straight, parabola, angled, static), direction, width, alignment, duration and text size. Crits can grow,
     flash and go to their own area, with their own sound. Repeats within the merge window collapse to one line
@@ -40,6 +40,11 @@ local EVENTS = {
     { key = "money", prefix = "+" }, -- PLAYER_MONEY rise (onMoney); off by default, Quality > Loot feed shows money too
     { key = "xp", prefix = "+" },    -- PLAYER_XP_UPDATE rise (onXP)
     { key = "hit", unit = "WOUND", prefix = "", castIcon = true },
+    { key = "swing", prefix = "" },   -- (these four: Mine.lua says which of a target's hits they are)
+    { key = "tick", prefix = "" },
+    { key = "pet", prefix = "" },
+    { key = "missed", words = true },
+    { key = "kick", prefix = "" },    -- a cast you or your pet interrupted
     { key = "theal", unit = "HEAL", prefix = "+", castIcon = true },
 }
 for _, token in ipairs(POWERS) do
@@ -177,6 +182,11 @@ end
 
 -- Paint one line: the normal font, or the face FaceOf names, with the crit outline on crits; scaled by the area, the event and
 -- the crit style. The opacity is the text's own (the flight fades its holder), so a faint line still fades out evenly.
+-- How an area shows its crits: its own way, or the one for all.
+function M:CritStyle(areaKey)
+    local a = areaKey and self.db.scroll.areas[areaKey]
+    return own(a and a.crit) or self.db.scroll.crit
+end
 function M:StyleLine(fs, crit, areaKey, scale, face)
     local db = self.db.scroll
     local spec = db.font
@@ -186,7 +196,8 @@ function M:StyleLine(fs, crit, areaKey, scale, face)
     fs:SetAlpha(crit and db.critAlpha or db.alpha or 1)
     local a = areaKey and db.areas[areaKey]
     local mult = (a and a.scale or 1) * (scale or 1)
-    if crit and (db.crit == "grow" or db.crit == "sticky") then mult = mult * (db.critScale or 1.5) end
+    local style = crit and self:CritStyle(areaKey)
+    if style == "grow" or style == "sticky" then mult = mult * (db.critScale or 1.5) end
     if face or outline or mult ~= 1 then
         -- (from what the spec asks for, not from what the text wears: a face the game is still reading is not on it yet)
         local path, size, flags = Skin.SpecFace(spec, "combat")
@@ -249,6 +260,13 @@ local function makeRoom(f, new, now)
     end
 end
 
+-- Which way the lines of an area bend: to a side of their own, in turn, or away from the edge the text stands at.
+local TO = { LEFT = -1, RIGHT = 1 }
+local function bendsTo(a, turn)
+    if a.side == "TURN" then return turn end
+    return TO[a.side] or a.align == "LEFT" and 1 or a.align == "RIGHT" and -1 or turn
+end
+
 -- Start (or restart, for a merged line) the line's flight for its area's style.
 local function fly(f, line)
     local a = areaDB(f.key)
@@ -256,7 +274,7 @@ local function fly(f, line)
     local dur = math.max(0.5, a.duration or 2.4)
     local span = math.max(20, a.height - line.h)
     local down = a.dir == "DOWN"
-    local sx = (a.align == "LEFT" and 1) or (a.align == "RIGHT" and -1) or line.side
+    local sx = bendsTo(a, line.side)
     local style = line.sticky and "sticky" or a.anim
     local x0, y0, dx, dy, bend = flight(a, line, style, sx, span)
     if down then y0, dy = -y0, -dy end
@@ -350,7 +368,8 @@ local function add(key, color, prefix, amount, crit, mergeKey, scale, sound, ico
     local fs = table.remove(f.free) or newLine(f)
     M:StyleLine(fs, crit, key, scale, face)
     local r, g, b = colorOf(a.useColor and a.color or color)
-    if crit and db.crit == "flash" then r, g, b = Theme:Color("accent.primary") end
+    local style = crit and M:CritStyle(key)
+    if style == "flash" then r, g, b = Theme:Color("accent.primary") end
     fs:SetTextColor(r, g, b)
     if amount == nil then fs:SetText(prefix) else fs:SetFormattedText("%s%s%s", prefix, M.Amount(amount), suffix or "") end
     fs:Show()
@@ -358,7 +377,7 @@ local function add(key, color, prefix, amount, crit, mergeKey, scale, sound, ico
     fs.icon:SetAlpha(fs:GetAlpha())
     local snd = crit and db.critSound ~= "" and db.critSound or sound
     if snd and snd ~= "" and not M.testing then Media:PlaySound(snd) end
-    local sticky = alwaysSticky or (crit and db.crit == "sticky")
+    local sticky = alwaysSticky or style == "sticky"
     local slot = (a.anim == "static" or a.anim == "pow" or a.anim == "horizontal" or sticky) and freeSlot(f) or 0
     f.flip = not f.flip
     local _, h = fs:GetFont()
@@ -395,7 +414,8 @@ end
 -- The glyph a line falls back to when the game gives it no spell icon.
 local GLYPH = { damage = "warning", spell = "warning", shield = "lock", heal = "heart", hot = "heart", avoid = "check",
     buff = "auras", debuff = "auras", fade = "hide", reactive = "bell", honor = "pvp", rep = "guild", money = "gold", xp = "success",
-    hit = "combattext", theal = "heart" }
+    hit = "combattext", theal = "heart", swing = "pvp", tick = "clock", pet = "groupframes", missed = "close",
+    kick = "interrupt" }
 M.GLYPH = GLYPH
 
 local function glyphFor(e, color)
@@ -481,21 +501,24 @@ function M.Template(msg, word, hasAmount)
     return msg:sub(1, a - 1), msg:sub(b + 1)
 end
 
-local function fire(e, amount, crit, mergeKey, word, name, suffix)
+-- cast: the spell that made a hit (Mine.lua), or { icon }; tint: the colour of its school.
+local function fire(e, amount, crit, mergeKey, word, name, suffix, cast, tint)
     if TRIGGER_WHEN[e.key] and name ~= nil then runTriggers(e, name) end
     local s = M.db.scroll.events[e.key]
     if not (s and s.show) then return end
     amount, word = substitute(amount), substitute(word)
+    if amount == "" or word == "" then return end -- ("Name =" with nothing after it: that one is not shown)
     local prefix = word or e.prefix
     local tp, ts = M.Template(s.msg, prefix, amount ~= nil)
     if tp then
         prefix = tp
         if ts ~= nil then suffix = ts end
     end
-    local icon = s.icon ~= false and iconFor(e, name, s.color) or nil
-    local cast = amount ~= nil and M.CastSuffix(e)
-    if cast then suffix = (suffix or "") .. cast end
-    add(s.area, s.color, prefix, amount, crit, mergeKey, s.scale, s.sound, icon, suffix, s.sticky == true, s.font)
+    local icon = s.icon ~= false and (M.db.scroll.castIcons and cast and cast.icon or iconFor(e, name, s.color)) or nil
+    local spell = amount ~= nil and (cast and cast.name and M.db.scroll.castNames and " (" .. substitute(cast.name) .. ")"
+        or M.CastSuffix(e))
+    if spell then suffix = (suffix or "") .. spell end
+    add(s.area, tint or s.color, prefix, amount, crit, mergeKey, s.scale, s.sound, icon, suffix, s.sticky == true, s.font)
 end
 M.Fire = fire
 
@@ -519,12 +542,56 @@ local function onCombatText(_, _, messageType)
     fire(e, amount, CRIT_TYPES[messageType] or false, messageType, nil, data)
 end
 
-local function onUnitCombat(_, _, unit, action, flags, amount)
+-- The schools' colours, by the bit of the game's mask (Enum.Damageclass): holy, fire, nature, frost, shadow, arcane.
+local SCHOOL = { [2] = { 1, 0.9, 0.5 }, [4] = { 1, 0.5, 0.16 }, [8] = { 0.4, 1, 0.35 }, [16] = { 0.5, 0.85, 1 }, [32] = { 0.72, 0.5, 1 },
+    [64] = { 1, 0.55, 1 } }
+M.SCHOOL = SCHOOL
+-- What is said after a hit that was more or less than a plain one.
+local PART = { CRUSHING = ns.L.FCT_PART_CRUSHING, GLANCING = ns.L.FCT_PART_GLANCING, BLOCK_REDUCED = ns.L.FCT_PART_BLOCKED,
+    ABSORB = ns.L.FCT_PART_ABSORBED, RESIST = ns.L.FCT_PART_RESISTED }
+local MISSED = { MISS = "COMBAT_TEXT_MISS", DODGE = "COMBAT_TEXT_DODGE", PARRY = "COMBAT_TEXT_PARRY", BLOCK = "COMBAT_TEXT_BLOCK",
+    RESIST = "COMBAT_TEXT_RESIST", IMMUNE = "COMBAT_TEXT_IMMUNE", EVADE = "COMBAT_TEXT_EVADE", ABSORB = "COMBAT_TEXT_ABSORB",
+    DEFLECT = "COMBAT_TEXT_DEFLECT", REFLECT = "COMBAT_TEXT_REFLECT" }
+local OF_KIND = { swing = "swing", tick = "tick", spell = "hit" }
+
+local BY_KEY = {}
+for _, e in ipairs(EVENTS) do BY_KEY[e.key] = e end
+
+local function onUnitCombat(_, _, unit, action, flags, amount, school)
     if unit ~= "target" or Secret.IsSecret(action) or type(action) ~= "string" then return end
-    local e = BY_UNIT[action]
-    if not e or amount == nil then return end
-    local crit = not Secret.IsSecret(flags) and (flags == "CRITICAL" or flags == "CRUSHING")
-    fire(e, amount, crit, action)
+    local db = M.db.scroll
+    if Secret.IsSecret(flags) then flags = "" end
+    if action == "HEAL" then
+        if amount ~= nil then fire(BY_UNIT.HEAL, amount, flags == "CRITICAL", action) end
+        return
+    end
+    if action ~= "WOUND" and not MISSED[action] then return end
+    local kind, cast = M.Mine.Match(school, GetTime())
+    if not kind and db.whose == "mine" then return end
+    if action ~= "WOUND" then
+        local word = _G[MISSED[action]]
+        return fire(BY_KEY.missed, nil, false, "missed" .. action, type(word) == "string" and word or action, nil, nil, cast)
+    end
+    if amount == nil then return end
+    local e = cast and cast.pet and BY_KEY.pet or BY_KEY[OF_KIND[kind] or "hit"]
+    local color = db.schools and not Secret.IsSecret(school) and SCHOOL[school] or nil
+    local part = db.partial and PART[flags]
+    fire(e, amount, flags == "CRITICAL" or flags == "CRUSHING", e.key .. (cast and cast.id or ""), nil, nil,
+        part and " (" .. part .. ")" or nil, cast, color)
+end
+M.OnUnitCombat = onUnitCombat
+
+-- A cast of an enemy that you or your pet cut short (the game names who did it).
+local function onKick(_, _, unit, _, spellID, by)
+    if type(unit) ~= "string" or by == nil or Secret.IsSecret(by) or Secret.IsSecret(spellID) then return end
+    if by ~= UnitGUID("player") and by ~= UnitGUID("pet") then return end
+    if unit ~= "target" and unit ~= "focus" and not unit:find("^nameplate") and not unit:find("^boss") then return end
+    local now = GetTime()
+    if M.lastKick and now - M.lastKick < 0.2 then return end -- (once, however many units show that enemy)
+    M.lastKick = now
+    local name = C_Spell.GetSpellName(spellID)
+    if type(name) ~= "string" or Secret.IsSecret(name) then return end
+    fire(BY_KEY.kick, nil, false, nil, ns.L.FCT_KICKED:format(name), nil, nil, { icon = C_Spell.GetSpellTexture(spellID) })
 end
 
 -- Blizzard's own text over your character (Blizzard_CombatText, frame CombatText) shows the same events the scroll
@@ -541,8 +608,6 @@ local owner, loadOwner = {}, {}
 
 -- Notifications (step 4b): money and experience gained, as MSBT shows them. Both read plain, non-secret totals
 -- out of the game's own events and show only a rise (spending money or levelling up is skipped).
-local BY_KEY = {}
-for _, e in ipairs(EVENTS) do BY_KEY[e.key] = e end
 local lastMoney, lastXP
 local function onMoney()
     local now = GetMoney and GetMoney()
@@ -583,10 +648,13 @@ function M:EnableScroll()
         end
     end
     self:ApplyBlizzardText()
-    if not db.enabled then return end
+    if not db.enabled then return M.Mine.Listen(false) end
     if C_CombatText and C_CombatText.GetCurrentEventInfo then ns.Events:On("COMBAT_TEXT_UPDATE", owner, onCombatText) end
     local ev = db.events
-    if ev.hit.show or ev.theal.show then ns.Events:On("UNIT_COMBAT", owner, onUnitCombat) end
+    local out = ev.hit.show or ev.swing.show or ev.tick.show or ev.pet.show or ev.missed.show
+    if out or ev.theal.show then ns.Events:OnUnit("UNIT_COMBAT", owner, onUnitCombat, "target") end
+    M.Mine.Listen(out)
+    if ev.kick.show then ns.Events:On("UNIT_SPELLCAST_INTERRUPTED", owner, onKick) end
     if db.castIcons or db.castNames or M.HasCastTrigger() then
         ns.Events:OnUnit("UNIT_SPELLCAST_SUCCEEDED", owner, onCast, "player")
     end
@@ -604,7 +672,7 @@ end
 -- the chosen way to write them), names where it sends a name.
 local SAMPLE = { damage = 12846, spell = 9310, shield = 640, heal = 8230, hot = 1904, buff = "FCT_SAMPLE_AURA",
     debuff = "FCT_SAMPLE_AURA", fade = "FCT_SAMPLE_AURA", reactive = "FCT_SAMPLE_AURA", honor = 48, rep = 250,
-    money = "12g 40s", xp = 1250, hit = 31044, theal = 4112 }
+    money = "12g 40s", xp = 1250, hit = 31044, theal = 4112, swing = 8120, tick = 5204, pet = 3310, kick = "FCT_SAMPLE_CAST" }
 M.SAMPLE = SAMPLE
 
 -- What one event's sample is made of: the value, the word (an avoided hit has no value) and what follows the value.
@@ -619,6 +687,7 @@ local function sampleOf(e)
     end
     local v = SAMPLE[e.key]
     if v == "FCT_SAMPLE_AURA" then v = ns.L.FCT_SAMPLE_AURA end
+    if v == "FCT_SAMPLE_CAST" then return nil, ns.L.FCT_KICKED:format("Frostbolt"), nil end
     return v, nil, e.key == "xp" and (" " .. (_G.XP or "XP")) or nil
 end
 
@@ -750,7 +819,8 @@ end
 
 -- User areas: a copy of the template, named, placed at the screen centre; events can be routed to it.
 M.CUSTOM_TEMPLATE = { show = true, x = 0, y = 0, width = 260, height = 200, dir = "UP", anim = "straight", align = "CENTER",
-    duration = 2.4, scale = 1, iconSide = "LEFT", iconSize = 22, useColor = false, color = { r = 1, g = 1, b = 1 }, name = "" }
+    duration = 2.4, scale = 1, iconSide = "LEFT", iconSize = 22, useColor = false, color = { r = 1, g = 1, b = 1 }, name = "",
+    font = "", crit = "", side = "" }
 local function copy(t)
     local o = {}
     for k, v in pairs(t) do o[k] = type(v) == "table" and copy(v) or v end

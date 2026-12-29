@@ -11244,6 +11244,66 @@ try("rare alert: loot marks (RareScanner idea)", function()
     A.OnRareLoot()
 end)
 
+try("scrolling text: whose hit it was, from casts, swings and what a spell was seen to do", function()
+    local M = ns.modules.CombatText
+    local Mine, group = M.Mine, rawget(env, "IsInGroup")
+    local grouped = false
+    env.IsInGroup = function() return grouped end
+    Mine.Reset()
+    -- alone: everything is yours; three hits that agree and the school of a spell is known
+    for i = 1, 3 do
+        Mine.Cast(133, "Fireball", 135812, false, i * 10)
+        local kind, c = Mine.Match(4, i * 10 + 0.8)
+        assert(kind == "spell" and c.id == 133, "a cast and its hit")
+    end
+    assert(Mine.SchoolOf(133) == 4, "the school was not learned")
+    assert(Mine.Match(4, 45) == "tick", "the fire goes on")
+    assert(Mine.Match(1, 50) == "swing", "alone, a physical hit is yours")
+    -- in a group: what fits nothing of yours is somebody else's
+    grouped = true
+    assert(Mine.Match(1, 60) == nil and Mine.Match(32, 60) == nil, "somebody else's hits")
+    Mine.Swing(70)
+    assert(Mine.Match(1, 70.1) == "swing" and Mine.Match(1, 71) == nil, "a swing and its hit")
+    Mine.Cast(133, "Fireball", 135812, false, 80)
+    assert(Mine.Match(16, 81.5) == nil, "a frost hit is not a fireball")
+    assert(select(2, Mine.Match(4, 81.5)).id == 133, "but a fire hit is")
+    Mine.Cast(17253, "Bite", 132278, true, 90)
+    assert(select(2, Mine.Match(1, 90.1)).pet, "the pet's")
+    -- the lines: their event, icon, school colour and what weakened them; nothing for others' hits
+    local db = M.db.scroll
+    local keep = ns.Util.DeepCopy(db)
+    local lines, add = {}, nil
+    local now = 100
+    local clock = rawget(env, "GetTime")
+    env.GetTime = function() return now end
+    db.enabled, db.whose, db.schools, db.partial, db.castNames = true, "mine", true, true, true
+    M:EnableScroll()
+    local styled = M.StyleLine
+    M.StyleLine = function(self, fs, crit, area, ...) lines[#lines + 1] = { fs = fs, crit = crit, area = area }; return styled(self, fs, crit, area, ...) end
+    Mine.Cast(133, "Fireball", 135812, false, 99.5)
+    M.OnUnitCombat(nil, nil, "target", "WOUND", "GLANCING", 1234, 4)
+    assert(#lines == 1 and lines[1].area == "target", "no line for your own hit")
+    local text = lines[1].fs:GetText() or ""
+    M.OnUnitCombat(nil, nil, "target", "WOUND", "", 999, 32)
+    assert(#lines == 1, "a line for somebody else's hit")
+    db.whose = "all"
+    M.OnUnitCombat(nil, nil, "target", "WOUND", "", 999, 32)
+    assert(#lines == 2, "everybody's was asked for")
+    now = 130
+    Mine.Swing(130)
+    M.OnUnitCombat(nil, nil, "target", "DODGE", "", 0, 1)
+    assert(#lines == 3, "a dodge")
+    -- an area can show its crits its own way
+    db.crit, db.areas.target.crit = "sticky", "none"
+    assert(M:CritStyle("target") == "none" and M:CritStyle("heals") == "sticky", "the crit style of an area")
+    M.StyleLine = styled
+    for k in pairs(db) do db[k] = nil end
+    for k, v in pairs(keep) do db[k] = v end
+    M:EnableScroll()
+    env.IsInGroup, env.GetTime = group, clock
+    Mine.Reset()
+    assert(add == nil and type(text) == "string", "text")
+end)
 try("boss timers learned from your own pulls: what is regular gets a bar, what is not gets none", function()
     local M = ns.modules.Encounters
     local Learn, keep = M.Learn, { M.HasFeature, M.BossMod, M.global.learned, rawget(env, "GetTime"), rawget(env, "UnitClassification"),
@@ -13822,6 +13882,8 @@ try("combat text events: secret types skipped, merges, areas off", function()
     local CT = ns.modules.CombatText
     local sc = CT.db.scroll
     local keep = { sc.enabled, sc.merge, sc.areas.incoming.show, sc.areas.target.show }
+    local whose = sc.whose
+    sc.whose = "all"
     local oldCT, oldIs, oldStyle = rawget(env, "C_CombatText"), ns.Secret.IsSecret, CT.StyleLine
     local SECRET = {}
     rawset(env, "C_CombatText", { GetCurrentEventInfo = function() return SECRET, SECRET end })
@@ -13847,6 +13909,7 @@ try("combat text events: secret types skipped, merges, areas off", function()
     sc.areas.incoming.show, sc.areas.heals.show = false, false
     fire("COMBAT_TEXT_UPDATE", "HEAL")
     assert(lines == 3, "a hidden area adds nothing")
+    sc.whose = whose
     sc.areas.heals.show = true
     sc.enabled = false; CT:EnableScroll() -- restyles lines still in flight
     local before = lines

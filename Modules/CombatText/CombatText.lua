@@ -19,6 +19,7 @@ local M = ns:NewModule("CombatText", {
             -- crits: "" = the normal face, "SAME" = the normal outline
             critFont = "", critOutline = "SAME", critAlpha = 1, alpha = 1,
             numbers = "plain", decimals = 1, -- "plain": as the game gives them; else ns.Numbers ("short", "full", "asian")
+            whose = "mine", schools = true, partial = true, -- a target's hits: only yours (Mine.lua), their school's colour, "(glancing)"
             castIcons = true, castNames = false, glyphIcons = true, hideBlizzard = true, subs = "", custom = {}, triggers = {},
             -- the MSBT-style look: a bold condensed face, thick outline and a drop shadow
             font = Style.Text(20, { font = "VortexFontBold", outline = "THICK", shadow = true }),
@@ -54,6 +55,11 @@ local M = ns:NewModule("CombatText", {
                 money = { show = false, area = "notify", color = { r = 1, g = 0.82, b = 0 }, scale = 0.9, sound = "" },
                 xp = { show = true, area = "notify", color = { r = 0.6, g = 0.4, b = 1 }, scale = 0.9, sound = "" },
                 hit = { show = true, area = "target", color = { r = 1, g = 0.95, b = 0.85 }, scale = 1, sound = "" },
+                swing = { show = true, area = "target", color = { r = 1, g = 1, b = 1 }, scale = 0.85, sound = "" },
+                tick = { show = true, area = "target", color = { r = 0.95, g = 0.85, b = 0.55 }, scale = 0.8, sound = "" },
+                pet = { show = true, area = "target", color = { r = 0.6, g = 0.85, b = 0.6 }, scale = 0.75, sound = "" },
+                missed = { show = true, area = "target", color = { r = 0.8, g = 0.8, b = 0.8 }, scale = 0.85, sound = "" },
+                kick = { show = true, area = "notify", color = { r = 0.3, g = 0.85, b = 1 }, scale = 1.1, sound = "" },
                 p_mana = { show = true, area = "power", color = { r = 0, g = 0.55, b = 1 }, scale = 1, sound = "" },
                 p_rage = { show = true, area = "power", color = { r = 1, g = 0.2, b = 0.2 }, scale = 1, sound = "" },
                 p_focus = { show = true, area = "power", color = { r = 1, g = 0.5, b = 0.25 }, scale = 1, sound = "" },
@@ -79,7 +85,8 @@ local M = ns:NewModule("CombatText", {
 -- MSBT's per-event extras, the same for every event: always sticky, an own message (%a = the amount), the icon and a
 -- font face ("" = the combat font).
 for _, e in pairs(M.defaults.scroll.events) do e.sticky, e.msg, e.icon, e.font = false, "", true, "" end
-for _, a in pairs(M.defaults.scroll.areas) do a.font = "" end -- an area's own face ("" = the normal font)
+-- an area's own face and crit style ("" = the ones for all), and the side its lines bend to
+for _, a in pairs(M.defaults.scroll.areas) do a.font, a.crit, a.side = "", "", "" end
 
 function M:OnInitialize()
     if self.db.damageFont ~= "" then DAMAGE_TEXT_FONT = ns.Media:Font(self.db.damageFont) end -- luacheck: ignore 121 (read by C only)
