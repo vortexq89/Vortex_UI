@@ -38,11 +38,31 @@ local function paintTile(button)
     local t = tiles[button]
     if not t then return end
     local s = M.MicroState(button, t.hover)
-    W.Color(t.bg, s == "active" and "accent.primary" or "bg.raised", s == "active" and 0.22 or (s == "hover" and 1 or 0.92))
-    Skin:SetBorderColor(t, (s == "hover" or s == "active") and "accent.primary" or "border.subtle")
-    ns.Icons:Tint(t.glyph, (s == "hover" or s == "active") and "accent.primary" or "text.secondary", s == "disabled" and 0.4 or 1)
+    local lit = s == "hover" or s == "active"
+    local fill = M.db.microFill
+    W.Color(t.bg, s == "active" and "accent.primary" or "bg.raised", s == "active" and math.max(0.22, fill * 0.25)
+        or (s == "hover" and math.max(fill, 0.5) or fill))
+    -- the game repaints its buttons often: the edge is drawn again only when what it shows has changed
+    if t.lit ~= lit then
+        t.lit = lit
+        if lit then Skin:SetBorderColor(t, "accent.primary") else Skin:BorderSpec(t, M.db.microBorder, "border.subtle") end
+    end
+    ns.Icons:Tint(t.glyph, lit and "accent.primary" or "text.secondary", s == "disabled" and 0.4 or 1)
 end
 M.PaintMicro = paintTile
+
+-- The icons the player picked for the row: a look of Core/Icons.lua, or a metal or an element they are cast in.
+local function dressTile(button)
+    local t, set = tiles[button], M.db.microIcons
+    if not t then return end
+    if set == "class" then
+        local r, g, b = Skin:SpecColor({ token = "class" })
+        ns.Icons:Look(t.glyph, "relief", { r, g, b })
+    elseif ns.Icons.CAST[set] then ns.Icons:Look(t.glyph, "relief", ns.Icons.CAST[set])
+    else ns.Icons:Look(t.glyph, set ~= "" and set or nil) end
+    t.lit = nil
+    paintTile(button)
+end
 
 -- Blizzard puts its art back on its own: OnLeave sets the normal texture to alpha 1, SetPushed / SetNormal
 -- reset the highlight alpha and SetHighlightAtlas / SetNormalAtlas swap the atlas. A one-time fade lasted until
@@ -78,8 +98,7 @@ function M.SkinMicroButton(button, glyph)
     t:SetFrameLevel(math.max(0, button:GetFrameLevel() - 1))
     t.bg = W.Texture(t, "BACKGROUND", 0)
     t.bg:SetAllPoints()
-    Skin:Border(t, "border.subtle")
-    t.glyph = W.Icon(t, glyph, 16, "text.secondary", "ARTWORK")
+    t.glyph = W.Icon(t, glyph, 18, "text.secondary", "ARTWORK")
     t.glyph:SetPoint("CENTER")
     tiles[button] = t
     ns.HookScript(button, "OnEnter", function(self) tiles[self].hover = true; fade(self); paintTile(self) end)
@@ -87,8 +106,8 @@ function M.SkinMicroButton(button, glyph)
     for _, fn in ipairs(REFADE) do
         if type(button[fn]) == "function" then ns.Hook(button, fn, function(self) fade(self); paintTile(self) end) end
     end
-    Skin:Register(button, paintTile)
-    paintTile(button)
+    Skin:Register(button, dressTile)
+    dressTile(button)
     return t
 end
 
@@ -192,7 +211,7 @@ function M:SkinMicroMenu()
         if b then
             if on then
                 M.SkinMicroButton(b, entry[2])
-                M.PaintMicro(b)
+                dressTile(b)
             elseif live[b] then
                 live[b] = nil -- switched off: Blizzard's art back, not blank buttons until a reload
                 for _, r in ipairs(artOf(b)) do Skin:Restore(r) end

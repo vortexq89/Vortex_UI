@@ -6,9 +6,10 @@ folders named).
 ## Fonts
 
 - **Vortex Font** (Regular, SemiBold, Bold) - the default UI font. A modified version of
-  **Sofia Sans Semi Condensed** by Lettersoup (Copyright 2019 The Sofia Sans Project Authors): three weights chosen for
-  the game's text rendering, tabular figures by default, 7 % larger and centred on the capitals, built by
-  `tools/media/vortex_font/build.py`. Licence: `Media/Fonts/Licenses/OFL-VortexFont.txt`.
+  **Inter Tight** (Copyright 2022 The Inter Project Authors): three weights chosen for the game's text rendering, tabular
+  figures by default, centred on the capitals, built by `tools/media/vortex_font/build.py`. Licence: `Media/Fonts/Licenses/OFL-VortexFont.txt`.
+- **Vortex Classic** - the default up to 2.7, made the same way from **Sofia Sans Semi Condensed** by Lettersoup
+  (Copyright 2019 The Sofia Sans Project Authors). Licence: `Media/Fonts/Licenses/OFL-VortexClassic.txt`.
 - **PT Sans Narrow** by ParaType (SIL OFL 1.1) - used on Russian clients in place of fonts without Cyrillic.
 - The other bundled families and their licences are listed in `Media/Fonts/FONTS.md`.
 - **Expressway** (Typodermic Fonts) is **not** part of Vortex UI. When another addon already installed on the

@@ -2,6 +2,16 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.8.0 (29 Dec 2026)
+
+### New
+- **Icons with depth** (29 Dec): 149 icons are drawn as solid things in their own materials: gold trophies, ruby gems, leather bags, steel gears. Arrows, check marks and the icons on buttons stay in your theme's colour, and so does an icon whose colour says something (green: fine, red: wrong). Appearance > Icon look also offers 3D in your theme's colour and the flat lines of before. The setup asks for it too.
+- **Twelve icon sets for the menu row** (29 Dec): 3D in colour, in your theme's or class colour, gold, silver, embers, frost, fel, arcane, blood, or flat, behind the cog of Skins > Micro menu. The buttons can wear any of the 44 icon borders, and their background can be faded out.
+- **A new Vortex Font** (29 Dec), clearer in small sizes and calmer in long numbers, for every text of the interface. The one before it is still there: "Vortex Classic" in every font list.
+
+### Changed
+- Icons in the settings window, on Home and in the setup are larger.
+
 ## 2.7.0 (29 Dec 2026)
 
 ### New

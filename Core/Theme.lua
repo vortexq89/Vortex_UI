@@ -56,7 +56,7 @@ T.presets = {
 }
 
 -- No role below 12: smaller sizes turn into blurry, blocky glyphs once the UI scale goes under 0.7.
--- ONE family for all Vortex text: Vortex Font (OFL, a tuned Sofia Sans Semi Condensed), or Expressway where the player
+-- ONE family for all Vortex text: Vortex Font (OFL, a tuned Inter Tight), or Expressway where the player
 -- asks for it and another installed addon has it (Media:ResolveExternal). Weights carry the hierarchy: title 21 Bold,
 -- heading 14 Bold, body 15, desc 13. Only the brand wordmark is Cinzel.
 T.fontRoles = {
@@ -81,6 +81,7 @@ T.settings = {
     borderStyle = "vortex", borderSize = 1, borderColor = false, shadowAlpha = 0.75, outline = "NONE",
     soundChannel = "Master", classColors = {},
     powerColors = {}, dispelColors = {},
+    icons = "color", -- how Vortex's own icons are drawn: color | relief | flat (Core/Icons.lua)
     effects = "subtle", flame = { bars = true, minimap = true, cast = true, color = "theme" }, -- what moves on the screen (UI/Effects.lua)
 }
 

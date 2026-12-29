@@ -14313,7 +14313,48 @@ try("icon sizes", function()
     ns.Icons:Apply(probe, "home", 16) -- 16 / (768/2160) = 45 px on this 4K panel
     local _, px = ns.Icons:GetTier(probe)
     assert(px == 44, "16 pt icon at 4K should use the 44 px picture, got " .. tostring(px))
-    assert(ns.Icons:Markup("home", 14):find("IconsLarge", 1, true), "markup should pick the large sheet")
+    assert(ns.Icons:Markup("home", 14):find("ColorMedium", 1, true), "markup should pick the sheet of its size: " .. ns.Icons:Markup("home", 14))
+    for _, t in ipairs(D.deep) do
+        assert(t.width <= 1024 and t.height <= 1024 and t.px >= 14, "a sheet of the icons with depth")
+        assert(t.x + D.cols * t.cell <= t.width and t.y + math.ceil(172 / D.cols) * t.cell <= t.height, t.px .. " px leaves its sheet")
+    end
+end)
+try("icon looks: things in colour, controls in the theme's, states before both, and a cast of its own", function()
+    local I, T = ns.Icons, ns.Theme
+    local keep = T.settings.icons
+    local tex = env.CreateFrame("Frame"):CreateTexture()
+    local r, g, b
+    rawset(tex, "SetVertexColor", function(_, x, y, z) r, g, b = x, y, z end)
+    local function sheet() return (I:GetTier(tex)) end
+    T.settings.icons = "color"
+    I:Apply(tex, "home", 20); I:Tint(tex, "text.secondary")
+    assert(sheet():find("^Color") and r == 1 and g == 1 and b == 1, "a thing is not drawn in its own colours")
+    I:Tint(tex, "state.success")
+    assert(sheet():find("^Relief") and r ~= 1, "a colour that says something is lost under the icon's own")
+    I:Tint(tex, "accent.primary")
+    assert(sheet():find("^Color") and r == 1, "back in colour")
+    I:Apply(tex, "close", 20)
+    assert(sheet():find("^Relief"), "a control is drawn in colour")
+    I:Tint(tex, "accent.primary")
+    assert(r ~= 1 or g ~= 1, "a control does not take the theme's colour")
+    I:Apply(tex, "home", 4)
+    assert(sheet():find("^Icons"), "a tiny icon is a smudge")
+    I:Apply(tex, "home", 20)
+    I:Look(tex, "relief", I.CAST.gold)
+    assert(sheet():find("^Relief") and r == 1 and g == 0.8, "the gold cast")
+    I:Look(tex, "mono")
+    assert(sheet():find("^Relief"), "mono: a body in one colour")
+    T.settings.icons = "flat"
+    I:Look(tex, "mono")
+    assert(sheet():find("^Icons"), "mono follows the flat look")
+    I:Look(tex)
+    assert(sheet():find("^Icons"), "flat")
+    T.settings.icons = keep
+    for name in pairs(ns.IconData.coloured) do assert(ns.IconData.index[name], "no icon " .. name) end
+    for _, o in ipairs(ns.Opt.ICON_SET) do
+        assert(ns.LocaleHas(o.label) and (o.value == "" or o.value == "color" or o.value == "relief" or o.value == "flat"
+            or o.value == "class" or I.CAST[o.value]), o.value .. " is no set")
+    end
 end)
 
 -- 23 Dec, owner: "they look like pixel". The game takes one sample per screen pixel and has no mipmaps for addon art, so a
@@ -14357,8 +14398,11 @@ try("round shapes are drawn pixel for pixel", function()
                     file = file and file[1]
                     local sheet
                     if file == ns.Media.textures.SHAPES then sheet = ns.ShapeData; shapes = shapes + 1
-                    elseif type(file) == "string" and file:find("\\Icons\\Icons") then
+                    elseif type(file) == "string" and file:find("\\Media\\Icons\\") then
                         for _, d in ipairs(ns.IconData.tiers) do if file:sub(-#d.file) == d.file then sheet = d end end
+                        for _, d in ipairs(ns.IconData.deep) do
+                            if file:sub(-#d.relief) == d.relief or file:sub(-#d.color) == d.color then sheet = d end
+                        end
                         glyphs = glyphs + 1
                     end
                     if sheet then
@@ -14557,6 +14601,7 @@ try("vortex font and expressway", function()
     local M, T = ns.Media, ns.Theme
     local own = M:Font("VortexFont")
     assert(own:find("VortexFont%-Regular%.ttf$"), "Vortex Font is not bundled: " .. tostring(own))
+    assert(M:Font("VortexClassicBold"):find("VortexClassic%-Bold%.ttf$"), "the face Vortex wore up to 2.7 is gone")
     assert(M:Font(T.fontRoles and T.fontRoles.body and T.fontRoles.body.font or "VortexFont"):find("Vortex"), "body role")
     for _, k in ipairs({ "title", "heading", "body", "desc", "number", "small", "unit" }) do
         local r = T.fontRoles and T.fontRoles[k]

@@ -80,7 +80,8 @@ function W:Button(parent, text, variant, icon, width)
     b.label = W.Text(b, "body", "text.primary", "CENTER")
     if icon then
         -- the icon and the words sit in the middle together, however wide the button is
-        b.icon = W.Icon(b, icon, 14)
+        b.icon = W.Icon(b, icon, 15)
+        ns.Icons:Look(b.icon, "mono") -- (words and icon of a button are one thing in one colour)
         b.label:SetPoint("CENTER", 11, 0)
         b.icon:SetPoint("RIGHT", b.label, "LEFT", -7, 0)
     else
@@ -149,6 +150,7 @@ function W:IconButton(parent, icon, size, tooltipTitle, tooltipText)
     b.fill = W.Texture(b, "BACKGROUND")
     Skin:RoundFill(b, b.fill, W.Metrics.radius.control)
     b.icon = W.Icon(b, icon, math.max(12, math.floor((size or 28) * 0.54)))
+    ns.Icons:Look(b.icon, "mono")
     b.icon:SetPoint("CENTER")
     local function rest(self)
         self.fill:SetVertexColor(1, 1, 1, 0)

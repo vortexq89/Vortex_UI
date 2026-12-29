@@ -6,9 +6,15 @@ local _, ns = ...
     Every icon takes the size nearest to the one asked for and is drawn at exactly that size, one texel to one pixel;
     it is measured again when the UI scale or resolution changes. Colour comes from theme tokens via SetVertexColor.
 
+    Three looks (Appearance > Icons, theme.icons): "color" draws things in their own materials and controls (arrows, check
+    marks) in the theme's colour; "relief" draws all of them as lit bodies in the theme's colour; "flat" is the line set.
+    Under 13 px every look is flat: a shaded body of that size is a smudge.
+
     Icons:Create(parent, name, size, token[, layer, sublevel]) -> texture
     Icons:Apply(tex, name[, size])      set/replace the glyph (unknown names fall back to "question")
     Icons:Tint(tex, token[, alpha])     base colour token
+    Icons:Look(tex, look[, colour])     a look of its own for one texture (nil: the addon's; "mono": never in colour, as on a
+                                        button), and a fixed colour { r, g, b }
     Icons:SetState(tex, state)          nil/"normal" | "hover" | "active" | "danger" | "disabled"
     Icons:Markup(name, size[, token])   inline |T..|t string for FontStrings
     Icons:Has(name) / Icons:Owns(tex)   known glyph name / texture is a tracked glyph
@@ -32,7 +38,22 @@ local BRAND = {
 }
 local STATE_TOKEN = { hover = "text.primary", active = "accent.primary", danger = "state.danger", disabled = "text.muted" }
 
-local tracked = setmetatable({}, { __mode = "k" }) -- texture -> { name, size, token, alpha, state, brand, width }
+local tracked = setmetatable({}, { __mode = "k" }) -- texture -> { name, size, token, alpha, state, brand, width, look, own }
+
+local DEEP, DEEP_FROM = { tiers = D.deep }, 13
+-- The sheets a glyph of px screen pixels comes from: which field of a tier names them, their tiers, whether they bring colours.
+local function setOf(name, look, px)
+    look = look or Theme.settings.icons or "color"
+    if look == "mono" then look = Theme.settings.icons == "flat" and "flat" or "relief" end
+    if look == "flat" or px < DEEP_FROM then return "file", D, false end
+    if look == "color" and D.coloured[name] then return "color", DEEP, true end
+    return "relief", DEEP, false
+end
+-- colours a set of icons can be cast in, apart from the theme's (the micro menu)
+I.CAST = {
+    gold = { 1, .80, .34 }, silver = { .88, .92, .98 }, ember = { 1, .47, .17 }, frost = { .55, .85, 1 },
+    fel = { .56, .95, .27 }, arcane = { .78, .52, 1 }, blood = { 1, .30, .32 },
+}
 
 --[[ Game-icon fallback. If /vortex diag finds that our atlases did not load on this client (or the user picks
     "Game icons" on Tools > Diagnostics), glyphs are drawn from stock game files instead. Line-art interface
@@ -160,8 +181,11 @@ end
 local function paint(tex, s)
     local token = (s.state and STATE_TOKEN[s.state]) or s.token or "text.secondary"
     local r, g, b, a = Theme:Color(token)
-    if s.art then r, g, b = 1, 1, 1 end -- full-colour game art is not tinted
-    local alpha = s.alpha or a
+    if s.own and not s.state then r, g, b = s.own[1], s.own[2], s.own[3] end
+    if s.art or s.full then r, g, b = 1, 1, 1 end -- what brings its own colours is not tinted
+    if tex.SetDesaturated and s.full then tex:SetDesaturated(s.state == "disabled") end
+    -- (a quiet text colour is a faint white: laid over gold it only makes it dull)
+    local alpha = s.alpha or (s.full and (token == "text.muted" and 0.75 or 1)) or a
     if s.state == "disabled" then alpha = alpha * 0.6 end
     tex:SetVertexColor(r, g, b, alpha)
 end
@@ -214,16 +238,31 @@ function I:Apply(tex, name, size)
     s.art, s.mono = nil, nil
     if tex.SetDesaturated then tex:SetDesaturated(false) end
     local px = physicalPixels(tex, s.size)
-    local t = tierFor(px)
-    s.tier = t
+    local from, data, full = setOf(name, s.look or (s.says and "mono") or nil, px)
+    local t = tierFor(px, data)
+    local was = s.full
+    s.tier, s.sheet, s.full = t, t[from], full
     -- exactly the picture's size on the screen; a glyph beyond the largest picture is scaled as before
     if free or s.fitted then
         local fit = px > t.px + 4 and s.size or s.size * t.px / px
         tex:SetSize(fit, fit)
         s.fitted = true
     end
-    tex:SetTexture(DIR .. t.file)
+    tex:SetTexture(DIR .. s.sheet)
     tex:SetTexCoord(texCoords(t, indexOf(name)))
+    if (was or full) and was ~= full and s.token then paint(tex, s) end -- (a glyph that changes to or from one in colour)
+end
+
+-- Another size for a glyph that stands somewhere already.
+function I:Resize(tex, size)
+    local s = state(tex)
+    if s.name then s.fitted = true; self:Apply(tex, s.name, size) end
+end
+
+function I:Look(tex, look, own)
+    local s = state(tex)
+    s.look, s.own = look, own
+    if s.name then self:Apply(tex, s.name, s.size); paint(tex, s) end
 end
 
 -- Read-only view of every tracked texture (texture -> state) for /vortex diag.
@@ -234,12 +273,18 @@ function I:IsArt(tex) local s = tracked[tex]; return s and s.art and true or fal
 -- Atlas currently used by a texture (file name, cell size); for diagnostics and the smoke test.
 function I:GetTier(tex)
     local s = tracked[tex]
-    if s and s.tier then return s.tier.file, s.tier.px end
+    if s and s.tier then return s.sheet, s.tier.px end
 end
 
 function I:Tint(tex, token, alpha)
     local s = state(tex)
     s.token, s.alpha = token, alpha
+    -- a colour that says something (green: fine, red: wrong) goes before the icon's own
+    local says = type(token) == "string" and token:sub(1, 6) == "state." or nil
+    if s.says ~= says then
+        s.says = says
+        if s.name then self:Apply(tex, s.name, s.size) end
+    end
     paint(tex, s)
 end
 
@@ -261,10 +306,13 @@ end
 -- Inline icon for FontStrings, e.g. the data bar. Uses the tier for `size` at the current UI scale.
 function I:Markup(name, size, token)
     if I.game then return ("|T%s:%d:%d|t"):format((gameIcon(name)), size, size) end
-    local t = tierFor(size * UIParent:GetEffectiveScale() / PixelUtil.GetPixelToUIUnitFactor())
+    local px = size * UIParent:GetEffectiveScale() / PixelUtil.GetPixelToUIUnitFactor()
+    local from, data, full = setOf(name, nil, px)
+    local t = tierFor(px, data)
     local left, right, top, bottom = texels(t, indexOf(name))
     local r, gr, b = Theme:Color(token or "text.secondary")
-    return ("|T%s%s:%d:%d:0:0:%d:%d:%d:%d:%d:%d:%d:%d:%d|t"):format(DIR, t.file, size, size, t.width, t.height,
+    if full then r, gr, b = 1, 1, 1 end
+    return ("|T%s%s:%d:%d:0:0:%d:%d:%d:%d:%d:%d:%d:%d:%d|t"):format(DIR, t[from], size, size, t.width, t.height,
         left, right, top, bottom,
         math.floor(r * 255 + 0.5), math.floor(gr * 255 + 0.5), math.floor(b * 255 + 0.5))
 end

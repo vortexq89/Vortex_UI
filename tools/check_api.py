@@ -245,7 +245,7 @@ for p in sources:
 # ---------------------------------------------------------------- icons & media
 icon_data = (ROOT / "Core" / "IconData.lua").read_text(encoding="utf-8")
 ICON_NAMES = set(re.findall(r'\["([a-z0-9-]+)"\]\s*=\s*\d+', icon_data))
-ICON_TIERS = re.findall(r'file\s*=\s*"([^"]+)"', icon_data)
+ICON_TIERS = re.findall(r'(?:file|relief|color)\s*=\s*"([^"]+)"', icon_data)
 code = {p: strip_comments(p.read_text(encoding="utf-8")) for p in sources if p.name != "IconData.lua"}
 literals = set()
 for text in code.values():

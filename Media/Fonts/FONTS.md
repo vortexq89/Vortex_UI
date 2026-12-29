@@ -1,6 +1,6 @@
 # Bundled fonts
 
-Vortex_UI ships 127 font files in 61 families (12.6 MB). All of them may be redistributed
+Vortex_UI ships 130 font files in 62 families (13.0 MB). All of them may be redistributed
 with the addon under the SIL Open Font License 1.1, the Ubuntu Font Licence 1.0 or Apache 2.0, and each
 licence text travels with the files in `Licenses/`. Every face is registered with LibSharedMedia as
 "Vortex <Family> <Weight>", so other addons can use them too.
@@ -20,16 +20,18 @@ Roboto. Korean and Chinese clients use the game font throughout, since none of t
 ## Default font: Vortex Font
 
 **Vortex Font** (Regular, SemiBold, Bold; `VortexFont-*.ttf`) is the default for every UI text role. It is an
-SIL OFL 1.1 derivative of Sofia Sans Semi Condensed (weights 540, 670 and 790 of the variable master) with tabular
-figures by default, 7 % larger on the em and a line box centred on the capitals, built by
-`tools/media/vortex_font/build.py`; the licence is `Licenses/OFL-VortexFont.txt`. It covers Latin, Greek and Cyrillic.
+SIL OFL 1.1 derivative of Inter Tight (weights 500, 620 and 720 of the variable master) with tabular figures by default
+and a line box centred on the capitals. **Vortex Classic** (`VortexClassic-*.ttf`), the default up to 2.7, is the same
+work on Sofia Sans Semi Condensed. Both are built by `tools/media/vortex_font/build.py`; the licence with both copyright
+lines is `Licenses/OFL-VortexFont.txt`. They cover Latin, Greek and Cyrillic.
 
 When another addon on the PC already provides **Expressway** (ElvUI, EllesmereUI or a LibSharedMedia pack), Vortex UI
 can use it at run time (Appearance > Fonts > "Use Expressway when installed", off by default); Expressway itself is never shipped.
 
 | Family | Weights | Group | Cyrillic | Shipped | Licence | Size |
 |---|---|---|---|---|---|---|
-| Vortex Font | Regular, SemiBold, Bold | core | yes | modified (OFL) | SIL OFL 1.1 — Licenses/OFL-VortexFont.txt | 259 KB |
+| Vortex Font | Regular, SemiBold, Bold | core | yes | modified (OFL) | SIL OFL 1.1 — Licenses/OFL-VortexFont.txt | 414 KB |
+| Vortex Classic | Regular, SemiBold, Bold | core | yes | modified (OFL) | SIL OFL 1.1 — Licenses/OFL-VortexClassic.txt | 259 KB |
 | Roboto | Regular, Medium, Bold | core | yes | as published | Apache 2.0 — Licenses/LICENSE-Roboto.txt | 429 KB |
 | Roboto Condensed | Regular, Medium, SemiBold, Bold | core | yes | as published | Apache 2.0 — Licenses/LICENSE-Roboto.txt | 571 KB |
 | Inter | Regular, Medium, SemiBold, Bold | sans | yes | subset | SIL OFL 1.1 — Licenses/OFL-Inter.txt | 484 KB |

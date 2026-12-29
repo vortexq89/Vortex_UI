@@ -1,12 +1,13 @@
-Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
-Vortex Font modifications Copyright 2026 The Vortex UI Authors
+Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)
+Copyright 2019 The Sofia Sans Project Authors (https://github.com/lettersoup/Sofia-Sans)
+Vortex Font and Vortex Classic modifications Copyright 2026 The Vortex UI Authors
 
-Vortex Font is a Modified Version of Barlow Semi Condensed. It is not the original Barlow and is
-distributed under a different family name, as the SIL Open Font License requires of Modified Versions.
+Vortex Font is a Modified Version of Inter Tight, Vortex Classic a Modified Version of Sofia Sans Semi Condensed.
+They are not the original Inter Tight and Sofia Sans and are distributed under different family names.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
-http://scripts.sil.org/OFL
+https://scripts.sil.org/OFL
 
 
 -----------------------------------------------------------

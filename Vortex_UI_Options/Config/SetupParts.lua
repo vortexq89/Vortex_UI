@@ -46,7 +46,7 @@ Config.SETUP_PARTS = {
       keys = { "classBorder", "qualityBorder", "healthBar", "inspect", "itemCount", "vendorPrice", "anchor", "border.style" } },
     { module = "Skins", scale = 1.1, samples = { { "setup-windows" } },
       keys = { "titleStyle", "ownCharacter", "ownVault", "ownMerchant", "ownMail", "ownLoot", "ownGossip", "ownQuest", "worldMap",
-          "microMenu" } },
+          "microMenu", "microBorder.style" } },
     { module = "DataTexts", scale = 1.5, samples = { { "datatexts" } },
       keys = { "clock", "gold", "fps", "durability", "spec", "keystone", "bags", "volume" } },
 }

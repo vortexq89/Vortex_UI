@@ -147,6 +147,9 @@ ns.RegisterLocale("enUS", {
     SKINS_GAMEMENU_DESC = "Skin the Escape menu.",
     SKINS_MICRO = "Micro menu",
     SKINS_MICRO_DESC = "The small menu buttons (character, talents, quests …) as flat tiles with Vortex glyphs; alert badges stay.",
+    SKINS_MICRO_ICONS = "Icons of the menu row",
+    SKINS_MICRO_ICONS_DESC = "The set the character, talents, quests and other menu buttons wear.",
+    SKINS_MICRO_BORDER = "Border of the menu buttons",
     SKINS_HELPTIPS_DESC = "The game's yellow hint boxes with an arrow (\"You can now choose …\") as dark panels with a line in your accent colour.",
     SKINS_HELPTIPS = "Help bubbles",
     SKINS_MAP = "World map and quest log",
@@ -581,7 +584,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- 34 new borders for your icons: black, class colour, Vortex, Phoenix with red flames, metal and the elements. Pick one under Action Bars; the picker shows each around your own spells.\n- A flame around the action bars, the minimap and the cast bar, in your theme's colour. Appearance > Glows and effects turns effects off, subtle or full.\n- The minimap is a square in your theme's colour now. The round one is still there under Minimap > Map shape.", -- (written for 2.7.0)
+    WHATS_NEW_BODY = "- New icons with depth: gold trophies, ruby gems, leather bags. Appearance > Icon look switches to 3D in your theme's colour or to the flat lines.\n- The menu row has twelve icon sets (gold, silver, embers, frost, your class colour …) and all 44 borders, under Skins.\n- A new, clearer Vortex Font for all texts. The one before it is still in every font list as Vortex Classic.", -- (written for 2.8.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -976,7 +979,7 @@ ns.RegisterLocale("enUS", {
     QUESTS_COLLECTED = "Recorded NPC spots",
     QUESTS_COLLECTED_DESC = "How many NPC locations this account has recorded so far.",
     CREDITS = "Credits",
-    CREDITS_TEXT = "LibStub, CallbackHandler-1.0, LibSharedMedia-3.0 and LibEditMode by their authors. 127 bundled fonts (Inter, Barlow, Oswald, Fira Sans, Cinzel, Roboto and more) under the SIL Open Font License, the Ubuntu Font Licence or Apache 2.0; see Media/Fonts/FONTS.md. Icons from Phosphor Icons (phosphoricons.com) under the MIT License. game-icons.net (CC BY 3.0).",
+    CREDITS_TEXT = "LibStub, CallbackHandler-1.0, LibSharedMedia-3.0 and LibEditMode by their authors. 130 bundled fonts (Inter, Barlow, Oswald, Fira Sans, Cinzel, Roboto and more) under the SIL Open Font License, the Ubuntu Font Licence or Apache 2.0; see Media/Fonts/FONTS.md. Icons from Phosphor Icons (phosphoricons.com) under the MIT License. game-icons.net (CC BY 3.0).",
     ---------------------------------------------------------------- pickers
     DROPDOWN_FILTER = "Type to filter…",
     ---------------------------------------------------------------- style rows
@@ -2082,6 +2085,20 @@ ns.RegisterLocale("enUS", {
     GEN_BORDER_DESC = "The border style of every element that follows Appearance. A theme sets them all to follow it.",
     GEN_SHADOW_ALPHA = "Shadow strength",
     GEN_WINDOW_LOOK = "This window",
+    GEN_ICONS = "Icons",
+    GEN_ICONS_LOOK = "Icon look",
+    GEN_ICONS_LOOK_DESC = "How Vortex's own icons are drawn, in this window and on the game screen. Arrows and check marks always take your theme's colour.",
+    ICONS_COLOR = "3D, in colour",
+    ICONS_RELIEF = "3D, theme colour",
+    ICONS_FLAT = "Flat lines",
+    ICONS_CLASS = "3D, class colour",
+    ICONS_GOLD = "Gold",
+    ICONS_SILVER = "Silver",
+    ICONS_EMBER = "Embers",
+    ICONS_FROST = "Frost",
+    ICONS_FEL = "Fel",
+    ICONS_ARCANE = "Arcane",
+    ICONS_BLOOD = "Blood",
     PRESETS_UNDO = "Undo the last theme",
     PRESETS_UNDO_DESC = "Puts back every setting the last theme changed, until you log out.",
     PRESETS_UNDO_BUTTON = "Undo",

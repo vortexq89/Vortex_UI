@@ -10,13 +10,13 @@ function W:Card(parent, title, icon, flat)
     local c = CreateFrame("Frame", nil, parent)
     c.flat = flat and true or nil
     c.header = W.Text(c, "heading", "text.primary", nil)
-    -- The tick (10 px) or icon (14 px) sits 6 px before the title and lines up with the 16 px row inset.
-    c.header:SetPoint("TOPLEFT", icon and title and 36 or 32, -16)
+    -- The tick (10 px) or icon (18 px) sits 6 px before the title and lines up with the 16 px row inset.
+    c.header:SetPoint("TOPLEFT", icon and title and 40 or 32, -16)
     c.header:SetText(title or "")
     c.hasHeader = title ~= nil
     c.header:SetShown(c.hasHeader)
     if icon and c.hasHeader then
-        c.icon = W.Icon(c, icon, 14, "accent.primary")
+        c.icon = W.Icon(c, icon, 18, "accent.primary")
         c.icon:SetPoint("RIGHT", c.header, "LEFT", -6, 0)
     else
         c.tick = W.Texture(c, "ARTWORK", 1)

@@ -27,13 +27,16 @@ M.fonts = {
     core("CondensedBold", "Vortex Condensed Bold", "Roboto_Condensed-Bold.ttf", "Roboto Condensed", "Bold"),
 }
 for _, m in ipairs(M.fonts) do m.category, m.cyrillic = "core", true end
--- Vortex Font (OFL, tools/media/vortex_font/build.py: a Modified Version of Sofia Sans Semi Condensed): the face of
--- every text role, in Latin, Greek and Cyrillic.
-for _, w in ipairs({ { "VortexFont", "Vortex Font", "VortexFont-Regular.ttf", "Regular" },
-    { "VortexFontSemiBold", "Vortex Font SemiBold", "VortexFont-SemiBold.ttf", "SemiBold" },
-    { "VortexFontBold", "Vortex Font Bold", "VortexFont-Bold.ttf", "Bold" } }) do
-    local f = core(w[1], w[2], w[3], "Vortex Font", w[4])
-    f.category, f.cyrillic, f.vortex = "core", true, true
+-- Vortex Font, the face of every text role, and Vortex Classic, which was it up to 2.7. Both are OFL and made by
+-- tools/media/vortex_font/build.py (Modified Versions of Inter Tight and Sofia Sans Semi Condensed): Latin, Greek, Cyrillic.
+for _, w in ipairs({ { "VortexFont", "Vortex Font", "VortexFont-Regular.ttf", "Regular", true },
+    { "VortexFontSemiBold", "Vortex Font SemiBold", "VortexFont-SemiBold.ttf", "SemiBold", true },
+    { "VortexFontBold", "Vortex Font Bold", "VortexFont-Bold.ttf", "Bold", true },
+    { "VortexClassic", "Vortex Classic", "VortexClassic-Regular.ttf", "Regular" },
+    { "VortexClassicSemiBold", "Vortex Classic SemiBold", "VortexClassic-SemiBold.ttf", "SemiBold" },
+    { "VortexClassicBold", "Vortex Classic Bold", "VortexClassic-Bold.ttf", "Bold" } }) do
+    local f = core(w[1], w[2], w[3], w[5] and "Vortex Font" or "Vortex Classic", w[4])
+    f.category, f.cyrillic, f.vortex = "core", true, w[5] or nil
     M.fonts[#M.fonts + 1] = f
 end
 for _, m in ipairs(ns.FontData) do M.fonts[#M.fonts + 1] = m end

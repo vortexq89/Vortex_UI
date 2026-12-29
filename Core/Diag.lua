@@ -22,6 +22,11 @@ local function media()
     for _, t in ipairs(ns.IconData.tiers) do
         if not seen[t.file] then seen[t.file] = true; add("icons", icons .. t.file, t.width, t.height) end
     end
+    for _, t in ipairs(ns.IconData.deep) do
+        for _, file in ipairs({ t.relief, t.color }) do
+            if not seen[file] then seen[file] = true; add("icons", icons .. file, t.width, t.height) end
+        end
+    end
     for _, n in ipairs({ 64, 128, 256 }) do add("brand", T .. "Emblem" .. n, n, n) end
     add("brand", T .. "Logo512", 512, 128)
     add("brand", T .. "Logo1024", 1024, 256)

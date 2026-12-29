@@ -48,8 +48,8 @@ local function card(parent, width, height, iconName, title, desc, onClick)
     c:SetSize(width, height)
     c.glow = W.Texture(c, "BACKGROUND", 1)
     c.glow:SetPoint("TOPLEFT", 1, -1); c.glow:SetPoint("BOTTOMRIGHT", -1, 1)
-    c.icon = W.Icon(c, iconName, 22, "accent.primary")
-    c.icon:SetPoint("TOPLEFT", 18, -18)
+    c.icon = W.Icon(c, iconName, 28, "accent.primary")
+    c.icon:SetPoint("TOPLEFT", 14, -14)
     c.title = text(c, "heading", "text.primary", 54, -14, width - 92, title, 16)
     c.title:SetWordWrap(false)
     c.desc = text(c, "desc", "text.secondary", 54, -37, width - 72, desc)
@@ -82,8 +82,8 @@ end
 local function switchCard(parent, width, height, iconName, title, desc, onChange)
     local r = CreateFrame("Button", nil, parent)
     r:SetSize(width, height)
-    r.icon = W.Icon(r, iconName, 20, "accent.primary")
-    r.icon:SetPoint("LEFT", 16, 0)
+    r.icon = W.Icon(r, iconName, 28, "accent.primary")
+    r.icon:SetPoint("CENTER", r, "LEFT", 27, 0)
     r.title = text(r, "heading", "text.primary", 50, desc and -13 or 0, width - 120, title, 15)
     r.title:SetWordWrap(false)
     if desc then
@@ -222,7 +222,24 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
         stage:SetPoint("TOPLEFT", 0, -2 * (CARD_H + GAP) - 6)
         samples(stage, { samples = { { "unitframe", "player" }, { "unitframe", "target" } }, scale = 1.6 }, UF)
     end
-    return function() for _, c in ipairs(body.cards) do c:Paint() end end
+    -- how icons are drawn, and the colour of the flames around the bars, the map and the cast bar
+    local y = -2 * (CARD_H + GAP) - 6 - PLATE_H - GAP
+    local general, sets = ns.modules.General, {}
+    local function choice(x, label, key, values)
+        local list = {}
+        for i, v in ipairs(values) do list[i] = { value = v.value, label = L[v.label] } end
+        text(body, "heading", "text.primary", x, y - 6, 170, label, 15)
+        local d = W:Dropdown(body, list, nil, 260)
+        d:SetPoint("TOPLEFT", x + 170, y)
+        d.onChange = function(_, v) ns.DB:Set(general, key, v); I:Refresh() end
+        sets[#sets + 1] = function() d:SetValue(ns.DB:Get(general, key)) end
+    end
+    choice(0, L.GEN_ICONS_LOOK, "theme.icons", ns.Opt.ICONS)
+    choice(WIDTH / 2 + GAP, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
+    return function()
+        for _, c in ipairs(body.cards) do c:Paint() end
+        for _, set in ipairs(sets) do set() end
+    end
 end })
 
 -- Vortex's layout as it will be: the chosen one, or `set`.
@@ -259,7 +276,7 @@ step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY
                 I:UsePlay(now)
             end)
         W.AttachTooltip(c, L["INST_PLAY_" .. p:upper()], L["INST_PLAY_" .. p:upper() .. "_DESC"])
-        c.icon:SetPoint("TOPLEFT", 18, -14); c.title:SetPoint("TOPLEFT", 54, -16)
+        c.icon:SetPoint("TOPLEFT", 14, -11); c.title:SetPoint("TOPLEFT", 54, -16)
         c:SetPoint("TOPLEFT", (i - 1) * (pw + GAP), -334)
         body.play[p] = c
     end

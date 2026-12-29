@@ -219,6 +219,24 @@ function Opt.IconBorder(path, label, token)
     return row
 end
 
+-- Vortex's own icons: the look of all of them, and what a set of its own can be cast in (the micro menu).
+Opt.ICONS = {
+    { value = "color", label = "ICONS_COLOR" }, { value = "relief", label = "ICONS_RELIEF" }, { value = "flat", label = "ICONS_FLAT" },
+}
+-- The flames around bars, map and cast bar (UI/Flame.lua).
+Opt.FLAMES = {
+    { value = "theme", label = "GEN_FLAME_THEME" }, { value = "class", label = "GEN_FLAME_CLASS" },
+    { value = "vortex", label = "GEN_FLAME_VORTEX" }, { value = "phoenix", label = "GEN_FLAME_PHOENIX" },
+    { value = "fel", label = "GEN_FLAME_FEL" }, { value = "arcane", label = "GEN_FLAME_ARCANE" },
+    { value = "holy", label = "GEN_FLAME_HOLY" },
+}
+Opt.ICON_SET = {
+    { value = "", label = "BORDER_THEME" }, { value = "color", label = "ICONS_COLOR" }, { value = "relief", label = "ICONS_RELIEF" },
+    { value = "class", label = "ICONS_CLASS" }, { value = "gold", label = "ICONS_GOLD" }, { value = "silver", label = "ICONS_SILVER" },
+    { value = "ember", label = "ICONS_EMBER" }, { value = "frost", label = "ICONS_FROST" }, { value = "fel", label = "ICONS_FEL" },
+    { value = "arcane", label = "ICONS_ARCANE" }, { value = "blood", label = "ICONS_BLOOD" }, { value = "flat", label = "ICONS_FLAT" },
+}
+
 function Opt.Background(path, label, token)
     return { type = "range", key = path .. ".alpha", label = label or "BACKGROUND_OPACITY", min = 0, max = 1, step = 0.05,
         percent = true, keywords = "background backdrop opacity alpha gradient glass",
