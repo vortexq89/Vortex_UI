@@ -21,7 +21,7 @@ Config.SETUP_PARTS = {
     { module = "GroupFrames", units = { "party", "raid", "large" }, scale = 1.15, samples = { { "groupframe", "party" } },
       keys = { "profiles.@.bar.color", "profiles.@.texture", "tanks.enabled", "pets.enabled", "profiles.@.highlight",
           "profiles.@.targetBorder",
-          "profiles.@.showPlayer", "profiles.@.showSolo" } },
+          "profiles.@.showPlayer", "profiles.@.showSolo", "vcursive.enabled" } },
     { module = "NamePlates", units = { "enemy" }, scale = 1.9, samples = { { "nameplate", "enemy" } },
       keys = { "styles.@.color", "target.effect", "styles.@.width", "styles.@.height", "threat.enabled", "execute.enabled",
           "quest.icon" } },

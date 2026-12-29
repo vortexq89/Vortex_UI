@@ -3,6 +3,7 @@ local L, Skin, W = ns.L, ns.Skin, ns.Widgets
 local M = ns.modules.Minimap
 
 --[[ Button bin: the minimap buttons of other addons behind one button on the map's corner, or as a bar under the map.
+    By default that button is Vortex's own on the edge of the map: pointing at it opens the bin, so one icon is all there is.
     Two kinds are gathered:
       LibDBIcon buttons (the library most addons use, embedded in theirs), by the library's own list;
       buttons an addon made by itself: named, clickable, of a button's size, lying on the map, and not the game's
@@ -77,11 +78,17 @@ local function dress(b)
 end
 
 ---------------------------------------------------------------- places
+-- "vortex": the bin opens under the pointer from Vortex's own minimap button (from the glyph while that one is switched off).
 -- "flyout": the bin opens from the glyph. "bar": the buttons sit in a strip under the minimap, always shown. "free": the same
 -- strip as a bar of its own, placed in Layout mode.
 local function strip() return M.db.binMode == "bar" or M.db.binMode == "free" end
+local function launcher()
+    if M.db.binMode ~= "vortex" or not ns.Launcher:IsShown() then return end
+    return ns.Launcher:Button()
+end
 function M.PlaceBin(bar)
     if not bin then return end
+    local from = launcher()
     local f, corner = bin.flyout, M.db.binCorner
     local x, y = corner:find("RIGHT") and -4 or 4, corner:find("TOP") and -4 or 4
     bin.toggle:ClearAllPoints()
@@ -95,6 +102,9 @@ function M.PlaceBin(bar)
     elseif bar then
         f:SetFrameStrata("MEDIUM")
         f:SetPoint("TOP", M.Band(), "BOTTOM", 0, -6)
+    elseif from then
+        f:SetFrameStrata("DIALOG")
+        if ns.Launcher:IsLow() then f:SetPoint("BOTTOM", from, "TOP", 0, 2) else f:SetPoint("TOP", from, "BOTTOM", 0, -2) end
     else
         f:SetFrameStrata("DIALOG")
         local side = corner:find("RIGHT") and "RIGHT" or "LEFT"
@@ -113,8 +123,30 @@ local function sendHome(b, name)
     elseif lib and lib.Refresh then pcall(lib.Refresh, lib, name) end
 end
 
+-- The bin under the pointer: open while the mouse is on Vortex's button or on the bin, gone a moment after it left both.
+local watch
+local function stopWatch() if watch then watch:Cancel(); watch = nil end end
+local function point(button)
+    if not (M.db.bin and (bin.count or 0) > 0 and launcher() == button) then return end
+    M.PlaceBin(false)
+    bin.flyout:Show()
+    if watch then return end
+    local away = 0
+    watch = ns.Ticker(0.15, function()
+        away = (button:IsMouseOver() or bin.flyout:IsMouseOver(6, -6, -6, 6)) and 0 or away + 1
+        if away >= 3 or not bin.flyout:IsShown() then stopWatch(); bin.flyout:Hide() end
+    end)
+end
+M.PointAtBin = point
+
 local function layout()
     if not bin then return end
+    local from = launcher()
+    if from and bin.from ~= from then
+        bin.from = from
+        ns.HookScript(from, "OnEnter", point)
+        ns.HookScript(from, "OnDragStart", function() stopWatch(); if not strip() then bin.flyout:Hide() end end)
+    end
     local cols = math.max(1, M.db.binColumns or 4)
     local size = math.max(16, M.db.binSize or 28)
     local cell = size + 4
@@ -148,7 +180,7 @@ local function layout()
     bin.flyout:SetSize(PAD * 2 + math.min(#shown, cols) * cell - 4, PAD * 2 + rows * cell - 4)
     bin.count = #shown
     local bar = strip()
-    bin.toggle:SetShown(M.db.bin and #shown > 0 and not bar)
+    bin.toggle:SetShown(M.db.bin and #shown > 0 and not bar and not from)
     bin.toggle:SetAlpha((M.db.binMouseover and not Minimap:IsMouseOver()) and 0 or 1)
     M.PlaceBin(bar)
     if #shown == 0 or not M.db.bin then bin.flyout:Hide() elseif bar then bin.flyout:Show() end
@@ -241,7 +273,7 @@ end
 
 -- Buttons currently in the bin, and a way to show it from the settings page.
 function M:BinCount() return bin and bin.count or 0 end
-function M:OpenBin() if bin and (bin.count or 0) > 0 then bin.flyout:Show() end end
+function M:OpenBin() if bin and (bin.count or 0) > 0 then M.PlaceBin(strip()); bin.flyout:Show() end end
 
 ---------------------------------------------------------------- frames
 local function build()

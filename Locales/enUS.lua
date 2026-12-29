@@ -594,7 +594,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- New icons with depth: gold trophies, ruby gems, leather bags. Appearance > Icon look switches to 3D in your theme's colour or to the flat lines.\n- The menu row has twelve icon sets (gold, silver, embers, frost, your class colour …) and all 44 borders, under Skins.\n- A new, clearer Vortex Font for all texts. The one before it is still in every font list as Vortex Classic.", -- (written for 2.8.0)
+    WHATS_NEW_BODY = "- Vcursive: a square for everybody in your group lights up when you can take a debuff off, and one click does it. By role and by key too, under Group Frames.\n- One icon on the minimap for all your addons: point at the Vortex button and the others open under it.\n- Layout mode: lines while you drag, groups of boxes, a list with a search, and any frame of the game picked with a click.", -- (written for 2.9.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -3187,8 +3187,12 @@ ns.RegisterLocale("enUS", {
     MINIMAP_BIN_IGNORE_DESC = "Light a button to keep it on the minimap instead of in the bin.",
     MINIMAP_BIN_MOUSEOVER = "Show the bin glyph on hover",
     MINIMAP_BIN_MODE = "Button bin style",
-    MINIMAP_BIN_MODE_DESC = "Flyout opens the bin from the glyph on the minimap; Bar keeps the buttons in a strip under the minimap; Bar anywhere is the same strip as a box of its own in Layout mode.",
-    MINIMAP_BIN_FLYOUT = "Flyout",
+    MINIMAP_TAB_ADDONS = "Addon buttons",
+    MINIMAP_BIN_LOOKS = "Look of the bin",
+    MINIMAP_BIN_TEXT = "One icon on the minimap for all your addons. Every other addon's button moves in here and still works the same.",
+    MINIMAP_BIN_VORTEX = "In the Vortex button",
+    MINIMAP_BIN_MODE_DESC = "In the Vortex button: point at the Vortex button on the map's edge and the others open under it, one icon in all. Corner button: a small button of its own opens them. The two bars show them all the time, under the minimap or as a box of their own in Layout mode.",
+    MINIMAP_BIN_FLYOUT = "Corner button",
     MINIMAP_BIN_BAR = "Bar under the minimap",
     MINIMAP_BIN_FREE = "Bar anywhere (Layout mode)",
     MINIMAP_BIN_MOUSEOVER_DESC = "The corner glyph only appears while you point at the minimap.",

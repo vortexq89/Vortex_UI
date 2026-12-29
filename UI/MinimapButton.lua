@@ -13,7 +13,7 @@ local Skin, W = ns.Skin, ns.Widgets
 local owner = {}
 
 local ICON = "Interface\\AddOns\\" .. ADDON .. "\\Media\\Textures\\Emblem64"
-local RADIUS_PAD = 10 -- button centre sits this far outside the minimap edge
+local RADIUS_PAD, SIDE_PAD = 10, 2 -- the button's centre sits this far outside the edge of a round and of a square map
 local button, dragTicker
 
 local function store()
@@ -32,9 +32,14 @@ end
 ---------------------------------------------------------------- minimap button
 local function place()
     local a = math.rad(store().angle or 225)
-    local r = (Minimap:GetWidth() / 2) + RADIUS_PAD
+    local x, y, half = math.cos(a), math.sin(a), Minimap:GetWidth() / 2
+    local r = half + RADIUS_PAD
+    -- (a square map is followed along its sides)
+    if GetMinimapShape and GetMinimapShape() == "SQUARE" then
+        r = (half + SIDE_PAD) / math.max(math.abs(x), math.abs(y))
+    end
     button:ClearAllPoints()
-    button:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * r, math.sin(a) * r)
+    button:SetPoint("CENTER", Minimap, "CENTER", x * r, y * r)
 end
 
 -- While dragging: follow the cursor around the minimap edge (a short ticker, stopped on release).
@@ -83,7 +88,7 @@ local function build()
     end)
     ns.Script(button, "OnEnter", function(self)
         self.hover = true; paint()
-        GameTooltip:SetOwner(self, "ANCHOR_LEFT")
+        GameTooltip:SetOwner(self, Launcher:IsLow() and "ANCHOR_BOTTOMLEFT" or "ANCHOR_LEFT")
         GameTooltip:AddLine(L.LAUNCHER_TITLE)
         GameTooltip:AddLine(L.LAUNCHER_LEFT, 1, 1, 1)
         GameTooltip:AddLine(L.LAUNCHER_RIGHT, 1, 1, 1)
@@ -94,6 +99,12 @@ local function build()
 end
 
 function Launcher:IsShown() return not store().hide end
+function Launcher:Button() return button end -- (the button bin can open from it: Vortex_UI_Minimap/Bin.lua)
+-- In the lower half of the screen: what opens from the button opens upwards, its help text goes below.
+function Launcher:IsLow()
+    local _, y = button:GetCenter()
+    return y ~= nil and y * button:GetEffectiveScale() < UIParent:GetHeight() * UIParent:GetEffectiveScale() / 2
+end
 
 function Launcher:SetShown(on)
     store().hide = not on

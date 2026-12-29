@@ -21,7 +21,7 @@ local M = ns:NewModule("Minimap", {
         coordsText = Style.Text(11, { outline = "OUTLINE", anchor = "BOTTOM", y = 8 }),
         calendar = true, tracking = true, mail = true, craftingOrder = true, difficulty = true, expansion = true,
         compartment = true,
-        bin = true, binColumns = 4, binSize = 28, binIgnore = "", binMouseover = false, binMode = "flyout",
+        bin = true, binColumns = 4, binSize = 28, binIgnore = "", binMouseover = false, binMode = "vortex",
         binLook = true, binCorner = "TOPRIGHT",
         pingNames = true, worldMapCoords = true, worldMapScale = 1, zoneLevels = true,
         mapReveal = true, revealTint = false, revealAlpha = 0.85, -- (untinted: the map keeps its own colours)

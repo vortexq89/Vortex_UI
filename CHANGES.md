@@ -2,6 +2,20 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.9.0 (29 Dec 2026)
+
+### New
+- **Vcursive** (29 Dec): a small square for everybody in your group, beside any raid frames. It lights up in the colour of a magic, curse, poison or disease you can take off, and one click takes it off, in a fight too. Left, right and middle click are yours to set, the squares can be sorted by role or show only the roles you look after, and four keys take something off your tank, your healer, yourself or whoever the mouse is on. Under Group Frames > Vcursive; the setup offers it.
+- **One icon on the minimap for all your addons** (29 Dec): point at the Vortex button on the map's edge and the buttons of your other addons open under it. A small corner button, a bar under the map and a bar anywhere are the other choices, on a tab of their own: Minimap > Addon buttons.
+- **A better Layout mode** (29 Dec): lines show what a box lines up with while you drag it, and buttons put a box in the middle of the screen or on its mirror side. Boxes can be shown by group (frames, bars, combat, windows), all of them are in one list with a search, and the game behind them is darkened as much as you like.
+- **Pick a frame on the screen** (29 Dec), straight from the Layout bar: click any frame of the game or of another addon and it gets a box to move it by.
+
+### Changed
+- The Layout page has four tabs: Layout mode, Frames, Blizzard windows, Layout profiles.
+
+### Fixed
+- **The Vortex button stood away from a square minimap** (29 Dec): it follows the sides of the map now.
+
 ## 2.8.0 (29 Dec 2026)
 
 ### New

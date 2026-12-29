@@ -10141,12 +10141,49 @@ end)
 
 try("minimap button bin bar mode", function()
     local MM = ns.modules.Minimap
-    assert(MM.db.binMode == "flyout" and MM.PlaceBin, "bin mode default")
+    assert(MM.db.binMode == "vortex" and MM.PlaceBin, "bin mode default")
     MM.db.binMode = "bar"
     MM:Refresh()
     MM.PlaceBin(true)
-    MM.db.binMode = "flyout"
+    MM.db.binMode = "vortex"
     MM:Refresh()
+end)
+
+try("the button bin opens from Vortex's own button, and closes a moment after the pointer left", function()
+    local MM, Launcher = ns.modules.Minimap, ns.Launcher
+    local count, bin, ticker, wait = MM.BinCount, env.VortexUIMinimapBin, nil, ns.Ticker
+    local button = Launcher:Button()
+    assert(button and bin and MM.db.binMode == "vortex", "no button or no bin")
+    local list = { name = "Lonely" }
+    local other = env.CreateFrame("Button", nil, env.Minimap)
+    other.db = {}
+    other:Show()
+    local was = libs["LibDBIcon-1.0"]
+    libs["LibDBIcon-1.0"] = { GetButtonList = function() return { list.name } end, GetMinimapButton = function() return other end,
+        RegisterCallback = function() end }
+    MM.ScanBin()
+    assert(count(MM) >= 1, "nothing in the bin")
+    ns.Ticker = function(_, fn) ticker = fn; return { Cancel = function() ticker = nil end } end
+    local over = true
+    rawset(button, "IsMouseOver", function() return over end)
+    rawset(bin, "IsMouseOver", function() return false end)
+    bin:Hide()
+    MM.PointAtBin(button)
+    assert(bin:IsShown() and ticker, "pointing at the button does not open the bin")
+    ticker(); ticker(); ticker(); ticker()
+    assert(bin:IsShown(), "closed under the pointer")
+    over = false
+    ticker(); ticker()
+    assert(bin:IsShown(), "closed at once")
+    ticker()
+    assert(not bin:IsShown() and not ticker, "still open")
+    MM.db.binMode = "flyout"
+    MM.PointAtBin(button)
+    assert(not bin:IsShown(), "opens although the corner button is chosen")
+    MM.db.binMode = "vortex"
+    ns.Ticker = wait
+    rawset(button, "IsMouseOver", nil); rawset(bin, "IsMouseOver", nil)
+    libs["LibDBIcon-1.0"] = was
 end)
 
 try("auto combat logging", function()

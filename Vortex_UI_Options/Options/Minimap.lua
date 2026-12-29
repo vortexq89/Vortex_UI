@@ -69,6 +69,7 @@ end
 local function round(m) return m.db.shape == "ROUND" end
 local function notRect(m) return m.db.shape ~= "RECTANGLE" end
 local function off(key) return function(m) return not m.db[key] end end
+local function notGlyph(m) return not m.db.bin or m.db.binMode ~= "flyout" end -- (the corner button is not in use)
 local RECTS = {}
 for _, pct in ipairs({ 50, 60, 70, 80, 90 }) do RECTS[#RECTS + 1] = { value = pct, label = ("%d%%"):format(pct) } end
 
@@ -161,30 +162,6 @@ ns:RegisterOptions("Minimap", {
     { type = "range", key = "autoZoom", label = "MINIMAP_AUTO_ZOOM", desc = "MINIMAP_AUTO_ZOOM_DESC", min = 0, max = 60, step = 5,
       zero = "OFF",
       keywords = "zoom out reset seconds" },
-    { type = "header", label = "MINIMAP_BIN", icon = "bin" },
-    { type = "toggle", key = "bin", label = "MINIMAP_BIN_ENABLE", desc = "MINIMAP_BIN_DESC", reload = true,
-      keywords = "addon buttons libdbicon collect hide clutter" },
-    { type = "range", key = "binColumns", label = "MINIMAP_BIN_COLUMNS", desc = "MINIMAP_BIN_COLUMNS_DESC", min = 1, max = 8, step = 1,
-      disabled = off("bin") },
-    { type = "range", key = "binSize", label = "MINIMAP_BIN_SIZE", desc = "MINIMAP_BIN_SIZE_DESC", min = 18, max = 40, step = 1,
-      disabled = off("bin") },
-    { type = "toggle", key = "binLook", label = "MINIMAP_BIN_LOOK", desc = "MINIMAP_BIN_LOOK_DESC", disabled = off("bin"),
-      keywords = "skin round gold ring square" },
-    { type = "select", key = "binCorner", label = "MINIMAP_BIN_CORNER", values = {
-        { value = "TOPLEFT", label = "ANCHOR_TOPLEFT" }, { value = "TOPRIGHT", label = "ANCHOR_TOPRIGHT" },
-        { value = "BOTTOMLEFT", label = "ANCHOR_BOTTOMLEFT" }, { value = "BOTTOMRIGHT", label = "ANCHOR_BOTTOMRIGHT" },
-      }, disabled = function(m) return not m.db.bin or m.db.binMode ~= "flyout" end },
-    { type = "custom", key = "binIgnore", label = "MINIMAP_BIN_IGNORE", desc = "MINIMAP_BIN_IGNORE_DESC", disabled = off("bin"),
-      fullWidth = true, resettable = true, build = ignoreRow, keywords = "exclude keep on minimap" },
-    { type = "select", key = "binMode", label = "MINIMAP_BIN_MODE", desc = "MINIMAP_BIN_MODE_DESC",
-      values = { { value = "flyout", label = "MINIMAP_BIN_FLYOUT" }, { value = "bar", label = "MINIMAP_BIN_BAR" },
-          { value = "free", label = "MINIMAP_BIN_FREE" } },
-      disabled = function(m) return not m.db.bin end },
-    { type = "toggle", key = "binMouseover", label = "MINIMAP_BIN_MOUSEOVER", desc = "MINIMAP_BIN_MOUSEOVER_DESC",
-      disabled = off("bin") },
-    { type = "button", label = "MINIMAP_BIN_OPEN", desc = "MINIMAP_BIN_OPEN_DESC", button = "MINIMAP_BIN_SHOW", icon = "bin",
-      disabled = function(m) return not (m.db.bin and m:BinCount() > 0) end,
-      func = function(m) m:OpenBin() end },
     { type = "header", label = "MINIMAP_EXTRAS", icon = "add" },
     { type = "toggle", key = "pingNames", label = "MINIMAP_PING_NAMES", desc = "MINIMAP_PING_NAMES_DESC", keywords = "ping who" },
     { type = "toggle", key = "worldMapCoords", label = "MINIMAP_MAP_COORDS", desc = "MINIMAP_MAP_COORDS_DESC",
@@ -199,4 +176,36 @@ ns:RegisterOptions("Minimap", {
       keywords = "tint colour unexplored", disabled = function(m) return not m.db.mapReveal end },
     { type = "range", key = "revealAlpha", label = "MINIMAP_REVEAL_ALPHA", min = 0.2, max = 1, step = 0.05, percent = true,
       feature = "mapReveal", keywords = "opacity unexplored", disabled = function(m) return not m.db.mapReveal end },
+    { type = "tab", label = "MINIMAP_TAB_ADDONS" },
+    { type = "header", label = "MINIMAP_BIN", icon = "bin" },
+    { type = "description", text = "MINIMAP_BIN_TEXT" },
+    { type = "toggle", key = "bin", label = "MINIMAP_BIN_ENABLE", desc = "MINIMAP_BIN_DESC", reload = true,
+      keywords = "addon buttons libdbicon collect hide clutter minimap button" },
+    { type = "select", key = "binMode", label = "MINIMAP_BIN_MODE", desc = "MINIMAP_BIN_MODE_DESC",
+      values = { { value = "vortex", label = "MINIMAP_BIN_VORTEX" }, { value = "flyout", label = "MINIMAP_BIN_FLYOUT" },
+          { value = "bar", label = "MINIMAP_BIN_BAR" }, { value = "free", label = "MINIMAP_BIN_FREE" } },
+      disabled = off("bin") },
+    { type = "toggle", label = "GEN_MINIMAP_BUTTON", desc = "GEN_MINIMAP_BUTTON_DESC", keywords = "minimap icon launcher button open",
+      get = function() return ns.Launcher:IsShown() end,
+      set = function(m, v)
+          ns.Launcher:SetShown(v)
+          if m.LayoutBin then m.LayoutBin() end
+      end },
+    { type = "button", label = "MINIMAP_BIN_OPEN", desc = "MINIMAP_BIN_OPEN_DESC", button = "MINIMAP_BIN_SHOW", icon = "bin",
+      disabled = function(m) return not (m.db.bin and m:BinCount() > 0) end,
+      func = function(m) m:OpenBin() end },
+    { type = "header", label = "MINIMAP_BIN_LOOKS", icon = "theme" },
+    { type = "range", key = "binColumns", label = "MINIMAP_BIN_COLUMNS", desc = "MINIMAP_BIN_COLUMNS_DESC", min = 1, max = 8, step = 1,
+      disabled = off("bin") },
+    { type = "range", key = "binSize", label = "MINIMAP_BIN_SIZE", desc = "MINIMAP_BIN_SIZE_DESC", min = 18, max = 40, step = 1,
+      disabled = off("bin") },
+    { type = "toggle", key = "binLook", label = "MINIMAP_BIN_LOOK", desc = "MINIMAP_BIN_LOOK_DESC", disabled = off("bin"),
+      keywords = "skin round gold ring square" },
+    { type = "select", key = "binCorner", label = "MINIMAP_BIN_CORNER", values = {
+        { value = "TOPLEFT", label = "ANCHOR_TOPLEFT" }, { value = "TOPRIGHT", label = "ANCHOR_TOPRIGHT" },
+        { value = "BOTTOMLEFT", label = "ANCHOR_BOTTOMLEFT" }, { value = "BOTTOMRIGHT", label = "ANCHOR_BOTTOMRIGHT" },
+      }, disabled = notGlyph },
+    { type = "toggle", key = "binMouseover", label = "MINIMAP_BIN_MOUSEOVER", desc = "MINIMAP_BIN_MOUSEOVER_DESC", disabled = notGlyph },
+    { type = "custom", key = "binIgnore", label = "MINIMAP_BIN_IGNORE", desc = "MINIMAP_BIN_IGNORE_DESC", disabled = off("bin"),
+      fullWidth = true, resettable = true, build = ignoreRow, keywords = "exclude keep on minimap" },
 })
