@@ -121,6 +121,7 @@ local GAME_ART = {
     vendor = "INV_Misc_Bag_10", waypoint = "INV_Misc_Map02", window = "INV_Misc_Book_11",
     battleres = "Spell_Nature_Reincarnation", journal = "INV_Misc_Book_07", portal = "Spell_Arcane_PortalDalaran",
     ["map-pin"] = "INV_Misc_Map_01", ["power-bar"] = "INV_Potion_76",
+    center = "INV_Misc_EngGizmos_30", middle = "INV_Misc_EngGizmos_30", mirror = "INV_Misc_EngGizmos_30",
 }
 function I.GameMapped(name)
     return GAME_LINE[name] ~= nil or GAME_ART[name] ~= nil

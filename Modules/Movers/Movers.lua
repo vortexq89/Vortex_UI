@@ -22,7 +22,7 @@ local W, Skin = ns.Widgets, ns.Skin
 local M = ns:NewModule("Movers", {
     label = "MOVERS", desc = "MOVERS_DESC", category = "interface", order = 95,
     defaults = { showHidden = false, grid = true, gridSize = 32, snap = true, frames = {}, snapFrames = true, arrows = true, coords = true,
-        unlockKey = "", windowScale = 1, windowScales = {}, any = {}, links = {}, gameParts = true },
+        unlockKey = "", windowScale = 1, windowScales = {}, any = {}, links = {}, gameParts = true, veil = 0.35 },
 })
 
 local OVERLAY_MIN_W, OVERLAY_MIN_H = 48, 20 -- the box matches the frame; tiny frames still get a grabbable box
@@ -267,8 +267,9 @@ function M:GetEntry(key) return byKey[key] end
 -- move a frame. Closes the settings window while you place it.
 function M:Focus(key)
     if ns.Config and ns.Config.frame then ns.Config.frame:Hide() end
-    self:SetUnlocked(true)
     local e = byKey[key]
+    if e and not M.InGroup(e) then self:ShowGroup("all") end
+    self:SetUnlocked(true)
     if e then self:Select(e) end
     return e ~= nil
 end
@@ -330,27 +331,28 @@ local function snapped(v, origin)
 end
 
 -- Edge snapping: pull the dragged box's centre so one of its edges (or its centre line) meets another
--- shown frame's edge when within SNAP px. Returns the adjusted centre.
+-- shown frame's edge when within SNAP px. Returns the adjusted centre, and the lines it met (nil: none).
 local SNAP = 10
 function M.SnapToEdges(cx, cy, w, h, others)
     local bestX, bestY = SNAP + 1, SNAP + 1
     local nx, ny = cx, cy
+    local atX, atY
     for _, o in ipairs(others) do
         local ox, oy, ow, oh = o[1], o[2], o[3], o[4]
         for _, mine in ipairs({ -w / 2, 0, w / 2 }) do
             for _, theirs in ipairs({ -ow / 2, 0, ow / 2 }) do
                 local d = (ox + theirs) - (cx + mine)
-                if math.abs(d) < math.abs(bestX) then bestX, nx = d, cx + d end
+                if math.abs(d) < math.abs(bestX) then bestX, nx, atX = d, cx + d, ox + theirs end
             end
         end
         for _, mine in ipairs({ -h / 2, 0, h / 2 }) do
             for _, theirs in ipairs({ -oh / 2, 0, oh / 2 }) do
                 local d = (oy + theirs) - (cy + mine)
-                if math.abs(d) < math.abs(bestY) then bestY, ny = d, cy + d end
+                if math.abs(d) < math.abs(bestY) then bestY, ny, atY = d, cy + d, oy + theirs end
             end
         end
     end
-    return nx, ny
+    return nx, ny, atX, atY
 end
 
 ---------------------------------------------------------------- overlays
@@ -386,7 +388,9 @@ local function syncOverlay(o)
     local roomy = h >= 34 and (tonumber(o.state:GetUnboundedStringWidth()) or 0) <= w - 8
     o.role = (w < 120 or h < 26) and "small" or "body"
     Skin:Text(o.label, o.role, selected == o.entry and "text.primary" or "text.secondary")
-    o.label:SetText(M.IsHidden(o.entry) and L.MOVERS_HIDDEN_BOX:format(M:LabelOf(o.entry)) or M:LabelOf(o.entry))
+    local name = M.IsHidden(o.entry) and L.MOVERS_HIDDEN_BOX:format(M:LabelOf(o.entry)) or M:LabelOf(o.entry)
+    local icon = w >= 150 and h >= 26 and M.GroupIcon(o.entry) -- (what kind of frame it is, where there is room)
+    o.label:SetText(icon and (ns.Icons:Markup(icon, 14, "accent.primary") .. "  " .. name) or name)
     o.label:SetWidth(w - 8)
     o.label:ClearAllPoints()
     -- a big box names itself in its top edge, so boxes that overlap (boss banner over the combat areas) do
@@ -438,9 +442,13 @@ end
 -- Centre (UIParent units) of the overlay at the end of a drag: grid snap, then edge snap.
 local function dropPoint(self)
     local cx, cy = self:GetCenter()
+    local atX, atY
     cx, cy = snapped(cx, UIParent:GetWidth() / 2), snapped(cy, UIParent:GetHeight() / 2)
-    if M.db.snapFrames then cx, cy = M.SnapToEdges(cx, cy, self:GetWidth(), self:GetHeight(), otherBoxes(self)) end
-    return cx, cy
+    if M.db.snapFrames then
+        self.others = self.others or otherBoxes(self) -- (they stand still while this one is dragged)
+        cx, cy, atX, atY = M.SnapToEdges(cx, cy, self:GetWidth(), self:GetHeight(), self.others)
+    end
+    return cx, cy, atX, atY
 end
 
 local function selectEntry(e)
@@ -748,11 +756,16 @@ local function overlayFor(e)
             if x and bx then box:ClearAllPoints(); box:SetPoint("CENTER", self, "CENTER", bx - x, by - y) end
         end
         self:StartMoving()
-        -- live coordinates while dragging
-        if M.db.coords then
+        -- live coordinates, and the lines the box would meet if it were let go here
+        self.others = nil
+        if M.db.coords or M.db.snapFrames then
             ns.OnUpdate(self, function(me)
+                local _, _, atX, atY = dropPoint(me)
+                M.ShowGuides(atX, atY)
                 local mx, my = me:GetCenter()
-                if mx then me.state:SetFormattedText("%d, %d", mx - UIParent:GetWidth() / 2, my - UIParent:GetHeight() / 2) end
+                if mx and M.db.coords then
+                    me.state:SetFormattedText("%d, %d", mx - UIParent:GetWidth() / 2, my - UIParent:GetHeight() / 2)
+                end
             end)
         end
     end)
@@ -760,7 +773,10 @@ local function overlayFor(e)
         self:StopMovingOrSizing()
         ns.OnUpdate(self, nil)
         self.dragging = false
-        commit(e, dropPoint(self))
+        M.ShowGuides()
+        local cx, cy = dropPoint(self)
+        self.others = nil
+        commit(e, cx, cy)
         syncOverlay(self)
         for _, kid in ipairs(M.Followers(e.key)) do M:SyncOverlay(kid.key) end
         if toolbar then toolbar:Update() end
@@ -835,7 +851,7 @@ local function buildGrid()
             else
                 t:SetPoint("LEFT", self, "LEFT", 0, offset); t:SetPoint("RIGHT", self, "RIGHT", 0, offset); Skin:Hairline(t)
             end
-            W.Color(t, center and "accent.primary" or "border.strong", center and 0.7 or 0.35)
+            W.Color(t, center and "accent.primary" or "border.strong", center and 0.7 or 0.22)
             t:Show()
         end
         for i = 0, math.floor(w / 2 / size) do
@@ -864,6 +880,17 @@ local function stepAside()
     if window and window:IsShown() then window:Hide() end
 end
 
+local function showBoxes()
+    for _, o in pairs(overlays) do o:Hide() end
+    for _, e in ipairs(entries) do
+        if usable(e) and M.InGroup(e) then
+            local o = overlayFor(e)
+            o:Show()
+            syncOverlay(o)
+        end
+    end
+end
+
 function M:SetUnlocked(on)
     if on and InCombatLockdown() then
         ns:Print(L.MOVERS_COMBAT)
@@ -885,24 +912,20 @@ function M:SetUnlocked(on)
         M:SyncLinks()
         grid = grid or buildGrid()
         if self.db.grid then grid:Layout(); grid:Show() else grid:Hide() end
-        for _, o in pairs(overlays) do o:Hide() end
-        for _, e in ipairs(entries) do
-            if usable(e) then
-                local o = overlayFor(e)
-                o:Show()
-                syncOverlay(o)
-            end
-        end
-        self:ShowGameParts() -- GameParts.lua
+        showBoxes()
+        self:ShowVeil(true)
+        if M.ShownGroup() == "all" then self:ShowGameParts() else self:HideGameParts() end -- GameParts.lua
         toolbar = toolbar or self:BuildToolbar() -- Toolbar.lua
         toolbar:Show()
-        if not (selected and usable(selected)) then
+        if not (selected and usable(selected) and M.InGroup(selected)) then
             selected = nil
-            for _, e in ipairs(entries) do if usable(e) then selected = e; break end end
+            for _, e in ipairs(entries) do if usable(e) and M.InGroup(e) then selected = e; break end end
         end
         selectEntry(selected)
     else
         if grid then grid:Hide() end
+        self:ShowVeil(false)
+        M.ShowGuides()
         for _, o in pairs(overlays) do
             o:EnableKeyboard(false)
             o:Hide()
@@ -1035,6 +1058,7 @@ function M:Refresh()
     self:ApplyUnlockKey()
     if unlocked then
         if self.db.grid then grid:Layout(); grid:Show() else grid:Hide() end
+        self:ShowVeil(true)
         for _, o in pairs(overlays) do syncOverlay(o) end
         if toolbar then toolbar:Update() end
     end

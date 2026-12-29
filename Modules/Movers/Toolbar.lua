@@ -5,7 +5,7 @@ local M = ns:GetModule("Movers")
 
 --[[ Unlock-mode toolbar: which frame is selected, cycle frames, nudge, scale, opacity, reset, grid/snap,
     done. A Vortex-owned, draggable frame; built on first unlock. ]]
-local WIDTH, HEIGHT = 940, 104 -- room between the groups of buttons (it was cramped)
+local WIDTH, HEIGHT = 1010, 148 -- three rows: which frame, which boxes, what to do with it
 
 -- The options page that holds a frame's settings, from its mover key: the prefix ("uf.player" -> Unit Frames),
 -- or for frames placed through ns.EditMode ("em.<key>") the key itself (every box in Layout opens its page).
@@ -48,7 +48,7 @@ end
 
 local function cycle(dir)
     local list, cur = {}, M:GetSelected()
-    for _, e in ipairs(M:GetEntries()) do if M.Usable(e) then list[#list + 1] = e end end
+    for _, e in ipairs(M:GetEntries()) do if M.Usable(e) and M.InGroup(e) then list[#list + 1] = e end end
     if #list == 0 then return end
     local index = 1
     for i, e in ipairs(list) do if e == cur then index = i end end
@@ -77,10 +77,15 @@ function M:BuildToolbar()
     t.prev = W:IconButton(t, "chevron-left", 24, L.MOVERS_PREV_FRAME)
     t.prev:SetPoint("LEFT", t.title, "RIGHT", 14, 0)
     t.prev.onClick = function() cycle(-1) end
-    t.name = W.Text(t, "body", "accent.primary", "CENTER")
+    -- the selected frame, and every other one to pick from, by group and with a search
+    t.name = W:Dropdown(t, function() return M:Choices() end, nil, 270)
     t.name:SetPoint("LEFT", t.prev, "RIGHT", 4, 0)
-    t.name:SetWidth(240)
-    t.name:SetWordWrap(false)
+    t.name.onChange = function(_, key)
+        local e = M:GetEntry(key)
+        if not e then return end
+        if not M.InGroup(e) then M:ShowGroup("all") end
+        M:Select(e)
+    end
     t.next = W:IconButton(t, "chevron-right", 24, L.MOVERS_NEXT_FRAME)
     t.next:SetPoint("LEFT", t.name, "RIGHT", 4, 0)
     t.next.onClick = function() cycle(1) end
@@ -115,7 +120,25 @@ function M:BuildToolbar()
     t.game:SetPoint("RIGHT", t.hidden, "LEFT", -4, 0)
     t.game.onClick = function() M:OpenGameEditMode() end
 
-    -- second row: nudge, scale, opacity, reset
+    -- second row: which boxes stand there, a frame that has none yet, the light of the game behind them
+    t.groups = W:Segmented(t)
+    local list = {}
+    for i, g in ipairs(M.GROUPS) do list[i] = { value = g.value, label = L[g.label] } end
+    t.groups:SetItems(list)
+    t.groups:SetPoint("TOPLEFT", 12, -56)
+    t.groups.onChange = function(_, v) M:ShowGroup(v) end
+    t.pick = W:Button(t, L.MOVERS_ANY_PICK, "secondary", "add", 150)
+    t.pick:SetPoint("TOPRIGHT", -12, -56)
+    t.pick.onClick = function() M:PickNew() end
+    W.AttachTooltip(t.pick, L.MOVERS_ANY_PICK, L.MOVERS_PICK_BAR_DESC)
+    t.veil = W:IconButton(t, "opacity", 28, L.MOVERS_VEIL, L.MOVERS_VEIL_DESC)
+    t.veil:SetPoint("RIGHT", t.pick, "LEFT", -10, 0)
+    t.veil.onClick = function() -- off, a little, much
+        local v = M.db.veil
+        ns.DB:Set(M, "veil", v <= 0 and 0.35 or v < 0.5 and 0.65 or 0)
+    end
+
+    -- third row: nudge, the middle, the mirror, scale, opacity, reset
     local arrows = {}
     local dirs = { { "arrow-left", -1, 0, L.DIR_LEFT }, { "arrow-up", 0, 1, L.DIR_UP },
         { "arrow-down", 0, -1, L.DIR_DOWN }, { "arrow-right", 1, 0, L.DIR_RIGHT } }
@@ -131,7 +154,16 @@ function M:BuildToolbar()
     end
     t.arrows = arrows
     t.scaleIcon = W.Icon(t, "resize", 12, "text.secondary")
-    t.scaleIcon:SetPoint("LEFT", arrows[4], "RIGHT", 16, 0)
+    local last = arrows[4]
+    for i, b in ipairs({ { "center", L.MOVERS_MIDDLE_X, function(e) M.ToMiddle(e, true) end, L.MOVERS_MIDDLE_X_DESC },
+        { "middle", L.MOVERS_MIDDLE_Y, function(e) M.ToMiddle(e, false) end, L.MOVERS_MIDDLE_Y_DESC },
+        { "mirror", L.MOVERS_MIRROR, M.Mirror, L.MOVERS_MIRROR_DESC } }) do
+        local k = W:IconButton(t, b[1], 26, b[2], b[4])
+        k:SetPoint("LEFT", last, "RIGHT", i == 1 and 14 or 2, 0)
+        k.onClick = function() local e = M:GetSelected(); if e then b[3](e) end end
+        last = k
+    end
+    t.scaleIcon:SetPoint("LEFT", last, "RIGHT", 16, 0)
     t.scale = W:Slider(t, 0.5, 2, 0.05, true)
     t.scale:SetWidth(170)
     t.scale:SetPoint("LEFT", t.scaleIcon, "RIGHT", 8, 0)
@@ -157,19 +189,20 @@ function M:BuildToolbar()
         self.accent:SetVertexColor(1, 1, 1, 1)
         Skin:Gradient(self.accent, "HORIZONTAL", "accent.primary", "accent.secondary")
         Skin:Text(self.title, "heading", "text.primary", W.TITLE_SIZE)
-        Skin:Text(self.name, "body", "accent.primary")
         Skin:Text(self.pos, "number", "text.muted")
     end)
 
     function t:Update()
         local e = M:GetSelected()
         local f = e and M.Usable(e)
-        self.name:SetText(e and M:LabelOf(e) or "—")
+        self.name:SetValue(e and e.key or "")
+        self.groups:SetValue(M.ShownGroup())
         local s = e and M.db.frames[e.key]
         self.pos:SetText(s and s.point and ("%s %d, %d"):format(s.point, s.x, s.y) or L.MOVERS_DEFAULT_POS)
         self.grid.active, self.snap.active = M.db.grid, M.db.snap
         ns.Icons:SetState(self.grid.icon, M.db.grid and "active" or nil)
         ns.Icons:SetState(self.snap.icon, M.db.snap and "active" or nil)
+        ns.Icons:SetState(self.veil.icon, M.db.veil > 0 and "active" or nil)
         W.SetEnabledState(self.scale, f ~= nil and not e.noScale)
         W.SetEnabledState(self.alpha, f ~= nil and not e.noAlpha)
         W.SetEnabledState(self.reset, s ~= nil)

@@ -213,6 +213,9 @@ ns.IconData = {
         ["eye"] = 170,
         ["imbue"] = 171,
         ["minus"] = 172,
+        ["center"] = 173,
+        ["middle"] = 174,
+        ["mirror"] = 175,
     },
     coloured = { -- the icons that are drawn in colour; the others are controls
         ["home"] = true, ["general"] = true, ["skins"] = true, ["actionbars"] = true, ["unitframes"] = true,

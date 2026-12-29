@@ -73,6 +73,8 @@ ICONS = [
     ("backup", "archive"), ("bubble", "chat-teardrop-text"),
     ("quest", "seal-question"), ("target", "target"), ("hearth", "house-line"), ("mouse", "mouse-left-click"),
     ("window", "browser"), ("eye", "eye"), ("imbue", "fire-simple"), ("minus", "minus"),
+    # layout mode: the middle of the screen, the mirror image
+    ("center", "align-center-horizontal"), ("middle", "align-center-vertical"), ("mirror", "flip-horizontal"),
 ]
 
 # What an icon is made of in the set "in colour": name -> (body, line[, full]). full fills every closed shape of the glyph, where

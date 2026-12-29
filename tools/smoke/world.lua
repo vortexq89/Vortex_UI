@@ -359,6 +359,12 @@ function World.Scenes(c)
         tooltip(c, win)
         shoot("hud_town")
     end
+    if want:find("layout") then
+        for _, m in ipairs({ "UnitFrames", "CastBars" }) do test(m, true) end
+        mods.Movers:SetUnlocked(true)
+        shoot("hud_layout")
+        mods.Movers:SetUnlocked(false)
+    end
     return cf, mm
 end
 

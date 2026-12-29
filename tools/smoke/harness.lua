@@ -1033,7 +1033,33 @@ try("movers", function()
     M.SetFrameScale(e, 1.2)
     M:ResetFrame("Errors")
     assert(M.db.frames.Errors == nil, "reset did not clear the position")
+    -- a box meets another's edge: where to, and the line it met
+    local x, y, atX, atY = M.SnapToEdges(103, 500, 20, 20, { { 0, 0, 180, 40 } })
+    assert(x == 100 and y == 500 and atX == 90 and atY == nil, ("snap: %s %s %s %s"):format(tostring(x), tostring(y), tostring(atX), tostring(atY)))
+    -- groups: every box is in one, the filter hides the others, and picking a hidden one shows all again
+    local hidden = M.db.showHidden
+    M.db.showHidden = true
+    M:SetUnlocked(true)
+    local count = {}
+    for _, entry in ipairs(M:GetEntries()) do count[M.GroupOf(entry)] = (count[M.GroupOf(entry)] or 0) + 1 end
+    assert(count.frames and count.bars and count.combat and count.windows, "a group of Layout mode is empty")
+    M:ShowGroup("bars")
+    assert(M.ShownGroup() == "bars" and M.GroupOf(M:GetSelected()) == "bars", "the selected box is not one that stands there")
+    M:Focus("uf.player")
+    assert(M.ShownGroup() == "all" and M:GetSelected().key == "uf.player", "a box of another group cannot be reached")
+    assert(#M:Choices() > 20, "the list of the bar is short")
+    M.db.showHidden = hidden
     M:SetUnlocked(false)
+    -- the middle of the screen and the mirror
+    local nudged
+    local keep, usable, center = M.Nudge, M.Usable, M.CenterOf
+    M.Nudge = function(_, dx, dy) nudged = { dx, dy } end
+    M.Usable, M.CenterOf = function() return {} end, function() return 100, 200 end
+    local w, h = env.UIParent:GetWidth(), env.UIParent:GetHeight()
+    M.ToMiddle(e, true); assert(nudged[1] == w / 2 - 100 and nudged[2] == 0, "not in the middle across")
+    M.ToMiddle(e, false); assert(nudged[1] == 0 and nudged[2] == h / 2 - 200, "not in the middle up and down")
+    M.Mirror(e); assert(nudged[1] == w - 200, "not the mirror's place")
+    M.Nudge, M.Usable, M.CenterOf = keep, usable, center
 end)
 -- mythic+ timer: Edit Mode sample, a live run with splits, completion and personal best
 retailTry("mythic+ timer", function()
