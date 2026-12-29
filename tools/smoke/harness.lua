@@ -317,7 +317,7 @@ local api = {
     issecretvalue = function() return false end, canaccessvalue = function() return true end,
     TooltipDataProcessor = { AddTooltipPostCall = function(_, fn) postCalls[#postCalls + 1] = fn end },
     issecure = function() return false end, InCombatLockdown = function() return false end,
-    IsInRaid = function() return false end, GetNumGroupMembers = function() return 0 end, GetNumSubgroupMembers = function() return 0 end,
+    IsInRaid = function() return false end, GetMerchantNumItems = function() return 0 end, GetNumGroupMembers = function() return 0 end, GetNumSubgroupMembers = function() return 0 end,
     SecondsToTime = function(s) return ("%d Min"):format(math.ceil(s / 60)) end,
     AbbreviateNumbers = function(v) -- client: 2.4M / 988K; secret-aware there, plain here
         v = tonumber(v) or 0
@@ -9327,6 +9327,88 @@ try("colours for every pair of eyes: palettes and high contrast change what they
     assert(T:HexOf("bg.base") == "000000" and T:HexOf("text.primary") == title and T:HexOf("state.success") == green, "contrast")
     s.vision, s.contrast = had, contrast
     T:Rebuild()
+end)
+try("victonator: the book, a full scan, what you look at, tooltips and recipes", function()
+    local M = ns:Loaded("Market")
+    if not M then return error("not loaded") end
+    local keep = env.VortexUIPricesDB
+    local names = { "GetServerTime", "GetNormalizedRealmName", "GetCurrentRegion", "C_AutoComplete", "C_AuctionHouse", "C_Item",
+        "C_TradeSkillUI", "IsShiftKeyDown", "UnitFactionGroup" }
+    local had, now, day = {}, 1800000000, 86400
+    for _, n in ipairs(names) do had[n] = rawget(env, n) end
+    env.VortexUIPricesDB = nil
+    env.GetServerTime = function() return now end
+    env.GetNormalizedRealmName = function() return "Test" end
+    env.GetCurrentRegion = function() return 3 end
+    env.C_AutoComplete = { GetAutoCompleteRealms = function() return { "Beta", "Alpha" } end }
+    env.UnitFactionGroup = function() return "Horde" end
+    local gear = { [19019] = true }
+    env.C_Item = setmetatable({ GetItemInfoInstant = function(id) return id, "", "", "", 1, gear[id] and 2 or 7 end,
+        GetDetailedItemLevelInfo = function(link) return tonumber(link:match("lvl(%d+)")) or 80 end,
+        GetItemCount = function(id) return id == 2589 and 3 or 0 end, GetItemNameByID = function(id) return "Item " .. id end },
+        { __index = had.C_Item })
+    -- the book: learned, kept through its text form, an average that follows, old ones forgotten
+    M.Learn({ ["2589"] = 100, ["2590"] = 7, ["19019.80"] = 5000000, ["19019"] = 5000000, p1155 = 990000 })
+    assert(M.Price(2589).price == 100 and M.Price("item:2590::::::").price == 7, "not in the book")
+    assert(M.Price("|Hbattlepet:1155:25:3|h").price == 990000, "a battle pet")
+    local exact, rough = M.Price("item:19019::::::0:lvl80"), M.Price("item:19019::::::0:lvl95")
+    assert(exact.price == 5000000 and not exact.rough and rough.rough, "item levels")
+    assert(M.Book().n == 4, "kinds of items: " .. M.Book().n)
+    now = now + day
+    M.Learn({ ["2589"] = 170 })
+    local e = M.Price(2589)
+    assert(e.price == 170 and e.average == 100 and e.days == 0, "a new day: " .. e.average)
+    now = now + day
+    M.Learn({ ["2589"] = 170 })
+    assert(M.Price(2589).average == 110, "the average follows: " .. M.Price(2589).average)
+    assert(M.PriceLine(M.Price(2589)):find("▲"), "no arrow for a dear one")
+    -- a full scan: the lowest price for one, once in 15 minutes, and nothing learned from half of it
+    local rows = { { 2589, 20, 1000 }, { 2589, 1, 40 }, { 777, 5, 0 }, { 19019, 1, 4000000 } }
+    local asked, size = 0, #rows
+    env.C_AuctionHouse = setmetatable({ ReplicateItems = function() asked = asked + 1 end, GetNumReplicateItems = function() return size end,
+        GetReplicateItemInfo = function(i)
+            local r = rows[i + 1]
+            return "x", 1, r[2], 1, true, 1, "", 0, 0, r[3], 0, nil, nil, nil, nil, 0, r[1], true
+        end,
+        GetReplicateItemLink = function(i) return "item:" .. rows[i + 1][1] .. "::::::0:lvl90" end,
+        GetBrowseResults = function() return { { itemKey = { itemID = 2592, itemLevel = 0, itemSuffix = 0, battlePetSpeciesID = 0 },
+            minPrice = 55 } } end }, { __index = had.C_AuctionHouse })
+    local spread = ns.Spread
+    ns.Spread = function(fn, ...) fn(...) end
+    assert(M.Scan() and asked == 1 and M.ScanState() == "waiting", "the scan did not start")
+    fire("REPLICATE_ITEM_LIST_UPDATE")
+    assert(M.ScanState() == "idle" and M.Price(2589).price == 40, "lowest for one: " .. M.Price(2589).price)
+    assert(M.Price("item:19019::::::0:lvl90").price == 4000000 and not M.Price(777), "gear or an offer without a price")
+    assert(M.Book().at == now and not M.Scan(true) and asked == 1, "a second scan within 15 minutes")
+    fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
+    assert(M.Price(2592).price == 55, "what you look at teaches nothing")
+    ns.Spread = spread
+    -- the tooltip: one line, two with Shift
+    local lines = {}
+    local tt = env.GameTooltip
+    local add, owner = rawget(tt, "AddDoubleLine"), rawget(tt, "GetOwner")
+    rawset(tt, "AddDoubleLine", function(_, l, r) lines[#lines + 1] = l .. "|" .. r end)
+    rawset(tt, "GetOwner", function() return { IsForbidden = function() return false end, count = 12 } end)
+    rawset(tt, "IsForbidden", function() return false end)
+    env.IsShiftKeyDown = function() return true end
+    M.OnItemTooltip(tt, { hyperlink = "item:2589::::::", id = 2589 })
+    assert(#lines == 2 and lines[2]:find("12"), "tooltip lines: " .. #lines)
+    rawset(tt, "AddDoubleLine", add); rawset(tt, "GetOwner", owner)
+    -- a recipe: the cheapest of each kind, the best, what is missing, the profit
+    local basic = env.Enum.CraftingReagentType.Basic
+    env.C_TradeSkillUI = setmetatable({ GetRecipeSchematic = function() return { quantityMin = 2, quantityMax = 2, reagentSlotSchematics = {
+        { reagentType = basic, required = true, quantityRequired = 5, reagents = { { itemID = 2589 }, { itemID = 2592 } } } } } end,
+        GetRecipeOutputItemData = function() return { itemID = 19019 } end }, { __index = had.C_TradeSkillUI })
+    local r = M.Recipe(1)
+    assert(r.cheap == 200 and r.best == 275 and r.buy == 80 and r.missing[1].count == 2, "costs: " .. r.cheap .. " " .. r.best .. " " .. r.buy)
+    assert(r.sells == 8000000 and math.floor(r.profit) == 7599800, "profit: " .. tostring(r.profit))
+    env.VortexUIPricesDB.vendor[2589] = 10
+    assert(M.Recipe(1).cheap == 50, "a merchant sells it for less")
+    now = now + 90 * day
+    M.Learn({ ["2590"] = 7 })
+    assert(not M.Price(2589), "a price of three months ago")
+    for _, n in ipairs(names) do rawset(env, n, had[n]) end
+    env.VortexUIPricesDB = keep
 end)
 try("spoken alerts: a phrase is a sound choice, your own words too, and nothing is offered without a voice", function()
     local Media, said, file = ns.Media, nil, nil

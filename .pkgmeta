@@ -29,6 +29,7 @@ move-folders:
   Vortex_UI/Vortex_UI_Sim: Vortex_UI_Sim
   Vortex_UI/Vortex_UI_Skins: Vortex_UI_Skins
   Vortex_UI/Vortex_UI_SpellHistory: Vortex_UI_SpellHistory
+  Vortex_UI/Vortex_UI_Market: Vortex_UI_Market
   Vortex_UI/Vortex_UI_Tooltip: Vortex_UI_Tooltip
   Vortex_UI/Vortex_UI_Tracker: Vortex_UI_Tracker
   Vortex_UI/Vortex_UI_UnitFrames: Vortex_UI_UnitFrames

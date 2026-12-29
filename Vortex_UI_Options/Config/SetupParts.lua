@@ -52,7 +52,7 @@ Config.SETUP_PARTS = {
 }
 -- Whole features without a picture of their own, each with its switch.
 Config.SETUP_FEATURES = { "MythicPlus", "Encounters", "CombatText", "GroupFinder", "PvP", "ItemLevel", "CooldownText", "SpellHistory",
-    "Automation", "Sim", "AFK" }
+    "Market", "Automation", "Sim", "AFK" }
 
 -- The rows of a part as a schema for Config.BuildSchemaPage: the scope the "@" rows need, a heading, the rows.
 function Config.PartRows(part)

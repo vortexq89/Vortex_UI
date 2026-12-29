@@ -1,0 +1,23 @@
+## Interface: 120107
+## Title: |cff2fd3f7Vortex|r |cff9d8cffUI|r Victonator
+## Notes: Vortex UI plugin: Victonator. Turn it on or off in /vortex > Plugins.
+## Author: VortexQ8
+#@debug@
+## Version: 2.9.0
+#@end-debug@
+#@non-debug@
+# ## Version: @project-version@
+#@end-non-debug@
+## Category: User Interface
+## IconTexture: Interface\AddOns\Vortex_UI\Media\Textures\Emblem64
+## Dependencies: Vortex_UI
+## LoadOnDemand: 1
+## SavedVariables: VortexUIPricesDB
+## X-License: All Rights Reserved
+## X-Website: https://github.com/vortexq89/Vortex_UI
+
+Bridge.lua
+Market.lua
+Scan.lua
+Tooltip.lua
+Professions.lua

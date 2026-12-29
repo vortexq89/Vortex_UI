@@ -20,6 +20,7 @@ globals = {
   "VortexUIDevDB", -- developer diagnostics (/vortex dev, Core/DevDiag.lua)
   "VortexUIBugsDB", -- captured error reports (account-wide; read by the Vortex Uploader app)
   "Phoenix_UIDB", "Phoenix_UIPerCharDB", -- legacy (11.x), read once by the migration then set to nil
+  "VortexUIPricesDB", -- auction prices by realm (Vortex_UI_Market)
   "VortexUISimDB", -- sim requests and results (account-wide; read by the Vortex app)
   "VortexUISimResults", -- written by the Vortex app into Sim/Results.lua; imported and cleared at login
   "VortexUI_QuestData", -- the load-on-demand Vortex_UI_Data addon's tables (Vortex_UI_Data/Data.lua)

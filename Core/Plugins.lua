@@ -43,6 +43,7 @@ add("AFK", "AFK", "social", 40)
 add("Automation", "AUTOMATION", "utility", 20)
 add("Quests", "QUESTS", "utility", 25, { reloadOnToggle = R, icon = "maps" })
 add("GroupFinder", "GROUPFINDER", "utility", 26, { reloadOnToggle = R, icon = "search", feature = "lfgList" })
+add("Market", "MARKET", "utility", 27, { icon = "gold" })
 add("MythicPlus", "MYTHICPLUS", "utility", 30, { feature = "mythicplus" })
 
 -- The module if its code is loaded (nil for a placeholder or an unknown key): use this for cross-system calls.

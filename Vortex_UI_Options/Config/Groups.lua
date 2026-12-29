@@ -17,7 +17,7 @@ Config.GROUPS = {
       entries = { "Encounters", "DamageMeter", "CombatText", "MythicPlus", "PvP", "Sim" } },
     { key = "windows", label = "RAIL_WINDOWS", icon = "interface",
       entries = { "Minimap", "DataTexts", "Chat", "social", "Bags", "Tooltip", "ItemLevel", "Quests", "GroupFinder", "Skins" } },
-    { key = "helpers", label = "RAIL_HELPERS", icon = "test", entries = { "Automation", "Quality", "AFK" } },
+    { key = "helpers", label = "RAIL_HELPERS", icon = "test", entries = { "Market", "Automation", "Quality", "AFK" } },
     { key = "look", label = "RAIL_LOOK", icon = "palette",
       entries = { "appearance", "colors", "fonts", "textures", "glows", "sounds", "General", "profiles",
                   "about", "Bugs", "diagnostics", "plugins" } },

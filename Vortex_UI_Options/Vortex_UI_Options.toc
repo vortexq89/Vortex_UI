@@ -83,6 +83,7 @@ Options\Encounters.lua
 Options\CombatText.lua
 Options\DamageMeter.lua
 Options\SpellHistory.lua
+Options\Market.lua
 Options\PvP.lua
 Options\Chat.lua
 Options\AFK.lua
