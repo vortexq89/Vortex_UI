@@ -23,6 +23,8 @@ ns.CHANGELOG = {
             { "29 Dec", "For addon authors", "The plugin interface 1.3 has Vortex's own controls, its look for any window, blocks for the info bar, themes, prices and scrolling text" },
         },
         fixed = {
+            { "30 Dec", "A setting found by the search was not always in view", "The page opened at the top when that tab had not been open before" },
+            { "30 Dec", "The setup's picture of your own places", "Shows the second chat window and the minimap in its shape, where they stand" },
             { "29 Dec", "Escape left Layout mode only with the pointer on a box", "And opened the game menu otherwise" },
             { "29 Dec", "Raid frames in the middle stood off centre", "When fewer than eight groups were there: they are centred on the groups that have somebody in them" },
             { "29 Dec", "The Vortex button stood away from a square minimap", "It follows the sides of the map now" },

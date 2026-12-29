@@ -491,7 +491,10 @@ local function focusRow(page, row)
     -- (a row that does not apply now has no place to scroll to)
     local from, to = scroll.child:GetTop(), row:GetTop()
     if from and to then
-        scroll:SetVerticalScroll(math.max(0, math.min(scroll:GetVerticalScrollRange(), from - to - 40)))
+        -- (the game knows how far a tab scrolls one frame after it was laid out: a tab just opened stood at its top)
+        scroll:UpdateScrollChildRect()
+        local range = math.max(scroll:GetVerticalScrollRange(), scroll.child:GetHeight() - scroll:GetHeight())
+        scroll:SetVerticalScroll(math.max(0, math.min(range, from - to - 40)))
         scroll:UpdateBar()
     end
     row:Flash()

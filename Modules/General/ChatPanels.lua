@@ -32,6 +32,9 @@ function CP.Has()
     return shown and not docked and true or false
 end
 
+-- The window itself (nil: there is none).
+function CP.Window() return CP.Has() and _G["ChatFrame" .. saved()[ns.DB.charKey].id] or nil end
+
 local function freeWindow()
     for id = 4, 10 do -- (1: general, 2: combat log, 3: voice; the game has ten)
         local _, _, _, _, _, _, shown, _, docked = GetChatWindowInfo(id)

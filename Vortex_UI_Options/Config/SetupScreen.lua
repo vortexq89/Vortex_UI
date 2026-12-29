@@ -143,7 +143,7 @@ function S.Plan(set, uw, uh, o)
 end
 
 -- The game's standard layout (Edit Mode's "Modern"), for frames the game keeps.
-function S.Game(uw, uh)
+function S.Game(uw, uh, chats)
     local out = {}
     for i = 1, 3 do
         add(out, uw, uh, "icons", { point = "BOTTOM", y = 45 + (i - 1) * 49 }, 562, 45, { n = 12, from = i * 12, module = "ActionBars" })
@@ -160,7 +160,7 @@ function S.Game(uw, uh)
     add(out, uw, uh, "auras", { point = "TOPRIGHT", x = -255, y = -10 }, 400, 30, { size = 30, step = 35, n = 7, module = "Auras" })
     cooldownRow(out, uw, uh, "essential", 310, 50, 10, 0)
     cooldownRow(out, uw, uh, "utility", 240, 30, 7, 11)
-    gamePieces(out, uw, uh)
+    gamePieces(out, uw, uh, false, nil, chats)
     return out
 end
 
@@ -170,8 +170,26 @@ local OWNER = { ab = "ActionBars", uf = "UnitFrames", gf = "GroupFrames", cb = "
 local SKIP = { ["gf.raid"] = true, ["gf.tanks"] = true, ["ab.vehicle"] = true, ["ab.stance"] = true, ["cb.pet"] = true,
     ["auras.private"] = true, ["uf.boss"] = true, ["uf.arena"] = true, ["uf.arenapet"] = true, ["cb.boss"] = true, ["cb.arena"] = true }
 
---[[ The layout as it stands: Vortex's frames where they are now, and the game's standard places for what the player
-    leaves to the game. ]]
+-- Where a frame of the game stands, over the item of its standard place.
+local function standsAt(it, f, k)
+    if not (it and f and f:IsShown()) then return end
+    local x, y, w, h = f:GetRect()
+    if not x or ns.Secret.IsSecret(x) or w <= 2 or h <= 2 then return end
+    local s = f:GetEffectiveScale() / k
+    it.x, it.y, it.w, it.h = x * s, y * s, w * s, h * s
+end
+
+local function gameNow(out, uw, uh, mine, k)
+    local second = ns.modules.General.ChatPanels.Window()
+    for _, it in ipairs(S.Game(uw, uh, second ~= nil)) do
+        if it.kind == "map" then standsAt(it, Minimap, k)
+        elseif it.kind == "chat" then standsAt(it, it.loot and second or ChatFrame1, k) end
+        if not (it.module and mine[it.module]) then out[#out + 1] = it end
+    end
+end
+
+--[[ The layout as it stands: Vortex's frames where they are now, the map and the chat windows too, and the game's standard
+    places for what else the player leaves to the game. ]]
 function S.Now()
     local uw, uh = UIParent:GetSize()
     local out, mine = {}, {}
@@ -195,9 +213,7 @@ function S.Now()
             end
         end
     end
-    for _, it in ipairs(S.Game(uw, uh)) do
-        if not (it.module and mine[it.module]) then out[#out + 1] = it end
-    end
+    gameNow(out, uw, uh, mine, k)
     return out, uw, uh
 end
 
@@ -346,7 +362,11 @@ end
 function draw.menu(p, it)
     for i = 0, 9 do p:Fill(it.x + i * it.w / 10, it.y, it.w / 10 * 0.8, it.h, "bg.control", 1, 1) end
 end
-function draw.map(p, it) p:Round(it.x, it.y, it.w, it.h) end
+function draw.map(p, it)
+    local m = on("Minimap")
+    local shape = m and m:Shape() or "ROUND"
+    p:Map(it.x, it.y, it.w, it.h, shape == "ROUND", m and m.BandInset(shape, m.db.rectHeight, it.h) or 0)
+end
 
 -- parent, and the room for it: the picture keeps the shape of the screen inside.
 function S:New(parent, width, height)
@@ -445,7 +465,15 @@ function S:New(parent, width, height)
         fs:SetText(str)
         fs:Show()
     end
-    function p:Round(x, y, w, h) lay(self.map, x, y, w, h) end
+    function p:Map(x, y, w, h, round, cut) -- (cut: what a flat map lacks at the top and the bottom)
+        lay(self.map, x, y, w, h)
+        self.map.rim:SetShown(round); self.map.land:SetShown(round)
+        if round then return end
+        y, h = y + cut, h - 2 * cut
+        self:Edge(x, y, w, h)
+        self:Fill(x, y, w, h, "accent.primary", 1, 1)
+        self:Fill(x + 4, y + 4, w - 8, h - 8, { 0.12, 0.25, 0.22 }, 1, 2)
+    end
 
     function p:Paint()
         Skin:Panel(self.glass, "sunken", { border = "border.strong", shadow = 14 })

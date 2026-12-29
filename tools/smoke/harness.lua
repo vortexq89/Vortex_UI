@@ -8295,6 +8295,25 @@ try("setup picture", function()
     assert(seen > 200, "only " .. seen .. " pieces compared")
     assert(#bad == 0, #bad .. " pieces off: " .. table.concat(bad, " | ", 1, math.min(6, #bad)))
 end)
+-- "My own places" shows the map in its shape and both chat windows
+try("setup picture of your own places", function()
+    local S, CP, M = ns.Config.SetupScreen, ns.modules.General.ChatPanels, ns.modules.Minimap
+    local window, shape = CP.Window, M.db.shape
+    local kinds = function() local n = {}; for _, it in ipairs(S.Now()) do n[it.kind] = (n[it.kind] or 0) + 1 end; return n end
+    CP.Window = function() end
+    local one = kinds()
+    CP.Window = function() return env.ChatFrame1 end
+    local two = kinds()
+    CP.Window = window
+    assert(one.chat == 1 and two.chat == 2 and two.map == 1, "the second chat panel is not in the picture")
+    local p = S:New(env.UIParent, 400, 225)
+    for _, s in ipairs({ "ROUND", "SQUARE", "RECTANGLE" }) do
+        M.db.shape = s
+        p:Draw({ { kind = "map", x = 10, y = 10, w = 200, h = 200 } }, 1920, 1080)
+        assert(p.map.rim:IsShown() == (s == "ROUND"), "a " .. s .. " map is drawn the other way")
+    end
+    M.db.shape = shape
+end)
 -- the sizes: what each choice comes to, and that every screen of today gets one its layout fits on
 try("setup sizes", function()
     local G, I = ns.modules.General, ns.Config.Setup
