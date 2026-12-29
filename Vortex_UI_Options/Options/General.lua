@@ -88,10 +88,6 @@ end
 
 -- The global rows of Vortex › Colors, Fonts and Textures. They stay General's settings
 -- (module = "General"), so profiles, reset and presets keep working; the pages are built in Config/Appearance.lua.
-local EFFECTS = {
-    { value = "off", label = "GEN_EFFECTS_OFF" }, { value = "subtle", label = "GEN_EFFECTS_SUBTLE" },
-    { value = "full", label = "GEN_EFFECTS_FULL" },
-}
 local function noEffects() return ns.Effects.Still() end
 local function owned(list)
     for _, item in ipairs(list) do item.module = "General" end
@@ -162,7 +158,7 @@ ns.GlobalRows = {
     -- what moves on the game screen (UI/Effects.lua); shown at the top of Vortex › Glows and effects
     effects = owned({
     { type = "header", label = "GEN_EFFECTS", icon = "theme", desc = "GEN_EFFECTS_DESC" },
-    { type = "select", key = "theme.effects", label = "GEN_EFFECTS_LEVEL", desc = "GEN_EFFECTS_LEVEL_DESC", values = EFFECTS,
+    { type = "select", key = "theme.effects", label = "GEN_EFFECTS_LEVEL", desc = "GEN_EFFECTS_LEVEL_DESC", values = Opt.EFFECTS,
       keywords = "effects animation motion moving glow flame fire calm still quiet performance" },
     { type = "toggle", key = "theme.flame.bars", label = "GEN_FLAME_BARS", desc = "GEN_FLAME_BARS_DESC",
       keywords = "flame fire burn edge border action bar", disabled = noEffects },

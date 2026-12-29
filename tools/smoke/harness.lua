@@ -4428,6 +4428,45 @@ try("layout sets", function()
     assert(#bad == 0, "layout set overlaps: " .. table.concat(bad, " | "))
 end)
 
+try("the setup knows every module, and marks what is new", function()
+    local C, I, ui = ns.Config, ns.Config.Setup, ns.DB.sv.global.ui
+    -- why a module is not in the setup
+    local NONE = { General = "the theme, size and layout pages", Movers = "Layout mode: the last page opens it", Bugs = "runs by itself",
+        Quality = "its helpers are on What you play" }
+    local there = {}
+    for _, p in ipairs(C.SETUP_PARTS) do there[p.module] = true end
+    for _, key in ipairs(C.SETUP_FEATURES) do there[key] = true end
+    for _, m in ipairs(ns.moduleList) do
+        assert(m.thirdParty or there[m.key] or NONE[m.key], m.key .. " is not in the setup: SETUP_PARTS, SETUP_FEATURES, or say here why")
+    end
+    -- the rows a part names exist
+    for _, p in ipairs(C.SETUP_PARTS) do
+        local have = {}
+        for _, item in ipairs(ns.options[p.module] or {}) do for _, k in ipairs(item.keys or { item.key }) do have[k] = true end end
+        for _, k in ipairs(ns:Loaded(p.module) and p.keys or {}) do
+            assert(type(k) == "table" or have[k] or ns.flavor == "forever", p.module .. ": the setup asks for a row that is gone: " .. tostring(k))
+        end
+    end
+    -- the version line in work says what it brought
+    local now = ns.version:match("^(%d+%.%d+)")
+    local toc = io.open("Vortex_UI.toc"):read("*a"):match("\n## Version: (%d+%.%d+)")
+    assert(C.SETUP_NEW[toc], "SETUP_NEW says nothing of " .. toc)
+    for _, list in pairs(C.SETUP_NEW) do
+        for _, key in ipairs(list) do
+            assert(there[key] or key == "theme" or key == "play" or key == "features" or key == "places", "SETUP_NEW: no page " .. key)
+        end
+    end
+    local st, was, had = ui.setup, ui.setupLine, C.SETUP_NEW[now]
+    C.SETUP_NEW[now] = { "Chat" }
+    ui.setup, ui.setupLine = { first = false }, "1.0"
+    assert(I:IsNew("Chat") and I:AnyNew() and not I:IsNew("Bags"), "what is new is not marked")
+    ui.setupLine = now
+    assert(not I:IsNew("Chat"), "still new after the setup was finished")
+    ui.setup, ui.setupLine = { first = true }, nil
+    assert(not I:IsNew("Chat"), "new on a first install")
+    ui.setup, ui.setupLine, C.SETUP_NEW[now] = st, was, had
+end)
+
 try("a raid is centred on the groups it has, and Escape leaves Layout mode", function()
     local GF, Mv = ns.modules.GroupFrames, ns.modules.Movers
     local was = GF.raidProfile

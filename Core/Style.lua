@@ -56,6 +56,10 @@ Opt.CORNERS = {
 }
 Opt.CORNERS_GLOBAL = {}
 for i = 2, #Opt.CORNERS - 1 do Opt.CORNERS_GLOBAL[#Opt.CORNERS_GLOBAL + 1] = Opt.CORNERS[i] end
+Opt.EFFECTS = {
+    { value = "off", label = "GEN_EFFECTS_OFF" }, { value = "subtle", label = "GEN_EFFECTS_SUBTLE" },
+    { value = "full", label = "GEN_EFFECTS_FULL" },
+}
 Opt.CORNER_SHAPES = {
     { value = "theme", label = "CORNER_SHAPE_THEME" }, { value = "ROUND", label = "CORNER_SHAPE_ROUND" },
     { value = "CUT", label = "CORNER_SHAPE_CUT" }, { value = "SCOOP", label = "CORNER_SHAPE_SCOOP" },

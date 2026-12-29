@@ -132,8 +132,13 @@ Then add `<Script file="Example\Example.lua"/>` to `Modules/Modules.xml` (in its
 4. Add defaults, the options schema and locale keys. No UI code in modules for options.
 5. Implement with `ns.Events`, `ns.Combat`, `ns.Secret`, `ns.Skin`. No new frames for events.
 6. `luacheck .` must be clean. Then run the in-game checklist (§7).
-7. Update `docs/ARCHITECTURE.md` if you changed a contract. Add an entry to `CHANGES.md`.
-8. Does it exist on WoW Forever? If not, tag the module or option rows with `feature = "…"` (`ns.FEATURES` in
+7. **The setup follows every change** (owner's rule, 29 December 2026). A new module gets a line in `SETUP_PARTS` or `SETUP_FEATURES`, a
+   helper one in `I.HELPERS`, a setting that decides how something looks or works a row on its part's page, a new place one in the
+   layouts and the miniature. Name the pages and features in `Config.SETUP_NEW` for the version line, so the setup marks them. Then look
+   at the setup's pictures (`tools/pages.py retail --pages setup`). The test "the setup knows every module" fails on a module it lacks.
+8. Audit and polish what you touched, at the highest level: words, places, both games, all sizes.
+9. Update `docs/ARCHITECTURE.md` if you changed a contract. Add an entry to `CHANGES.md`.
+10. Does it exist on WoW Forever? If not, tag the module or option rows with `feature = "…"` (`ns.FEATURES` in
    `Core/Flavor.lua`) so Forever hides it, and run `python3 tools/test.py`. After any TOC edit run
    `python3 tools/gen_tocs.py`; never edit a `_Forever.toc` by hand.
 

@@ -200,6 +200,7 @@ step({ key = "start", group = L.INST_GROUP_YOU, icon = "home", label = "INST_STA
         return function()
             local st = I:State()
             body.ways.own.desc:SetText(st.first and L.INST_OWN_FIRST or L.INST_OWN_DESC)
+            body.note:SetText(I:AnyNew() and L.INST_NEW_NOTE:format(ns.version) or L.INST_LAYOUT_NOTE)
             for key, c in pairs(body.ways) do c:SetPicked(st.way == key) end
         end
     end })
@@ -218,16 +219,16 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
     -- the frames of the player and the target, drawn by the module itself: they follow the theme
     local UF = ns:GetModule("UnitFrames")
     if UF then
-        local stage = plate(body, PLATE_H)
+        local stage = plate(body, PLATE_H - 46)
         stage:SetPoint("TOPLEFT", 0, -2 * (CARD_H + GAP) - 6)
         samples(stage, { samples = { { "unitframe", "player" }, { "unitframe", "target" } }, scale = 1.6 }, UF)
     end
-    -- how icons are drawn, and the colour of the flames around the bars, the map and the cast bar
-    local y = -2 * (CARD_H + GAP) - 6 - PLATE_H - GAP
+    -- under it, what the themes leave to the player: icons, corners, what moves, and colours for every pair of eyes
+    local top = -2 * (CARD_H + GAP) - 6 - (PLATE_H - 46) - GAP + 4
     local general, sets = ns.modules.General, {}
     local column = math.floor((WIDTH + GAP) / 3)
     local function choice(place, label, key, values)
-        local x = place * column
+        local x, y = place % 3 * column, top - math.floor(place / 3) * 40
         local list = {}
         for i, v in ipairs(values) do list[i] = { value = v.value, label = L[v.label] } end
         text(body, "heading", "text.primary", x, y - 6, 142, label, 15)
@@ -237,8 +238,11 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
         sets[#sets + 1] = function() d:SetValue(ns.DB:Get(general, key)) end
     end
     choice(0, L.GEN_ICONS_LOOK, "theme.icons", ns.Opt.ICONS)
-    choice(1, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
-    choice(2, L.GEN_VISION, "theme.vision", ns.Opt.VISION) -- (colours for eyes that see some of them alike)
+    choice(1, L.CORNER_SHAPE, "theme.cornerShape", ns.Opt.CORNER_SHAPES)
+    choice(2, L.CORNERS, "theme.corners", ns.Opt.CORNERS_GLOBAL)
+    choice(3, L.GEN_EFFECTS_LEVEL, "theme.effects", ns.Opt.EFFECTS)
+    choice(4, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
+    choice(5, L.GEN_VISION, "theme.vision", ns.Opt.VISION) -- (colours for eyes that see some of them alike)
     return function()
         for _, c in ipairs(body.cards) do c:Paint() end
         for _, set in ipairs(sets) do set() end
@@ -369,6 +373,10 @@ step({ key = "features", group = L.INST_GROUP_EXTRAS, icon = "addon", label = "I
                 v and "vortex" or "off") end)
             r:SetPoint("TOPLEFT", n % 2 * (w + GAP), -math.floor(n / 2) * (96 + 12))
             r.key = key
+            if I:IsNew(key) then
+                r.new = W:Badge(r, L.INST_NEW, "accent.primary")
+                r.new:SetPoint("LEFT", r.title, "LEFT", r.title:GetStringWidth() + 10, 0)
+            end
             body.rows[n + 1] = r
         end
     end
@@ -577,8 +585,9 @@ function I:PaintRail()
         local cur, s = i == self.index, STEPS[i]
         Skin:Panel(b, (cur or b.hover) and "hover" or nil, { border = cur and "accent.primary" or nil, round = W.Metrics.radius.nav })
         local tag = s.module and TAG[self:Part(s.module)]
-        b.tag:SetText(tag and tag[1] or "")
-        if tag then Skin:Text(b.tag, "small", tag[2]) end
+        local fresh = not self.visited[i] and self:IsNew(s.key) -- (until it has been looked at)
+        b.tag:SetText(fresh and L.INST_NEW or tag and tag[1] or "")
+        if fresh or tag then Skin:Text(b.tag, "small", fresh and "state.success" or tag[2]) end
         ns.Icons:Tint(b.icon, cur and "accent.primary" or self.visited[i] and "text.primary" or "text.muted")
         Skin:Text(b.label, "body", cur and "accent.text" or self.visited[i] and "text.primary" or "text.secondary")
     end

@@ -31,6 +31,17 @@ local function busy()
     if InCombatLockdown() then ns:Print(L.INST_COMBAT) return true end
 end
 
+---------------------------------------------------------------- what is new
+local function line(version) return tostring(version):match("^(%d+%.%d+)") or tostring(version) end
+-- Whether a page or a feature came or grew since the player last finished the setup. Nothing is new on a first install.
+function I:IsNew(key)
+    local st = self:State()
+    if not st or st.first or ui().setupLine == line(ns.version) then return false end
+    for _, k in ipairs(Config.SETUP_NEW[line(ns.version)] or {}) do if k == key then return true end end
+    return false
+end
+function I:AnyNew() return self:IsNew((Config.SETUP_NEW[line(ns.version)] or {})[1]) end
+
 ---------------------------------------------------------------- what was there before
 function I:Begin()
     if type(ui().setup) == "table" then return end
@@ -414,7 +425,7 @@ function I:GameLayout() return self:OffersGameLayout() and self:State().game ~= 
 
 local function done()
     local u = ui()
-    u.setup, u.setupDone = nil, true
+    u.setup, u.setupDone, u.setupLine = nil, true, line(ns.version)
     u.setupSnapshot, u.setupStep, u.setupStarted, u.stylePicked, u.modulesPicked = nil, nil, nil, nil, nil -- (the setup before 2.2)
     if I.window then I.window:Hide() end
 end

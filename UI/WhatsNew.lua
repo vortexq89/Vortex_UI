@@ -13,14 +13,17 @@ local news, changelog
 
 function ns.ShowWhatsNew()
     if not news then
-        news = W:Popup(L.WHATS_NEW_TITLE:format(ns.version), 460, 250, "bell")
-        news:SetHeight(50 + W:Points(news, L.WHATS_NEW_BODY):Place(18, 50, 424) + 64)
+        news = W:Popup(L.WHATS_NEW_TITLE:format(ns.version), 540, 250, "bell")
+        news:SetHeight(50 + W:Points(news, L.WHATS_NEW_BODY):Place(18, 50, 504) + 64)
         news.ok = W:Button(news, L.WHATS_NEW_OK, "primary", "check", 120)
         news.ok:SetPoint("BOTTOMRIGHT", -16, 14)
         news.ok.onClick = function() news:Hide() end
         news.all = W:Button(news, L.WHATS_NEW_ALL, "ghost", "bell", 150)
         news.all:SetPoint("RIGHT", news.ok, "LEFT", -8, 0)
         news.all.onClick = function() news:Hide(); ns.ShowChangelog() end
+        news.setup = W:Button(news, L.WHATS_NEW_SETUP, "secondary", "cat-vortex", 180) -- (it marks what is new)
+        news.setup:SetPoint("BOTTOMLEFT", 16, 14)
+        news.setup.onClick = function() news:Hide(); ns.Config:ShowSetup(1) end
     end
     ns.DB.sv.global.seenVersion = ns.version
     news:Show()

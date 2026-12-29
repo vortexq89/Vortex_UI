@@ -4,6 +4,7 @@ ns.CHANGELOG = {
     { version = "2.9.0",
         new = {
             { "29 Dec", "A new default layout with both corners filled", "A chat panel at the left for talk and one just as large at the right for loot, money, experience, reputation and trade; over the right one two damage meter windows side by side, damage and healing, your role's first" },
+            { "29 Dec", "The setup shows what is new", "Pages and features that came with a version are marked \"New\" when you open it again, and What's new has a button for it" },
             { "29 Dec", "Victonator: prices everywhere", "What one costs in the auction house on every item's tooltip, with the age of the price and an arrow when it is dear or cheap, and with Shift the whole stack" },
             { "29 Dec", "Victonator: what a recipe costs", "Under the profession window stand the cheapest materials, the best ones, what is still to buy, what the result sells for, and the profit after the auction house's cut" },
             { "29 Dec", "Victonator: a panel beside the auction house", "" },

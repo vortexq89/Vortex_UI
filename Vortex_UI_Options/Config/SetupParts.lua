@@ -35,9 +35,13 @@ Config.SETUP_PARTS = {
       keys = { "meter.windows", "meter.barColor", "meter.rows", "meter.rowHeight", "bar.texture", "meter.iconStyle", "meter.valueFormat",
           "meter.bigTimer.enabled" } },
     { module = "Minimap", scale = 1.2, samples = { { "setup-minimap" } },
-      keys = { "shape", "header", "zoneText", "clock", "coords", "bin", "calendar", "mail", "fadeCombat", "border.style" } },
+      keys = { "shape", "header", "zoneText", "clock", "coords", "bin", "binMode", "calendar", "mail", "fadeCombat", "border.style" } },
     { module = "Chat", scale = 1.35, samples = { { "setup-chat" } },
-      keys = { "skinWindows", "pillTabs", "urls", "copyButton", "shortChannels", "roleIcons", "fade", "chatBar" } },
+      keys = { {
+          type = "toggle", label = "INST_TWO_CHATS", desc = "INST_TWO_CHATS_DESC", get = function() return Config.Setup:TwoChats() end,
+          set = function(_, v) Config.Setup:UseTwoChats(v); Config.Setup:Refresh() end,
+          hidden = function() return Config.Setup:State().layout ~= "vortex" or not Config.Setup:ChatRoom() end,
+      }, "skinWindows", "pillTabs", "urls", "copyButton", "shortChannels", "roleIcons", "fade", "chatBar" } },
     { module = "Bags", scale = 1.1, samples = { { "setup-bags" } },
       keys = { "view", "newGlow", "quality", "upgrade", "junkDim", "bankWindow", "sortButton", "slotBorder.style" } },
     { module = "Quests", scale = 1.35, samples = { { "setup-quests" } },
@@ -48,7 +52,14 @@ Config.SETUP_PARTS = {
       keys = { "titleStyle", "ownCharacter", "ownVault", "ownMerchant", "ownMail", "ownLoot", "ownGossip", "ownQuest", "worldMap",
           "microMenu", "microIcons", "microBorder.style" } },
     { module = "DataTexts", scale = 1.5, samples = { { "datatexts" } },
-      keys = { "clock", "gold", "fps", "durability", "spec", "keystone", "bags", "volume" } },
+      keys = { "clock", "gold", "fps", "durability", "spec", "keystone", "bags", "volume", "blocks" } },
+}
+--[[ What a version line brought, by page (its key: "theme", a part's module, "features", "places") and by feature. The setup marks it
+    "New" for whoever finished the setup of an earlier version, until the page has been opened. Every release fills this in (AGENTS.md,
+    section 6); lines older than the last few can go. ]]
+Config.SETUP_NEW = {
+    ["2.9"] = { "theme", "GroupFrames", "DamageMeter", "Minimap", "Chat", "DataTexts", "features", "places", "Market", "CombatText",
+        "Encounters" },
 }
 -- Whole features without a picture of their own, each with its switch.
 Config.SETUP_FEATURES = { "MythicPlus", "Encounters", "CombatText", "GroupFinder", "PvP", "ItemLevel", "CooldownText", "SpellHistory",
