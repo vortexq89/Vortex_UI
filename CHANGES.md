@@ -28,7 +28,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ### Changed
 - The Layout page has four tabs: Layout mode, Frames, Blizzard windows, Layout profiles.
 - Auction undercut moved from Automation to Victonator and is on for new users: the price is set just under the lowest offer when you sell, and you still press Post. Your own choice is kept.
-- Group Frames: texts and status icons share a tab, and the raid marker bar is under More.
+- Group Frames: texts, status icons and the raid marker bar share a tab.
 
 ### Fixed
 - **Escape left Layout mode only with the pointer on a box** (29 Dec), and opened the game menu otherwise.
