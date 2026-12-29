@@ -261,7 +261,11 @@ local function role(b, who, uw, uh, chat)
     if near then -- the bosses beside the target, not at the edge of the screen
         local low = line + 106
         if chat then local _, _, from, step = M.MetersOverChat(uh); low = math.max(low, from + step + 26) end
-        b:Spot("UnitFrames", "units.boss", "BOTTOM", math.min(x + 270, math.floor(uw / 2) - 6 - 280 - 8 - 100), low)
+        local boss = math.min(x + 270, math.floor(uw / 2) - 6 - 280 - 8 - 100)
+        b:Spot("UnitFrames", "units.boss", "BOTTOM", boss, low)
+        local clear = boss - 100 - 58 -- (left of the bosses and their debuffs)
+        b:Place("EncounterBars", "CENTER", math.min(320, clear - 130), 80)
+        b:Set("Tracker", "viewers.bars.position.x", math.min(310, clear - 110))
         b:Set("Quality", "feed.y", math.floor(low + 290 - uh / 2)) -- (the loot over them)
     end
 end
