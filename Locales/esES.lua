@@ -583,7 +583,7 @@ local T = {
     CHANGELOG_NEW = "Nuevo",
     WHATS_NEW_AUTO = "Mostrar novedades tras actualizar",
     WHATS_NEW_AUTO_DESC = "Abre la ventana de novedades una vez tras actualizar Vortex.",
-    WHATS_NEW_BODY = "- Vcursive: un cuadrado por cada miembro del grupo se ilumina cuando puedes quitar un perjuicio, y un clic lo quita. También por rol y con teclas, en Marcos de grupo.\n- Un icono en el minimapa para todos tus addons: señala el botón de Vortex y los demás se abren debajo.\n- Modo de diseño: líneas al arrastrar, grupos de cajas, una lista con búsqueda y cualquier marco del juego elegido con un clic.",
+    WHATS_NEW_BODY = "- Victonator: precios de subasta en cada objeto, coste y beneficio bajo cada receta, y un panel junto a la casa de subastas con listas de compra y el valor de tus bolsas.\n- Vcursive: un cuadrado por cada miembro del grupo se ilumina cuando puedes quitar un perjuicio, y un clic lo quita. También por rol y con teclas, en Marcos de grupo.\n- Un icono en el minimapa para todos tus addons: señala el botón de Vortex y los demás se abren debajo.\n- Modo de diseño: líneas al arrastrar, grupos de cajas, una lista con búsqueda y cualquier marco del juego elegido con un clic.",
     MOVERS_COMBAT_LOCKED = "Empezó un combate y el modo Disposición se cerró. Tus sitios están guardados.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de reutilización",
@@ -3030,6 +3030,7 @@ local T = {
     GF_MARK_READY = "Comprobación de listos",
     GF_MARK_PULL = "Cuenta atrás de pull (10 s). Clic derecho: cancelar.",
     GF_TAB_CLICK = "Lanzar con clic",
+    GF_TAB_TEXT = "Texto e iconos",
     GF_CC_ENABLE = "Lanzar con clic de Vortex",
     GF_CC_ENABLE_DESC = "Tus propias asignaciones del ratón en los marcos de grupo de Vortex: un modificador, un botón y lo que hace. Desactivado: solo el lanzamiento con clic del juego (y Clique) actúa sobre los marcos. Los cambios en combate se aplican al terminar el combate.",
     GF_CC_CLIQUE = "Clique está cargado, así que controla los clics en estos marcos y Vortex no escribe nada.",

@@ -5,6 +5,9 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ## 2.9.0 (29 Dec 2026)
 
 ### New
+- **Victonator: prices everywhere** (29 Dec): what one costs in the auction house on every item's tooltip, with the age of the price and an arrow when it is dear or cheap, and with Shift the whole stack. Press Scan prices at the auction house (the game allows one full scan in 15 minutes); everything you search for there is remembered too. Both games.
+- **Victonator: what a recipe costs** (29 Dec): under the profession window stand the cheapest materials, the best ones, what is still to buy, what the result sells for, and the profit after the auction house's cut. One click puts the missing materials on a shopping list.
+- **Victonator: a panel beside the auction house** (29 Dec). While you buy: shopping lists that count what you already have and open the next thing you need with the number filled in. While you sell: everything in your bags, the most valuable first, with a warning when a merchant pays more or your price is far from the usual one. Beside your auctions: which ones were undercut. Buying, posting and cancelling stay your own click.
 - **Vcursive** (29 Dec): a small square for everybody in your group, beside any raid frames. It lights up in the colour of a magic, curse, poison or disease you can take off, and one click takes it off, in a fight too. Left, right and middle click are yours to set, the squares can be sorted by role or show only the roles you look after, and four keys take something off your tank, your healer, yourself or whoever the mouse is on. Under Group Frames > Vcursive; the setup offers it.
 - **One icon on the minimap for all your addons** (29 Dec): point at the Vortex button on the map's edge and the buttons of your other addons open under it. A small corner button, a bar under the map and a bar anywhere are the other choices, on a tab of their own: Minimap > Addon buttons.
 - **A better Layout mode** (29 Dec): lines show what a box lines up with while you drag it, and buttons put a box in the middle of the screen or on its mirror side. Boxes can be shown by group (frames, bars, combat, windows), all of them are in one list with a search, and the game behind them is darkened as much as you like.
@@ -14,6 +17,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 
 ### Changed
 - The Layout page has four tabs: Layout mode, Frames, Blizzard windows, Layout profiles.
+- Auction undercut moved from Automation to Victonator and is on for new users: the price is set just under the lowest offer when you sell, and you still press Post. Your own choice is kept.
+- Group Frames: texts and status icons share a tab, and the raid marker bar is under More.
 
 ### Fixed
 - **The Vortex button stood away from a square minimap** (29 Dec): it follows the sides of the map now.

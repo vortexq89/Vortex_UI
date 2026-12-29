@@ -482,6 +482,26 @@ return function(B, ctx, U)
                 missing = { { id = 1, count = 2, price = 230000 } } } end
             return function() Market.ShowRecipe(1) end
         end, done = function() Market.Money = was end }
+        for i, key in ipairs({ "shop", "sell", "mine" }) do
+            local own = Market.PAGES[key]
+            local fill, foot, selected = own.fill, own.foot, env.PanelTemplates_GetSelectedTab
+            B.scenes["victonator_" .. key] = { window = "AuctionHouseFrame", margin = 330, fill = function()
+                B.scenes.auction.fill()
+                env.PanelTemplates_GetSelectedTab = function() return i end
+                own.fill = function(list)
+                    for n, r in ipairs({ { "Tidespun Cloth", 24, "31g 20s", "24 to buy of 40" }, { "Aqirite Ore", 1, "8g 4s", "9 to buy of 9" },
+                        { "Null Stone", 1, "142g", "You have all 5", "state.success" }, { "Writhing Hide", 60, "2g 11s", "60 to buy of 60" },
+                        { "of the Owl", 1, "", "Searches for these words" } }) do
+                        list[n] = { icon = icon(n), name = r[1], count = r[2], right = r[3], below = r[4], token = r[5] or "text.secondary" }
+                    end
+                end
+                own.foot = function() return ({ "Next item (3 left)", "All together: 1204g", "Cancel undercut (2)" })[i], i ~= 2 end
+                return function() Market.drawing = true; Market.DrawPanel() end
+            end, done = function()
+                own.fill, own.foot, env.PanelTemplates_GetSelectedTab, Market.drawing = fill, foot, selected, nil
+                Market.DrawPanel(true)
+            end }
+        end
     end
 
     ---------------------------------------------------------------- the character, spells, the calendar

@@ -583,7 +583,7 @@ local T = {
     CHANGELOG_NEW = "Novo",
     WHATS_NEW_AUTO = "Mostrar novidades após atualizar",
     WHATS_NEW_AUTO_DESC = "Abre a janela de novidades uma vez após atualizar o Vortex.",
-    WHATS_NEW_BODY = "- Vcursive: um quadrado para cada membro do grupo acende quando você pode remover uma penalidade, e um clique a remove. Também por função e por tecla, em Quadros de grupo.\n- Um ícone no minimapa para todos os seus addons: aponte para o botão Vortex e os outros se abrem abaixo dele.\n- Modo de layout: linhas ao arrastar, grupos de caixas, uma lista com busca e qualquer quadro do jogo escolhido com um clique.",
+    WHATS_NEW_BODY = "- Victonator: preços de leilão em cada item, custo e lucro sob cada receita e um painel ao lado da casa de leilões com listas de compras e o valor das suas bolsas.\n- Vcursive: um quadrado para cada membro do grupo acende quando você pode remover uma penalidade, e um clique a remove. Também por função e por tecla, em Quadros de grupo.\n- Um ícone no minimapa para todos os seus addons: aponte para o botão Vortex e os outros se abrem abaixo dele.\n- Modo de layout: linhas ao arrastar, grupos de caixas, uma lista com busca e qualquer quadro do jogo escolhido com um clique.",
     MOVERS_COMBAT_LOCKED = "Um combate começou e o modo Layout fechou. Seus lugares estão salvos.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texto de recarga",
@@ -3030,6 +3030,7 @@ local T = {
     GF_MARK_READY = "Verificação de prontidão",
     GF_MARK_PULL = "Contagem de pull (10 s). Clique direito: cancelar.",
     GF_TAB_CLICK = "Lançar com clique",
+    GF_TAB_TEXT = "Texto e ícones",
     GF_CC_ENABLE = "Lançar com clique do Vortex",
     GF_CC_ENABLE_DESC = "Suas próprias associações de mouse nos quadros de grupo do Vortex: um modificador, um botão e o que ele faz. Desligado: só o lançamento com clique do jogo (e o Clique) atua nos quadros. Mudanças feitas em combate valem quando o combate termina.",
     GF_CC_CLIQUE = "O Clique está carregado, então ele controla os cliques nesses quadros e o Vortex não grava nada.",

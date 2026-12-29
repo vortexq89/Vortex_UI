@@ -3,6 +3,9 @@ local _, ns = ...
 ns.CHANGELOG = {
     { version = "2.9.0",
         new = {
+            { "29 Dec", "Victonator: prices everywhere", "What one costs in the auction house on every item's tooltip, with the age of the price and an arrow when it is dear or cheap, and with Shift the whole stack" },
+            { "29 Dec", "Victonator: what a recipe costs", "Under the profession window stand the cheapest materials, the best ones, what is still to buy, what the result sells for, and the profit after the auction house's cut" },
+            { "29 Dec", "Victonator: a panel beside the auction house", "" },
             { "29 Dec", "Vcursive", "A small square for everybody in your group, beside any raid frames" },
             { "29 Dec", "One icon on the minimap for all your addons", "Point at the Vortex button on the map's edge and the buttons of your other addons open under it" },
             { "29 Dec", "A better Layout mode", "Lines show what a box lines up with while you drag it, and buttons put a box in the middle of the screen or on its mirror side" },

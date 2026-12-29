@@ -594,7 +594,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Vcursive: a square for everybody in your group lights up when you can take a debuff off, and one click does it. By role and by key too, under Group Frames.\n- One icon on the minimap for all your addons: point at the Vortex button and the others open under it.\n- Layout mode: lines while you drag, groups of boxes, a list with a search, and any frame of the game picked with a click.", -- (written for 2.9.0)
+    WHATS_NEW_BODY = "- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.\n- Vcursive: a square for everybody in your group lights up when you can take a debuff off, and one click does it. By role and by key too, under Group Frames.\n- One icon on the minimap for all your addons: point at the Vortex button and the others open under it.\n- Layout mode: lines while you drag, groups of boxes, a list with a search, and any frame of the game picked with a click.", -- (written for 2.9.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -3056,6 +3056,7 @@ ns.RegisterLocale("enUS", {
     GF_MARK_READY = "Ready check",
     GF_MARK_PULL = "Pull countdown (10 s). Right click: cancel.",
     GF_TAB_CLICK = "Click casting",
+    GF_TAB_TEXT = "Text and icons",
     GF_CC_ENABLE = "Vortex click casting",
     GF_CC_ENABLE_DESC = "Your own mouse bindings on Vortex group frames: a modifier, a mouse button and what it does. Off: only the game's Click Casting (and Clique) act on the frames. Changes made in combat apply when combat ends.",
     GF_CC_CLIQUE = "Clique is loaded, so it owns clicks on these frames and Vortex click casting writes nothing.",

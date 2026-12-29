@@ -10390,6 +10390,8 @@ end)
 try("the button bin opens from Vortex's own button, and closes a moment after the pointer left", function()
     local MM, Launcher = ns.modules.Minimap, ns.Launcher
     local count, bin, ticker, wait = MM.BinCount, env.VortexUIMinimapBin, nil, ns.Ticker
+    local shown, on = Launcher:IsShown(), MM.db.bin
+    Launcher:SetShown(true); MM.db.bin = true
     local button = Launcher:Button()
     assert(button and bin and MM.db.binMode == "vortex", "no button or no bin")
     local list = { name = "Lonely" }
@@ -10422,6 +10424,7 @@ try("the button bin opens from Vortex's own button, and closes a moment after th
     ns.Ticker = wait
     rawset(button, "IsMouseOver", nil); rawset(bin, "IsMouseOver", nil)
     libs["LibDBIcon-1.0"] = was
+    Launcher:SetShown(shown); MM.db.bin = on
 end)
 
 try("auto combat logging", function()

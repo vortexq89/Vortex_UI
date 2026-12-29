@@ -583,7 +583,7 @@ local T = {
     CHANGELOG_NEW = "Nouveautés",
     WHATS_NEW_AUTO = "Afficher les nouveautés après une mise à jour",
     WHATS_NEW_AUTO_DESC = "Ouvre la fenêtre des nouveautés une fois après une mise à jour de Vortex.",
-    WHATS_NEW_BODY = "- Vcursive : un carré par membre du groupe s'allume quand vous pouvez dissiper un effet, et un clic le retire. Par rôle et par touche aussi, dans Cadres de groupe.\n- Une seule icône sur la minicarte pour tous vos addons : pointez le bouton Vortex et les autres s'ouvrent dessous.\n- Mode disposition : des lignes pendant le déplacement, des groupes de cadres, une liste avec recherche et n'importe quel cadre du jeu choisi d'un clic.",
+    WHATS_NEW_BODY = "- Victonator : prix de l'hôtel des ventes sur chaque objet, coût et profit sous chaque recette, et un panneau à côté de l'hôtel des ventes avec listes de courses et valeur de vos sacs.\n- Vcursive : un carré par membre du groupe s'allume quand vous pouvez dissiper un effet, et un clic le retire. Par rôle et par touche aussi, dans Cadres de groupe.\n- Une seule icône sur la minicarte pour tous vos addons : pointez le bouton Vortex et les autres s'ouvrent dessous.\n- Mode disposition : des lignes pendant le déplacement, des groupes de cadres, une liste avec recherche et n'importe quel cadre du jeu choisi d'un clic.",
     MOVERS_COMBAT_LOCKED = "Un combat a commencé : le mode Disposition s'est fermé. Vos places sont enregistrées.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Texte de recharge",
@@ -3030,6 +3030,7 @@ local T = {
     GF_MARK_READY = "Appel",
     GF_MARK_PULL = "Compte à rebours de pull (10 s). Clic droit : annuler.",
     GF_TAB_CLICK = "Sorts au clic",
+    GF_TAB_TEXT = "Texte et icônes",
     GF_CC_ENABLE = "Sorts au clic Vortex",
     GF_CC_ENABLE_DESC = "Vos propres raccourcis souris sur les cadres de groupe Vortex : un modificateur, un bouton et son action. Désactivé : seuls les sorts au clic du jeu (et Clique) agissent sur les cadres. Les changements faits en combat s'appliquent à la fin du combat.",
     GF_CC_CLIQUE = "Clique est chargé : il gère les clics sur ces cadres et Vortex n'écrit rien.",

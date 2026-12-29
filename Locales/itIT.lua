@@ -583,7 +583,7 @@ local T = {
     CHANGELOG_NEW = "Novità",
     WHATS_NEW_AUTO = "Mostra novità dopo gli aggiornamenti",
     WHATS_NEW_AUTO_DESC = "Apre la finestra delle novità una volta dopo un aggiornamento di Vortex.",
-    WHATS_NEW_BODY = "- Vcursive: un quadrato per ogni membro del gruppo si accende quando puoi rimuovere un malus, e un clic lo rimuove. Anche per ruolo e con i tasti, in Riquadri di gruppo.\n- Un'icona sulla minimappa per tutti i tuoi addon: punta il pulsante Vortex e gli altri si aprono sotto.\n- Modalità layout: linee mentre trascini, gruppi di riquadri, un elenco con ricerca e qualsiasi riquadro del gioco scelto con un clic.",
+    WHATS_NEW_BODY = "- Victonator: prezzi d'asta su ogni oggetto, costo e profitto sotto ogni ricetta e un pannello accanto alla casa d'aste con liste della spesa e il valore delle tue borse.\n- Vcursive: un quadrato per ogni membro del gruppo si accende quando puoi rimuovere un malus, e un clic lo rimuove. Anche per ruolo e con i tasti, in Riquadri di gruppo.\n- Un'icona sulla minimappa per tutti i tuoi addon: punta il pulsante Vortex e gli altri si aprono sotto.\n- Modalità layout: linee mentre trascini, gruppi di riquadri, un elenco con ricerca e qualsiasi riquadro del gioco scelto con un clic.",
     MOVERS_COMBAT_LOCKED = "È iniziato un combattimento e la modalità Disposizione si è chiusa. Le tue posizioni sono salvate.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Testo dei tempi di recupero",
@@ -3030,6 +3030,7 @@ local T = {
     GF_MARK_READY = "Appello",
     GF_MARK_PULL = "Conto alla rovescia del pull (10 s). Clic destro: annulla.",
     GF_TAB_CLICK = "Lancio al clic",
+    GF_TAB_TEXT = "Testo e icone",
     GF_CC_ENABLE = "Lancio al clic di Vortex",
     GF_CC_ENABLE_DESC = "Le tue associazioni del mouse sui riquadri di gruppo di Vortex: un modificatore, un tasto e cosa fa. Disattivato: sui riquadri agisce solo il lancio al clic del gioco (e Clique). Le modifiche in combattimento si applicano alla fine del combattimento.",
     GF_CC_CLIQUE = "Clique è caricato, quindi gestisce i clic su questi riquadri e Vortex non scrive nulla.",

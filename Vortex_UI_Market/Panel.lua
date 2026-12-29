@@ -9,7 +9,7 @@ local M = ns:GetModule("Market")
                      foot() -> text, enabled, click(), footTip, pick(row, button), wheel(row, delta), tip(tooltip, row) }
     row = { id, link, icon, name, count, right, below, token, … } ]]
 M.PAGES = {}
-local ROW, WIDTH = 38, 300
+local ROW, WIDTH = 46, 300
 local PAGE_OF = { "shop", "sell", "mine" } -- by the number of the window's tab
 
 local panel, page
@@ -32,18 +32,18 @@ local function makeRow(i)
     b:SetHeight(ROW - 4)
     b:RegisterForClicks("LeftButtonUp", "RightButtonUp")
     b.icon = b:CreateTexture(nil, "ARTWORK")
-    b.icon:SetSize(26, 26); b.icon:SetPoint("LEFT", 4, 0)
+    b.icon:SetSize(32, 32); b.icon:SetPoint("LEFT", 5, 0)
     b.count = W.Text(b, "number", "text.primary", "RIGHT")
     b.count:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT", 2, -2)
     b.right = W.Text(b, "desc", "text.primary", "RIGHT")
-    b.right:SetPoint("TOPRIGHT", -7, -4)
+    b.right:SetPoint("TOPRIGHT", -8, -6)
     b.name = W.Text(b, "desc", "text.primary")
-    b.name:SetPoint("TOPLEFT", b.icon, "TOPRIGHT", 7, 0)
+    b.name:SetPoint("TOPLEFT", b.icon, "TOPRIGHT", 8, -1)
     b.name:SetPoint("RIGHT", b.right, "LEFT", -6, 0)
     b.name:SetWordWrap(false)
     b.below = W.Text(b, "small", "text.muted")
-    b.below:SetPoint("BOTTOMLEFT", b.icon, "BOTTOMRIGHT", 7, 0)
-    b.below:SetPoint("RIGHT", -7, 0)
+    b.below:SetPoint("BOTTOMLEFT", b.icon, "BOTTOMRIGHT", 8, 0)
+    b.below:SetPoint("RIGHT", -8, 0)
     b.below:SetWordWrap(false)
     ns.Script(b, "OnClick", function(self, button) if page.pick then page.pick(self.row, button) end end)
     ns.Script(b, "OnEnter", function(self)

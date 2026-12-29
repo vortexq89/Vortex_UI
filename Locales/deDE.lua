@@ -583,7 +583,7 @@ local T = {
     CHANGELOG_NEW = "Neu",
     WHATS_NEW_AUTO = "Neuerungen nach Updates zeigen",
     WHATS_NEW_AUTO_DESC = "Öffnet das Neuerungen-Fenster einmal nach einem Vortex-Update.",
-    WHATS_NEW_BODY = "- Vcursive: Ein Quadrat für jeden in deiner Gruppe leuchtet auf, wenn du einen Debuff entfernen kannst, und ein Klick entfernt ihn. Auch nach Rolle und per Taste, unter Gruppenfenster.\n- Ein Symbol an der Minikarte für alle deine Addons: Zeig auf die Vortex-Taste, und die anderen öffnen sich darunter.\n- Layoutmodus: Linien beim Ziehen, Gruppen von Kästen, eine Liste mit Suche und jeder Rahmen des Spiels per Klick wählbar.",
+    WHATS_NEW_BODY = "- Victonator: Auktionspreise an jedem Gegenstand, Kosten und Gewinn unter jedem Rezept und eine Leiste neben dem Auktionshaus mit Einkaufslisten und dem Wert deiner Taschen.\n- Vcursive: Ein Quadrat für jeden in deiner Gruppe leuchtet auf, wenn du einen Debuff entfernen kannst, und ein Klick entfernt ihn. Auch nach Rolle und per Taste, unter Gruppenfenster.\n- Ein Symbol an der Minikarte für alle deine Addons: Zeig auf die Vortex-Taste, und die anderen öffnen sich darunter.\n- Layoutmodus: Linien beim Ziehen, Gruppen von Kästen, eine Liste mit Suche und jeder Rahmen des Spiels per Klick wählbar.",
     MOVERS_COMBAT_LOCKED = "Ein Kampf hat begonnen, der Anordnen-Modus ist zu. Deine Plätze sind gespeichert.",
     ---------------------------------------------------------------- Cooldown text
     COOLDOWNTEXT = "Abklingzeittext",
@@ -3030,6 +3030,7 @@ local T = {
     GF_MARK_READY = "Bereitschaftscheck",
     GF_MARK_PULL = "Pull-Countdown (10 s). Rechtsklick: abbrechen.",
     GF_TAB_CLICK = "Klickzauber",
+    GF_TAB_TEXT = "Text und Symbole",
     GF_CC_ENABLE = "Vortex-Klickzauber",
     GF_CC_ENABLE_DESC = "Eigene Mausbelegungen auf den Vortex-Gruppenrahmen: ein Modifikator, eine Maustaste und die Aktion. Aus: Nur das Klickzaubern des Spiels (und Clique) wirkt auf die Rahmen. Änderungen im Kampf gelten, sobald der Kampf endet.",
     GF_CC_CLIQUE = "Clique ist geladen und steuert die Klicks auf diesen Rahmen; Vortex-Klickzauber schreibt nichts.",

@@ -338,7 +338,7 @@ return function(T)
             end
         end
         local page, words = C:Show("Minimap"), {}
-        for _, row in ipairs(page.rows) do words[row.item.key or row.item.label] = (row.label or row.text):GetText() end
+        for _, row in ipairs(page.rows) do words[row.item.key or row.item.label or row.item.text] = (row.label or row.text):GetText() end
         assert(words.MINIMAP_CLOCK == L.MINIMAP_CLOCK and words.clock == L.SHOW and words["clockText.font"] == L.FONT, "the clock's rows")
         page = C:Show("DamageMeter")
         local last
