@@ -1,4 +1,4 @@
-# Vortex UI public plugin API (v1.2)
+# Vortex UI public plugin API (v1.3)
 
 Third-party addons extend Vortex through the global, read-only table `VortexUI` (Core/API.lua).
 Vortex's internals (`ns`) are private and may change; this API is the stable contract.
@@ -33,6 +33,33 @@ reason; `Listen("VUI_MODULE_STATE", ...)` to observe changes. An error in `OnIni
 - `RegisterMover(key, frame, label[, store])` — Layout-mode mover; Vortex saves the position unless you pass a store `{get,set,apply,reset}`. Returns false when the Movers plugin is off.
 - `Color(token)`, `Font(role)`, `BarTexture()`, `CreateText(parent, role, token, justify)`, `StylePanel(frame, "base"|"raised"|"sunken")`, `OnTheme(frame, fn)` — Vortex Font and theme, re-applied on theme change.
 
+## Controls (1.3)
+Vortex's own controls, already in the player's theme. `onChange(value)` runs when the player changes one; `:SetValue(v)` sets it.
+| call | gives |
+|---|---|
+| `CreateButton(parent, text, onClick[, variant, width])` | variant: primary, secondary, danger |
+| `CreateToggle(parent, value, onChange)` | a switch |
+| `CreateSlider(parent, min, max, step, value, onChange)` | a slider with its number |
+| `CreateDropdown(parent, items, value, onChange[, width])` | items: `{ { value = …, label = "…" }, … }` |
+| `CreateInput(parent, width, placeholder, value, onChange)` | a text box |
+
+## Your windows in Vortex's look (1.3)
+`SkinWindow(frame[, dialog])` dresses a window as Vortex dresses the game's: frame, title, close button, tabs, buttons, boxes, lists.
+`dialog` = true for a small panel without a title strip. Returns false while the Skins plugin is off; it happens when that comes on.
+
+## The info bar (1.3)
+An addon with a **LibDataBroker** object needs nothing: its text is offered under Info bar > Shows > From your other addons.
+Without that library: `local redraw = RegisterBlock(name, { icon, get, click, enter, leave })`. `get()` returns the text and a unit;
+call `redraw()` when it changed. Players pick the block themselves.
+
+## Themes (1.3)
+`RegisterTheme("Vendor_Name", { name, desc, primary, secondary, glow, corners, shape, texture, border })`, colours as `RRGGBB`,
+`shape` one of ROUND, CUT, SCOOP. It stands beside Vortex's own under Appearance and in the setup. Call it while your addon loads.
+
+## Prices and notices (1.3)
+- `GetPrice(itemLinkOrID)` → copper, days old, usual price; nil when Victonator is off or never saw the item. `Listen("VUI_PRICES", …)`.
+- `Notice(text[, token, icon])` → a line in Vortex Scrolling Text; false while that is off.
+
 ## Art kit (retired)
 The picture art kit of 1.1 and 1.2 is gone from Vortex. Its calls (`OverrideArt`, `ArtToken`, `PaintArt`, `PaintIcon`,
 `RegisterIcon`, `SetModuleIcon`, `DressArt`, `ArtEnabled`) still exist and do nothing, so an older plugin keeps loading. Use
@@ -48,4 +75,5 @@ The picture art kit of 1.1 and 1.2 is gone from Vortex. Its calls (`OverrideArt`
 No OnUpdate polling (use C_Timer), every setting applies live, and do not reach into `ns`.
 
 ## Sample
-`docs/samples/Vortex_UI_Hello/` — a themed movable panel with a settings page.
+`docs/samples/Vortex_UI_Hello/` — a themed movable panel with a button, a text on the info bar, a theme of its own and a settings page. The
+tests load it, so it always fits the interface of the version it comes with.

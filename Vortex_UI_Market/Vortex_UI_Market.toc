@@ -18,6 +18,7 @@
 
 Bridge.lua
 Market.lua
+History.lua
 Scan.lua
 Tooltip.lua
 Panel.lua

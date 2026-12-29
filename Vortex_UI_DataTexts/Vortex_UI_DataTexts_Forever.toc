@@ -18,5 +18,6 @@
 
 Bridge.lua
 DataTexts.lua
+Blocks.lua
 Bar.lua
 Events.lua

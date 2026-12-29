@@ -60,6 +60,12 @@ role guides for the Cooldown Manager. What they agree on, and what ours do (numb
 * A healer's group stands in that column, so the eyes stay there. A tank's group and the bosses stand on both sides of it. Damage: at the edges.
 * Corners: chat, meter over the micro menu, minimap with buffs beside it.
 
+**Both corners** (29 December, the owner's wish; `General.db.chatRight`, `Modules/General/ChatPanels.lua`): from 1720 x 1080 units up a second
+chat panel mirrors the game's own (35, 50, 430 x 170). Over it stand two meter windows, together as wide as it (`MetersOverChat`), a second
+row from 1200 tall. The micro menu and the bags lie in the strip under it, the quests end over the meters, the bosses start over them, the bag
+window opens over both or covers them. The panel is written into the game's saved chat windows and appears with the reload; nothing of ours
+runs on a chat frame. Tests: "layout sets" (dps+, tank+, heal+), "setup picture", "two chat panels", "vortex game layout".
+
 Narrower than 1720 units the side bars stay at the right edge; under 1080 tall (or 1910 wide for the healer) the groups do not fit under the
 character and stand higher. Every layout is measured free of overlaps on nine screens ("layout sets"), comes off without a trace ("layout on and off")
 and is drawn with the real frames by `python3 tools/screen.py retail --out DIR --layout dps|tank|heal`.

@@ -82,13 +82,16 @@ local function plan()
     -- (what a layout moves besides places: bars on mouse-over, narrower buff rows)
     local _, _, uw, uh = G.ScreenInfo()
     for name in pairs(G.LAYOUTS) do
-        for _, e in ipairs(G.LayoutEntries(name, uw, uh, "compact")) do
-            local t = e.module and (map[e.module] or now[e.module])
-            if t and U.GetPath(t, e.path) ~= nil then U.SetPath(t, e.path, nil); map[e.module] = t end
+        for _, chat in ipairs({ false, true }) do
+            for _, e in ipairs(G.LayoutEntries(name, uw, uh, "compact", chat)) do
+                local t = e.module and (map[e.module] or now[e.module])
+                if t and U.GetPath(t, e.path) ~= nil then U.SetPath(t, e.path, nil); map[e.module] = t end
+            end
         end
     end
     local g = now.General or {}
-    g.layoutSet, g.layoutWidth, g.layoutHeight, g.fit, g.fitAuto = nil, nil, nil, nil, true
+    g.layoutSet, g.layoutWidth, g.layoutHeight, g.fit, g.fitAuto, g.layoutChat = nil, nil, nil, nil, true, nil
+    g.chatRight = I:State().chat ~= false
     map.General = g
     ns.DB:ReplaceModules(map)
     ns.modules.Movers:ResetAll(true)
@@ -117,7 +120,10 @@ function I:UseLayout(kind)
     -- the later steps' choices go over the new start
     if kind == "vortex" or st.size then self:UseSize(st.size or "auto", st.value, not st.size) end
     if kind == "vortex" then self:UseSet(self:Set(), true) end
-    if st.played then self:Suggest() end
+    if st.played then self:Suggest()
+    elseif kind == "vortex" and st.helpers.meters == nil then -- (part of the layout, whoever plays it)
+        for _, h in ipairs(self.HELPERS) do if h.key == "meters" and self:Offers(h) then h.set(true) end end
+    end
     for key, who in pairs(st.parts) do draw(key, who) end
     if st.theme then Config:ApplyPreset(st.theme) end
     ns.Theme:Release()
@@ -130,6 +136,20 @@ function I:UseSet(name, suggested)
     if busy() then return false end
     if not suggested then st.set = name end
     return general():ApplyLayoutSet(name)
+end
+
+-- One chat panel or two (Modules/General/ChatPanels.lua). Whether this screen has room for two at the chosen size:
+function I:ChatRoom()
+    local uw, uh = self:Room(self:ScaleOf(self:Size()))
+    return general().HasChatRoom(uw, uh)
+end
+function I:TwoChats() return general().db.chatRight == true end
+function I:UseTwoChats(on)
+    if busy() then return false end
+    self:State().chat = on and true or false
+    general():SetChatRight(on)
+    self:FitMeters()
+    return true
 end
 
 ---------------------------------------------------------------- the parts: who draws what
@@ -231,10 +251,12 @@ local function meters()
     local D = ns:GetModule("DamageMeter")
     return D and D.db.enabled and D.db.engine == "vortex" and D.SetupMeter and D or nil
 end
-local METERS = { TANK = "tank", HEALER = "healer", DAMAGER = "dps" }
+local METERS = { TANK = "pair", HEALER = "pairHeal", DAMAGER = "pair" } -- (damage and healing, the player's own first)
 -- How many meter windows stand clear of everything else (smoke test "default layout").
 local function meterRoom()
-    local _, _, _, uh = general().ScreenInfo()
+    local _, _, uw, uh = general().ScreenInfo()
+    local G = general()
+    if G.db.chatRight and G.HasChatRoom(uw, uh) then return G.MeterRoomOverChat(G.db.layoutSet, uh) end
     return uh >= 1200 and 3 or uh >= general().SHORT and 2 or 1
 end
 
@@ -261,7 +283,7 @@ I.HELPERS = {
           I:FitMeters()
       end,
       stale = function() local r = I:State().meterRole; return r ~= nil and r ~= I:Role() end, -- set for another role before
-      want = function(_, p) return p.dungeons or p.raids end },
+      want = function() return true end },
     { key = "durability", icon = "durability", module = "Quality", path = "alerts.durability", label = "QUALITY_ALERTS_REPAIR",
       desc = "QUALITY_ALERTS_REPAIR_DESC", want = function() return true end },
     { key = "keys", icon = "keyboard", module = "Skins", path = "dialogKeys", label = "DIALOG_KEYS",
@@ -350,7 +372,7 @@ end
 function I:NoteLoaded() loaded = loaded or modes() end
 function I:NeedsReload()
     for key, v in pairs(modes()) do if loaded[key] ~= v then return true end end
-    return self:GameLayout() or #self:LooseChats() > 0
+    return self:GameLayout() or #self:LooseChats() > 0 or self:State().layout == "vortex" and general().ChatPanels.Off()
 end
 
 -- Second chat windows a meter window of Vortex's layout stands on: they become tabs of the chat with Finish.
@@ -417,6 +439,7 @@ function I:Finish(arrange)
     if busy() then return false end
     local reload = self:NeedsReload()
     dockChats()
+    if self:State().layout == "vortex" then general().ChatPanels.Apply() end
     if self:GameLayout() then
         local ok, why = ns.EditMode:UseVortexLayout()
         if not ok then

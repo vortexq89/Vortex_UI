@@ -4316,7 +4316,11 @@ local function defaultLayout(W, H, all, helpers) -- helpers: the ones the setup 
     end
     row("essential", 310, 518, 50, 12, 1)
     fixed("blizzard.minimap", "TOPRIGHT", 0, 0, 256, 256) -- MinimapCluster (Blizzard_Minimap, both games)
-    fixed("blizzard.micro", "BOTTOMRIGHT", -6, 6, 232, 90) -- micro menu and bags: Retail's default (bags end at 96, report of 23 Dec); on Forever where the Vortex game layout puts them
+    local G = ns.modules.General
+    if G.db.layoutChat and G.HasChatRoom(W, H) then -- (a chat panel in both corners, with its tabs; the bags lie beside the micro menu)
+        fixed("chat.left", "BOTTOMLEFT", 31, 44, 438, 204); fixed("chat.right", "BOTTOMRIGHT", -31, 44, 438, 204)
+        fixed("blizzard.micro", "BOTTOMRIGHT", -6, 4, 232 + 8 + 180, 34)
+    else fixed("blizzard.micro", "BOTTOMRIGHT", -6, 6, 232, 90) end -- micro menu and bags: Retail's default (bags end at 96, report of 23 Dec); on Forever where the Vortex game layout puts them
     row("utility", 240, 222, 30, 8, 1)
     row("buffs", 370, 175, 40, 6, 1)
     local DMod = ns:GetModule("DamageMeter")
@@ -4374,8 +4378,14 @@ try("layout sets", function()
         -- a set is put on for the screen in use: the spread is worked out from its width
         local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
         rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
-        for _, name in ipairs(G.LAYOUT_ORDER) do
-            assert(G:ApplyLayoutSet(name), "set " .. name .. " refused")
+        local DM = ns:GetModule("DamageMeter")
+        for _, name in ipairs({ "dps", "tank", "heal", "classic", "wide", "healer", "low", "dps+", "tank+", "heal+" }) do
+            -- (+: two chat panels and the pair of meters over the right one)
+            local both = name:find("+", 1, true) ~= nil
+            G.db.chatRight = both
+            DM.db.meter.windows = both and G.HasChatRoom(sz[1], sz[2]) and G.MeterRoomOverChat((name:gsub("%+", "")), sz[2]) or 1
+            assert(G:ApplyLayoutSet((name:gsub("%+", ""))), "set " .. name .. " refused")
+            DM:SetupMeter()
             local hits = defaultLayout(sz[1], sz[2])
             -- and a 40-player raid (the large profile lent to the raid slot, as in "default layout")
             if raid then
@@ -4386,7 +4396,8 @@ try("layout sets", function()
             end
             if #hits > 0 then bad[#bad + 1] = name .. " " .. sz[1] .. "x" .. sz[2] .. ": " .. table.concat(hits, "; ") end
         end
-        G:ApplyLayoutSet("classic")
+        G.db.chatRight = false; DM.db.meter.windows = 1
+        G:ApplyLayoutSet("classic"); DM:SetupMeter()
         rawset(UI, "__w", ow); rawset(UI, "__h", oh)
     end
     if raid then raid.groups = keepGroups; GF:Layout() end
@@ -4417,6 +4428,56 @@ try("layout sets", function()
     assert(#bad == 0, "layout set overlaps: " .. table.concat(bad, " | "))
 end)
 
+-- the second chat panel is written into the game's saved windows, and given back
+try("two chat panels", function()
+    local G, UI = ns.modules.General, env.UIParent
+    local CP = G.ChatPanels
+    local names, was = {}, {}
+    local function lend(name, v) names[#names + 1] = name; was[name] = rawget(env, name); rawset(env, name, v) end
+    local win = {}
+    for i = 1, 10 do win[i] = { name = "", size = 14, shown = i == 1, groups = {}, channels = {} } end
+    for _, g in ipairs({ "SAY", "GUILD", "LOOT", "MONEY", "SKILL" }) do win[1].groups[#win[1].groups + 1] = g end
+    win[1].channels = { "General", 1, "Trade", 2, "Services", 42 }
+    win[4].shown = true -- (the player's own)
+    lend("GetChatWindowInfo", function(i) local w = win[i]; return w.name, w.size, 0, 0, 0, 0.3, w.shown, w.locked, w.docked, false end)
+    lend("GetChatWindowMessages", function(i) return unpack(win[i].groups) end)
+    lend("GetChatWindowChannels", function(i) return unpack(win[i].channels) end)
+    lend("AddChatWindowMessages", function(i, g) table.insert(win[i].groups, g) end)
+    lend("RemoveChatWindowMessages", function(i, g) for n = #win[i].groups, 1, -1 do if win[i].groups[n] == g then table.remove(win[i].groups, n) end end end)
+    lend("AddChatWindowChannel", function(i, c) table.insert(win[i].channels, c); table.insert(win[i].channels, 0) end)
+    lend("RemoveChatWindowChannel", function(i, c)
+        for n = #win[i].channels - 1, 1, -2 do if win[i].channels[n] == c then table.remove(win[i].channels, n); table.remove(win[i].channels, n) end end
+    end)
+    for fn, key in pairs({ SetChatWindowName = "name", SetChatWindowSize = "size", SetChatWindowDocked = "docked", SetChatWindowLocked = "locked",
+        SetChatWindowShown = "shown", SetChatWindowUninteractable = "dead", SetChatWindowAlpha = "alpha", SetChatWindowColor = "color" }) do
+        lend(fn, function(i, v) win[i][key] = v end)
+    end
+    lend("SetChatWindowSavedPosition", function(i, p, x, y) win[i].at = { p, x, y } end)
+    lend("SetChatWindowSavedDimensions", function(i, w, h) win[i].w, win[i].h = w, h end)
+    local ow, oh, on, keep = rawget(UI, "__w"), rawget(UI, "__h"), G.db.chatRight, ns.DB.sv.global.chatPanels
+    rawset(UI, "__w", 1920); rawset(UI, "__h", 1080)
+    ns.DB.sv.global.chatPanels = nil
+    G.db.chatRight = true
+    local ok, err = pcall(function()
+        assert(CP.Wanted() and CP.Off() and not CP.Has(), "not wanted")
+        assert(CP.Apply() == true and CP.Has() and not CP.Off(), "not opened")
+        local p = win[5]
+        assert(p.shown and p.name == ns.L.CHAT_PANEL_NAME and p.locked and p.w == 430, "the window")
+        assert(p.at[1] == "BOTTOMRIGHT" and math.abs(p.at[2] * 1920 + 35) < 0.01 and math.abs(p.at[3] * 1080 - 50) < 0.01, "its place")
+        assert(#win[1].groups == 2 and p.groups[1] == "LOOT" and win[1].channels[1] == "General" and #win[1].channels == 2, "what each shows")
+        assert(not CP.Apply() and not win[6].shown, "opened twice")
+        G.db.chatRight = false
+        assert(CP.Off() and CP.Apply() and not p.shown and #p.groups == 0, "not closed")
+        assert(#win[1].groups == 5 and #win[1].channels == 6 and not CP.Off(), "the first window lost something")
+        rawset(UI, "__w", 1366); G.db.chatRight = true
+        assert(not CP.Wanted(), "two panels on a small screen")
+    end)
+    for _, n in ipairs(names) do rawset(env, n, was[n]) end
+    G.db.chatRight, ns.DB.sv.global.chatPanels = on, keep
+    rawset(UI, "__w", ow); rawset(UI, "__h", oh)
+    assert(ok, err)
+end)
+
 -- a layout takes back exactly what it set, a frame that is reset goes to its place in the layout, and a module that is
 -- switched on later takes its part
 try("layout on and off", function()
@@ -4434,9 +4495,11 @@ try("layout on and off", function()
     local start, places = state(), env.CopyTable(ns.DB.sv.global.layouts)
     for i, name in ipairs({ "dps", "heal", "tank", "low", "heal", "classic" }) do
         on(i % 2 == 0 and 1366 or 2133, i % 2 == 0 and 768 or 1200) -- (on another screen each time)
+        G.db.chatRight = i % 3 == 1
         G:ApplyLayoutSet(name)
         G:ApplyFit(G.IsShort() and "compact" or "standard")
     end
+    G:SetChatRight(false)
     G:ApplyFit("standard")
     local now = state()
     for _, m in ipairs(ns.moduleList) do
@@ -4586,6 +4649,18 @@ try("vortex game layout", function()
         assert(not EM:TrackerOff(), "quests the player placed would be changed")
         server.layouts[2].systems[2].anchorInfo.offsetX = -110
         D.db.meter.windows = windows; EM.ActiveLayout = active; rawset(UI, "__h", oh)
+        -- a second chat panel in the corner: the bags go beside the micro menu, the left chat to its mirror's place, and back
+        local G, Geom = ns.modules.General, env.UIParent
+        local ow, og, ol = rawget(Geom, "__w"), G.db.chatRight, EM.ActiveLayout
+        rawset(Geom, "__w", 2133); rawset(Geom, "__h", 1200)
+        EM.ActiveLayout = function() return "Vortex UI" end
+        D.db.meter.windows = 2; G.db.chatRight = true
+        assert(EM:TrackerOff() and EM:UseVortexLayout() and not EM:TrackerOff(), "the game's pieces do not make room for the panel")
+        local function find(n) for _, s in ipairs(server.layouts[2].systems) do if s.system == n then return s end end end
+        assert(find(14).anchorInfo.relativePoint == "BOTTOMLEFT" and find(8).anchorInfo.offsetX == 0, "bags or left chat not moved")
+        G.db.chatRight = false
+        assert(EM:TrackerOff() and EM:UseVortexLayout() and find(14).anchorInfo.relativePoint == "TOPRIGHT", "the bags did not go back")
+        rawset(Geom, "__w", ow); rawset(Geom, "__h", oh); G.db.chatRight, EM.ActiveLayout, D.db.meter.windows = og, ol, windows
         assert(EM:LeaveVortexLayout() and server.activeLayout == 4, "not back on the player's layout")
         -- the tracker fits under the minimap on every screen; Retail's micro menu corner stays the game's own
         micro = "MicroButtonAndBagsBar"
@@ -8130,13 +8205,15 @@ try("setup picture", function()
     for _, sz in ipairs({ { 1366, 768 }, { 2133, 1200 }, { 2800, 1200 } }) do
         local ow, oh = rawget(UI, "__w"), rawget(UI, "__h")
         rawset(UI, "__w", sz[1]); rawset(UI, "__h", sz[2])
-        for _, set in ipairs(G.LAYOUT_ORDER) do
+        for n = 1, #G.LAYOUT_ORDER + 3 do
+            local set, chat = G.LAYOUT_ORDER[n] or G.LAYOUT_ORDER[n - #G.LAYOUT_ORDER], n > #G.LAYOUT_ORDER
+            G.db.chatRight = chat
             G:ApplyLayoutSet(set)
             G:ApplyFit(G.IsShort() and "compact" or "standard")
             local _, list = defaultLayout(sz[1], sz[2], true)
             local real = {}
             for _, x in ipairs(list) do real[x.key] = x.r end
-            for _, state in ipairs({ { raid = false }, { raid = true } }) do
+            for _, state in ipairs({ { raid = false, chat = chat }, { raid = true, chat = chat } }) do
                 for _, it in ipairs(S.Plan(set, sz[1], sz[2], state)) do
                     local r = it.key and real[it.key]
                     -- (a cooldown row is as long as the class has cooldowns: its middle and its height count)
@@ -8152,6 +8229,7 @@ try("setup picture", function()
             end
             G:ApplyFit("standard")
         end
+        G.db.chatRight = false
         G:ApplyLayoutSet("classic")
         rawset(UI, "__w", ow); rawset(UI, "__h", oh)
     end
@@ -9382,7 +9460,10 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     fire("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED")
     assert(M.Price(2592).price == 55, "what you look at teaches nothing")
     ns.Spread = spread
-    -- the tooltip: one line, two with Shift
+    M.Today = function() return math.floor(now / 86400) + 1 end
+    M.NoteHistory({ ["2589"] = 60 })
+    M.Today = function() return math.floor(now / 86400) end
+    -- the tooltip: one line, three with Shift
     local lines = {}
     local tt = env.GameTooltip
     local add, owner = rawget(tt, "AddDoubleLine"), rawget(tt, "GetOwner")
@@ -9391,7 +9472,7 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     rawset(tt, "IsForbidden", function() return false end)
     env.IsShiftKeyDown = function() return true end
     M.OnItemTooltip(tt, { hyperlink = "item:2589::::::", id = 2589 })
-    assert(#lines == 2 and lines[2]:find("12"), "tooltip lines: " .. #lines)
+    assert(#lines == 3 and lines[2]:find("12") and lines[3]:find("2 "), "tooltip lines: " .. #lines)
     rawset(tt, "AddDoubleLine", add); rawset(tt, "GetOwner", owner)
     -- a recipe: the cheapest of each kind, the best, what is missing, the profit
     local basic = env.Enum.CraftingReagentType.Basic
@@ -9439,6 +9520,20 @@ try("victonator's panel: lists, what to buy next, what bags are worth, auctions 
     assert(back.name == list.name and #back.items == 3 and back.items[1].id == 2589 and back.items[1].want == 7 and back.items[3].text == "of the Owl",
         "as text and back: " .. M.ListText(list))
     assert(not M.ReadList("only a name"), "no list")
+    -- a list from Auctionator, and thirty days of one item as bars
+    local theirs = M.ReadList('Raid food^"Linen Cloth";;0;0;0;0;0;0;0;0;;#;;20^2592')
+    assert(theirs and theirs.name == "Raid food" and #theirs.items == 2 and theirs.items[1].want == 20 and theirs.items[2].id == 2592,
+        "a list exported from Auctionator")
+    local today, day = M.Today, M.Today()
+    for i = 1, 40 do M.Today = function() return day - 40 + i end; M.NoteHistory({ ["4306"] = 100 + i * (i % 2 == 0 and 1 or -1) }) end
+    M.NoteHistory({ ["4306"] = 5 })
+    M.Today = today
+    local lo, hi, days = M.Range(4306)
+    assert(days == 30 and lo == 5 and hi == 138, ("history: %s to %s in %s days"):format(tostring(lo), tostring(hi), days))
+    M.ShowChart(env.GameTooltip, 4306)
+    assert(M.Chart() and M.Chart():IsShown() and #M.Chart().bars == 30, "the chart")
+    M.HideChart(); assert(not M.Chart():IsShown())
+    M.ShowChart(env.GameTooltip, 1); assert(not M.Chart():IsShown(), "a chart of nothing")
     -- a click on an entry opens its own page with the number to buy, words go to the search box
     local opened, words, quantity
     local ah = env.CreateFrame("Frame")
@@ -15223,6 +15318,64 @@ try("public plugin API", function()
     assert(not m:IsEnabled(), "plugin live off")
     ns:SetModuleEnabled("Test_Hello", true)
     assert(m:IsEnabled() and enabled == 2, "plugin live on")
+end)
+
+-- 1.3: controls, windows, info bar blocks (a plugin's and LibDataBroker's), themes, prices, notices; and the sample plugin itself
+try("plugin API 1.3 and the sample plugin", function()
+    local P, D, T = env.VortexUI, ns.modules.DataTexts, ns.Theme
+    assert(P:Supports(1, 3))
+    local got
+    local d = P:CreateDropdown(env.UIParent, { { value = 1, label = "One" }, { value = 2, label = "Two" } }, 2, function(v) got = v end)
+    d.onChange(d, 1); assert(got == 1 and d.value == 2, "dropdown")
+    local s = P:CreateSlider(env.UIParent, 0, 10, 1, 4, function(v) got = v end)
+    s.onChange(s, 7); assert(got == 7 and s.value == 4, "slider")
+    local on = P:CreateToggle(env.UIParent, true, function(v) got = v end)
+    on.onChange(on, false); assert(got == false and on.value == true, "toggle")
+    P:CreateInput(env.UIParent, 100, "…", "x"); P:CreateButton(env.UIParent, "Go", function() got = "go" end):onClick()
+    assert(got == "go", "button")
+    local win = env.CreateFrame("Frame", "OtherAddonWindow", env.UIParent)
+    local skins = ns.modules.Skins
+    assert(P:SkinWindow(win) == (skins:IsEnabled() and true or false), "SkinWindow")
+    if skins:IsEnabled() then assert(skins.IsWindowOn(win), "the window kept its look"); skins.UnskinWindow(win) end
+    for _, bad in ipairs({ { "nokey", {} }, { "A_b", { name = "x" } }, { "A_b", { name = "x", primary = "red", secondary = "000000", glow = "000000" } } }) do
+        assert(not pcall(P.RegisterTheme, P, bad[1], bad[2]), "bad theme accepted")
+    end
+    local file = assert(io.open("docs/samples/Vortex_UI_Hello/Hello.lua")); local code = file:read("*a"); file:close()
+    local chunk = assert(loadstring(code, "Hello.lua")); setfenv(chunk, env); chunk()
+    local m = P:GetPlugin("Hello_Sample")
+    assert(m and m:IsEnabled() and env.VortexUIHelloPanel, "the sample does not run")
+    local n = #T.presets
+    assert(T.presets[n].key == "custom" and T.presets[n - 1].key == "class" and T.presets[n - 2].key == "Hello_Lagoon", "the theme's place")
+    assert(T:ShapeOf("Hello_Lagoon") == "SCOOP" and T:PresetColors("Hello_Lagoon").primary[1] < 0.2, "the theme")
+    local key = D.BlockKey("Hello waves")
+    assert(key == "x_Hello_waves" and D.Blocks[key], "the block")
+    assert(not D.Wanted(key), "a block is off until it is picked")
+    -- LibDataBroker: found when another addon brought it
+    local obj = { type = "data source", text = "|cff00ff0012|r", icon = 135812, OnClick = function(_, b) got = b end,
+        OnTooltipShow = function(tt) tt:AddLine("hi") end }
+    local calls, was = {}, libs["LibDataBroker-1.1"]
+    libs["LibDataBroker-1.1"] = { DataObjectIterator = function() return pairs({ ["Other, Addon"] = obj, Nothing = { type = "macro" } }) end,
+        RegisterCallback = function(_, what, fn) calls[what] = fn end }
+    D.StartBlocks()
+    local other = D.BlockKey("Other, Addon")
+    assert(other == "x_Other__Addon" and D.Blocks[other] and not D.Blocks.x_Nothing, "LibDataBroker objects")
+    ns.DB:Set(D, "blocks", { [key] = true, [other] = true })
+    local values = D:Values()
+    assert(values[key][1] == "0" and values[key][2] == "waves" and values[other][1] == obj.text, "what stands on the bar")
+    D:Update()
+    local seg
+    for _, bar in pairs(D:GetBars()) do seg = seg or bar.segments[other] end
+    assert(seg and seg:IsShown(), "no segment")
+    seg:GetScript("OnMouseUp")(seg, "RightButton"); assert(got == "RightButton", "the click is the addon's own")
+    seg:GetScript("OnEnter")(seg); seg:GetScript("OnLeave")(seg)
+    obj.text = nil; assert(D.BlockValue(other) == "Other, Addon", "a text without words shows the name")
+    if calls.LibDataBroker_AttributeChanged then calls.LibDataBroker_AttributeChanged(nil, "Other, Addon") end
+    calls.LibDataBroker_DataObjectCreated(nil, "Late", { type = "launcher" }); assert(D.Blocks.x_Late, "a later object")
+    ns.DB:Set(D, "blocks", {})
+    libs["LibDataBroker-1.1"] = was
+    assert(P:GetPrice(2589) == nil or type(P:GetPrice(2589)) == "number", "GetPrice")
+    assert(type(P:Notice("Hello")) == "boolean", "Notice")
+    ns:SetModuleEnabled("Hello_Sample", false)
 end)
 
 -- Vortex damage meter (docs/DAMAGE_METER.md): rows from C_DamageMeter, secret amounts and names only reach sinks;

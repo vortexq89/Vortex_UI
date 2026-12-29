@@ -212,6 +212,18 @@ local generalRows = {
     { type = "select", label = "GEN_LAYOUT_SET", desc = "GEN_LAYOUT_SET_DESC", values = LAYOUTS, combat = true,
       get = function(m) return m.db.layoutSet end, set = function(m, v) m:ApplyLayoutSet(v) end,
       keywords = "layout set preset role tank healer dps damage classic wide ultrawide low profile arrangement" },
+    { type = "toggle", label = "INST_TWO_CHATS", desc = "INST_TWO_CHATS_DESC", combat = true,
+      get = function(m) return m.db.chatRight end, set = function(m, v)
+          m:SetChatRight(v)
+          local due = m.ChatPanels.Apply()
+          if ns.EditMode:TrackerOff() then due = ns.EditMode:UseVortexLayout() or due end -- (the bags and the quests make room)
+          if due then ns.Widgets:AskReload() end
+      end,
+      hidden = function(m)
+          local _, _, uw, uh = m.ScreenInfo()
+          local role = m.db.layoutSet == "dps" or m.db.layoutSet == "tank" or m.db.layoutSet == "heal"
+          return not (role and m.HasChatRoom(uw, uh)) and not m.db.chatRight
+      end, keywords = "chat window right corner loot trade second panel" },
     { type = "select", label = "GEN_FIT_LAYOUT", desc = "GEN_FIT_LAYOUT_DESC", values = FITS, combat = true,
       get = function(m) return m.db.fitAuto and "auto" or m.db.fit end,
       set = function(m, v)

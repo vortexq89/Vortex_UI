@@ -17,6 +17,26 @@ local PAD, TOP, FOOT = W.WINDOW.pad, W.WINDOW.top, 34
 
 function M.AtMerchant() return MerchantFrame and MerchantFrame:IsShown() or false end
 
+-- Clear of the damage meter and of bars 4 and 5; over the meter where a layout has it in this corner. With a chat panel there the bags
+-- open over both, or cover them while they are open when there is no room above.
+local function place()
+    local movers = ns:GetModule("Movers")
+    if movers and movers.db.frames.bags then return end -- (the player moved it)
+    local D, G = ns:GetModule("DamageMeter"), ns:GetModule("General")
+    local meter = D and D.db.enabled and D.db.engine == "vortex" and D.db.meter.win1
+    local uw, uh = UIParent:GetSize()
+    local top = G.CornerTop(uw, uh, meter and D.db.meter.windows or 0, G.db.layoutChat)
+    win:ClearAllPoints()
+    if top then
+        local free = top + win:GetHeight() <= uh - 240 -- (the minimap)
+        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -31, free and top or 44)
+    elseif meter and meter.point == "BOTTOMRIGHT" and meter.y < 200 then
+        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", meter.x, meter.y + 158)
+    else
+        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -84, 160)
+    end
+end
+
 ---------------------------------------------------------------- the foot: free slots, currencies, gold; places to drop
 local function freeCount()
     local free = 0
@@ -135,6 +155,7 @@ function M:Layout(force)
     local hold = win:IsShown() and self.db.hold and self:InCategories() and GetTime() > (win.settled or 0)
     local width, height = grid:Draw(slots, self:Sections(slots), self.db.columns, M.MostHeight(win), hold)
     win:SetSize(width + 2 * PAD, TOP + height + 4 + FOOT)
+    place()
     self:UpdateFooter()
     self:UpdateBagBar()
     arrangeHead()
@@ -171,20 +192,6 @@ function M.SearchField(parent, width)
 end
 function M.EndSearch()
     for _, e in ipairs(fields) do if e:GetText() ~= "" then search("") return end end
-end
-
--- Clear of the damage meter and of bars 4 and 5; over the meter where a layout has it in this corner.
-local function place()
-    local movers = ns:GetModule("Movers")
-    if movers and movers.db.frames.bags then return end -- (the player moved it)
-    local D = ns:GetModule("DamageMeter")
-    local meter = D and D.db.enabled and D.db.engine == "vortex" and D.db.meter.win1
-    win:ClearAllPoints()
-    if meter and meter.point == "BOTTOMRIGHT" and meter.y < 200 then
-        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", meter.x, meter.y + 158)
-    else
-        win:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -84, 160)
-    end
 end
 
 local function build()

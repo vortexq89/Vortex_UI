@@ -5,6 +5,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ## 2.9.0 (29 Dec 2026)
 
 ### New
+- **A new default layout with both corners filled** (29 Dec): a chat panel at the left for talk and one just as large at the right for loot, money, experience, reputation and trade; over the right one two damage meter windows side by side, damage and healing, your role's first. Bosses, quests, bags and tooltips stand clear of them, and the micro menu and bags lie in one strip under the panel. For damage, tank and healer, on every screen with the room for it. The setup shows it in the picture and lets you leave out either part; later it is under General > Display.
 - **Victonator: prices everywhere** (29 Dec): what one costs in the auction house on every item's tooltip, with the age of the price and an arrow when it is dear or cheap, and with Shift the whole stack. Press Scan prices at the auction house (the game allows one full scan in 15 minutes); everything you search for there is remembered too. Both games.
 - **Victonator: what a recipe costs** (29 Dec): under the profession window stand the cheapest materials, the best ones, what is still to buy, what the result sells for, and the profit after the auction house's cut. One click puts the missing materials on a shopping list.
 - **Victonator: a panel beside the auction house** (29 Dec). While you buy: shopping lists that count what you already have and open the next thing you need with the number filled in. While you sell: everything in your bags, the most valuable first, with a warning when a merchant pays more or your price is far from the usual one. Beside your auctions: which ones were undercut. Buying, posting and cancelling stay your own click.
@@ -18,6 +19,10 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Pick a frame on the screen** (29 Dec), straight from the Layout bar: click any frame of the game or of another addon and it gets a box to move it by.
 - **Spoken alerts** (29 Dec): every sound setting can say something instead, in the game's own voice: twelve ready phrases ("Interrupt", "Dispel", "Move"), or any words you type into the sound picker. The voice, its speed and its volume are the ones of the game's Text to Speech options.
 - **Colours for every pair of eyes** (29 Dec): Appearance > Colours > Colour vision changes the colours of friend and foe, good and bad, and of magic, curse, disease and poison to ones you can tell apart when red and green, or blue and green, look alike to you. High contrast makes panels black, lines white and small texts brighter in every theme. The setup asks for the first one.
+
+- **Your other addons on the info bar** (29 Dec): texts that addons offer for such bars (LibDataBroker) can stand among Vortex's own, under Info bar > Shows.
+- **Price history** (29 Dec): Victonator keeps thirty days of prices for what is on your shopping lists and what you look up, as small bars beside the auction house. Lists exported from Auctionator can be read.
+- **For addon authors** (29 Dec): the plugin interface 1.3 has Vortex's own controls, its look for any window, blocks for the info bar, themes, prices and scrolling text. Guide and a sample are in the project.
 
 ### Changed
 - The Layout page has four tabs: Layout mode, Frames, Blizzard windows, Layout profiles.

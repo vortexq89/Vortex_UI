@@ -182,22 +182,35 @@ end
 
 -- The systems of the Vortex layout. mine: the layout in use (nil: a preset); height: the screen in UI units; meters: how many
 -- damage meter windows are open (from the second on they stand over the micro menu; one more when the first does too).
+-- floor: with a chat panel in both corners, the top of what stands in the right one; the bags lie beside the micro menu then,
+-- under the panel, and the chat at the left takes the place and size the right one mirrors.
 local TRACKER_X, TRACKER_TOP, TRACKER_BOTTOM, METER = -110, 275, 96, 162 -- below the minimap; above the micro menu and bags
 -- The tracker's height setting: it counts from 400 in steps of 10; taller than the room left, the game pushes it over the minimap.
-local function trackerSteps(height, meters)
-    local over = METER * math.max(0, math.min(2, (meters or 1) - 1))
-    return math.max(0, math.min(60, math.floor((height - TRACKER_TOP - TRACKER_BOTTOM - over - 400) / 10)))
+local function trackerSteps(height, meters, floor)
+    floor = floor or TRACKER_BOTTOM + METER * math.max(0, math.min(2, (meters or 1) - 1))
+    return math.max(0, math.min(60, math.floor((height - TRACKER_TOP - floor - 400) / 10)))
 end
 local function trackerHeight(tracker)
     for _, set in ipairs(tracker and tracker.settings or {}) do
         if set.setting == Enum.EditModeObjectiveTrackerSetting.Height then return set end
     end
 end
-function EM.VortexSystems(systems, mine, height, meters)
+-- The bags where the corner has room for them. (Beside the micro menu, or over it.)
+local function placeBags(systems, beside)
+    if beside then return moveSystem(systems, Enum.EditModeSystem.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "BOTTOMLEFT", -8, 0) end
+    return moveSystem(systems, Enum.EditModeSystem.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "TOPRIGHT", 0, 4)
+end
+local function bagsBeside(systems)
+    for _, s in ipairs(systems) do
+        local at = s.system == Enum.EditModeSystem.Bags and s.anchorInfo
+        if at then return at.relativeTo == "MicroMenuContainer" and at.relativePoint == "BOTTOMLEFT" end
+    end
+end
+function EM.VortexSystems(systems, mine, height, meters, floor)
     local S = Enum.EditModeSystem
     local tracker = moveSystem(systems, S.ObjectiveTracker, nil, "TOPRIGHT", "UIParent", "TOPRIGHT", TRACKER_X, -TRACKER_TOP)
     local set = trackerHeight(tracker)
-    if set then set.value = trackerSteps(height, meters) end
+    if set then set.value = trackerSteps(height, meters, floor) end
     -- the experience and reputation bars go to the top edge: the bottom one is Vortex's data texts and bars
     local bars = Enum.EditModeStatusTrackingBarSystemIndices
     moveSystem(systems, S.StatusTrackingBar, bars.StatusTrackingBar1, "TOP", "UIParent", "TOP", 0, 0)
@@ -206,12 +219,21 @@ function EM.VortexSystems(systems, mine, height, meters)
         -- Forever: from the bottom centre to the corner Retail has them in
         if s.system == S.MicroMenu and s.anchorInfo.relativeTo == "UIParent" then
             moveSystem(systems, S.MicroMenu, nil, "BOTTOMRIGHT", "UIParent", "BOTTOMRIGHT", -6, 4)
-            moveSystem(systems, S.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "TOPRIGHT", 0, 4)
-        elseif s.system == S.ChatFrame then
+            placeBags(systems)
+        elseif s.system == S.ChatFrame and not floor then
             for _, own in ipairs(mine or {}) do if own.system == S.ChatFrame then systems[i] = CopyTable(own) end end
         end
     end
+    if floor then placeBags(systems, true) end
     return systems
+end
+
+-- The top of the right corner when a chat panel stands in it (nil: it does not).
+local function chatFloor()
+    local G, D = ns:GetModule("General"), ns:GetModule("DamageMeter")
+    local uw, uh = UIParent:GetSize()
+    local open = D and D.db.enabled and D.db.engine == "vortex" and D.db.meter.windows or 0
+    return G.CornerTop(uw, uh, open, G.db.chatRight)
 end
 
 -- How many meter windows stand over the micro menu, plus one.
@@ -227,15 +249,39 @@ local function trackerOff(layout)
     for _, s in ipairs(layout and layout.systems or {}) do
         local at = s.system == Enum.EditModeSystem.ObjectiveTracker and s.anchorInfo
         if at and at.relativeTo == "UIParent" and at.point == "TOPRIGHT" and at.offsetX == TRACKER_X and at.offsetY == -TRACKER_TOP then
-            local set, want = trackerHeight(s), trackerSteps(UIParent:GetHeight(), meters())
+            local set, want = trackerHeight(s), trackerSteps(UIParent:GetHeight(), meters(), chatFloor())
             if set and set.value ~= want then return set, want end
         end
     end
 end
+-- The same for the bags, when a chat panel came to the corner or left it. Returns whether something changed.
+local function bagsOff(layout)
+    local want = chatFloor() ~= nil
+    return layout ~= nil and (bagsBeside(layout.systems) or false) ~= want and (want or bagsBeside(layout.systems) == true)
+end
+local function retouch(layout)
+    local set, want = trackerOff(layout)
+    if set then set.value = want end
+    local bags = bagsOff(layout)
+    if bags then
+        placeBags(layout.systems, chatFloor() ~= nil)
+        if chatFloor() then -- (the left panel beside its mirror)
+            for i, s in ipairs(layout.systems) do
+                if s.system == Enum.EditModeSystem.ChatFrame then
+                    for _, std in ipairs(EditModePresetLayoutManager:GetCopyOfPresetLayouts()[1].systems) do
+                        if std.system == s.system then layout.systems[i] = std end
+                    end
+                end
+            end
+        end
+    end
+    return set ~= nil or bags
+end
 function EM:TrackerOff()
     if not self:VortexLayoutActive() then return false end
     local info = C_EditMode.GetLayouts()
-    return trackerOff(info.layouts[info.activeLayout - presetCount()]) ~= nil
+    local layout = info.layouts[info.activeLayout - presetCount()]
+    return trackerOff(layout) ~= nil or bagsOff(layout)
 end
 
 -- Makes the layout when it is not there yet and switches to it. Returns true (the caller must reload), or false and
@@ -249,8 +295,7 @@ function EM:UseVortexLayout()
     local _, index = findLayout(info, VORTEX_LAYOUT)
     if not index then _, index = findLayout(info, OLD_LAYOUT) end
     if index then
-        local set, want = trackerOff(info.layouts[index - presetCount()])
-        if set then set.value = want; C_EditMode.SaveLayouts(info) end
+        if retouch(info.layouts[index - presetCount()]) then C_EditMode.SaveLayouts(info) end
         C_EditMode.SetActiveLayout(index)
     else
         local Account = Enum.EditModeLayoutType.Account
@@ -260,7 +305,7 @@ function EM:UseVortexLayout()
         local layout = EditModePresetLayoutManager:GetCopyOfPresetLayouts()[1]
         layout.layoutIndex = nil
         layout.layoutName, layout.layoutType = VORTEX_LAYOUT, Account
-        EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight(), meters())
+        EM.VortexSystems(layout.systems, current and current.systems, UIParent:GetHeight(), meters(), chatFloor())
         table.insert(info.layouts, at + 1, layout) -- account layouts first, then the character's, as the game keeps them
         C_EditMode.SaveLayouts(info)
         C_EditMode.OnLayoutAdded(presetCount() + at + 1, true, false)

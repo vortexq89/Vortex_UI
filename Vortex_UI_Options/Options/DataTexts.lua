@@ -38,15 +38,16 @@ local function panelRow(panel)
         local function list()
             local out = {}
             for _, key in ipairs(panel == 1 and m:Order1() or m:Order2()) do
-                if not m.FEATURE[key] or ns:Supports(m.FEATURE[key]) then out[#out + 1] = key end
+                local there = not m.Blocks[key] or m.db.blocks[key] -- (another addon's text stands here once it is picked)
+                if there and (not m.FEATURE[key] or ns:Supports(m.FEATURE[key])) then out[#out + 1] = key end
             end
             return out
         end
         local h = W:OrderChips(row, {
             order = list,
-            label = function(key) return L[LABEL[key]] end,
-            icon = function(key) return m.ICON[key] or key end,
-            dimmed = function(key) return not m.db[key] end,
+            label = function(key) return m.Blocks[key] and m.Blocks[key].name or L[LABEL[key]] end,
+            icon = function(key) return m.Blocks[key] and "addon" or m.ICON[key] or key end,
+            dimmed = function(key) return not m.Wanted(key) end,
             tip = function() return m.db.panel2 and L.DT_ORDER_TIP2 or L.DT_ORDER_TIP end,
             onReorder = function(keys)
                 if panel == 2 then ns.DB:Set(m, "order2", table.concat(keys, ",")); return end
@@ -64,6 +65,37 @@ local function panelRow(panel)
         ns.Events:Listen("VUI_SETTING_CHANGED", h, function(_, _, key) if key == "DataTexts" then h:Layout() end end)
         return h
     end
+end
+
+-- The texts other addons offer, as chips: picked ones stand on the bar.
+local function blocksRow(row, m, page)
+    local h = CreateFrame("Frame", nil, row)
+    h:SetSize(320, 26)
+    h.chips = W:Chips(h, {}, true)
+    h.chips:SetPoint("TOPLEFT")
+    h.none = W.Text(h, "desc", "text.muted")
+    h.none:SetPoint("TOPLEFT", 0, -6)
+    h.none:SetText(L.DT_BLOCKS_NONE)
+    function h:SetValue()
+        local list, set = m.BlockList(), {}
+        for _, b in ipairs(list) do if m.db.blocks[b.value] then set[b.value] = true end end
+        self.chips:SetItems(list)
+        self.chips:SetValue(set)
+        self.chips:SetWidth(math.max(120, (row:GetWidth() or 400) - 40))
+        self.chips:Arrange()
+        self.chips:SetShown(#list > 0)
+        self.none:SetShown(#list == 0)
+        self:SetHeight(#list == 0 and 24 or self.chips:GetHeight())
+    end
+    h.chips.onChange = function(_, set)
+        local out = {}
+        for key, on in pairs(m.db.blocks) do if on and not m.Blocks[key] then out[key] = true end end -- (its addon is off now)
+        for _, b in ipairs(m.BlockList()) do if set[b.value] then out[b.value] = true end end
+        ns.Config.SetRowValue(page, m, { key = "blocks" }, out)
+    end
+    h.SetEnabledState = function(self, on) self.chips:SetEnabledState(on) end
+    h:SetValue()
+    return h
 end
 
 local JUSTIFY = { { value = "LEFT", label = "ANCHOR_LEFT" }, { value = "CENTER", label = "ANCHOR_CENTER" },
@@ -129,6 +161,9 @@ ns:RegisterOptions("DataTexts", {
     { type = "select", key = "currency1", label = "DT_CURRENCY_1", values = currencyValues, disabled = noCurrency },
     { type = "select", key = "currency2", label = "DT_CURRENCY_2", values = currencyValues, disabled = noCurrency },
     { type = "select", key = "currency3", label = "DT_CURRENCY_3", values = currencyValues, disabled = noCurrency },
+    { type = "header", label = "DT_BLOCKS", icon = "addon", desc = "DT_BLOCKS_DESC" },
+    { type = "custom", key = "blocks", label = "DT_BLOCKS_PICK", fullWidth = true, resettable = true, build = blocksRow,
+      keywords = "other addons broker ldb libdatabroker titan plugin texts" },
     { type = "tab", label = "TRACKER_TAB_LAYOUT" },
     { type = "header", label = "CB_SIZE", icon = "size" },
     { type = "range", key = "scale", label = "SCALE", min = 0.6, max = 2, step = 0.05, percent = true },

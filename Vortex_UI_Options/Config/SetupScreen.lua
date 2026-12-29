@@ -26,12 +26,13 @@ end
 local function cooldownRow(out, uw, uh, key, y, size, n, from)
     add(out, uw, uh, "icons", { point = "BOTTOM", y = y }, n * (size + 2) - 2, size, { n = n, key = "cdm." .. key, from = from })
 end
-local function gamePieces(out, uw, uh, raid, floor)
+local function gamePieces(out, uw, uh, raid, floor, chats)
     add(out, uw, uh, "map", { point = "TOPRIGHT", x = -28, y = -28 }, 200, 200)
     if not raid then
         add(out, uw, uh, "quests", { point = "TOPRIGHT", x = -110, y = -275 }, 220, math.max(60, math.min(240, uh - 275 - (floor or 110))))
     end
     add(out, uw, uh, "chat", { point = "BOTTOMLEFT", x = 35, y = 50 }, 430, 170)
+    if chats then add(out, uw, uh, "chat", { point = "BOTTOMRIGHT", x = -35, y = 50 }, 430, 170, { loot = true }) end
     add(out, uw, uh, "menu", { point = "BOTTOMRIGHT", x = -6, y = 4 }, 232, 32)
 end
 
@@ -42,10 +43,10 @@ end
 
 -- Reads a module's defaults with a layout set (and on a short screen the compact fit) over them:
 -- r:Of(module, path) -> its defaults there (nil: the module is off), then r:V(key) and r:At().
-local function reader(set, uw, uh)
+local function reader(set, uw, uh, chat)
     local G = ns.modules.General
     local r, over = {}, {}
-    for _, e in ipairs(G.LayoutEntries(set, uw, uh, uh < G.SHORT and "compact" or "standard")) do
+    for _, e in ipairs(G.LayoutEntries(set, uw, uh, uh < G.SHORT and "compact" or "standard", chat)) do
         if e.module then over[e.module .. "." .. e.path] = e.value end
     end
     function r:Of(module, path)
@@ -83,9 +84,10 @@ local function cooldownRows(out, uw, uh, r)
 end
 
 -- Vortex's layout: set = a key of General's LAYOUTS; o = { meters = 1..3, raid = in a raid: its frames and the bosses, no party
--- and no quests (the game folds them away in a boss fight) }.
+-- and no quests (the game folds them away in a boss fight), keys = the Mythic+ timer, chat = a chat panel in both corners }.
 function S.Plan(set, uw, uh, o)
-    local out, r = {}, reader(set, uw, uh)
+    local chat = o.chat and ns.modules.General.HasChatRoom(uw, uh)
+    local out, r = {}, reader(set, uw, uh, chat)
     local function of(module, path) return r:Of(module, path) end
     local function v(key) return r:V(key) end
     local function at() return r:At() end
@@ -123,11 +125,20 @@ function S.Plan(set, uw, uh, o)
         if of("DamageMeter", "meter") then
             local w, h = v("width"), v("headerHeight") + 4 + v("rows") * (v("rowHeight") + v("spacing")) - v("spacing")
             of("DamageMeter", "meter.win" .. i)
-            local it = add(out, uw, uh, "meter", at(), w, h, { key = "dm.meter" .. i })
+            local it = add(out, uw, uh, "meter", at(), w, h, { key = "dm.meter" .. i, heal = (i % 2 == 0) ~= (set == "heal") })
             if it.x + w > uw - 330 then floor = math.max(floor or 0, it.y + h + 12) end -- (the quests end over it)
         end
     end
-    gamePieces(out, uw, uh, o.raid, floor)
+    if o.keys and on("MythicPlus") and ns:Supports("mythicplus") then
+        local place = { point = "TOPLEFT", x = 146, y = -230 }
+        local G = ns.modules.General
+        for _, e in ipairs(G.LayoutEntries(set, uw, uh, uh < G.SHORT and "compact" or "standard", chat)) do
+            if e.place == "MythicPlusTimer" then place = e.pos end
+        end
+        add(out, uw, uh, "timer", place, on("MythicPlus").defaults.width or 256, 244)
+    end
+    if on("DataTexts") then add(out, uw, uh, "info", { point = "BOTTOM", y = 4 }, 330, 26) end
+    gamePieces(out, uw, uh, o.raid, floor, chat)
     return out
 end
 
@@ -267,7 +278,7 @@ function draw.meter(p, it)
     p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.95, 1)
     local head = it.h * 0.145
     p:Fill(it.x, it.y + it.h - head, it.w, head, "bg.control", 1, 2)
-    p:Write(L.DAMAGEMETER, it.x + 6, it.y + it.h - head / 2, 13, "LEFT", it.w - 12, "accent.text")
+    p:Write(it.heal and L.DM_MODE_HEALING or L.DM_MODE_DAMAGE, it.x + 6, it.y + it.h - head / 2, 13, "LEFT", it.w - 12, "accent.text")
     local row = (it.h - head) / 7
     for i, m in ipairs(METER) do
         local g = GROUP[m[1]]
@@ -279,7 +290,18 @@ function draw.meter(p, it)
     end
 end
 function draw.chat(p, it)
-    p:Fill(it.x, it.y, it.w, it.h, "bg.sunken", 0.62, 0)
+    p:Edge(it.x, it.y, it.w, it.h)
+    p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.92, 1)
+    p:Fill(it.x + 6, it.y + it.h, 90, 20, "bg.raised", 1, 1) -- (the tab in front)
+    p:Fill(it.x + 6, it.y + it.h, 90, 2, "accent.primary", 1, 2)
+    p:Write(it.loot and L.CHAT_PANEL_NAME or GENERAL or "", it.x + 51, it.y + it.h + 11, 12, "CENTER", 84)
+    if it.loot then -- (what the second panel is for)
+        local list = { "|cffffff00+1,204 XP|r", "|cff1eff00" .. L.PREVIEW_ITEM .. "|r x3", "|cffffd100+12 g 40 s|r",
+            "|cff8080ff+75|r Argent Dawn",
+            "|cffffc0c0[2]|r WTS " .. L.PREVIEW_ITEM, "|cffa335ee" .. L.PREVIEW_ITEM .. "|r" }
+        for i, s in ipairs(list) do p:Write(s, it.x + 10, it.y + it.h * (i - 0.4) / #list, 14, "LEFT", it.w - 20) end
+        return
+    end
     local lines = { { 1, "15?" }, { 3, L.PREVIEW_ITEM }, { 2, "1, 2, 3!" }, { 4, "gg" }, { 2, "+15" }, { 5, "vq8s.com" } }
     for i, l in ipairs(lines) do
         local g = GROUP[l[1]]
@@ -297,6 +319,27 @@ function draw.quests(p, it)
             p:Write(L["SETUP_GOAL_" .. i], it.x + 8, y - 18, 13, "LEFT", it.w - 8, "text.secondary")
             p:Bar(it.x + 8, y - 36, it.w * 0.8, 6, i == 1 and 0.7 or 0.35, "accent.primary", true)
         end
+    end
+end
+function draw.timer(p, it)
+    p:Edge(it.x, it.y, it.w, it.h)
+    p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.95, 1)
+    p:Write("+12", it.x + 12, it.y + it.h - 20, 17, "LEFT", 60, "accent.text")
+    p:Write("18:24", it.x + 12, it.y + it.h - 56, 30, "LEFT", 140)
+    p:Write("/ 33:00", it.x + it.w - 12, it.y + it.h - 60, 14, "RIGHT", nil, "text.secondary")
+    p:Bar(it.x + 12, it.y + it.h - 90, it.w - 24, 7, 0.56, "accent.primary")
+    p:Bar(it.x + 12, it.y + it.h - 124, it.w - 24, 7, 0.72, "state.success")
+    for i = 1, 3 do
+        local y = it.y + it.h - 134 - i * 28
+        p:Fill(it.x + 12, y - 5, 10, 10, i < 3 and "state.success" or "text.muted", 1, 2)
+        p:Fill(it.x + 30, y - 3, it.w * 0.42, 6, "text.muted", 0.6, 2)
+        p:Fill(it.x + it.w - 58, y - 3, 46, 6, "text.muted", 0.6, 2)
+    end
+end
+function draw.info(p, it)
+    p:Fill(it.x, it.y, it.w, it.h, "bg.base", 0.9, 1)
+    for i, s in ipairs({ "60 fps", "30 ms", "100%", "20:33" }) do
+        p:Write(s, it.x + it.w * (i - 0.5) / 4, it.y + it.h / 2, 14, "CENTER", it.w / 4, i == 1 and "state.success" or "text.primary")
     end
 end
 function draw.menu(p, it)

@@ -54,7 +54,8 @@ add({
         { value = "vortex", label = "DM_ENGINE_VORTEX" }, { value = "blizzard", label = "DM_ENGINE_BLIZZARD" },
     }, keywords = "dps meter details skada recount" },
     meter({ type = "select", key = "meter.preset", label = "DM_PRESET", desc = "DM_PRESET_DESC", values = function()
-        local out = { { value = "solo", label = "DM_PRESET_SOLO" }, { value = "dps", label = "DM_PRESET_DPS" },
+        local out = { { value = "solo", label = "DM_PRESET_SOLO" }, { value = "pair", label = "DM_PRESET_PAIR" },
+            { value = "pairHeal", label = "DM_PRESET_PAIR_HEAL" }, { value = "dps", label = "DM_PRESET_DPS" },
             { value = "healer", label = "DM_PRESET_HEALER" }, { value = "tank", label = "DM_PRESET_TANK" },
             { value = "raid", label = "DM_PRESET_RAID" }, { value = "all", label = "DM_PRESET_ALL" } }
         -- Mythic+ is a retail feature: Forever has no keystones

@@ -55,8 +55,9 @@ local function makeRow(i)
         else GameTooltip:AddLine(r.name) end
         if page.tip then page.tip(GameTooltip, r) end
         GameTooltip:Show()
+        if r.id then M.ShowChart(GameTooltip, r.id) end
     end)
-    ns.Script(b, "OnLeave", function(self) self.hover = nil; drawRow(self); GameTooltip:Hide() end)
+    ns.Script(b, "OnLeave", function(self) self.hover = nil; drawRow(self); GameTooltip:Hide(); M.HideChart() end)
     panel.rows[i] = b
     return b
 end

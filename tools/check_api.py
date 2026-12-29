@@ -37,7 +37,8 @@ LUA_METHODS = {"byte", "find", "format", "gmatch", "gsub", "len", "lower", "matc
 CLIENT_EXTRA = {"SetInboxItem", "SetLootItem", "SetLootCurrency", "SetSpellByID", "SetCurrencyByID", "SetQuestItem", "SetQuestCurrency", "SetSendMailItem", "SetMerchantItem", "SetBuybackItem", "SetInventoryItem", "SetCurrencyToken", "AddDoubleLine", "AddLine", "NumLines", "SetOwner", "SetTotem", "SetBagItem", "CreateFromEquipmentSlot", "CreateFromBagAndSlot"}
 # Public API of optional third-party addons we integrate with (Details! "API UI.txt"); always pcall'd.
 THIRD_PARTY = {"GetInstance", "SetBarSettings", "SetBarTextSettings", "InstanceColor", "AttributeMenu",
-               "GetButtonList", "GetMinimapButton"}  # LibDBIcon-1.0 (embedded by other addons)
+               "GetButtonList", "GetMinimapButton",  # LibDBIcon-1.0 (embedded by other addons)
+               "DataObjectIterator"}  # LibDataBroker-1.1 (the same)
 EXTRA_METHODS = LUA_METHODS | CLIENT_EXTRA | THIRD_PARTY
 # Events that exist in one supported client only, registered behind an ns:Supports feature check: allowed when the
 # other client's reference has them (PLAYER_SWING: WoW Forever's swing timer, ns:Supports("swingTimer")).

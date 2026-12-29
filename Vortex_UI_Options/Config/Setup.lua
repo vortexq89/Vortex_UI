@@ -251,9 +251,10 @@ local function planned(set)
     local st = I:State()
     local meters = 1
     for _, h in ipairs(I.HELPERS) do
-        if h.key == "meters" and st.played and I:Offers(h) and I:HelperOn(h) then meters = uh >= 1200 and 3 or 2 end
+        if h.key == "meters" and I:Offers(h) and I:HelperOn(h) then meters = uh >= ns.modules.General.SHORT and 2 or 1 end
     end
-    return Screen.Plan(set or I:Set(), uw, uh, { meters = meters, raid = st.play.raids and not st.play.dungeons }), uw, uh
+    return Screen.Plan(set or I:Set(), uw, uh, { meters = meters, raid = st.play.raids and not st.play.dungeons,
+        keys = st.play.dungeons, chat = I:TwoChats() }), uw, uh
 end
 step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY", title = "INST_PLAY", desc = "INST_PLAY_DESC",
     build = function(body)
@@ -425,6 +426,14 @@ step({ key = "places", group = L.INST_GROUP_EXTRAS, icon = "layout", label = "IN
     body.fit:ClearAllPoints(); body.fit:SetPoint("TOPLEFT", body.icon, "TOPRIGHT", 10, 1)
     body.room = text(body, "small", "text.muted", 0, 0, sw - 30)
     body.room:ClearAllPoints(); body.room:SetPoint("TOPLEFT", body.fit, "BOTTOMLEFT", 0, -6)
+    body.corners = chips(body, LEFT_W + 28, -534, sw, L.INST_CORNERS, {
+        { value = "chat", label = L.INST_TWO_CHATS, tip = L.INST_TWO_CHATS_DESC },
+        { value = "meters", label = L.INST_METERS, tip = L.INST_METERS_DESC } }, true, function(set)
+        if (set.chat or false) ~= I:TwoChats() then I:UseTwoChats(set.chat) end
+        for _, h in ipairs(I.HELPERS) do
+            if h.key == "meters" and I:Offers(h) and I:HelperOn(h) ~= (set.meters or false) then I:UseHelper(h, set.meters or false) end
+        end
+    end)
     return function()
         local st, now = I:State(), I:Size()
         for k, c in pairs(body.where) do c:SetPicked(st.layout == k) end
@@ -433,6 +442,11 @@ step({ key = "places", group = L.INST_GROUP_EXTRAS, icon = "layout", label = "IN
         local planning = st.layout == "vortex"
         body.set:SetShown(planning); body.set.label:SetShown(planning); body.about:SetShown(planning)
         body.set:SetValue(I:Set())
+        local roomy = planning and I:ChatRoom()
+        body.corners:SetShown(roomy); body.corners.label:SetShown(roomy)
+        local meters
+        for _, h in ipairs(I.HELPERS) do if h.key == "meters" then meters = I:Offers(h) and I:HelperOn(h) end end
+        body.corners:SetValue({ chat = I:TwoChats() or nil, meters = meters or nil })
         drawChosen(body.screen)
         local scale = I:ScaleOf(now)
         local pw, ph = G.ScreenInfo()

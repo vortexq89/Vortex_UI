@@ -25,6 +25,10 @@ local PRESETS = {
     { key = "moonlight", label = "PRESET_MOONLIGHT", desc = "PRESET_MOONLIGHT_DESC",
       general = { preset = "silver", barTexture = "Satin", uiFont = "", unitFont = "", borderStyle = "vortex", corners = 7 } },
 }
+-- (the themes other addons brought: VortexUI:RegisterTheme)
+for _, t in ipairs(Theme.presets) do
+    if t.plugin then PRESETS[#PRESETS + 1] = { key = t.key, label = t.label, desc = t.desc, general = t.look } end
+end
 Config.PRESETS = PRESETS
 
 -- Border rows a theme sets to follow it (module, path); the style itself is General's theme.borderStyle.

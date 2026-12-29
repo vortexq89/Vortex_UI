@@ -3,6 +3,7 @@ local _, ns = ...
 ns.CHANGELOG = {
     { version = "2.9.0",
         new = {
+            { "29 Dec", "A new default layout with both corners filled", "A chat panel at the left for talk and one just as large at the right for loot, money, experience, reputation and trade; over the right one two damage meter windows side by side, damage and healing, your role's first" },
             { "29 Dec", "Victonator: prices everywhere", "What one costs in the auction house on every item's tooltip, with the age of the price and an arrow when it is dear or cheap, and with Shift the whole stack" },
             { "29 Dec", "Victonator: what a recipe costs", "Under the profession window stand the cheapest materials, the best ones, what is still to buy, what the result sells for, and the profit after the auction house's cut" },
             { "29 Dec", "Victonator: a panel beside the auction house", "" },
@@ -16,6 +17,9 @@ ns.CHANGELOG = {
             { "29 Dec", "Pick a frame on the screen", "Straight from the Layout bar: click any frame of the game or of another addon and it gets a box to move it by" },
             { "29 Dec", "Spoken alerts", "Every sound setting can say something instead, in the game's own voice: twelve ready phrases (\"Interrupt\", \"Dispel\", \"Move\"), or any words you type into the sound picker" },
             { "29 Dec", "Colours for every pair of eyes", "Appearance > Colours > Colour vision changes the colours of friend and foe, good and bad, and of magic, curse, disease and poison to ones you can tell apart when red and green, or blue and green, look alike to you" },
+            { "29 Dec", "Your other addons on the info bar", "Texts that addons offer for such bars (LibDataBroker) can stand among Vortex's own, under Info bar > Shows" },
+            { "29 Dec", "Price history", "Victonator keeps thirty days of prices for what is on your shopping lists and what you look up, as small bars beside the auction house" },
+            { "29 Dec", "For addon authors", "The plugin interface 1.3 has Vortex's own controls, its look for any window, blocks for the info bar, themes, prices and scrolling text" },
         },
         fixed = {
             { "29 Dec", "The Vortex button stood away from a square minimap", "It follows the sides of the map now" },

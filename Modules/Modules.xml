@@ -2,6 +2,7 @@
     <!-- system -->
     <Script file="General\General.lua"/>
     <Script file="General\Layouts.lua"/>
+    <Script file="General\ChatPanels.lua"/>
     <Script file="Bugs\Bugs.lua"/>
     <Script file="Bugs\Viewer.lua"/>
     <Script file="Bugs\Share.lua"/>

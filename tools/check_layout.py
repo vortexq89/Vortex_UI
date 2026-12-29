@@ -17,6 +17,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 ON_SCREEN = re.compile(r'CreateFrame\(\s*"[A-Za-z]+"\s*,\s*[^,()]+,\s*UIParent\b')
 GIVEN = re.compile(r"[Mm]overs:Register\(|EditMode:Register\(|\bM:Register\(|:Movable\(")
 NO_BOX = {
+    "Vortex_UI_Market/History.lua": "a chart under a tooltip, beside the auction house",
     "Modules/Movers/Tools.lua": "Layout mode's own lines and the dark behind the boxes",
     "Modules/Bugs/Viewer.lua": "a window, dragged by its title bar",
     "Modules/Movers/GameParts.lua": "Layout mode's own: the dimmed boxes for what the game places",

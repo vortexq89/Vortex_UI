@@ -7,6 +7,7 @@ local Secret = ns.Secret
 
     VortexUIPricesDB = { v = 1, scanned = when the last full scan was asked for (the game allows one in 15 minutes),
                          realms = { [realm] = { at = last full scan, n = kinds of items, b = { [shelf] = text } } },
+                         (each realm also: h = { [key] = "day:price;…" }, M.History)
                          vendor = { [itemID] = what a merchant sells one for } }
     A shelf is one text with the prices of 256 neighbouring item numbers, "key:price:day:average;…": forty thousand prices are
     a thousand short texts this way, not forty thousand tables, and only the shelf somebody asks about is ever opened.
@@ -120,7 +121,9 @@ function M.Learn(low)
         book.b[name] = write(shelf, today)
         ns.Pause()
     end
+    M.NoteHistory(low)
     if M.OnPrices then M.OnPrices() end
+    ns.Events:Fire("VUI_PRICES")
 end
 
 ---------------------------------------------------------------- asking

@@ -48,13 +48,26 @@ function M.AddRecipe(missing)
     M.RefreshPanel()
 end
 
--- As text and back: "Name; 2589 x20; Healing Potion x5".
+-- As text and back: "Name; 2589 x20; Healing Potion x5". Reads the lists Auctionator exports too: "Name^item^item", where an
+-- item may be in quotes and carry its filters after a semicolon (they are left out, the quantity at the end is kept).
 function M.ListText(list)
     local out = { (list.name:gsub(";", ",")) }
     for _, e in ipairs(list.items) do out[#out + 1] = ("%s x%d"):format(e.id or e.text:gsub(";", ","), e.want or 1) end
     return table.concat(out, "; ")
 end
+local function readCarets(text)
+    local parts = {}
+    for part in (text:match("[^\r\n]+") or ""):gmatch("[^%^]+") do parts[#parts + 1] = part end
+    local list = { name = (parts[1] or ""):gsub("|", ""):sub(1, 40), items = {} }
+    for i = 2, #parts do
+        local words, rest = parts[i]:match("^([^;]*)(.*)$")
+        words = words:gsub('^%s*"', ""):gsub('"%s*$', "")
+        M.AddToList(list, words, tonumber(rest:match(";(%d+)%s*$")) or 1)
+    end
+    return list.name ~= "" and #list.items > 0 and list or nil
+end
 function M.ReadList(text)
+    if tostring(text):find("^", 1, true) then return readCarets(tostring(text)) end
     local list
     for part in tostring(text):gmatch("[^;\n]+") do
         part = part:gsub("^%s+", ""):gsub("%s+$", "")
@@ -191,7 +204,10 @@ end, pick = function(row, button)
 end, wheel = function(row, delta)
     row.entry.want = math.max(1, math.min(9999, (row.entry.want or 1) + delta * (IsControlKeyDown() and 10 or 1)))
     again()
-end, tip = function(tt) tt:AddLine(L.MARKET_SHOP_TIP, ns.Theme:Color("accent.primary")) end,
+end, tip = function(tt, row)
+    if row.id and not IsShiftKeyDown() then M.HistoryLine(tt, row.id) end -- (with Shift the item's own lines say it)
+    tt:AddLine(L.MARKET_SHOP_TIP, ns.Theme:Color("accent.primary"))
+end,
 foot = function()
     local left = 0
     for _, e in ipairs(current().items) do if M.Lacking(e) > 0 then left = left + 1 end end

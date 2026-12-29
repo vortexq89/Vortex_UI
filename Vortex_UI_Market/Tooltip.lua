@@ -52,6 +52,7 @@ local function onItem(tt, data)
                 NORMAL_FONT_COLOR.b, r, g, b)
         end
     end
+    if IsShiftKeyDown() then M.HistoryLine(tt, (M.KeysOf(link))) end
 end
 M.OnItemTooltip = onItem
 

@@ -100,8 +100,25 @@ local function frames(b, inner, top, height)
     return x
 end
 
+-- Two chat panels, one in each bottom corner: where the bars leave room between them and the screen is tall enough.
+function M.HasChatRoom(uw, uh) return uw >= BROAD and uh >= M.SHORT end
+-- The meter windows over the right chat panel: two side by side, together as wide as it is. Returns width, rows, bottom, step.
+function M.MetersOverChat(uh)
+    local CP = M.ChatPanels
+    local rows = uh < 1160 and 6 or 7
+    return CP.WIDTH / 2 + 2, rows, CP.Y + CP.HEIGHT + CP.TABS + 6, 24 + 18 * rows - 1 + 13
+end
+-- How many of them stand clear of everything else there. (A tank has the bosses over the second row.)
+function M.MeterRoomOverChat(name, uh) return uh >= 1200 and name ~= "tank" and 4 or 2 end
+-- The top of what stands under the quests in the right corner. windows: how many meter windows are open.
+function M.CornerTop(uw, uh, windows, chat)
+    if not (chat and M.HasChatRoom(uw, uh)) then return end
+    local _, _, from, step = M.MetersOverChat(uh)
+    return from + step * math.ceil(windows / 2) - (windows > 0 and 9 or 0)
+end
+
 -- The meter windows fill the corner over the micro menu; the boss frames start above them.
-local function corner(b, uw, uh, broad)
+local function corner(b, uw, uh, broad, chat)
     local short = uh < M.SHORT
     local each, gap = 32, 27
     if short then -- five of them between the target and the minimap
@@ -112,6 +129,20 @@ local function corner(b, uw, uh, broad)
     if not broad then
         b:Set("UnitFrames", "units.boss.x", -76)
         b:Set("UnitFrames", "units.boss.y", math.floor(292 + tall / 2 - uh / 2))
+        return
+    end
+    if chat and not short then
+        local w, rows, from, step = M.MetersOverChat(uh)
+        local right = M.ChatPanels.X - 4
+        b:Set("DamageMeter", "meter.width", w); b:Set("DamageMeter", "meter.rows", rows)
+        for i = 1, 5 do -- (the first at the left, the second beside it, then the next row)
+            local x, row = i % 2 == 1 and w + 4 or 0, math.floor((i - 1) / 2)
+            b:Spot("DamageMeter", "meter.win" .. i, "BOTTOMRIGHT", -right - x, from + step * row)
+        end
+        local top = from + step
+        b:Set("Tooltip", "anchor", "MOVER"); b:Spot("Tooltip", "mover", "BOTTOMRIGHT", -right, top)
+        b:Set("UnitFrames", "units.boss.x", -30)
+        b:Set("UnitFrames", "units.boss.y", math.floor(top + 28 + (uh >= 1200 and step or 0) + tall / 2 - uh / 2))
         return
     end
     local stack = 98 + 162
@@ -135,11 +166,12 @@ end
 ---------------------------------------------------------------- the roles
 -- The group under the cooldowns, right over the bars: forty players 508 wide, twenty 386, a party in one row. Returns
 -- where the cooldowns start and half the width between the frames.
-local function groupBelow(b, top)
+-- narrow: between two chat panels on a screen 1920 wide everything stands a little closer.
+local function groupBelow(b, top, narrow)
     local G, base = "GroupFrames", top + 4
     b:Spot(G, "profiles.raid", "BOTTOM", 0, base); b:Set(G, "profiles.raid.height", 36)
-    b:Spot(G, "profiles.large", "BOTTOM", 0, base); b:Set(G, "profiles.large.width", 60)
-    local y, half = base + 212, 254
+    b:Spot(G, "profiles.large", "BOTTOM", 0, base); b:Set(G, "profiles.large.width", narrow and 58 or 60)
+    local y, half = base + 212, narrow and 246 or 254
     b:Spot(G, "profiles.party", "BOTTOM", 0, y - 60)
     b:Set(G, "profiles.party.growth", "RIGHT")
     b:Set(G, "profiles.party.width", 98); b:Set(G, "profiles.party.height", 56)
@@ -187,16 +219,18 @@ local function column(b, y, centre)
     b:Spot("Tracker", "auraBars", "BOTTOM", -310, up + 160)
 end
 
-local function role(b, who, uw, uh)
+local function role(b, who, uw, uh, chat)
     local broad, short = uw >= BROAD, uh < M.SHORT
     local centre = who == "heal" and uw >= 1910 and not short -- (room under the character for the group)
+    chat = chat and M.HasChatRoom(uw, uh)
+    local narrow = chat and uw / 2 - 469 < 254 + SEAM + 236
     local half, top = bars(b, centre and 32 or 36, broad)
     for _, bar in ipairs({ "pet", "stance" }) do
         b:Set("ActionBars", "bars." .. bar .. ".width", 28); b:Set("ActionBars", "bars." .. bar .. ".height", 28)
     end
     local y
     if centre then
-        y, half = groupBelow(b, top)
+        y, half = groupBelow(b, top, narrow)
     else
         b:Set("ActionBars", "bars.pet.y", top + 4); b:Set("ActionBars", "bars.stance.y", top + 36)
         y = top + 74
@@ -204,8 +238,8 @@ local function role(b, who, uw, uh)
     b:Set("UnitFrames", "totems.y", y - 34)
     column(b, y, centre)
     local line = centre and y - 8 or y + 58
-    local x = frames(b, half + SEAM, line, who == "tank" and 56 or 48)
-    corner(b, uw, uh, broad)
+    local x = frames(b, half + (centre and narrow and 5 or SEAM), line, who == "tank" and 56 or 48)
+    corner(b, uw, uh, broad, chat)
     if short then -- (the bosses stand right beside the target here)
         b:Place("SpellHistory", "BOTTOM", 299, line + 130)
         b:Spot("DamageMeter", "threat", "BOTTOM", 290, line + 166)
@@ -224,8 +258,10 @@ local function role(b, who, uw, uh)
     local near = who == "tank" and broad and not short
     groupBeside(b, uw, uh, near and half + SEAM + 236 + 8 + 104 + 8, line)
     if near then -- the bosses beside the target, not at the edge of the screen
-        b:Spot("UnitFrames", "units.boss", "BOTTOM", math.min(x + 270, math.floor(uw / 2) - 6 - 280 - 8 - 100), line + 106)
-        b:Set("Quality", "feed.y", math.floor(line + 106 + 290 - uh / 2)) -- (the loot over them)
+        local low = line + 106
+        if chat then local _, _, from, step = M.MetersOverChat(uh); low = math.max(low, from + step + 26) end
+        b:Spot("UnitFrames", "units.boss", "BOTTOM", math.min(x + 270, math.floor(uw / 2) - 6 - 280 - 8 - 100), low)
+        b:Set("Quality", "feed.y", math.floor(low + 290 - uh / 2)) -- (the loot over them)
     end
 end
 
@@ -241,9 +277,9 @@ function M.WideSpread(uw) return math.max(0, math.min(WIDE_MAX, math.floor(((uw 
 function M.HealerShift(uw) return math.min(0, math.floor((uw or 0) / 2 - 963)) end
 
 M.LAYOUTS = {
-    dps = function(uw, uh) local b = builder({}); role(b, "dps", uw, uh); return b.list end,
-    tank = function(uw, uh) local b = builder({}); role(b, "tank", uw, uh); return b.list end,
-    heal = function(uw, uh) local b = builder({}); role(b, "heal", uw, uh); return b.list end,
+    dps = function(uw, uh, chat) local b = builder({}); role(b, "dps", uw, uh, chat); return b.list end,
+    tank = function(uw, uh, chat) local b = builder({}); role(b, "tank", uw, uh, chat); return b.list end,
+    heal = function(uw, uh, chat) local b = builder({}); role(b, "heal", uw, uh, chat); return b.list end,
     classic = function() return {} end,
     wide = function(uw)
         local b, d = builder({}), M.WideSpread(uw)
@@ -308,9 +344,9 @@ local function compact(b)
     free("Quality", "feed.grow", "down")
 end
 
--- Every entry of a layout on a screen uw x uh.
-function M.LayoutEntries(name, uw, uh, fit)
-    local list = (M.LAYOUTS[name] or M.LAYOUTS.classic)(uw, uh)
+-- Every entry of a layout on a screen uw x uh. chat: with a second chat panel in the right corner.
+function M.LayoutEntries(name, uw, uh, fit, chat)
+    local list = (M.LAYOUTS[name] or M.LAYOUTS.classic)(uw, uh, chat)
     if fit == "compact" then
         local b = builder(list)
         for i, e in ipairs(list) do b.at[e.place and "@" .. e.place or e.module .. "." .. e.path] = i end
@@ -352,16 +388,16 @@ end
 -- From the layout that stands to another one, or to the same on another screen or with the other fit.
 local function standing(self)
     local db = self.db
-    return M.LayoutEntries(db.layoutSet, tonumber(db.layoutWidth) or 0, tonumber(db.layoutHeight) or 0, db.fit)
+    return M.LayoutEntries(db.layoutSet, tonumber(db.layoutWidth) or 0, tonumber(db.layoutHeight) or 0, db.fit, db.layoutChat)
 end
 local function lay(self, name, fit)
     local _, _, uw, uh = M.ScreenInfo()
     local changes, db = {}, self.db
     ns.Theme:Hold() -- (one repaint for all of it)
     apply(standing(self), false, changes)
-    apply(M.LayoutEntries(name, uw, uh, fit), true, changes)
+    apply(M.LayoutEntries(name, uw, uh, fit, db.chatRight), true, changes)
     save(changes)
-    db.layoutSet, db.layoutWidth, db.layoutHeight, db.fit = name, uw, uh, fit
+    db.layoutSet, db.layoutWidth, db.layoutHeight, db.fit, db.layoutChat = name, uw, uh, fit, db.chatRight
     ns.Events:Fire("VUI_SETTING_CHANGED", self.key, "layoutSet", name)
     ns.Theme:Release()
 end
@@ -372,6 +408,11 @@ function M:ApplyLayoutSet(name)
     return true
 end
 function M:ApplyFit(fit) lay(self, self.db.layoutSet, fit) end
+-- One chat panel or two: the corner is laid out for it at once, the panel itself comes with the next reload.
+function M:SetChatRight(on)
+    self.db.chatRight = on and true or false
+    lay(self, self.db.layoutSet, self.db.fit)
+end
 
 -- A profile nobody has set up yet starts with the layout of the role, fitted to the screen.
 function M:StartLayout()

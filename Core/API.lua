@@ -6,7 +6,9 @@ local _, ns = ...
     Plugins are ordinary Vortex modules: they get saved settings in the active profile, live on/off from the
     module list, a settings page in the v4 Flow layout, Layout-mode movers and the theme. ]]
 
-local API_MAJOR, API_MINOR = 1, 2 -- 1.1: art kit theme API; 1.2: v8.1 slots (DressArt, ArtEnabled), GetState, On returns ok
+-- 1.1: art kit theme API; 1.2: v8.1 slots (DressArt, ArtEnabled), GetState, On returns ok; 1.3: controls, SkinWindow, RegisterBlock,
+-- RegisterTheme, GetPrice, Notice
+local API_MAJOR, API_MINOR = 1, 3
 local api = {}
 
 api.API_MAJOR, api.API_MINOR = API_MAJOR, API_MINOR
@@ -112,6 +114,111 @@ function api:StylePanel(frame, style) -- style: "base" | "raised" | "sunken"
 end
 -- Run fn(frame) now and on every theme or font change.
 function api:OnTheme(frame, fn) ns.Skin:Register(frame, fn) end
+
+---------------------------------------------------------------- controls (1.3)
+-- Vortex's own controls. Each has :SetValue(v), .value and calls onChange(value) when the player changes it. variant of a button:
+-- "primary" | "secondary" | "danger".
+local function wire(w, value, onChange)
+    if value ~= nil then w:SetValue(value) end
+    if onChange then w.onChange = function(_, v) ns.SafeCall(onChange, v) end end
+    return w
+end
+function api:CreateButton(parent, text, onClick, variant, width)
+    local b = ns.Widgets:Button(parent, text, variant or "secondary", nil, width)
+    b.onClick = function() if onClick then ns.SafeCall(onClick) end end
+    return b
+end
+function api:CreateToggle(parent, value, onChange) return wire(ns.Widgets:Toggle(parent), value and true or false, onChange) end
+function api:CreateSlider(parent, min, max, step, value, onChange)
+    return wire(ns.Widgets:Slider(parent, min, max, step or 1), value or min, onChange)
+end
+-- items = { { value = …, label = "…" }, … }
+function api:CreateDropdown(parent, items, value, onChange, width)
+    check(type(items) == "table", "dropdown items must be a table")
+    return wire(ns.Widgets:Dropdown(parent, items, nil, width), value, onChange)
+end
+function api:CreateInput(parent, width, placeholder, value, onChange)
+    return wire(ns.Widgets:Input(parent, width or 160, placeholder), value or "", onChange)
+end
+
+---------------------------------------------------------------- windows of other addons (1.3)
+-- An addon's own window in the look Vortex gives the game's windows: its frame, title, tabs, buttons, boxes and lists. dialog: a
+-- small panel without a title strip. Needs the Skins plugin on; asked earlier, it happens when that comes on.
+local waiting = {}
+local function dress()
+    local skins = ns:Loaded("Skins")
+    if not (skins and skins:IsEnabled() and skins.SkinWindow) then return false end
+    for frame, dialog in pairs(waiting) do
+        waiting[frame] = nil
+        ns.SafeCall(skins.SkinWindow, frame, dialog)
+    end
+    return true
+end
+function api:SkinWindow(frame, dialog)
+    check(type(frame) == "table" and frame.GetObjectType, "SkinWindow needs a frame")
+    waiting[frame] = dialog and true or false
+    return dress()
+end
+ns.Events:Listen("VUI_MODULE_STATE", waiting, function(_, _, key) if key == "Skins" and next(waiting) then dress() end end)
+
+---------------------------------------------------------------- the info bar (1.3)
+-- A text for the info bar, beside Vortex's own; players pick it under Info bar > Shows. def = { name, icon = texture, get = function()
+-- return text, unit end, click = function(frame, button), enter = function(frame), leave = function(frame) }.
+-- Returns a function that asks for a redraw. (An addon with a LibDataBroker object shows up there by itself.)
+local blocks = {}
+local function placeBlocks()
+    local bar = ns:Loaded("DataTexts")
+    if not (bar and bar.AddBlock) then return end
+    for name, def in pairs(blocks) do blocks[name] = nil; bar.AddBlock(name, def) end
+end
+function api:RegisterBlock(name, def)
+    check(type(name) == "string" and name ~= "", "block needs a name")
+    check(type(def) == "table" and type(def.get) == "function", "block needs a get function")
+    local copy = {}
+    for k, v in pairs(def) do copy[k] = v end
+    blocks[name] = copy
+    placeBlocks()
+    return function()
+        local bar = ns:Loaded("DataTexts")
+        if bar and bar:IsEnabled() and bar.RedrawSoon then bar.RedrawSoon() end
+    end
+end
+ns.Events:Listen("VUI_MODULE_STATE", blocks, function(_, _, key) if key == "DataTexts" then placeBlocks() end end)
+
+---------------------------------------------------------------- themes (1.3)
+-- A theme of its own beside Vortex's nine. key: "Vendor_Name"; def = { name, desc, primary, secondary, glow = "RRGGBB", corners = 0-11,
+-- shape = "ROUND" | "CUT" | "SCOOP", texture = a Vortex bar texture, border = a border style }. Register while your addon loads.
+local HEX = "^%x%x%x%x%x%x$"
+function api:RegisterTheme(key, def)
+    check(type(key) == "string" and key:match("^[%w]+_[%w_]+$"), "theme key must be Vendor_Name")
+    check(type(def) == "table" and type(def.name) == "string", "theme needs a name")
+    for _, c in ipairs({ "primary", "secondary", "glow" }) do
+        check(type(def[c]) == "string" and def[c]:match(HEX), "theme colour " .. c .. " must be RRGGBB")
+    end
+    check(def.shape == nil or def.shape == "ROUND" or def.shape == "CUT" or def.shape == "SCOOP", "theme shape")
+    local presets = ns.Theme.presets
+    for _, p in ipairs(presets) do check(p.key ~= key, "theme key already used: " .. key) end
+    table.insert(presets, #presets - 1, { key = key, label = def.name, desc = def.desc or "", plugin = true, primary = def.primary,
+        secondary = def.secondary, glow = def.glow, shape = def.shape,
+        look = { preset = key, barTexture = def.texture or "Light", uiFont = "", unitFont = "", borderStyle = def.border or "vortex",
+            corners = math.max(0, math.min(11, tonumber(def.corners) or 4)) } })
+    if ns.Theme.settings.preset == key then ns.Theme:Apply() end -- (it was the one in use when the game closed)
+end
+
+---------------------------------------------------------------- prices and notices (1.3)
+-- What one of an item costs in the auction house: copper, how many days old, what it usually costs; nil when Victonator is off or
+-- never saw it. item: a link or an item number. Listen("VUI_PRICES") says when new ones came in.
+function api:GetPrice(item)
+    local m = ns:Loaded("Market")
+    local e = m and m:IsEnabled() and m.Price(item)
+    if e then return e.price, e.days, e.average end
+end
+-- A line in Vortex Scrolling Text, among the notices; false when that is off. icon: a texture.
+function api:Notice(text, token, icon)
+    check(type(text) == "string" and text ~= "", "Notice needs a text")
+    local m = ns:Loaded("CombatText")
+    return m and m:IsEnabled() and m.Notice(text, token or "text.primary", icon) or false
+end
 
 ---------------------------------------------------------------- picture art (retired)
 -- Vortex draws its look with Core/Skin.lua now, so there is no picture kit left to swap or paint. The 1.1 calls stay,

@@ -20,6 +20,7 @@ local M = ns:NewModule("DataTexts", {
         fps = true, latency = true, speed = false, durability = true, gold = false, clock = true, bugs = true,
         bags = false, itemlevel = false, friends = false, guild = false, mail = false,
         spec = false, keystone = false, coords = false, volume = false, currency = false, events = false, eventsHolidays = true,
+        blocks = {}, -- texts of other addons that are on: [key] = true (Blocks.lua)
         currency1 = 0, currency2 = 0, currency3 = 0,
         order = "fps,latency,speed,durability,gold,currency,bags,itemlevel,friends,guild,mail,spec,keystone,coords,volume,events,"
             .. "clock,bugs",
@@ -43,6 +44,12 @@ local ORDER = { "fps", "latency", "speed", "durability", "gold", "currency", "ba
 M.ORDER = ORDER
 local KNOWN = {}
 for i, key in ipairs(ORDER) do KNOWN[key] = i end
+-- A text of another addon joins the segments (Blocks.lua).
+function M.KnowSegment(key)
+    if KNOWN[key] then return end
+    ORDER[#ORDER + 1] = key
+    KNOWN[key] = #ORDER
+end
 -- Segment glyphs whose icon name differs from the key.
 local ICON = { bags = "items", spec = "spec", keystone = "mythicplus", coords = "maps", volume = "sound", currency = "gold",
     events = "bell" }
@@ -276,6 +283,7 @@ M.TIP = TIP
 
 -- A segment is shown when enabled here, when its client feature exists and, for bugs, when Bugs is running.
 local function wanted(key)
+    if M.Blocks[key] then return M.db.blocks[key] == true end
     if FEATURE[key] and not ns:Supports(FEATURE[key]) then return false end
     return M.db[key] and (key ~= "bugs" or bugsModule() ~= nil)
 end
@@ -509,13 +517,17 @@ local function segment(o, key)
     if s then return s end
     s = CreateFrame("Frame", nil, o.frame)
     s:SetHeight(22)
-    s.icon = ns.Icons:Create(s, ICON[key] or key, ICON_SIZE, "accent.primary")
+    s.block = M.Blocks[key] ~= nil
+    if s.block then s.icon = s:CreateTexture(nil, "ARTWORK"); s.icon:SetSize(ICON_SIZE + 2, ICON_SIZE + 2)
+    else s.icon = ns.Icons:Create(s, ICON[key] or key, ICON_SIZE, "accent.primary") end
     s.icon:SetPoint("LEFT")
     s.value = s:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     s.value:SetPoint("LEFT", s.icon, "RIGHT", 5, 0)
     s.unit = s:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     s.unit:SetPoint("LEFT", s.value, "RIGHT", 3, 0)
-    if key == "bugs" and o.live then
+    if s.block then
+        if o.live then M.WireBlock(s, key) end
+    elseif key == "bugs" and o.live then
         s.glow = W.Texture(s, "BACKGROUND", 0, ns.Media.textures.SOFT_GLOW)
         -- a tight, soft halo: 2.4x the icon at 60 % read as a red blob spilling past the bar
         s.glow:SetSize(ICON_SIZE * 1.6, ICON_SIZE * 1.6)
@@ -559,8 +571,10 @@ function M:StyleBar(o)
     for key, s in pairs(o.segments) do
         Skin:TextSpec(s.value, db.value, "number")
         Skin:TextSpec(s.unit, db.unitText, "small", "text.muted")
-        ns.Icons:Apply(s.icon, ICON[key] or key, ICON_SIZE) -- re-pick the atlas tier for the current scale
-        s.icon:SetShown(db.icons)
+        if s.block then M.PaintBlockIcon(s.icon, key) else
+            ns.Icons:Apply(s.icon, ICON[key] or key, ICON_SIZE) -- re-pick the atlas tier for the current scale
+            s.icon:SetShown(db.icons)
+        end
     end
 end
 
@@ -578,12 +592,14 @@ function M:FillBar(o, values, order)
                 s = segment(o, key)
                 self:StyleBar(o)
             end
+            if s.block then M.PaintBlockIcon(s.icon, key) end
+            local pictured = s.icon:IsShown()
             s.value:SetText(v[1])
             s.unit:SetText(v[2] or "")
             s.value:SetTextColor(Skin:SpecColor(db.value.color, db.colorValues and v[3] or "text.primary"))
             s.value:ClearAllPoints()
-            if db.icons then s.value:SetPoint("LEFT", s.icon, "RIGHT", 5, 0) else s.value:SetPoint("LEFT") end
-            s:SetWidth((db.icons and ICON_SIZE + 5 or 0) + s.value:GetStringWidth() + s.unit:GetStringWidth() + 4)
+            if pictured then s.value:SetPoint("LEFT", s.icon, "RIGHT", 5, 0) else s.value:SetPoint("LEFT") end
+            s:SetWidth((pictured and ICON_SIZE + 5 or 0) + s.value:GetStringWidth() + s.unit:GetStringWidth() + 4)
             shown[#shown + 1] = { s = s, x = x }
             x = x + s:GetWidth() + db.spacing
             s:Show()
@@ -619,7 +635,7 @@ end
 function M:Values()
     local values = {}
     for _, key in ipairs(ORDER) do
-        if wanted(key) then values[key] = { PROVIDERS[key]() } end
+        if wanted(key) then values[key] = { (PROVIDERS[key] or M.BlockValue)(key) } end
     end
     return values
 end
@@ -674,6 +690,7 @@ local function soon()
     pending = true
     ns.After(0.2, function() pending = nil; if bars[1] and bars[1].frame:IsShown() then update() end end)
 end
+M.RedrawSoon = soon
 
 function M:OnEnable()
     if not bars[1] then
@@ -682,6 +699,7 @@ function M:OnEnable()
         ns.HookScript(bars[1].frame, "OnHide", function() stopTicker(); M:SyncFader() end)
     end
     bars[1].frame:Show()
+    self.StartBlocks()
     self:SaveGold()
     self:Refresh()
     startTicker()

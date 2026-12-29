@@ -191,10 +191,19 @@ local CHAT = { "|cffffc24b[2. Trade]|r |cff3fc7eb[Thalindra]|r: WTS |cffa335ee[E
     "|cffff80ff[Solenne] whispers:|r did you see the new Vortex look?", "|cffffff00You receive loot: |cff0070dd[Band of the Ashen Path]|r|cffffff00.|r",
     "|cff40ff40[Guild]|r |cff00ff98[Ihren]|r: gz!", "|cffaaaaff[Party]|r |cffff7d0a[Mirewen]|r: innervate ready" }
 
-local function chat(c)
+local LOOT = { "|cffffff00You receive loot: |cff1eff00[Emberweave Cloth]|r|cffffff00x4.|r", "|cffffff00You loot 12 Gold, 40 Silver|r",
+    "|cff6f6fffExperience gained: 1,204|r", "|cff8080ffReputation with Argent Dawn increased by 75.|r",
+    "|cffffc24b[2. Trade]|r |cff3fc7eb[Thalindra]|r: WTS |cffa335ee[Emberforged Blade]|r", "|cffffc24b[2. Trade]|r |cffc79c6e[Brakkar]|r: LF tailor, tip 500g",
+    "|cffffff00You receive loot: |cffa335ee[Crown of the First Tide]|r|cffffff00.|r" }
+
+local function chat(c, right)
     local CreateFrame, UI, M = c.env.CreateFrame, c.UI, c.ns.modules.Chat
-    local cf = CreateFrame("Frame", "ChatFramePicture", UI)
-    cf:SetSize(430, 190); cf:SetPoint("BOTTOMLEFT", UI, "BOTTOMLEFT", 32, 46)
+    local both = c.ns.modules.General.db.layoutChat
+    local CHAT = right and LOOT or CHAT
+    local cf = CreateFrame("Frame", right and "ChatFramePicture2" or "ChatFramePicture", UI)
+    cf:SetSize(430, both and 170 or 190)
+    if right then cf:SetPoint("BOTTOMRIGHT", UI, "BOTTOMRIGHT", -35, 50)
+    else cf:SetPoint("BOTTOMLEFT", UI, "BOTTOMLEFT", both and 35 or 32, both and 50 or 46) end
     pcall(M.StyleWindow, M, cf)
     local fs
     for i = #CHAT, 1, -1 do
@@ -207,9 +216,9 @@ local function chat(c)
     -- the tabs of the dock, dressed by the module; the first one is open
     local x = 0
     rawset(c.env, "FCFDock_GetSelectedWindow", function() return cf end)
-    for i, name in ipairs({ "General", "Guild", "Whisper", "Loot" }) do
+    for i, name in ipairs(right and { c.ns.L.CHAT_PANEL_NAME } or { "General", "Guild", "Whisper", "Loot" }) do
         local tab = CreateFrame("Button", nil, UI)
-        tab:SetSize(72, 32); tab:SetPoint("BOTTOMLEFT", cf, "TOPLEFT", x - 2, 3); x = x + 73
+        tab:SetSize(right and 116 or 72, 32); tab:SetPoint("BOTTOMLEFT", cf, "TOPLEFT", x - 2, 3); x = x + 73
         local t = tab:CreateFontString(nil, "OVERLAY")
         t:SetPoint("CENTER", 0, -5); t:SetText(name)
         rawset(tab, "GetFontString", function() return t end)
@@ -236,7 +245,7 @@ local TIP = { { "Emberforged Blade", 1, 14, { .64, .21, .93 } }, { "Item Level 7
 local function tooltip(c, anchor)
     local M = c.ns.modules.Tooltip
     local tt = c.env.CreateFrame("Frame", nil, c.UI)
-    tt:SetSize(286, 214); tt:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMLEFT", -14, 110); tt:SetFrameLevel(200)
+    tt:SetSize(286, 214); tt:SetPoint("BOTTOMRIGHT", anchor, "BOTTOMLEFT", -14, c.ns.modules.General.db.layoutChat and 10 or 110); tt:SetFrameLevel(200)
     M:StyleFrame(tt)
     local prev
     for i, l in ipairs(TIP) do
@@ -320,6 +329,7 @@ function World.Scenes(c)
     c.window:Hide()
     local function test(name, on, ...) local m = mods[name]; if m and m.ShowTest then local ok, e = pcall(m.ShowTest, m, on, ...); if not ok then print("  " .. name, e) end end end
     placeBars(c)
+    local right = ns.modules.General.db.layoutChat and chat(c, true)
     local cf, mm = chat(c), minimap(c)
     if mods.DamageMeter and mods.DamageMeter.RefreshMeter then pcall(mods.DamageMeter.RefreshMeter, mods.DamageMeter) end
     -- the clock stands still here: every sample cast is put a good way into its bar

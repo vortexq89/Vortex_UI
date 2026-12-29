@@ -53,7 +53,7 @@ local ENEMY_TAKEN = 10
 -- Window presets: { windows = n, types for window 1..n }.
 M.PRESETS = {
     solo = { 0 }, dps = { 1, 8 }, healer = { 3, 4, 6 }, tank = { 7, 0, 5 }, raid = { 1, 3, 9 }, mplus = { 0, 5, 8 },
-    all = { 0, 2, 5, 6 },
+    all = { 0, 2, 5, 6 }, pair = { 0, 2 }, pairHeal = { 2, 0 },
 }
 
 local SESSION_OVERALL, SESSION_CURRENT = 0, 1

@@ -41,6 +41,8 @@ local M = ns:NewModule("General", {
         fitAuto = false, -- the fit and the layout set follow the screen and the scale by themselves (the setup turns it on)
         layoutSet = "classic", -- the layout of the whole screen (Layouts.lua)
         layoutWidth = 0, layoutHeight = 0, -- the screen it was worked out for (taken off again with the same numbers)
+        chatRight = false, -- a second chat panel in the bottom right corner (ChatPanels.lua; the setup turns it on)
+        layoutChat = false, -- whether the layout that stands was worked out with it
     },
 })
 
@@ -180,7 +182,9 @@ end
 function M:OnSettingChanged(path)
     if path == "specIconStyle" then return ns.Events:Fire("VUI_SPECICON_STYLE") end
     if path == "theme.soundChannel" or path == "theme.reduceMotion" then return end -- (asked when a sound plays or something moves)
-    if path == "fit" or path == "fitAuto" or path:find("^layout") then return end -- (notes about what was laid out already)
+    if path == "fit" or path == "fitAuto" or path:find("^layout") or path == "chatRight" then
+        return
+    end -- (notes about what was laid out already)
     self:Refresh()
 end
 
