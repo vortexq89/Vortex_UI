@@ -2,7 +2,7 @@ Combat Text is now Vortex Scrolling Text: areas, events and fonts on one page, t
 Any font for scrolling text: every Vortex font, the fonts of your other addons, and fifteen new comic, brush, fantasy and techno faces
 Crits, an area and an event can each have a face of their own
 Numbers short (12.8K), grouped (12,846) or as the game gives them
-Every event shows a sample of its line, with all on and all off in one click
-Layout mode shows the minimap, the chat and the quest list as dimmed boxes, with the way to the game's Edit Mode
-Layout mode can give a frame the width or height of another, and has quick settings on more boxes
+Every event shows a sample of its line, and lines that come fast no longer lie on each other
+The font picker shows every font as itself, and a newly picked font shows at once
+Layout mode shows the minimap, the chat and the quest list as dimmed boxes, and can give a frame the width or height of another
 An empty damage meter no longer flashes up when the mouse crosses its place

@@ -74,7 +74,26 @@ Vortex error goes before this list.
    Only Vortex's own windows are used; nobody plays the character or writes to anyone.
    **One WoW at a time** (owner, 28 Dec): close every running WoW, start the one to look at from Battle.net, close it when done. Two
    games on one account sign each other out.
-2. **The handover of 28 Dec** (owner, 16:31; `claude/VUI_SESSION_BOARD.md` and `claude/VUI_ONE_ADDON_STUDY.md` in the project): ten
+2. **The owner's list of 29 Dec** (00:45, with the photo of the font picker; in this order after the effects round on
+   `wip/effects`). Looked up first what Vortex has:
+   - *Font preview*: fixed in 2.6.0 (above). *A better default font*: open; the default is Vortex Font (Bold for numbers).
+   - *Action bar borders, a big collection* (black, class colour, Vortex, Phoenix with red flame, flat or none, many more), with a
+     picker that shows each border on a button. Today: `border` spec with the shared styles and a colour (Buttons.lua, `Skin:BorderSpec`).
+   - *Icons with depth, and many more of them* (menu row, window icons). Today: one flat glyph set (`Core/IconData.lua`).
+   - *Move any frame*: there. Layout page, "Any frame": click a frame on the screen or type its name; it then moves, scales and
+     fades per profile. Blizzard windows move with Shift+drag (Skins). Missing: nothing known; show it better (he did not find it).
+   - *Minimap button*: both are there. The Vortex button on the minimap's edge (General > Behaviour, on by default) and the bin
+     that collects other addons' buttons (Minimap > Button bin, on by default). The bin's button only shows when another addon
+     brings a button, and he runs Vortex alone: say so in the bin's text, or show the empty bin once.
+   - *Vcursive* (a Decursive of our own): new. Group frames already mark what you can remove (`HARMFUL|RAID`, in fights too).
+     To build: a small grid of the group that shows only who has something you can remove, and a click that casts your removal
+     on that member (secure button, set up out of a fight), with a choice by role.
+   - *VigWigs and LittleVigs*: row 8 of the handover. BigWigs and LittleWigs are All Rights Reserved: their methods may be studied,
+     their tables are not copied without their word (study 5.2, 5.5); the game's journal and Vortex's own recordings are the sources.
+   - *Layout window*: more options and detail on its page and its bar. *The settings window*: a further design round.
+   - *Map*: square with the theme's border as the default (in the effects round). *Things on mouse-over*: the chat's Copy button,
+     its tabs and arrows, the minimap's zoom buttons, the cursor ring: all meant; the empty meter was fixed in 2.6.0.
+3. **The handover of 28 Dec** (owner, 16:31; `claude/VUI_SESSION_BOARD.md` and `claude/VUI_ONE_ADDON_STUDY.md` in the project): ten
    rows in its order. Rows 1 to 3 are done: boss data from the game's journal (turn 95), Sim (turn 97), Vortex Scrolling Text T1
    with the Layout list (turn 98). Next: the small
    round (glows on the game's animations, one Effects switch, colour-blind and high-contrast palettes, spoken alerts), Victonator M1
@@ -94,18 +113,18 @@ Vortex error goes before this list.
    effects; (c) "a checkbox or other things show at random under the mouse": looked for in the code (no check box of Vortex's is
    on the game screen; the empty damage meter came up under a passing pointer and waits for a resting one since 2.6.0) and still
    to be looked for in the game, over the chat, the minimap and the bars.
-3. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).
-4. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
+4. **The setup** is built (turn 92, `docs/SETUP_PLAN.md`): every new feature is asked whether it belongs there (`I.HELPERS`).
+5. **Rare features of new addons** (owner, 27 Dec): look for new addons with something few have, and build what fits, better. Ideas
    only, never their code.
-5. **Gallery of looks** on vq8s.com/vortex-ui (T2-9): profiles and looks are shared as text and chat links since turn 66.
-6. **Studio for the action bars** (S6), and dragging parts whose rows are off. With it: a sample of their own for the Extra bars tab
+6. **Gallery of looks** on vq8s.com/vortex-ui (T2-9): profiles and looks are shared as text and chat links since turn 66.
+7. **Studio for the action bars** (S6), and dragging parts whose rows are off. With it: a sample of their own for the Extra bars tab
    (the extra button, the vehicle exit, the ring: the tab shows none since 25 Dec, it showed bar 1), and a line under a bar that says
    when it hides (fade, mouseover, out of combat: quiet in the sample check until then).
-7. **Performance numbers** per release (T3-21): `/vortex perf` and the build times in `/vortex report full` (turn 80). Measured in the
+8. **Performance numbers** per release (T3-21): `/vortex perf` and the build times in `/vortex report full` (turn 80). Measured in the
    game on 25 Dec: 27 ms to make one frame's rows of aura icons (ten buttons to a row, each dressed at once: dress fewer, or cheaper),
    and 87 MB once every settings page was open (widgets are never given back: build a page's hidden tabs only when they are opened).
-8. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
-9. **From the comparison of 27 Dec with EllesmereUI 10.2.3**, not built yet: a loot-roll window of our own, distance to the target as
+9. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
+10. **From the comparison of 27 Dec with EllesmereUI 10.2.3**, not built yet: a loot-roll window of our own, distance to the target as
    text, a potion-ready alert, a see-through map, restocking at a merchant, "current expansion only" in the auction house, cast lists
    of the enemies around you. (Map coordinates are built: on the world map, under the minimap and as a data text.)
 10. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
@@ -388,3 +407,31 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   stands in the tool with its reason; 72 frames, 17 files with a reason. A run of the whole offline game that listed every frame
   on the screen without a box came to the same files. **From the game** (owner, 22:34): the empty meter window came up under a
   passing pointer; it waits 0.4 s for one that rests.
+  **The font picker in the wrong faces** (owner's photo, 00:45): measured in the game with `/run` on 29 Dec, both games.
+  `FontString:SetFont` for a file the game has not read answers false and keeps the old face; the wish stays on that text; the
+  game reads the file when that text is next laid out (a new text: the next frame; a text that stands: only when its words or
+  its place change) and a tenth of a second later the text wears it, over whatever was set in between, a "yes" included; a text
+  without a place never gets it; a file that is read goes on any text at once; twelve asked at once were there in 0.3 s; a
+  missing file is an error. So a card or row used for one entry after the other ended in the face of an earlier entry, and a
+  font picked for the first time showed late or never. Two wrong cures came first and are gone: asking again every 0.2 s, and
+  asking once and waiting (both left the wish on the real text). What stands (`Core/Skin.lua`): a text of our own, off the
+  screen, asks for the file and gets new words; a look every 0.1 s sees when it wears it; then every text that waits gets the
+  face. No text of Vortex is asked for a file the game has not read (`Skin.SetFont`, `Skin.SampleFont`; `tools/check_api.py`
+  refuses a bare `:SetFont`). Also seen there: a colour's alpha is the text's alpha (`SetTextColor` after `SetAlpha(0)` shows the
+  text again); a `/run` line is cut at 255 characters. The picker asks for the faces of the cards that stand there once the list
+  is still for 0.12 s and shows a sample when its face has come. **Scrolling lines on each other**: a line that starts moves on
+  every line that has not risen a line's height above the one below it (`makeRoom`, only when a line starts); the sample lines
+  come 0.3 s apart and the settings window returns after them. **Test tools**: the runner printed only the last failure of a
+  part, so a second failing test stood unseen; it prints all. Tests that depend on which fonts count as read forget them first
+  (`Skin.FontReaders`). The screen check took the font-reading texts for labels outside the window: their holder says it is
+  parked (`offstage`), and the dump leaves it out.
+  **Out as 2.6.0** on 29 Dec, 03:30 (tag on `caa82ff`; full test 2146 s; GitHub with both zips checked by SHA-256, both game
+  folders, website, Discord). Looked at in both games before: the picker with a fast filter and scrolling, a font picked for the
+  first time on scrolling text (dropdown, preview, every event's sample), sample numbers, 0 bugs. The owner's settings were put
+  back as they were (scrolling text off, its font "Default"). **Not done in this turn**: the PC's command line still does not
+  answer, so no `sync.sh` and no test note on the PC (the uploader will ask for a run there); stores untouched, as told.
+  **Seen and still open**: a row left on "Default" counts as changed when the setting's own default is a named font; a tooltip
+  stayed up after its tab was left; Escape with the picker open closes the whole window when the filter has no focus.
+  **Next, on the local branch `wip/effects`** (5be3280): the Effects switch, glows on the game's own animations with comet,
+  shimmer and ring, the flame edge for bars, minimap and cast bar, with tests. Missing: changelog, the setup's question, the
+  square minimap with the theme's border as the default, a look in the game. Then the owner's list of 29 Dec (backlog).
