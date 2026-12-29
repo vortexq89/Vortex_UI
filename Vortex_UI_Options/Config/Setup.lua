@@ -225,17 +225,20 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
     -- how icons are drawn, and the colour of the flames around the bars, the map and the cast bar
     local y = -2 * (CARD_H + GAP) - 6 - PLATE_H - GAP
     local general, sets = ns.modules.General, {}
-    local function choice(x, label, key, values)
+    local column = math.floor((WIDTH + GAP) / 3)
+    local function choice(place, label, key, values)
+        local x = place * column
         local list = {}
         for i, v in ipairs(values) do list[i] = { value = v.value, label = L[v.label] } end
-        text(body, "heading", "text.primary", x, y - 6, 170, label, 15)
-        local d = W:Dropdown(body, list, nil, 260)
-        d:SetPoint("TOPLEFT", x + 170, y)
+        text(body, "heading", "text.primary", x, y - 6, 142, label, 15)
+        local d = W:Dropdown(body, list, nil, column - GAP - 150)
+        d:SetPoint("TOPLEFT", x + 150, y)
         d.onChange = function(_, v) ns.DB:Set(general, key, v); I:Refresh() end
         sets[#sets + 1] = function() d:SetValue(ns.DB:Get(general, key)) end
     end
     choice(0, L.GEN_ICONS_LOOK, "theme.icons", ns.Opt.ICONS)
-    choice(WIDTH / 2 + GAP, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
+    choice(1, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
+    choice(2, L.GEN_VISION, "theme.vision", ns.Opt.VISION) -- (colours for eyes that see some of them alike)
     return function()
         for _, c in ipairs(body.cards) do c:Paint() end
         for _, set in ipairs(sets) do set() end

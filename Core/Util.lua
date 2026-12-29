@@ -208,11 +208,15 @@ function U.PowerColor(token)
     return nil
 end
 
--- A dispel type's colour ("Magic", "Curse", "Disease", "Poison", "Bleed"): General's override, else the game's.
+-- A dispel type's colour ("Magic", "Curse", "Disease", "Poison", "Bleed"): General's override, else the one for the player's
+-- eyes (Appearance > Colours), else the game's.
 function U.DispelColor(kind)
     local over = kind and ns.Theme and ns.Theme.settings.dispelColors
     over = type(over) == "table" and over[kind]
     if type(over) == "table" then return over.r or 1, over.g or 1, over.b or 1 end
+    local seen = kind and ns.Theme and ns.Theme.VISION[ns.Theme.settings.vision]
+    seen = seen and seen.dispel[kind]
+    if seen then return seen[1], seen[2], seen[3] end
     local c = kind and rawget(_G, "DEBUFF_TYPE_" .. tostring(kind):upper() .. "_COLOR")
     if type(c) == "table" and c.r then return c.r, c.g, c.b end
     return nil

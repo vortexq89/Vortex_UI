@@ -9302,6 +9302,32 @@ try("effects: a glow stands still with Effects off or Reduce motion, and is not 
     G:Hide(owner)
     set(keepFx, keepStill)
 end)
+try("colours for every pair of eyes: palettes and high contrast change what they should and nothing else", function()
+    local T, U = ns.Theme, ns.Util
+    local s = T.settings
+    local had, contrast, dispels = s.vision, s.contrast, s.dispelColors
+    s.vision, s.contrast = "none", false
+    T:Rebuild()
+    local green, accent, title, magic = T:HexOf("state.success"), T:HexOf("accent.primary"), T:HexOf("text.primary"), T.tokens["dispel.Magic"]
+    for name, set in pairs(T.VISION) do
+        s.vision = name
+        T:Rebuild()
+        assert(T:HexOf("state.success") ~= green and T:HexOf("accent.primary") == accent, name .. ": the wrong colours changed")
+        assert(U.DispelColor("Magic") == set.dispel.Magic[1] and T.tokens["dispel.Magic"] ~= magic, name .. ": debuffs")
+        magic = T.tokens["dispel.Magic"]
+        s.dispelColors = { Magic = { r = 0.25, g = 0.5, b = 0.75 } }
+        assert(U.DispelColor("Magic") == 0.25, name .. ": a picked colour was changed")
+        s.dispelColors = dispels
+        local UF = ns.modules.UnitFrames
+        local r, g, b = UF.ReactionColor(2)
+        assert(U.Hex(r, g, b) == T:HexOf("state.danger"), name .. ": an enemy")
+    end
+    s.vision, s.contrast = "none", true
+    T:Rebuild()
+    assert(T:HexOf("bg.base") == "000000" and T:HexOf("text.primary") == title and T:HexOf("state.success") == green, "contrast")
+    s.vision, s.contrast = had, contrast
+    T:Rebuild()
+end)
 try("vcursive: squares by role, what a click casts, keys on the right player, and nothing of it while it is off", function()
     local M = ns.modules.GroupFrames
     local C, v = M.Vcursive, M.db.vcursive

@@ -34,6 +34,29 @@ T.base = {
     ["state.info"]    = c("4DA3FF", 1),
 }
 
+--[[ Colours that say something (good, careful, bad, what a debuff is, friend or foe) for eyes that see some of them alike:
+    "redgreen" for a weak red or green, "blueyellow" for a weak blue. Picked by measure: with that eyesight worked into them, any two
+    stay at least 29 apart (CIE Lab), where the usual red and green come down to 23 and the game's debuff colours to 1. A colour
+    the player picked himself is never changed. ]]
+local function vision(good, careful, bad, info, magic, curse, disease, poison, bleed)
+    return {
+        states = { ["state.success"] = c(good), ["state.warning"] = c(careful), ["state.danger"] = c(bad), ["state.info"] = c(info) },
+        dispel = { Magic = c(magic), Curse = c(curse), Disease = c(disease), Poison = c(poison), Bleed = c(bleed) },
+    }
+end
+T.VISION = {
+    redgreen = vision("38B6FF", "FFEB70", "E0500A", "CFD8F2", "3DA9FF", "7A3DF0", "FFE14D", "F4F7FF", "D9480F"),
+    blueyellow = vision("27D3C3", "FFB3C7", "FF3B4E", "8A8FA8", "2FC4E0", "8E3BD6", "FF9BB0", "F4F7F2", "E02438"),
+}
+-- High contrast: black ground, white lines and brighter side texts, over any theme.
+local CONTRAST = {
+    ["bg.base"] = c("000000"), ["bg.raised"] = c("0A0A0D"), ["bg.sunken"] = c("000000"), ["bg.hover"] = c("24262F"),
+    ["bg.control"] = c("30333F"), ["bg.overlay"] = { 0, 0, 0, 0.8 },
+    ["border.subtle"] = w(0.34), ["border.strong"] = w(0.7),
+    ["text.secondary"] = w(0.88), ["text.disabled"] = w(0.5), ["text.muted"] = w(0.8),
+}
+local CONTRAST_WASH = { 0.3, 0.3, 0.3, 1 }
+
 -- The accent: Vortex aqua over violet (default), six more for the other themes (Config/Presets.lua), the class colour, or one
 -- colour you pick. surface leans the graphite of every panel toward the accent's temperature (a factor per channel,
 -- about as bright as before); wash does the same to the window's painted stone, which is warm by itself.
@@ -81,6 +104,7 @@ T.settings = {
     borderStyle = "vortex", borderSize = 1, borderColor = false, shadowAlpha = 0.75, outline = "NONE",
     soundChannel = "Master", classColors = {},
     powerColors = {}, dispelColors = {},
+    vision = "none", contrast = false, -- easier to see: none | redgreen | blueyellow (T.VISION), and high contrast
     icons = "color", -- how Vortex's own icons are drawn: color | relief | flat (Core/Icons.lua)
     effects = "subtle", flame = { bars = true, minimap = true, cast = true, color = "theme" }, -- what moves on the screen (UI/Effects.lua)
 }
@@ -131,13 +155,15 @@ local WHITE_WASH = { 1, 1, 1, 1 }
 local function themed(self, out, key, custom)
     local lean, wash
     for _, p in ipairs(self.presets) do if p.key == key then lean, wash = p.surface, p.wash end end
+    local seen, strong = T.VISION[self.settings.vision], self.settings.contrast
     for k, v in pairs(self.base) do
-        if lean and k:find("^bg%.") and k ~= "bg.overlay" then
+        v = strong and CONTRAST[k] or seen and seen.states[k] or v
+        if lean and not strong and k:find("^bg%.") and k ~= "bg.overlay" then
             v = { math.min(1, v[1] * lean[1]), math.min(1, v[2] * lean[2]), math.min(1, v[3] * lean[3]), v[4] }
         end
         out[k] = v
     end
-    out["art.wash"] = wash and { wash[1], wash[2], wash[3], 1 } or WHITE_WASH
+    out["art.wash"] = strong and CONTRAST_WASH or wash and { wash[1], wash[2], wash[3], 1 } or WHITE_WASH
     local p = self:PresetColors(key, custom)
     local r, g, b = p.primary[1], p.primary[2], p.primary[3]
     out["accent.primary"] = { r, g, b, 1 }
@@ -156,8 +182,8 @@ function T:Rebuild()
         tokens["power." .. p] = (type(col) == "table" and col.r) and { col.r, col.g, col.b, 1 } or { 1, 1, 1, 1 }
     end
     for _, d in ipairs(T.DISPELS) do
-        local col = rawget(_G, "DEBUFF_TYPE_" .. d:upper() .. "_COLOR")
-        tokens["dispel." .. d] = (type(col) == "table" and col.r) and { col.r, col.g, col.b, 1 } or { 0.8, 0.8, 0.8, 1 }
+        local col, seen = rawget(_G, "DEBUFF_TYPE_" .. d:upper() .. "_COLOR"), T.VISION[self.settings.vision]
+        tokens["dispel." .. d] = seen and { unpack(seen.dispel[d]) } or (type(col) == "table" and col.r) and { col.r, col.g, col.b, 1 } or { 0.8, 0.8, 0.8, 1 }
     end
     for _, cf in ipairs(T.CLASSES) do
         local cc = C_ClassColor and C_ClassColor.GetClassColor(cf)

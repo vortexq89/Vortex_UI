@@ -223,6 +223,11 @@ end
 Opt.ICONS = {
     { value = "color", label = "ICONS_COLOR" }, { value = "relief", label = "ICONS_RELIEF" }, { value = "flat", label = "ICONS_FLAT" },
 }
+-- Colours for eyes that see some of them alike (Core/Theme.lua, T.VISION).
+Opt.VISION = {
+    { value = "none", label = "GEN_VISION_NONE" }, { value = "redgreen", label = "GEN_VISION_REDGREEN" },
+    { value = "blueyellow", label = "GEN_VISION_BLUEYELLOW" },
+}
 -- The flames around bars, map and cast bar (UI/Flame.lua).
 Opt.FLAMES = {
     { value = "theme", label = "GEN_FLAME_THEME" }, { value = "class", label = "GEN_FLAME_CLASS" },

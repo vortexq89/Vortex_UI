@@ -394,6 +394,9 @@ end
 -- Plain colour of a unit's reaction (hostile red … friendly green). nil when it cannot be read.
 function M.ReactionColor(reaction)
     if not plain(reaction) or type(reaction) ~= "number" then return nil end
+    if ns.Theme.VISION[ns.Theme.settings.vision] then
+        return ns.Theme:Color(reaction <= 3 and "state.danger" or reaction == 4 and "state.warning" or "state.success")
+    end
     local c = FACTION_BAR_COLORS and FACTION_BAR_COLORS[reaction]
     if c then return c.r, c.g, c.b end
     return nil
