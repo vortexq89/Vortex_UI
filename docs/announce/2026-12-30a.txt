@@ -1,0 +1,8 @@
+A new default layout: chat in both bottom corners, damage and healing meters over the right one, everything else clear of them. The setup shows it and marks what is new
+Victonator: auction prices on every item, cost and profit under every recipe, shopping lists and what your bags are worth beside the auction house
+VigWigs and LittleVigs: every boss and its abilities, with your own names for them. On WoW Forever the boss timers learn from your own pulls
+Vcursive: one click takes a debuff off anybody in your group, by role and by key too
+One icon on the minimap for all your addons
+Icons in 3D, a clearer Vortex font, and each theme with its own corners
+Layout mode: lines while you drag, boxes by group, a search, and any frame of the game picked with a click
+Spoken alerts, colours for colour-blind players, and other addons' texts on the info bar

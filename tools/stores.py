@@ -109,8 +109,7 @@ def changelog(changes, version):
     if not m:
         raise Stop("CHANGES.md has no part for %s" % version)
     text = m.group(1).strip()
-    text = re.sub(r"\*\* \(\d+ \w+\): ", "**: ", text)
-    return re.sub(r"\*\* \(\d+ \w+\) ", "** ", text)
+    return re.sub(r"(?<=\*\*) \(\d+ \w+\)", "", text)
 
 
 def tested(sha):

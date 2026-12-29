@@ -448,3 +448,10 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   (`UNIT_SPELLCAST_START` may be secret there too: still to be seen in a fight). The zips of 2.0.0 to 2.4.0 are taken down, notes and
   tags stay. The stores get their first file when everything on the list is done.
   **The website**: `tools/site_changelog.py <checkout>` writes the version into its changelog.
+- **Turn 101, 30 Dec 2026: out as 2.9.0** (carries 2.8.0 too): GitHub release with both zips, website (changelog, feature list with
+  Market, five new shots), Discord. The last checks found and mended: a second theme listener had taken the place of the first (borders
+  and aura buttons kept their old look), Victonator took anything for a number, four samples lacked what their settings change, the tank
+  layout's boss timers lay on the bosses' debuffs at 1920x1080, a found setting was not scrolled to in a tab opened for the first time
+  (`UpdateScrollChildRect`), and the setup's picture of your own places had a round map and one chat window.
+  Seen in both games: setup, search, Group Frames, both chat panels level, 0 bugs.
+  **Next** (owner, 30 Dec): go through every place of the interface for font, visuals, wording and names, elements, order and lists.
