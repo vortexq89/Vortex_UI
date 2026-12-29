@@ -239,6 +239,30 @@ local function flameSoon()
     ns.After(0, function() flameAsked = nil; ns.Flame:Refresh("bars") end)
 end
 
+-- A bar with a page of its own and nothing on it shows no buttons: its background, border and flames would stand on the
+-- screen as an empty box (seen in Forever, 29 Dec). They come with the first spell, and while something is dragged.
+local dragging = false
+function B.Bare(def, b, n)
+    if n == 0 then return true end
+    if def.kind or not def.page or b.showEmpty or dragging then return false end
+    for i = 1, n do
+        if C_ActionBar.HasAction((def.page - 1) * 12 + i) then return false end
+    end
+    return true
+end
+
+-- backdrop, border and flames are Vortex textures on Vortex's header
+local function dress(h, def, b, changedOnly)
+    local bare = B.Bare(def, b, B.Shown(def, b))
+    if changedOnly and h.bare == bare then return end
+    h.bare = bare
+    local bd = b.backdrop
+    Skin:Backdrop(h, { alpha = (bd.show and not bare) and bd.alpha or 0, color = bd.color, style = bd.style }, "bg.sunken")
+    Skin:BorderSpec(h, bare and { style = "none", shadow = "none" } or b.border, "border.black")
+    if bare then ns.Flame:Detach(h) else ns.Flame:Attach(h, "bars", FLAME) end
+    flameSoon()
+end
+
 local function layoutNow(key)
     local def, b = M.BAR_BY_KEY[key], M.db.bars[key]
     if not def or not b then return end
@@ -279,12 +303,7 @@ local function layoutNow(key)
         if def.page then h:SetAttribute("pb-page", def.page) end
         SecureHandlerExecute(h, LAYOUT)
     end
-    -- backdrop and border are Vortex textures on Vortex's header
-    local bd = b.backdrop
-    Skin:Backdrop(h, { alpha = (bd.show and n > 0) and bd.alpha or 0, color = bd.color, style = bd.style }, "bg.sunken")
-    Skin:BorderSpec(h, n > 0 and b.border or { style = "none", shadow = "none" }, "border.black")
-    if n > 0 then ns.Flame:Attach(h, "bars", FLAME) else ns.Flame:Detach(h) end
-    flameSoon()
+    dress(h, def, b)
     RegisterStateDriver(h, "visibility", M.VisibilityDriver(b, def.kind))
     if key == "bar1" then B.Paging() end
     B.Fade(h, true)
@@ -296,13 +315,15 @@ function M:RefreshBar(key)
 end
 
 -- While an action is dragged, every bar shows its empty slots so it can be dropped anywhere; only the
--- secure layout snippet runs (no backdrop or border repaint), once at the start and once at the end.
+-- secure layout snippet runs (a repaint only for a bar that was empty), once at the start and once at the end.
 function B.Grid(on)
+    dragging = on and true or false
     for _, def in ipairs(M.BARS) do
         local h = headers[def.key]
         if h and def.kind == nil then
-            h:SetAttribute("pb-grid", on and true or false)
+            h:SetAttribute("pb-grid", dragging)
             SecureHandlerExecute(h, LAYOUT)
+            if M.db.bars[def.key].enabled then dress(h, def, M.db.bars[def.key], true) end
         end
     end
 end
@@ -311,7 +332,10 @@ end
 function B.Fill()
     for _, def in ipairs(M.BARS) do
         local h, b = headers[def.key], M.db.bars[def.key]
-        if h and def.kind == nil and b.enabled then SecureHandlerExecute(h, LAYOUT) end
+        if h and def.kind == nil and b.enabled then
+            SecureHandlerExecute(h, LAYOUT)
+            dress(h, def, b, true)
+        end
     end
 end
 

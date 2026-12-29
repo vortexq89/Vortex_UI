@@ -236,15 +236,19 @@ end
 Page.CanReset = canReset
 
 -- Restores one row (and the rows behind its cog). Returns true when something changed.
+-- What stands at its default already is not written again: a border has six settings, and the bars drew themselves six times.
 local function resetRow(page, m, item)
     m = Config.RowOwner(m, item)
     local changed = false
     if item.type == "colors" then
         for _, key in ipairs(item.keys) do
             local d = defaultOf(page, m, item, key)
-            if d ~= nil then setValue(page, m, item, U.DeepCopy(d), key); changed = true end
+            if d ~= nil and (page.scope or not U.Equal(U.GetPath(m.db, pathOf(page, key)), d)) then
+                setValue(page, m, item, U.DeepCopy(d), key); changed = true
+            end
         end
-    elseif canReset(page, m, item) then
+    elseif canReset(page, m, item)
+        and (page.scope or item.get or not U.Equal(Config.GetRowValue(page, m, item), defaultOf(page, m, item))) then
         setValue(page, m, item, U.DeepCopy(defaultOf(page, m, item)))
         changed = true
     end

@@ -13,6 +13,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ### Fixed
 - **Escape in the font picker closed the whole settings window** (29 Dec): it closes the picker now, and you can type a name as soon as a list of fonts, textures, sounds or borders opens.
 - **A tooltip stayed on the screen after a click on another tab** (29 Dec).
+- **An action bar with nothing on it stood on the screen as an empty box** (29 Dec) when it has a background or a border: both, and its flames, come with the first spell now, and while you drag one.
 - **"Default" meant two things in the font pickers** (29 Dec): where a setting starts with a font of its own, the empty choice is called "Follow Appearance" now, which is what it does.
 
 ## 2.6.0 (29 Dec 2026)

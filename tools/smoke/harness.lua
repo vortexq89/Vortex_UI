@@ -9343,6 +9343,18 @@ try("action bars engine", function()
         assert(B.Shown(def, M.db.bars[def.key]) <= def.count, "more buttons than the bar holds")
     end
     for _, key in ipairs({ "bar1", "bar2", "bar3" }) do M:RefreshBar(key) end
+    -- a bar with nothing on it wears no background, border or flames, unless its empty slots show or something is dragged
+    do
+        local has, old = false, env.C_ActionBar.HasAction
+        env.C_ActionBar.HasAction = function() return has end
+        local def, b = M.BAR_BY_KEY.bar7, { buttons = 12, showEmpty = false }
+        assert(B.Bare(def, b, 12) and not B.Bare(M.BAR_BY_KEY.bar1, b, 12), "an empty bar 7 is bare; bar 1 pages and never is")
+        b.showEmpty = true
+        assert(not B.Bare(def, b, 12), "a bar that shows its empty slots is not bare")
+        b.showEmpty, has = false, true
+        assert(not B.Bare(def, b, 12), "a bar with a spell is not bare")
+        env.C_ActionBar.HasAction = old
+    end
     M:RefreshButtons(); M:RefreshItems(); M:RefreshExtras(); M:Refresh()
     assert(M:FeedbackColor("range") and M:BorderColor(), "feedback colours")
     -- Layout mode writes bar positions through the store delegate

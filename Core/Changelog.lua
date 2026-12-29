@@ -11,6 +11,7 @@ ns.CHANGELOG = {
         fixed = {
             { "29 Dec", "Escape in the font picker closed the whole settings window", "It closes the picker now, and you can type a name as soon as a list of fonts, textures, sounds or borders opens" },
             { "29 Dec", "A tooltip stayed on the screen after a click on another tab", "" },
+            { "29 Dec", "An action bar with nothing on it stood on the screen as an empty box", "When it has a background or a border: both, and its flames, come with the first spell now, and while you drag one" },
             { "29 Dec", "\"Default\" meant two things in the font pickers", "Where a setting starts with a font of its own, the empty choice is called \"Follow Appearance\" now, which is what it does" },
         },
     },
