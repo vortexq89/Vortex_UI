@@ -118,6 +118,30 @@ function M:SetAbilityChoice(spellID, what)
     t.abilities[spellID] = what ~= "default" and what or nil
     return true
 end
+function M:SetAbilityName(spellID, name)
+    name = tostring(name or ""):gsub("|", ""):gsub("^%s+", ""):gsub("%s+$", ""):sub(1, 40)
+    self.db.timeline.names[spellID] = name ~= "" and name or nil
+end
+-- One boss's abilities for the browser: the journal's own, and what your pulls have shown (Learn.lua) with its times.
+-- { { spell, name, words (the journal's marks), first, gap, often } }
+function M.BossSheet(encounterID)
+    local out, at = {}, {}
+    local marks = J.SpellMarks(encounterID)
+    for _, a in ipairs(J.Abilities(encounterID)) do
+        out[#out + 1] = { spell = a.spellID, name = a.name, words = markWords(marks[a.spellID]) }
+        at[a.spellID] = out[#out]
+    end
+    local fight = select(7, EJ_GetEncounterInfo(encounterID))
+    local book = type(fight) == "number" and M.Learn.Store()[fight]
+    if book then
+        for _, l in ipairs(M.Learn.Abilities(fight)) do
+            local row = at[l.spell]
+            if not row then row = { spell = l.spell, name = M.Learn.NameOf(l.spell) }; out[#out + 1] = row end
+            row.first, row.gap, row.often, row.seen = l.first, l.gap, l.often, true
+        end
+    end
+    return out, book and fight or nil, book and book.pulls or 0
+end
 function M:AbilityChoice(spellID)
     local t = self.db.timeline.abilities
     return type(t) == "table" and t[spellID] or "default"

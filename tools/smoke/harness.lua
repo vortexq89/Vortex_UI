@@ -11244,6 +11244,84 @@ try("rare alert: loot marks (RareScanner idea)", function()
     A.OnRareLoot()
 end)
 
+try("boss timers learned from your own pulls: what is regular gets a bar, what is not gets none", function()
+    local M = ns.modules.Encounters
+    local Learn, keep = M.Learn, { M.HasFeature, M.BossMod, M.global.learned, rawget(env, "GetTime"), rawget(env, "UnitClassification"),
+        rawget(env, "UnitCanAttack"), rawget(env, "UnitLevel") }
+    local now = 1000
+    M.HasFeature = function() return false end
+    M.BossMod = function() end
+    M.global.learned = {}
+    env.GetTime = function() return now end
+    env.UnitClassification = function(u) return u == "nameplate3" and "normal" or "worldboss" end
+    env.UnitCanAttack = function() return true end
+    local bars, stopped = {}, {}
+    local start, stop = M.Bars.StartTimer, M.Bars.StopTimer
+    M.Bars.StartTimer = function(_, key, label, seconds, _, _, of) bars[key] = { label = label, s = seconds, of = of } end
+    M.Bars.StopTimer = function(_, key) bars[key] = nil; stopped[key] = true end
+    Learn:Enable()
+    local guid = 0
+    local function cast(unit, spell, at)
+        now = at; guid = guid + 1
+        fire("UNIT_SPELLCAST_START", unit, "cast" .. guid, spell)
+        fire("UNIT_SPELLCAST_SUCCEEDED", unit, "cast" .. guid, spell)
+    end
+    -- a pull: 11 every 30 s, first after 12; 22 whenever it likes; 33 all the time; an ordinary enemy says nothing
+    local function fight(t0, wobble)
+        now = t0
+        fire("ENCOUNTER_START", 700, "Ragnaros", 1, 40)
+        cast("nameplate3", 99, t0 + 5)
+        for i = 0, 3 do cast("boss1", 11, t0 + 12 + i * 30 + (i % 2) * wobble) end
+        cast("nameplate1", 22, t0 + 20); cast("target", 22, t0 + 31); cast("boss1", 22, t0 + 95)
+        for i = 1, 20 do cast("boss1", 33, t0 + 100 + i * 3) end
+        now = t0 + 200
+        fire("ENCOUNTER_END", 700, "Ragnaros", 1, 40, 0)
+    end
+    fight(1000, 0)
+    local known = Learn.Abilities(700)
+    assert(M.global.learned[700].pulls == 1 and #known == 3 and known[1].spell == 11, "learned: " .. #known)
+    assert(known[1].first == 12 and known[1].gap == 30, "11 comes after 12 and every 30")
+    assert(known[2].spell == 22 and not known[2].gap and known[3].often, "22 has no rhythm, 33 is a filler")
+    -- the next pull: bars from the first moment, counted, called what you call it, gone when it is over
+    M:SetAbilityName(11, "Run out")
+    now = 2000
+    fire("ENCOUNTER_START", 700, "Ragnaros", 1, 40)
+    assert(bars.learn11 and bars.learn11.s == 12 and bars.learn11.label == "Run out", "no bar for the first cast")
+    cast("boss1", 11, 2012.4)
+    assert(bars.learn11.s == 30 and bars.learn11.label:find("2") and bars.learn11.of.spell == 11, "no bar for the second one")
+    cast("boss1", 33, 2013); cast("boss1", 22, 2014)
+    assert(not bars.learn33 and not bars.learn22, "a bar for what has no time")
+    M:SetAbilityChoice(11, "hide")
+    cast("boss1", 11, 2042)
+    assert(not bars.learn11, "hidden, but shown")
+    M:SetAbilityChoice(11, "count")
+    cast("boss1", 11, 2072)
+    assert(bars.learn11.of.count, "not counted in")
+    now = 2100
+    fire("ENCOUNTER_END", 700, "Ragnaros", 1, 40, 1)
+    assert(not bars.learn11 and M.global.learned[700].pulls == 2, "a bar stays after the fight")
+    -- a pull of ten seconds teaches nothing, and between fights nobody listens
+    fire("ENCOUNTER_START", 700, "Ragnaros", 1, 40); now = 2110; cast("boss1", 11, 2109)
+    fire("ENCOUNTER_END", 700, "Ragnaros", 1, 40, 0)
+    cast("boss1", 11, 2200)
+    assert(M.global.learned[700].pulls == 2, "a short pull was learned")
+    -- BigWigs is there: nothing of ours
+    M.BossMod = function() return "BigWigs" end
+    Learn:Enable()
+    fire("ENCOUNTER_START", 700, "Ragnaros", 1, 40)
+    assert(not next(bars), "bars beside another boss mod")
+    -- the page's words
+    local Opt = ns.Opt
+    rawset(env, "SECONDS_ABBR", "%d sec")
+    assert(Opt.LearnedTimes({ seen = true, first = 12, gap = 30 }, M):find("30"), "the times in words")
+    Learn.Forget(700)
+    assert(#Learn.Abilities(700) == 0, "not forgotten")
+    M:SetAbilityChoice(11, "default"); M:SetAbilityName(11, "")
+    M.Bars.StartTimer, M.Bars.StopTimer = start, stop
+    M.HasFeature, M.BossMod, M.global.learned = keep[1], keep[2], keep[3]
+    env.GetTime, env.UnitClassification, env.UnitCanAttack, env.UnitLevel = keep[4], keep[5], keep[6], keep[7]
+    Learn:Enable()
+end)
 try("encounters: boss modules from the journal, per-ability choices (t201)", function()
     local E = ns.modules.Encounters
     assert(type(E.JournalTiers()) == "table" and type(E.BossAbilities(nil)) == "table", "journal readers")

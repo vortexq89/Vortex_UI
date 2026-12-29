@@ -41,13 +41,6 @@ end
 
 local masterGet, masterSet = CVar("combatWarningsEnabled")
 
--- Boss modules tab: the picked expansion, instance, boss and ability (this session only).
-local pick = { raid = true }
-local function rebuild() if ns.Config.RebuildPage then ns.Config:RebuildPage("Encounters") end end
-local CHOICES = { { value = "default", label = "ENC_CHOICE_DEFAULT" }, { value = "emph", label = "ENC_CHOICE_EMPH" },
-    { value = "sound", label = "ENC_CHOICE_SOUND" }, { value = "count", label = "ENC_CHOICE_COUNT" },
-    { value = "hide", label = "ENC_CHOICE_HIDE" } }
-
 -- Blizzard settings shown as rows (the game applies them to its own timeline and banner).
 -- row = { label, desc, … } plus the CVar's get/set.
 local function cvarToggle(cvar, row)
@@ -106,16 +99,22 @@ ns:RegisterOptions("Encounters", flat({
     testRow({ desc = "ENC_TEST_TIMERS_DESC", status = "ENC_TEST_PULL_RUNNING", feature = "!encounterTimeline" }),
     { type = "description", text = status },
 
-    { type = "tab", label = "ENC_TAB_TIMELINE", feature = "encounterTimeline", close = "timeline" },
-    { type = "header", label = "ENC_TIMELINE", icon = "clock" },
+    { type = "tab", label = "ENC_TAB_TIMELINE", close = "timeline" },
+    { type = "header", label = "ENC_TIMELINE", icon = "clock", feature = "encounterTimeline" },
     { type = "select", key = "timeline.display", label = "ENC_TIMELINE_DISPLAY", desc = "ENC_TIMELINE_DISPLAY_DESC",
+      feature = "encounterTimeline",
       keywords = "boss timers bars timeline bigwigs dbm", values = {
         { value = "vortex", label = "ENC_DISPLAY_VORTEX" }, { value = "blizzard", label = "ENC_DISPLAY_BLIZZARD" } } },
-    cvarToggle("encounterTimelineHideLongCountdowns", { label = "ENC_HIDE_LONG", desc = "ENC_HIDE_LONG_DESC" }),
-    cvarToggle("encounterTimelineHideQueuedCountdowns", { label = "ENC_HIDE_QUEUED", desc = "ENC_HIDE_QUEUED_DESC" }),
-    cvarToggle("encounterTimelineHideForOtherRoles", { label = "ENC_HIDE_ROLES", desc = "ENC_HIDE_ROLES_DESC" }),
-    cvarToggle("encounterTimelineShowSequenceCount", { label = "ENC_SEQUENCE", desc = "ENC_SEQUENCE_DESC", disabled = ours }),
-    cvarToggle("encounterTimelineIconographyEnabled", { label = "ENC_ICONOGRAPHY", desc = "ENC_ICONOGRAPHY_DESC", disabled = ours, cog = {
+    cvarToggle("encounterTimelineHideLongCountdowns", { label = "ENC_HIDE_LONG", feature = "encounterTimeline",
+        desc = "ENC_HIDE_LONG_DESC" }),
+    cvarToggle("encounterTimelineHideQueuedCountdowns", { label = "ENC_HIDE_QUEUED", feature = "encounterTimeline",
+        desc = "ENC_HIDE_QUEUED_DESC" }),
+    cvarToggle("encounterTimelineHideForOtherRoles", { label = "ENC_HIDE_ROLES", feature = "encounterTimeline",
+        desc = "ENC_HIDE_ROLES_DESC" }),
+    cvarToggle("encounterTimelineShowSequenceCount", { label = "ENC_SEQUENCE", feature = "encounterTimeline",
+        desc = "ENC_SEQUENCE_DESC", disabled = ours }),
+    cvarToggle("encounterTimelineIconographyEnabled", { label = "ENC_ICONOGRAPHY", feature = "encounterTimeline",
+        desc = "ENC_ICONOGRAPHY_DESC", disabled = ours, cog = {
         iconSet(ICON_SETS.TankAlert, { label = "ENC_ICONS_TANK" }), iconSet(ICON_SETS.HealerAlert, { label = "ENC_ICONS_HEALER" }),
         iconSet(ICON_SETS.DamageAlert, { label = "ENC_ICONS_DAMAGE" }), iconSet(ICON_SETS.Dispel, { label = "ENC_ICONS_DISPEL" }),
         iconSet(ICON_SETS.Enrage, { label = "ENC_ICONS_ENRAGE" }), iconSet(ICON_SETS.Deadly, { label = "ENC_ICONS_DEADLY" }),
@@ -159,31 +158,17 @@ ns:RegisterOptions("Encounters", flat({
     { type = "description", text = "ENC_BIG_BARS_TEXT" },
     barRows("timeline.big", noBig, "state.danger"),
 
-    { type = "tab", label = "ENC_TAB_BOSSES", feature = "encounterTimeline", preview = false },
+    { type = "tab", label = "ENC_TAB_BOSSES", preview = false },
     { type = "header", label = "ENC_BOSSES", icon = "journal" },
-    { type = "description", text = "ENC_BOSSES_TEXT" },
+    { type = "description", text = "ENC_BOSSES_TEXT", feature = "encounterTimeline" },
+    { type = "description", text = "ENC_LEARN_TEXT", feature = "!encounterTimeline" },
+    { type = "custom", label = "", fullWidth = true, height = 480, build = Opt.BossBrowser,
+      keywords = "boss modules raid dungeon ability timer journal bigwigs littlewigs vigwigs littlevigs hide sound emphasise rename" },
+    { type = "toggle", key = "learn.enabled", label = "ENC_LEARN", desc = "ENC_LEARN_DESC", feature = "!encounterTimeline",
+      keywords = "boss timers learn bigwigs littlewigs vigwigs littlevigs dbm" },
     { type = "button", label = "EJW_OPEN", desc = "EJW_OPEN_DESC", button = "EJW_OPEN_BUTTON", icon = "boss",
       keywords = "journal adventure guide dungeon raid loot forever",
       func = function() local S = ns:GetModule("Skins"); if S and S.OpenJournal then S:OpenJournal() end end },
-    { type = "toggle", label = "ENC_BOSS_RAIDS", desc = "ENC_BOSS_RAIDS_DESC", keywords = "raid dungeon littlewigs bigwigs",
-      get = function() return pick.raid end,
-      set = function(_, v) pick.raid = v and true or false; pick.inst, pick.boss, pick.spell = nil, nil, nil; rebuild() end },
-    { type = "select", label = "ENC_BOSS_TIER", values = function(m) return m.JournalTiers() end,
-      keywords = "expansion tier boss modules",
-      get = function() return pick.tier end,
-      set = function(_, v) pick.tier, pick.inst, pick.boss, pick.spell = v, nil, nil, nil; rebuild() end },
-    { type = "select", label = "ENC_BOSS_INSTANCE", values = function(m) return m.JournalInstances(pick.tier, pick.raid) end,
-      hidden = function() return not pick.tier end,
-      get = function() return pick.inst end, set = function(_, v) pick.inst, pick.boss, pick.spell = v, nil, nil; rebuild() end },
-    { type = "select", label = "ENC_BOSS_BOSS", values = function(m) return m.JournalBosses(pick.inst) end,
-      hidden = function() return not pick.inst end,
-      get = function() return pick.boss end, set = function(_, v) pick.boss, pick.spell = v, nil; rebuild() end },
-    { type = "select", label = "ENC_BOSS_ABILITY", values = function(m) return m.BossAbilities(pick.boss) end,
-      hidden = function() return not pick.boss end,
-      get = function() return pick.spell end, set = function(_, v) pick.spell = v; rebuild() end },
-    { type = "select", label = "ENC_BOSS_CHOICE", desc = "ENC_BOSS_CHOICE_DESC", values = CHOICES,
-      hidden = function() return not pick.spell end,
-      get = function(m) return m:AbilityChoice(pick.spell) end, set = function(m, v) m:SetAbilityChoice(pick.spell, v) end },
     { type = "tab", label = "ENC_TAB_WARNINGS", feature = "encounterWarnings", close = "warnings" },
     { type = "header", label = "ENC_WARNINGS", icon = "warning" },
     { type = "select", key = "warnings.display", label = "ENC_WARN_DISPLAY", desc = "ENC_WARN_DISPLAY_DESC",

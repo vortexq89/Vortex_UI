@@ -11,7 +11,8 @@ local L, Style, Media, Secret = ns.L, ns.Style, ns.Media, ns.Secret
     One owner per timer: when BigWigs or DBM is loaded they draw the encounter bars and pulls, so Vortex
     stands down there (no second set of bars, no second voice) and styles BigWigs' bars instead (BigWigs.lua).
     A client without the game's timeline or warnings (WoW Forever: both Blizzard addons load on "standard"
-    only) keeps the pull and break timers, their bars and the countdown voice; the rest steps aside.
+    only) keeps the pull and break timers, their bars and the countdown voice, and learns its boss timers from your
+    own pulls (Learn.lua).
     Blizzard frames are never hidden, reparented or hooked: Vortex turns Blizzard's view off through the same
     CVars the game's own settings use, remembers your value and puts it back when Vortex stops drawing. ]]
 local M = ns:NewModule("Encounters", {
@@ -32,6 +33,7 @@ local M = ns:NewModule("Encounters", {
                 texture = "", color = false, background = Style.Background({ alpha = 0.7 }), border = Style.Border(),
                 name = Style.Text(12, { shadow = true }), time = Style.Text(12, { shadow = true }) },
             rules = "", -- per-ability: "spellID=hide|emph|sound|count, …" (Bars.lua)
+            names = {}, -- your own name for an ability: [spellID] = "Run out"
             abilities = {}, -- per-ability choices from the Boss modules tab: [spellID] = "hide"|"emph"|"sound"|"count"
             background = Style.Background({ alpha = 0.7 }),
             border = Style.Border(),
@@ -49,9 +51,10 @@ local M = ns:NewModule("Encounters", {
         countdown = { enabled = true, voice = "Jim", from = 5, pull = true, timers = true, bars = false },
         pull = { seconds = 10 },
         breaks = { minutes = 5, sync = true },
+        learn = { enabled = true }, -- timers learned from your own pulls where the game has none (Learn.lua)
         bigwigs = true,
     },
-    globalDefaults = { cvars = {} },
+    globalDefaults = { cvars = {}, learned = {} },
 })
 
 M.SEVERITY = { [0] = "low", [1] = "medium", [2] = "high" } -- Enum.EncounterEventSeverity
@@ -294,6 +297,7 @@ function M:OnEnable()
     if self.Bars then self.Bars:Enable() end
     if self.Warnings then self.Warnings:Enable() end
     if self.BigWigs then self.BigWigs:Enable() end
+    self.Learn:Enable()
     self:ApplyCVars()
 end
 
@@ -302,6 +306,7 @@ function M:OnDisable()
     self:StopTest()
     if self.Bars then self.Bars:Disable() end
     if self.Warnings then self.Warnings:Disable() end
+    self.Learn:Disable()
     self.active = false
     self:ApplyCVars()
 end
@@ -310,5 +315,6 @@ function M:Refresh()
     self:ApplyCVars()
     if self.Bars then self.Bars:Enable() end
     if self.Warnings then self.Warnings:Enable() end
+    self.Learn:Enable()
     self:Restyle()
 end

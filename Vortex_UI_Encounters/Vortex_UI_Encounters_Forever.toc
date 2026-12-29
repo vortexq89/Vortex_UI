@@ -19,6 +19,7 @@
 Bridge.lua
 Encounters.lua
 Journal.lua
+Learn.lua
 Bars.lua
 Warnings.lua
 BigWigs.lua

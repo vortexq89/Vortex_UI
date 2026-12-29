@@ -24,7 +24,7 @@ local timerBars = {} -- the pull / break stack's bars (Pull and break bars > Own
 local bars = {}      -- pooled bar frames, bars[i] shows rows[i]
 local bigBars = {}   -- the emphasised stack's bars (Move emphasised bars)
 local events = {}    -- eventID -> { info = EncounterTimelineEventInfo, duration, label? }
-local timers = {}    -- key -> { label, icon, endsAt, total }
+local timers = {}    -- key -> { label, icon, endsAt, total, spell|nil, emph, count }
 local editCount = 0  -- numbering for Blizzard's Edit Mode sample events ("Test 1", "Test 2" …)
 local editing = false
 
@@ -118,6 +118,8 @@ end
 local function remember(info)
     if type(info) ~= "table" or info.id == nil then return end
     local e = { info = info, duration = info.duration, rule = M.RuleFor(info) }
+    local id = info.spellID
+    if id ~= nil and not Secret.IsSecret(id) then e.label = M.db.timeline.names[id] end -- (your own name for it)
     if e.rule == "sound" then PlaySound(SOUNDKIT.RAID_WARNING, "Master") end
     if info.source == SOURCE_EDITMODE then
         editCount = editCount + 1
@@ -215,7 +217,9 @@ local function collect(now)
         if left <= 0 then
             timers[key] = nil
         else
-            rows[#rows + 1] = { key = key, label = t.label, icon = t.icon, left = left, total = t.total, timer = true }
+            -- (timer: pull and break, which can have a stack of their own; what a boss will cast stands with the others)
+            rows[#rows + 1] = { key = key, label = t.label, icon = t.icon, left = left, total = t.total, timer = not t.spell,
+                spell = t.spell, emph = t.emph, count = t.count }
         end
     end
     table.sort(rows, function(a, b) return a.left < b.left end)
@@ -253,7 +257,7 @@ local function countIn(list)
     local c = M.db.countdown
     if not c.enabled or M.CountdownRunning() then return end
     for _, r in ipairs(list) do
-        if r.count or (c.bars and r.emphasized and r.info) then
+        if r.count or (c.bars and r.emphasized and (r.info or r.spell)) then
             local n = math.ceil(r.left - 0.05)
             if n >= 1 and n <= c.from and spoken[r.key] ~= n then
                 spoken[r.key] = n
@@ -350,8 +354,10 @@ local function seed()
 end
 
 ---------------------------------------------------------------- timers (pull, break)
-function B:StartTimer(key, label, seconds, total, icon)
-    timers[key] = { label = label, icon = icon, endsAt = GetTime() + seconds, total = math.max(total or seconds, seconds) }
+-- of: { spell, emph, count } for a boss's next cast (Learn.lua).
+function B:StartTimer(key, label, seconds, total, icon, of)
+    timers[key] = { label = label, icon = icon, endsAt = GetTime() + seconds, total = math.max(total or seconds, seconds),
+        spell = of and of.spell, emph = of and of.emph, count = of and of.count }
     wake()
 end
 
@@ -393,7 +399,7 @@ local function ensureBig()
     layoutAnchor()
     ns.EditMode:Register(bigAnchor, { key = "EncounterBarsBig", name = ns.title .. " – " .. L.ENC_BIG_STACK,
         default = { point = "CENTER", x = 0, y = 140 },
-        active = function() return M.active and M:Draws("timeline") and M.db.timeline.emphasizeMove end,
+        active = function() return M.active and (M:Draws("timeline") or M.Learn:Active()) and M.db.timeline.emphasizeMove end,
         preview = function(unlocked) bigAnchor:SetShown(unlocked and M.db.timeline.emphasizeMove) end })
 end
 
@@ -409,7 +415,7 @@ function B:Enable()
         layoutAnchor()
         ns.EditMode:Register(anchor, { key = "EncounterBars", name = ns.title .. " – " .. L.ENC_TIMELINE,
             default = { point = "CENTER", x = 320, y = 80 },
-            active = function() return M.active and M:Draws("timeline") end,
+            active = function() return M.active and (M:Draws("timeline") or M.Learn:Active()) end,
             -- Layout mode: three sample bars so the box has the stack's real size and look
             preview = function(unlocked)
                 for i = 1, 3 do
