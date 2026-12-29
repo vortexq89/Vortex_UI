@@ -92,6 +92,12 @@ local EFFECTS = {
     { value = "off", label = "GEN_EFFECTS_OFF" }, { value = "subtle", label = "GEN_EFFECTS_SUBTLE" },
     { value = "full", label = "GEN_EFFECTS_FULL" },
 }
+local FLAMES = {
+    { value = "theme", label = "GEN_FLAME_THEME" }, { value = "class", label = "GEN_FLAME_CLASS" },
+    { value = "vortex", label = "GEN_FLAME_VORTEX" }, { value = "phoenix", label = "GEN_FLAME_PHOENIX" },
+    { value = "fel", label = "GEN_FLAME_FEL" }, { value = "arcane", label = "GEN_FLAME_ARCANE" },
+    { value = "holy", label = "GEN_FLAME_HOLY" },
+}
 local function noEffects() return ns.Effects.Still() end
 local function owned(list)
     for _, item in ipairs(list) do item.module = "General" end
@@ -160,6 +166,8 @@ ns.GlobalRows = {
       keywords = "flame fire burn edge border minimap map", disabled = noEffects },
     { type = "toggle", key = "theme.flame.cast", label = "GEN_FLAME_CAST", desc = "GEN_FLAME_CAST_DESC",
       keywords = "flame fire burn edge border cast bar", disabled = noEffects },
+    { type = "select", key = "theme.flame.color", label = "GEN_FLAME_COLOR", desc = "GEN_FLAME_COLOR_DESC", values = FLAMES,
+      keywords = "flame fire colour color red blue class phoenix vortex fel arcane holy", disabled = noEffects },
     }),
 }
 

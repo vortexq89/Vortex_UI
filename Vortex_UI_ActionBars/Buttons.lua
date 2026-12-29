@@ -379,18 +379,24 @@ function M.ItemQuality(action)
 end
 
 -- The border of a button: an item of quality (uncommon and up) wears its colour where that is asked for. Also the sample's.
-function M:QualityBorder(frame, q)
+-- A slot with nothing in it wears a border of the collection faintly: rows of empty golden frames outshine the spells.
+local EMPTY = 0.35
+function M:QualityBorder(frame, q, empty)
     local p = partsOf(frame)
+    local faint = empty and ns.Borders.Get(self.db.border.style) and EMPTY or 1
+    ns.Borders.Fade(frame, faint)
     local r, g, b = self:BorderColor()
     if self.db.qualityBorder and type(q) == "number" and q >= 2 and C_Item and C_Item.GetItemQualityColor then
         r, g, b = C_Item.GetItemQualityColor(q)
     end
-    if p.ring and p.ring:IsShown() then p.ring:SetVertexColor(r, g, b) else Skin:SetBorderColor(frame, r, g, b, 1) end
+    if p.ring and p.ring:IsShown() then p.ring:SetVertexColor(r, g, b, faint) else Skin:SetBorderColor(frame, r, g, b, faint) end
 end
 
 local function contents(button)
     if button.HotKey then button.HotKey:SetAlpha(keyAlpha(button)) end
-    if M.db.style then M:QualityBorder(button, M.ItemQuality(button.action)) end
+    if not M.db.style then return end
+    local action = button.action
+    M:QualityBorder(button, M.ItemQuality(action), type(action) == "number" and not C_ActionBar.HasAction(action))
 end
 
 local function style(button)

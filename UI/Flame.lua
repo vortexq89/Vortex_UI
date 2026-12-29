@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[ ns.Flame — flames along the outer edge of a frame (General > Effects > Flame edge): on the action bars, the minimap and
-    the player's cast bar, in the theme's colour.
+    the player's cast bar, in the theme's colour or one of its own (F.COLORS).
     Thirty-two pictures the game plays in a row (a flip book), set side by side along an edge and cut to its length, over a
     soft light. No script of Vortex runs while they burn. Effects "subtle" burns low and rests while you fight; "full" burns
     higher and stays lit. With Effects off, or Reduce motion, there is none.
@@ -16,8 +16,8 @@ local Skin, Theme = ns.Skin, ns.Theme
 F.PARTS = { "bars", "minimap", "cast" }
 local CELL_W, CELL_H, COLS, ROWS, FRAMES = 256, 32, 2, 16, 32 -- the sheet (tools/media/gen_effects.py)
 local LOOK = {
-    subtle = { height = 14, alpha = 0.78, light = 0.20, time = 1.9 },
-    full   = { height = 22, alpha = 0.95, light = 0.36, time = 1.6 },
+    subtle = { height = 20, alpha = 0.78, light = 0.20, time = 1.9 },
+    full   = { height = 32, alpha = 0.95, light = 0.36, time = 1.6 },
 }
 F.LOOK = LOOK
 local TURN = { 0, -math.pi / 2, math.pi, math.pi / 2 }  -- top, right, bottom, left: every flame points away from the frame
@@ -28,6 +28,22 @@ local NEAR = 4
 local attached = setmetatable({}, { __mode = "k" }) -- frame -> { part, opts }
 local holders = setmetatable({}, { __mode = "k" })  -- frame -> what burns around it, kept when it is detached and lit again
 local fighting = false
+
+-- The colours a flame can burn in, apart from the theme's: { the flame, the light behind it }.
+F.COLORS = {
+    vortex  = { { .22, .74, 1 }, { .20, .45, 1 } },
+    phoenix = { { 1, .30, .08 }, { 1, .42, .08 } },
+    fel     = { { .46, .95, .18 }, { .30, .80, .10 } },
+    arcane  = { { .76, .40, 1 }, { .55, .25, 1 } },
+    holy    = { { 1, .82, .32 }, { 1, .68, .20 } },
+}
+local function color(part)
+    local key = Theme.settings.flame.color
+    local own = F.COLORS[key]
+    if own then return unpack(own[part]) end
+    if key == "class" then return Skin:SpecColor({ token = "class" }) end
+    return Theme:Color(part == 1 and "accent.primary" or "accent.glow")
+end
 
 local function wanted(rec)
     local level = ns.Effects.Level()
@@ -79,8 +95,8 @@ local function layout(frame)
     local look = LOOK[ns.Effects.Level()] or LOOK.subtle
     local w, tall = frame:GetWidth() or 0, frame:GetHeight() or 0
     if w <= 0 or tall <= 0 then return end
-    local r, g, b = Theme:Color("accent.primary")
-    local lr, lg, lb = Theme:Color("accent.glow")
+    local r, g, b = color(1)
+    local lr, lg, lb = color(2)
     Skin:Glow(h, look.height * 0.9, "Soft", lr, lg, lb, look.light)
     local closed = rec.opts.neighbours and F.Against(frame, rec.opts.neighbours(), look.height) or {}
     h.closed = closed

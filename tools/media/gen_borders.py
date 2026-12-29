@@ -343,10 +343,10 @@ ORANGE = [(0, hexa("d6300a")), (.4, hexa("ff7a14")), (.75, hexa("ffc53a")), (1, 
 
 
 def phoenix():
-    """Gold with red flames climbing out of it."""
-    im = flamed(3, ((RED, 1.0), (ORANGE, 0.62)))
+    """Red-hot metal with red flames climbing out of it (small on the screen: gold drowned the red)."""
+    im = flamed(3, ((RED, 1.0), (ORANGE, 0.55)), count=8, low=12, high=18, width=11)
     d = box(6)
-    im = body(d, 6, 1.8, bevel(d, 6, 1.8, 3.0), metal("3a0f04", "b0480c", "ffb02e", "fff3c0"), 0.55, rim=hexa("1c0401"), base=im)
+    im = body(d, 6, 1.8, bevel(d, 6, 1.8, 3.0), metal("2a0502", "9c1a08", "ee4a12", "ffc25a"), 0.55, rim=hexa("1c0401"), base=im)
     return im
 
 

@@ -107,4 +107,5 @@ function B.Show(frame, e, color)
 end
 
 function B.Hide(frame) if worn[frame] then worn[frame]:Hide() end end
+function B.Fade(frame, alpha) if worn[frame] then worn[frame]:SetAlpha(alpha) end end
 function B.PictureOf(frame) return worn[frame] end -- (for the tests)

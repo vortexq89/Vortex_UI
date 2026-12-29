@@ -5,11 +5,11 @@ ns.CHANGELOG = {
         new = {
             { "29 Dec", "A collection of 34 icon borders", "For action buttons, cooldowns, buffs and the spell history: black (bevel, onyx, double, corners, iron), your class colour (line, glow, bevel, double, corners, neon, studs, rope), Vortex" },
             { "29 Dec", "Effects: off, subtle or full", "One switch on Appearance > Glows and effects says how much may move" },
-            { "29 Dec", "A flame around the action bars, the minimap and the cast bar", "In your theme's colour: blue in Vortex, red in Phoenix" },
+            { "29 Dec", "A flame around the action bars, the minimap and the cast bar", "In your theme's colour (blue in Vortex, red in Phoenix), your class colour, or a fire of its own: Vortex blue, Phoenix red, fel green, arcane violet, holy gold" },
             { "29 Dec", "The minimap is a square in your theme's colour", "Unless you picked a shape yourself" },
         },
         fixed = {
-            { "29 Dec", "Escape in the font picker closed the whole settings window", "It closes the picker now, and you can type a name as soon as the list opens" },
+            { "29 Dec", "Escape in the font picker closed the whole settings window", "It closes the picker now, and you can type a name as soon as a list of fonts, textures, sounds or borders opens" },
             { "29 Dec", "A tooltip stayed on the screen after a click on another tab", "" },
             { "29 Dec", "\"Default\" meant two things in the font pickers", "Where a setting starts with a font of its own, the empty choice is called \"Follow Appearance\" now, which is what it does" },
         },

@@ -3157,6 +3157,13 @@ try("media pickers", function()
         assert(card and card:IsShown(), kind .. ": no card rendered")
         scripts[card].OnClick(card)
         assert(picked == card.item.value, kind .. ": clicking a card did not pick it")
+        -- the game gives no focus to a field that is still hidden: the letters went to the keys of the action bars
+        local seen
+        rawset(p.search, "SetFocus", function() seen = p:IsShown() end)
+        scripts[d].OnClick(d)
+        rawset(p.search, "SetFocus", nil)
+        assert(seen, kind .. ": the filter asks for the keyboard before the picker is on the screen")
+        p:Hide()
     end
     assert(ns.Media:List("sound")[1].value == "" and ns.Media:List("sound")[1].label == ns.L.MEDIA_SOUND_NONE,
         "sound lists start with None (silent), so a blank sound shows a label")
@@ -9229,6 +9236,15 @@ try("borders: every one of the collection goes on an icon and comes off again", 
     AB.db.shape = "hex"
     local r, g = AB:BorderColor()
     assert(r == 1 and g < 0.6, "a shaped button does not wear the colour of the border")
+    -- an empty slot wears it faintly, a full one fully; the plain lines are the same on both
+    AB.db.shape = "square"
+    local alpha
+    Skin:BorderSpec(f, AB.db.border)
+    rawset(B.PictureOf(f), "SetAlpha", function(_, v) alpha = v end)
+    AB:QualityBorder(f, nil, true)
+    assert(alpha < 0.5, "a row of empty slots shines like the spells")
+    AB:QualityBorder(f, nil, false)
+    assert(alpha == 1, "a spell came to the slot and its border stayed faint")
     AB.db.border, AB.db.shape = keep, shape
 end)
 try("effects: a glow stands still with Effects off or Reduce motion, and is not started over while it stands", function()

@@ -162,8 +162,8 @@ local function dress(c, kind, item)
         c.sample:SetJustifyH("LEFT")
         c.sample:Show()
     elseif kind == "border" then
-        c.box = c.box or borderSample(c, 40)
-        c.box:SetPoint("TOP", 0, -13)
+        c.box = c.box or borderSample(c, 48)
+        c.box:SetPoint("TOP", 0, -11)
         c.box:Wear(item.value, c.place)
         c.box:Show()
         c.name:SetPoint("BOTTOMLEFT", 5, 8)
@@ -419,8 +419,9 @@ function W:MediaPicker(parent, kind, items, width)
             end
         end
         p:Render()
-        p.search:SetFocus() -- (type at once, and Escape closes the picker instead of the window behind it)
         ns.Anim:FadeIn(p, 0.1)
+        -- type at once, and Escape closes the picker instead of the window behind it; a hidden field takes no focus
+        p.search:SetFocus()
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
     end)
     ns.Script(d, "OnHide", function(self) if popup and popup.owner == self then popup:Hide() end end)

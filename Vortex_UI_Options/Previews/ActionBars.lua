@@ -108,7 +108,7 @@ local function dress(m, btn, s)
         Skin:BorderSpec(btn, { style = "none", shadow = "none" })
     end
     m:StyleButton(btn, btn.tex, btn.hotkey, btn.count, btn.macro, true)
-    if db.style then m:QualityBorder(btn, s and s.quality) end -- (after the dress, which gives every button the same border)
+    if db.style then m:QualityBorder(btn, s and s.quality, s == nil) end -- (after the dress, which gives every button the same border)
     btn.tex:SetShown(s ~= nil)
     if s and s.tex then btn.tex:SetTexture(s.tex) end
     btn.hotkey:SetText(s and (s.keyText or (s.key and hotkeyText(m, s.key))) or "")
