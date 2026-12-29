@@ -206,6 +206,18 @@ local function placeBags(systems, beside)
     if beside then return moveSystem(systems, Enum.EditModeSystem.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "BOTTOMLEFT", -8, 0) end
     return moveSystem(systems, Enum.EditModeSystem.Bags, nil, "BOTTOMRIGHT", "MicroMenuContainer", "TOPRIGHT", 0, 4)
 end
+-- The left chat panel level with the right one. (Forever's preset has it 90 higher, over the bars it keeps at the bottom.)
+local CHAT_X, CHAT_Y = 35, 50 -- (ChatPanels.lua)
+local function placeChat(systems)
+    return moveSystem(systems, Enum.EditModeSystem.ChatFrame, nil, "BOTTOMLEFT", "UIParent", "BOTTOMLEFT", CHAT_X, CHAT_Y)
+end
+-- Whether it stands where the preset put it, and that is not level.
+local function chatLow(systems)
+    for _, s in ipairs(systems) do
+        local at = s.system == Enum.EditModeSystem.ChatFrame and s.anchorInfo
+        if at then return at.point == "BOTTOMLEFT" and at.offsetX == CHAT_X and at.offsetY ~= CHAT_Y end
+    end
+end
 local function bagsBeside(systems)
     for _, s in ipairs(systems) do
         local at = s.system == Enum.EditModeSystem.Bags and s.anchorInfo
@@ -230,7 +242,7 @@ function EM.VortexSystems(systems, mine, height, meters, floor)
             for _, own in ipairs(mine or {}) do if own.system == S.ChatFrame then systems[i] = CopyTable(own) end end
         end
     end
-    if floor then placeBags(systems, true) end
+    if floor then placeBags(systems, true); placeChat(systems) end
     return systems
 end
 
@@ -263,6 +275,7 @@ end
 -- The same for the bags, when a chat panel came to the corner or left it. Returns whether something changed.
 local function bagsOff(layout)
     local want = chatFloor() ~= nil
+    if want and layout and chatLow(layout.systems) then return true end
     return layout ~= nil and (bagsBeside(layout.systems) or false) ~= want and (want or bagsBeside(layout.systems) == true)
 end
 local function retouch(layout)
@@ -279,6 +292,7 @@ local function retouch(layout)
                     end
                 end
             end
+            placeChat(layout.systems)
         end
     end
     return set ~= nil or bags

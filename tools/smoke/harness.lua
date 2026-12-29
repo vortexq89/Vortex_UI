@@ -4672,7 +4672,10 @@ try("vortex game layout", function()
         D.db.meter.windows = 2; G.db.chatRight = true
         assert(EM:TrackerOff() and EM:UseVortexLayout() and not EM:TrackerOff(), "the game's pieces do not make room for the panel")
         local function find(n) for _, s in ipairs(server.layouts[2].systems) do if s.system == n then return s end end end
-        assert(find(14).anchorInfo.relativePoint == "BOTTOMLEFT" and find(8).anchorInfo.offsetX == 0, "bags or left chat not moved")
+        assert(find(14).anchorInfo.relativePoint == "BOTTOMLEFT" and find(8).anchorInfo.offsetX == 35 and find(8).anchorInfo.offsetY == 50,
+            "bags or left chat not moved")
+        find(8).anchorInfo.offsetY = 140
+        assert(EM:TrackerOff() and EM:UseVortexLayout() and find(8).anchorInfo.offsetY == 50, "a left chat that is not level stays so")
         G.db.chatRight = false
         assert(EM:TrackerOff() and EM:UseVortexLayout() and find(14).anchorInfo.relativePoint == "TOPRIGHT", "the bags did not go back")
         rawset(Geom, "__w", ow); rawset(Geom, "__h", oh); G.db.chatRight, EM.ActiveLayout, D.db.meter.windows = og, ol, windows
@@ -11416,6 +11419,10 @@ try("scrolling text: whose hit it was, from casts, swings and what a spell was s
 end)
 try("each theme has its own corners, and one shape can be picked for all", function()
     local T, Skin, S = ns.Theme, ns.Skin, ns.Theme.settings
+    -- every switch of the theme has a default in the profile (one without it stood as "None" in its list)
+    for _, key in ipairs({ "corners", "cornerShape", "icons", "effects", "vision", "contrast", "borderStyle", "barTexture" }) do
+        assert(ns.modules.General.defaults.theme[key] ~= nil, "no default for theme." .. key)
+    end
     local preset, picked, corners = S.preset, S.cornerShape, S.corners
     local f = CreateFrame("Frame", nil, UIParent)
     f:SetSize(200, 20)
