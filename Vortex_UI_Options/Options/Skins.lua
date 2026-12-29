@@ -8,18 +8,14 @@ local GOSSIP_PLACE = { { value = "blizzard", label = "GOSSIPW_PLACE_BLIZZARD" },
 local LOOT_SORT = { { value = "quality", label = "LOOTW_SORT_QUALITY" }, { value = "slot", label = "LOOTW_SORT_SLOT" } }
 local CLOSE = { { value = "vortex", label = "SKINS_TITLE_VORTEX" }, { value = "blizzard", label = "SKINS_TITLE_BLIZZARD" } }
 
+local function noMenu(m) return not m.db.microMenu end
+local menuBorder = Opt.IconBorder("microBorder", "SKINS_MICRO_BORDER")
+menuBorder.disabled = noMenu
+
 ns:RegisterOptions("Skins", {
     { type = "tab", label = "SKINS_TAB_WINDOWS" },
     { type = "header", label = "SKINS_DIALOGS", icon = "window" },
     { type = "toggle", key = "gameMenu", label = "SKINS_GAMEMENU", desc = "SKINS_GAMEMENU_DESC", keywords = "escape menu" },
-    { type = "toggle", key = "microMenu", label = "SKINS_MICRO", desc = "SKINS_MICRO_DESC",
-      keywords = "micro menu buttons bar character talents",
-      cog = {
-          { type = "select", key = "microIcons", label = "SKINS_MICRO_ICONS", desc = "SKINS_MICRO_ICONS_DESC", values = Opt.ICON_SET,
-            keywords = "micro menu icons 3d colour gold silver class flat" },
-          { type = "range", key = "microFill", label = "BACKGROUND_OPACITY", min = 0, max = 1, step = 0.05, percent = true },
-      } },
-    Opt.IconBorder("microBorder", "SKINS_MICRO_BORDER"),
     { type = "toggle", key = "worldMap", label = "SKINS_MAP", desc = "SKINS_MAP_DESC", keywords = "world map quest log" },
     { type = "toggle", key = "popups", label = "SKINS_POPUPS", desc = "SKINS_POPUPS_DESC", keywords = "dialog" },
     { type = "toggle", key = "readyCheck", label = "SKINS_READYCHECK", desc = "SKINS_READYCHECK_DESC" },
@@ -27,6 +23,14 @@ ns:RegisterOptions("Skins", {
       keywords = "help tip tutorial bubble yellow hint" },
     { type = "toggle", key = "alerts", label = "SKINS_ALERTS", desc = "SKINS_ALERTS_DESC", reload = true,
       keywords = "alerts toasts achievement loot popup banner" },
+    { type = "header", label = "SKINS_MICRO_HEADER", icon = "sliders" },
+    { type = "toggle", key = "microMenu", label = "SKINS_MICRO", desc = "SKINS_MICRO_DESC",
+      keywords = "micro menu buttons bar character talents" },
+    { type = "select", key = "microIcons", label = "SKINS_MICRO_ICONS", desc = "SKINS_MICRO_ICONS_DESC", values = Opt.ICON_SET,
+      disabled = noMenu, keywords = "micro menu icons 3d colour gold silver class flat" },
+    menuBorder,
+    { type = "range", key = "microFill", label = "BACKGROUND_OPACITY", min = 0, max = 1, step = 0.05, percent = true,
+      disabled = noMenu, keywords = "micro menu background opacity" },
     { type = "header", label = "SKINS_WINDOWS", icon = "window" },
     { type = "toggle", key = "character", label = "SKINS_CHARACTER", keywords = "paper doll equipment reputation currency" },
     { type = "toggle", key = "inspect", label = "SKINS_INSPECT", keywords = "inspect player gear" },

@@ -36,6 +36,14 @@ local function selectedOf(cf)
     return FCFDock_GetSelectedWindow and FCFDock_GetSelectedWindow(GENERAL_CHAT_DOCK) == cf or false
 end
 
+-- The game measured a tab's name in the face it had then: in a wider one it ended in dots ("Gene...").
+local function wholeName(fs)
+    local cut = fs.IsTruncated and fs:IsTruncated()
+    if ns.Secret.IsSecret(cut) or not cut then return end
+    local need = fs:GetUnboundedStringWidth()
+    if not ns.Secret.IsSecret(need) then fs:SetWidth(math.ceil(need) + 1) end
+end
+
 function M:StylePill(tab, cf)
     if not tab then return end
     local on = self:IsEnabled() and self.db.pillTabs
@@ -78,6 +86,7 @@ function M:StylePill(tab, cf)
     p.dot:SetShown(s == "alert")
     -- a tab with a colour of its own (a whisper, or one the player gave it) keeps it
     local fs = tab.GetFontString and tab:GetFontString()
+    if fs then wholeName(fs) end
     if fs and not tab.selectedColorTable and not (self.db.whisperTabs and M.IsWhisper(cf)) then
         if not (open and type(self.db.selectedTabColor) == "table") then
             fs:SetTextColor(Theme:Color((open or p.hover) and "text.primary" or "text.secondary"))
@@ -124,6 +133,7 @@ local pillHooks
 function M:HookPills()
     if pillHooks then return end
     pillHooks = true
+    ns.After(3, function() M:RefreshPills() end) -- (the font of the tabs is read from the disk after the login)
     -- the channel bar follows the edit box header: 12.x and Forever keep it on the box itself
     -- (ChatFrameEditBoxMixin:UpdateHeader; the old global ChatEdit_UpdateHeader is gone on both games)
     if ChatFrameUtil and ChatFrameUtil.ForEachChatFrame then

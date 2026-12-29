@@ -4,10 +4,12 @@ ns.CHANGELOG = {
     { version = "2.8.0",
         new = {
             { "29 Dec", "Icons with depth", "149 icons are drawn as solid things in their own materials: gold trophies, ruby gems, leather bags, steel gears" },
-            { "29 Dec", "Twelve icon sets for the menu row", "3D in colour, in your theme's or class colour, gold, silver, embers, frost, fel, arcane, blood, or flat, behind the cog of Skins > Micro menu" },
+            { "29 Dec", "Twelve icon sets for the menu row", "3D in colour, in your theme's or class colour, gold, silver, embers, frost, fel, arcane, blood, or flat, under Skins > Menu row" },
             { "29 Dec", "A new Vortex Font", "Clearer in small sizes and calmer in long numbers, for every text of the interface" },
         },
         fixed = {
+            { "29 Dec", "The hint on a Layout box showed \"\\n\"", "In the middle of its words, in every language" },
+            { "29 Dec", "A chat tab's name ended in dots", "In a font that is wider than the game's" },
         },
     },
     { version = "2.7.0",

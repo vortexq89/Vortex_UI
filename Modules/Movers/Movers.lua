@@ -858,6 +858,12 @@ function M.EditModeActive()
     return em ~= nil and em.IsShown ~= nil and em:IsShown() == true
 end
 
+-- The settings window lies over the boxes ("/vortex layout" typed while it stands there).
+local function stepAside()
+    local window = ns.Config and ns.Config.frame
+    if window and window:IsShown() then window:Hide() end
+end
+
 function M:SetUnlocked(on)
     if on and InCombatLockdown() then
         ns:Print(L.MOVERS_COMBAT)
@@ -870,6 +876,7 @@ function M:SetUnlocked(on)
         return
     end
     unlocked = on and true or false
+    if on then stepAside() end
     -- frames that only show now and then (flight timer, threat meter) put up a sample first, so they get a box
     for _, e in ipairs(entries) do
         if e.store and e.store.preview then ns.SafeCall(e.store.preview, unlocked) end
