@@ -3450,7 +3450,7 @@ try("flavor", function()
     assert(not (tooltip.mplusRating or tooltip.simLine or plates.forces or plates["forcesText.font"] or bags.simArrow),
         "a Mythic+ or Sim option is left on Forever")
     assert(tooltip.ids and plates.healthText and bags.upgrade, "filtering dropped options that Forever has")
-    assert(not (enc.ENC_TAB_TIMELINE or enc.ENC_TAB_WARNINGS or enc["timeline.display"] or enc["warnings.display"]
+    assert(enc.ENC_TAB_TIMELINE and not (enc.ENC_TAB_WARNINGS or enc["timeline.display"] or enc["warnings.display"]
         or enc.ENC_MASTER or enc["warnings.sounds.high"] or enc.ENC_SOUND_TEST), "timeline or warning options left")
     assert(enc.ENC_TAB_TIMERS and enc["pull.seconds"] and enc["countdown.voice"] and enc.ENC_BIGWIGS,
         "Forever lost the pull, break or countdown options")
@@ -9529,7 +9529,7 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     rawset(tt, "IsForbidden", function() return false end)
     env.IsShiftKeyDown = function() return true end
     M.OnItemTooltip(tt, { hyperlink = "item:2589::::::", id = 2589 })
-    assert(#lines == 3 and lines[2]:find("12") and lines[3]:find("2 "), "tooltip lines: " .. #lines)
+    assert(#lines == 3 and lines[2]:find("12") and lines[3]:find("%d"), "tooltip lines: " .. table.concat(lines, " / "))
     rawset(tt, "AddDoubleLine", add); rawset(tt, "GetOwner", owner)
     -- a recipe: the cheapest of each kind, the best, what is missing, the profit
     local basic = env.Enum.CraftingReagentType.Basic

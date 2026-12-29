@@ -47,7 +47,13 @@ end
 local refit -- borders, rounded pieces and halos (below)
 local HALOS = { "shadow", "glow" }
 local function repaint(obj, fn) fn(obj) end
+local drawn -- the corner shape everything was fitted for
 local function reapplyAll()
+    if drawn and drawn ~= Theme.cornerShape then -- (another one: everything is measured anew)
+        for _, s in pairs(state) do s.pixel = nil end
+        Sk.ForgetCorners()
+    end
+    drawn = Theme.cornerShape
     ns.SafeCall(refit)
     ns.SeenFirst(registry, repaint)
 end
@@ -410,16 +416,6 @@ refit = function(tree)
     if Sk.RefitCorners then Sk.RefitCorners(tree) end
 end
 ns.Events:Listen("VUI_COMBAT_END", Sk, function() if closed then refit() end end)
--- Another corner shape: everything is fitted anew.
-local drawn
-ns.Events:Listen("VUI_THEME_CHANGED", Sk, function()
-    if drawn and drawn ~= Theme.cornerShape then
-        for _, s in pairs(state) do s.pixel = nil end
-        Sk.ForgetCorners()
-        refit()
-    end
-    drawn = Theme.cornerShape
-end)
 
 -- hides a border made by Sk:Border, arcs included
 local function hideBorder(b)

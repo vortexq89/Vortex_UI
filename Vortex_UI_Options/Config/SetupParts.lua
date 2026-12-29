@@ -40,7 +40,10 @@ Config.SETUP_PARTS = {
       keys = { {
           type = "toggle", label = "INST_TWO_CHATS", desc = "INST_TWO_CHATS_DESC", get = function() return Config.Setup:TwoChats() end,
           set = function(_, v) Config.Setup:UseTwoChats(v); Config.Setup:Refresh() end,
-          hidden = function() return Config.Setup:State().layout ~= "vortex" or not Config.Setup:ChatRoom() end,
+          hidden = function()
+              local st = Config.Setup:State() -- (nil once the setup is done: its pages still hear of changes)
+              return not st or st.layout ~= "vortex" or not Config.Setup:ChatRoom()
+          end,
       }, "skinWindows", "pillTabs", "urls", "copyButton", "shortChannels", "roleIcons", "fade", "chatBar" } },
     { module = "Bags", scale = 1.1, samples = { { "setup-bags" } },
       keys = { "view", "newGlow", "quality", "upgrade", "junkDim", "bankWindow", "sortButton", "slotBorder.style" } },
