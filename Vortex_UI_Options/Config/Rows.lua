@@ -28,7 +28,7 @@ local HOVERS = { select = true, font = true, texture = true, style = true }
 
 local function mediaPicker(row, item, kind)
     return W:MediaPicker(row, kind, function()
-        local list = Media:List(kind)
+        local list = Media:List(kind, item.files)
         -- (defaultLabel: what "" stands for on this row, when it is not the theme's font: "Normal font")
         -- A row whose own default is a named font says what the empty choice is instead: Appearance's font, a change like any other.
         local own = item.key and row.m and ns.Util.GetPath(row.m.defaults, (item.key:gsub("@", "player")))

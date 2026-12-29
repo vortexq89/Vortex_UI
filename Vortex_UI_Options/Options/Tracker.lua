@@ -100,14 +100,6 @@ local VIS = { { value = "always", label = "TRACKER_VIS_ALWAYS" }, { value = "com
     { value = "target", label = "TRACKER_VIS_TARGET" }, { value = "combatOrTarget", label = "TRACKER_VIS_EITHER" },
     { value = "never", label = "TRACKER_VIS_NEVER" } }
 
-local function sounds()
-    local out = { { value = "", label = "NONE" } }
-    for _, s in ipairs(ns.Media:List("sound")) do
-        if s.value ~= "" then out[#out + 1] = { value = s.value, label = s.label } end
-    end
-    return out
-end
-
 -- The spec filters: one toggle per specialization slot of your class (1-4, in the talent pane's order).
 local function specRow(row, i)
     -- (feature specSelection: classes that cannot pick a specialization on Forever have no spec filter)
@@ -280,7 +272,7 @@ ns:RegisterOptions("Tracker", {
     { type = "toggle", key = "reminders.talents", label = "TRACKER_R_TALENTS", desc = "TRACKER_R_TALENTS_DESC", disabled = remOff,
       keywords = "talent points unspent" },
     { type = "range", key = "reminders.size", label = "ICON_SIZE", min = 20, max = 64, step = 1, disabled = remOff },
-    { type = "select", key = "reminders.sound", label = "TRACKER_R_SOUND", values = sounds, disabled = remOff },
+    { type = "sound", key = "reminders.sound", label = "TRACKER_R_SOUND", disabled = remOff },
     { type = "toggle", key = "reminders.groupBuffs", label = "TRACKER_R_GROUPBUFF", desc = "TRACKER_R_GROUPBUFF_DESC",
       disabled = remOff, feature = "cdmReminders" },
     ns.Opt.SpellList({ key = "reminders.custom", extra = "rule", label = "TRACKER_R_CUSTOM", desc = "TRACKER_R_CUSTOM_DESC",

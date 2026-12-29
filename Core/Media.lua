@@ -130,6 +130,8 @@ function M:Sound(key)
 end
 
 function M:PlaySound(key, channel)
+    local words = self:PhraseOf(key) -- (Core/Speech.lua)
+    if words then return self:Say(words) end
     local path = self:Sound(key)
     if path then PlaySoundFile(path, channel or ns.Theme.settings.soundChannel or "Master") end
 end
@@ -239,8 +241,9 @@ end
 M.SourceOf = sourceOf
 
 --[[ Lists for the font and texture pickers: our media first, then everything other addons registered.
-    Items carry what the picker needs to draw a live sample: font = path, texture = path, group = heading. ]]
-function M:List(kind)
+    Items carry what the picker needs to draw a live sample: font = path, texture = path, say = words, group = heading.
+    files: only sounds that are files, for what the game plays by itself. ]]
+function M:List(kind, files)
     local out, seen = {}, {}
     if kind == "sound" then
         out[1] = { value = "", label = ns.L.MEDIA_SOUND_NONE, group = "Vortex" } -- "" = silent (the default)
@@ -248,6 +251,7 @@ function M:List(kind)
             out[#out + 1] = { value = m.key, label = ns.L[m.label], sound = m.path, group = "Vortex" }
             seen[m.name] = true
         end
+        if not files then self:Phrases(out) end
         for _, name in ipairs(LSM:List("sound")) do
             if not seen[name] and name ~= "None" then
                 local path = LSM:Fetch("sound", name, true)

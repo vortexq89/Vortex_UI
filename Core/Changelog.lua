@@ -7,6 +7,8 @@ ns.CHANGELOG = {
             { "29 Dec", "One icon on the minimap for all your addons", "Point at the Vortex button on the map's edge and the buttons of your other addons open under it" },
             { "29 Dec", "A better Layout mode", "Lines show what a box lines up with while you drag it, and buttons put a box in the middle of the screen or on its mirror side" },
             { "29 Dec", "Pick a frame on the screen", "Straight from the Layout bar: click any frame of the game or of another addon and it gets a box to move it by" },
+            { "29 Dec", "Spoken alerts", "Every sound setting can say something instead, in the game's own voice: twelve ready phrases (\"Interrupt\", \"Dispel\", \"Move\"), or any words you type into the sound picker" },
+            { "29 Dec", "Colours for every pair of eyes", "Appearance > Colours > Colour vision changes the colours of friend and foe, good and bad, and of magic, curse, disease and poison to ones you can tell apart when red and green, or blue and green, look alike to you" },
         },
         fixed = {
             { "29 Dec", "The Vortex button stood away from a square minimap", "It follows the sides of the map now" },

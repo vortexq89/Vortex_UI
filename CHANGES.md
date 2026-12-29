@@ -9,6 +9,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **One icon on the minimap for all your addons** (29 Dec): point at the Vortex button on the map's edge and the buttons of your other addons open under it. A small corner button, a bar under the map and a bar anywhere are the other choices, on a tab of their own: Minimap > Addon buttons.
 - **A better Layout mode** (29 Dec): lines show what a box lines up with while you drag it, and buttons put a box in the middle of the screen or on its mirror side. Boxes can be shown by group (frames, bars, combat, windows), all of them are in one list with a search, and the game behind them is darkened as much as you like.
 - **Pick a frame on the screen** (29 Dec), straight from the Layout bar: click any frame of the game or of another addon and it gets a box to move it by.
+- **Spoken alerts** (29 Dec): every sound setting can say something instead, in the game's own voice: twelve ready phrases ("Interrupt", "Dispel", "Move"), or any words you type into the sound picker. The voice, its speed and its volume are the ones of the game's Text to Speech options.
+- **Colours for every pair of eyes** (29 Dec): Appearance > Colours > Colour vision changes the colours of friend and foe, good and bad, and of magic, curse, disease and poison to ones you can tell apart when red and green, or blue and green, look alike to you. High contrast makes panels black, lines white and small texts brighter in every theme. The setup asks for the first one.
 
 ### Changed
 - The Layout page has four tabs: Layout mode, Frames, Blizzard windows, Layout profiles.

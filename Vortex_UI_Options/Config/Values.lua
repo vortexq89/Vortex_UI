@@ -274,7 +274,8 @@ function Page.Describe(item, m, v)
         for _, e in ipairs(values) do if e.value == v then return text(e.label) end end
     end
     if (t == "font" or t == "texture" or t == "sound") and type(v) == "string" then
-        return v == "" and L.DEFAULT or v
+        local words = t == "sound" and ns.Media:PhraseOf(v)
+        return words and L.SAY_ITEM:format(words) or v == "" and L.DEFAULT or v
     end
     return nil
 end

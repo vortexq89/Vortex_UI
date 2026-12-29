@@ -58,7 +58,8 @@ local function soundRows(i)
         Opt.SpellList({ key = k .. "spells", label = "AURAS_SOUND_SPELLS", desc = "AURAS_SOUND_SPELLS_DESC", rows = 1, source = spells }),
         { type = "select", key = k .. "who", label = "AURAS_SOUND_WHO", values = WHO },
         { type = "select", key = k .. "when", label = "FCT_TRIGGER_WHEN", values = WHEN },
-        { type = "sound", key = k .. "sound", label = "FCT_EV_SOUND", keywords = "sound alert warning buff debuff proc weak aura" }
+        { type = "sound", key = k .. "sound", files = true, label = "FCT_EV_SOUND",
+          keywords = "sound alert warning buff debuff proc weak aura" }
 end
 
 local schema = {

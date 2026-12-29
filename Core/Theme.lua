@@ -183,7 +183,8 @@ function T:Rebuild()
     end
     for _, d in ipairs(T.DISPELS) do
         local col, seen = rawget(_G, "DEBUFF_TYPE_" .. d:upper() .. "_COLOR"), T.VISION[self.settings.vision]
-        tokens["dispel." .. d] = seen and { unpack(seen.dispel[d]) } or (type(col) == "table" and col.r) and { col.r, col.g, col.b, 1 } or { 0.8, 0.8, 0.8, 1 }
+        tokens["dispel." .. d] = seen and { unpack(seen.dispel[d]) }
+            or (type(col) == "table" and col.r) and { col.r, col.g, col.b, 1 } or { 0.8, 0.8, 0.8, 1 }
     end
     for _, cf in ipairs(T.CLASSES) do
         local cc = C_ClassColor and C_ClassColor.GetClassColor(cf)

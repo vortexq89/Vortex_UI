@@ -9328,6 +9328,40 @@ try("colours for every pair of eyes: palettes and high contrast change what they
     s.vision, s.contrast = had, contrast
     T:Rebuild()
 end)
+try("spoken alerts: a phrase is a sound choice, your own words too, and nothing is offered without a voice", function()
+    local Media, said, file = ns.Media, nil, nil
+    local chat, tts, play = env.C_VoiceChat, env.C_TTSSettings, env.PlaySoundFile
+    local voices = { { voiceID = 3, name = "Voice" } }
+    env.C_VoiceChat = { GetTtsVoices = function() return voices end, SpeakText = function(id, words) said = id .. ":" .. words end }
+    env.C_TTSSettings = { GetVoiceOptionID = function() return 3 end, GetSpeechRate = function() return 0 end,
+        GetSpeechVolume = function() return 100 end }
+    env.PlaySoundFile = function(path) file = path end
+    Media:PlaySound("say:interrupt")
+    assert(said == "3:" .. ns.L.SAY_INTERRUPT and not file, "the phrase: " .. tostring(said))
+    Media:PlaySound("say:Kick now")
+    assert(said == "3:Kick now", "your own words: " .. tostring(said))
+    local function spoken(files)
+        local n = 0
+        for _, item in ipairs(Media:List("sound", files)) do if item.say then n = n + 1 end end
+        return n
+    end
+    assert(spoken() == #Media.PHRASES and spoken(true) == 0, "the list")
+    assert(Media:OwnPhrase("  Kick |cffnow  ").value == "say:Kick cffnow" and not Media:OwnPhrase("  "), "cleaned words")
+    -- the picker offers what is typed
+    local picker = ns.Widgets:MediaPicker(env.UIParent, "sound", function() return Media:List("sound") end)
+    picker:SetValue("say:Kick now")
+    assert(picker.current and picker.current.say == "Kick now", "the picker does not know own words")
+    picker:GetScript("OnClick")(picker)
+    local popup = ns.Widgets.MediaPickerPopup()
+    popup.query = "Run away"; popup:Filter()
+    assert(popup.visible[1] and popup.visible[1].value == "say:Run away", "typed words are not offered")
+    popup:Hide()
+    voices, said = {}, nil
+    assert(spoken() == 0 and not Media:OwnPhrase("Run"), "offered without a voice")
+    Media:PlaySound("say:interrupt")
+    assert(not said and file, "silent without a voice")
+    env.C_VoiceChat, env.C_TTSSettings, env.PlaySoundFile = chat, tts, play
+end)
 try("vcursive: squares by role, what a click casts, keys on the right player, and nothing of it while it is off", function()
     local M = ns.modules.GroupFrames
     local C, v = M.Vcursive, M.db.vcursive

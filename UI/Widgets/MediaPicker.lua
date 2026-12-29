@@ -42,11 +42,13 @@ local function filterKey(kind, item)
     if kind == "statusbar" then return item.style or "vortex" end
     if kind == "font" then return item.category or "vortex" end
     if kind == "border" then return item.group or "vortex" end
+    if item.say then return "spoken" end
     return "vortex"
 end
 
 local function playSound(item)
-    if item and item.sound then PlaySoundFile(item.sound, "Master") end
+    if not item then return end
+    if item.say then Media:Say(item.say) elseif item.sound then PlaySoundFile(item.sound, "Master") end
 end
 
 -- The icon that shows a border: what lies on your first action slots, one after the other.
@@ -169,8 +171,9 @@ local function dress(c, kind, item)
         c.name:SetPoint("BOTTOMLEFT", 5, 8)
         c.name:SetPoint("BOTTOMRIGHT", -5, 8)
     else
-        c.play:SetShown(item.sound ~= nil)
-        c.name:SetPoint("LEFT", item.sound and 34 or 10, 0)
+        local heard = item.sound ~= nil or item.say ~= nil
+        c.play:SetShown(heard)
+        c.name:SetPoint("LEFT", heard and 34 or 10, 0)
         c.name:SetPoint("RIGHT", -24, 0)
     end
     c:Paint()
@@ -236,6 +239,9 @@ local function getPopup()
                 or (item.source and item.source:lower():find(q, 1, true))
             if okCat and hit then out[#out + 1] = item end
         end
+        -- what is typed can be spoken itself
+        local own = self.kind == "sound" and self.speaks and q ~= "" and Media:OwnPhrase(self.query)
+        if own then table.insert(out, 1, own) end
         self.visible, self.offset = out, 0
         self:Render()
     end
@@ -371,6 +377,10 @@ function W:MediaPicker(parent, kind, items, width)
         for _, item in ipairs(self:GetItems()) do
             if item.value == v then self.current = item end
         end
+        if self.kind == "sound" and not self.current then
+            local words = Media:PhraseOf(v)
+            if words then self.current = { value = v, label = L.SAY_ITEM:format(words), say = words } end
+        end
         self.label:SetText(self.current and self.current.label or tostring(v or ""))
         Skin:Text(self.label, "body", "text.primary")
         sample(self)
@@ -393,7 +403,8 @@ function W:MediaPicker(parent, kind, items, width)
                 filters[#filters + 1] = { value = key, label = filterLabel(key) }
             end
         end
-        p.filters = filters
+        p.filters, p.speaks = filters, seen.spoken
+        p.search.placeholder:SetText(seen.spoken and L.SAY_SEARCH or L.DROPDOWN_FILTER)
         p.filter:SetValue("all")
         p.filter:SetShown(#filters > 2)
         p.search:SetValue("")

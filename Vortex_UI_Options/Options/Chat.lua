@@ -11,14 +11,6 @@ local function tsSet(m, value) cvarTsSet(m, ns.modules.Chat.ColorTimestamp(value
 local classGet, classSet = ns.Combat.CVarAccessors("chatClassColorOverride", "string")
 local whisperGet, whisperSet = ns.Combat.CVarAccessors("whisperMode", "string")
 
-local function sounds()
-    local out = { { value = "", label = "NONE" } }
-    for _, s in ipairs(ns.Media:List("sound")) do
-        if s.value ~= "" then out[#out + 1] = { value = s.value, label = s.label } end
-    end
-    return out
-end
-
 -- Chat frame 1's size is Edit Mode's ("Chat Frame" system): this row shows it and opens Edit Mode.
 local function sizeRow(row)
     local holder = CreateFrame("Frame", nil, row)
@@ -105,7 +97,7 @@ ns:RegisterOptions("Chat", {
       keywords = "highlight words mention alert" },
     { type = "toggle", key = "keywordOwnName", label = "CHAT_KEYWORD_NAME", desc = "CHAT_KEYWORD_NAME_DESC" },
     { type = "color", key = "keywordColor", label = "CHAT_KEYWORD_COLOR", token = "accent.primary", reset = true },
-    { type = "select", key = "keywordSound", label = "CHAT_KEYWORD_SOUND", desc = "CHAT_KEYWORD_SOUND_DESC", values = sounds },
+    { type = "sound", key = "keywordSound", label = "CHAT_KEYWORD_SOUND", desc = "CHAT_KEYWORD_SOUND_DESC" },
     { type = "range", key = "throttle", label = "CHAT_THROTTLE", desc = "CHAT_THROTTLE_DESC", min = 0, max = 120, step = 5, zero = "OFF",
       keywords = "spam repeat flood filter" },
     { type = "tab", label = "CHAT_TAB_INPUT" },
@@ -144,5 +136,5 @@ ns:RegisterOptions("Chat", {
         { value = "inline", label = "CHAT_WHISPER_INLINE" }, { value = "popout", label = "CHAT_WHISPER_POPOUT" },
         { value = "popout_and_inline", label = "CHAT_WHISPER_BOTH" },
     } },
-    { type = "select", key = "whisperSound", label = "CHAT_WHISPER_SOUND", desc = "CHAT_WHISPER_SOUND_DESC", values = sounds },
+    { type = "sound", key = "whisperSound", label = "CHAT_WHISPER_SOUND", desc = "CHAT_WHISPER_SOUND_DESC" },
 })
