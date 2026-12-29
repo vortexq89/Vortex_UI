@@ -99,8 +99,7 @@ Vortex error goes before this list.
    round (glows on the game's animations, one Effects switch, colour-blind and high-contrast palettes, spoken alerts), Victonator M1
    and M2, Scrolling Text T2, Victonator M3 and M4, boss packs on Retail, Scrolling Text T3 and T4 with Victonator M5, the visual
    round. Every finding is checked against the newest commit first; look at what Vortex has before building, no second module for one
-   job. **Waiting for the owner**: boss timers from enemy casts on Forever (the plan forbids them), and what happens to the releases
-   2.1.0 to 2.4.0 that still hold the old boss table.
+   job. Boss timers from enemy casts: allowed on Forever (owner, 29 Dec), not on Retail.
    **CurseForge and Wago** (owner, 28 Dec 17:48: now, as row 1b): the pages are new and were made by the coordinating chat with the
    owner's yes: CurseForge project 1912782 ("Vortex UI Suite", account vortexq89) and Wago `j6jb2m6R` (addons.wago.io/addons/vortex-ui).
    Both numbers are in the TOC files, the README and the About page since 2.4.1; the numbers that stood there before named pages that
@@ -435,3 +434,17 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **Next, on the local branch `wip/effects`** (5be3280): the Effects switch, glows on the game's own animations with comet,
   shimmer and ring, the flame edge for bars, minimap and cast bar, with tests. Missing: changelog, the setup's question, the
   square minimap with the theme's border as the default, a look in the game. Then the owner's list of 29 Dec (backlog).
+- **29 Dec 2026, turn 100 (effects and borders, 2.7.0; owner 16:54: "Lets complete everything, then upload to CurseForge and Wago")**:
+  the effects round (one switch, glows on the game's animations, flames around bars, minimap and cast bar) and 34 icon borders
+  (`Core/Borders.lua`, `tools/media/gen_borders.py`). **Seen in the game and put right before it went out**: the filter of every
+  picker asked for the keyboard while the picker was still hidden, and the game gives a hidden field no focus, so typed letters went
+  to the action bar keys (test: "media pickers"); flames were 7 pixels high at 1440p (20 units now, 32 at "full") and could only
+  burn in the theme's colour (`theme.flame.color`); a border shone on empty slots as on spells (35 % there); bar 7 in Forever, with a
+  background and nothing on it, stood there as an empty box with flames (`B.Bare`); a reset wrote six settings where one differed
+  (149 ms, now one write).
+  **Out as 2.7.0** on 29 Dec, 19:00 (tag on `5398b07`; full test 3027 s; GitHub with both zips checked by SHA-256, both game
+  folders, website, Discord). Looked at in both games, 0 bugs.
+  **Owner's decisions of 29 Dec**: boss timers from enemy casts are allowed on **Forever only**, with Vortex's own recorded timings
+  (`UNIT_SPELLCAST_START` may be secret there too: still to be seen in a fight). The zips of 2.0.0 to 2.4.0 are taken down, notes and
+  tags stay. The stores get their first file when everything on the list is done.
+  **The website**: `tools/site_changelog.py <checkout>` writes the version into its changelog.

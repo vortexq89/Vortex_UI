@@ -238,7 +238,7 @@ function I:Apply(tex, name, size)
     s.art, s.mono = nil, nil
     if tex.SetDesaturated then tex:SetDesaturated(false) end
     local px = physicalPixels(tex, s.size)
-    local from, data, full = setOf(name, s.look or (s.says and "mono") or nil, px)
+    local from, data, full = setOf(name, s.says == "flat" and "flat" or s.look or s.says, px)
     local t = tierFor(px, data)
     local was = s.full
     s.tier, s.sheet, s.full = t, t[from], full
@@ -279,8 +279,10 @@ end
 function I:Tint(tex, token, alpha)
     local s = state(tex)
     s.token, s.alpha = token, alpha
-    -- a colour that says something (green: fine, red: wrong) goes before the icon's own
-    local says = type(token) == "string" and token:sub(1, 6) == "state." or nil
+    -- a colour that says something (green: fine, red: wrong) goes before the icon's own, and a dark one on a bright button
+    -- leaves nothing of a shaded body to see
+    local kind = type(token) == "string" and token:match("^%a+")
+    local says = kind == "state" and "mono" or kind == "bg" and "flat" or nil
     if s.says ~= says then
         s.says = says
         if s.name then self:Apply(tex, s.name, s.size) end

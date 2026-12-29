@@ -1,0 +1,7 @@
+34 new borders for your icons: black, class colour, Vortex, Phoenix with red flames, metal and the elements
+Flames around the action bars, the minimap and the cast bar, in your theme's colour, your class colour, Phoenix red and more
+Three new glows for ready spells: comet, shimmer and ring
+One switch says how much may move: effects off, subtle or full
+The minimap is a square in your theme's colour; the round one is still there
+Escape in a font or border list closes the list and no longer the whole window
+An action bar with nothing on it no longer stands on the screen as an empty box
