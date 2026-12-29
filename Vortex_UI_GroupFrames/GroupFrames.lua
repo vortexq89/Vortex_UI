@@ -105,7 +105,7 @@ local DEFAULTS = {
         tank = true, healer = true, damage = true,
         left = "auto", leftText = "", right = "auto", rightText = "", middle = "target", middleText = "",
         keys = { tank = "", healer = "", self = "", mouse = "" },
-        point = "CENTER", x = 0, y = -110, scale = 1,
+        point = "CENTER", x = -300, y = -60, scale = 1,
     },
     hideManager = false,          -- Blizzard's raid manager (ready check, markers) stays unless asked
     testSize = 20,
