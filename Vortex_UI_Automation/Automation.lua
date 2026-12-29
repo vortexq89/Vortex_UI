@@ -12,7 +12,7 @@ local M = ns:NewModule("Automation", {
     label = "AUTOMATION", desc = "AUTOMATION_DESC", category = "utility", order = 20,
     defaults = {
         repair = "off", sellJunk = false, fillDelete = true, -- acting for the player starts off (audit C14)
-        bulkBuy = true, rareAlert = true, alreadyKnown = true, undercut = false, declineDuels = false, acceptInvites = false,
+        bulkBuy = true, rareAlert = true, alreadyKnown = true, declineDuels = false, acceptInvites = false,
         acceptResurrect = false, autoRelease = false, skipCinematics = false,
         fastLoot = false, openContainers = false, -- (Containers.lua)
         confirmBoP = false, gossip = false, declinePetDuels = false, declineGuild = false,
@@ -135,7 +135,6 @@ function M:OnEnable()
     self:SetupBulkBuy() -- BulkBuy.lua
     self:SetupRareAlert() -- RareAlert.lua
     self:SetupAlreadyKnown() -- AlreadyKnown.lua
-    self:SetupUndercut() -- Undercut.lua
     self:SetupPetSummon() -- PetSummon.lua
     self:SetupFishing() -- Fishing.lua
     self:SetupJunk() -- Junk.lua

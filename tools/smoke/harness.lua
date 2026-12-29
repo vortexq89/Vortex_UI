@@ -5205,16 +5205,15 @@ try("tooltip bis list", function()
 end)
 -- auction undercut: the smallest step under the lowest foreign offer
 try("auction undercut", function()
-    local A = ns.modules.Automation
+    local A = ns.modules.Market
     assert(A.UndercutPrice(1000, "commodity") == 999, "commodity 1 copper under")
     assert(A.UndercutPrice(123456, "item") == 123300, "item rounds to the silver below")
     assert(A.UndercutPrice(1, "commodity") == nil and A.UndercutPrice(150, "item") == nil and A.UndercutPrice(nil) == nil,
         "nothing to undercut")
-    A:SetupUndercut()
 end)
 -- auction cancel helper: undercut auctions found, unchecked items queued once, one step per click
 try("auction cancel helper", function()
-    local A = ns.modules.Automation
+    local A = ns.modules.Market
     local owned = { { auctionID = 1, itemID = 10, price = 500, active = true },
         { auctionID = 2, itemID = 10, price = 400, active = true }, { auctionID = 3, itemID = 11, price = 900, active = true },
         { auctionID = 4, itemID = 12, price = 100, active = true }, { auctionID = 5, itemID = 12, price = 100, active = true },
@@ -9409,6 +9408,103 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     assert(not M.Price(2589), "a price of three months ago")
     for _, n in ipairs(names) do rawset(env, n, had[n]) end
     env.VortexUIPricesDB = keep
+end)
+try("victonator's panel: lists, what to buy next, what bags are worth, auctions undercut", function()
+    local M = ns:Loaded("Market")
+    local keep = env.VortexUIPricesDB
+    local names = { "C_Item", "C_Container", "C_AuctionHouse", "AuctionHouseFrame", "PanelTemplates_GetSelectedTab", "ItemLocation",
+        "GetServerTime" }
+    local had = {}
+    for _, n in ipairs(names) do had[n] = rawget(env, n) end
+    env.VortexUIPricesDB = nil
+    env.GetServerTime = function() return 1800000000 end
+    local have = { [2589] = 3 }
+    env.C_Item = setmetatable({ GetItemInfoInstant = function(id)
+            if type(id) == "string" then return id == "Linen Cloth" and 2589 or nil end
+            return id, "", "", "", 1, 7
+        end, GetItemCount = function(id) return have[id] or 0 end, GetItemNameByID = function(id) return "Item " .. id end,
+        GetItemIconByID = function() return 1 end, GetItemInfo = function(link)
+            return "x", link, 1, 1, 1, "", "", 1, "", 1, tostring(link):find("4306") and 5000 or 1
+        end, GetItemLink = function() return "item:4306::" end }, { __index = had.C_Item })
+    M.Learn({ ["2589"] = 100, ["4306"] = 2000, ["2592"] = 300 })
+    -- lists: a link, a number, a known name, words; the same thing twice is one entry
+    local list = M.Lists()[1]
+    M.AddToList(list, "|cffffffff|Hitem:2589::::|h[Linen Cloth]|h|r", 5)
+    M.AddToList(list, "Linen Cloth", 2)
+    M.AddToList(list, " 2592 ")
+    M.AddToList(list, "of the Owl")
+    assert(#list.items == 3 and list.items[1].want == 7 and list.items[3].text == "of the Owl", "entries: " .. #list.items)
+    assert(M.Lacking(list.items[1]) == 4, "lacking: " .. M.Lacking(list.items[1]))
+    local back = M.ReadList(M.ListText(list))
+    assert(back.name == list.name and #back.items == 3 and back.items[1].id == 2589 and back.items[1].want == 7 and back.items[3].text == "of the Owl",
+        "as text and back: " .. M.ListText(list))
+    assert(not M.ReadList("only a name"), "no list")
+    -- a click on an entry opens its own page with the number to buy, words go to the search box
+    local opened, words, quantity
+    local ah = env.CreateFrame("Frame")
+    ah.SelectBrowseResult = function(_, r) opened = r.itemKey.itemID end
+    ah.SearchBar = { SearchBox = { SetText = function(_, t) words = t end }, StartSearch = function() end }
+    ah.CommoditiesBuyFrame = { BuyDisplay = { SetQuantitySelected = function(_, n) quantity = n end } }
+    ah.CommoditiesSellFrame = env.CreateFrame("Frame"); ah.ItemSellFrame = env.CreateFrame("Frame")
+    ah.CommoditiesSellFrame:Hide(); ah.ItemSellFrame:Hide()
+    ah:Show()
+    env.AuctionHouseFrame = ah
+    local owned, asked, cancelled = { { itemID = 2589, price = 120 } }, nil, nil
+    env.C_AuctionHouse = setmetatable({ MakeItemKey = function(id) return { itemID = id } end,
+        GetItemKeyInfo = function(k) return { isCommodity = k.itemID ~= 2592 } end, GetCommoditySearchResultsQuantity = function() return 90 end,
+        GetNumCommoditySearchResults = function() return 1 end, GetCommoditySearchResultInfo = function() return { unitPrice = 90 } end,
+        GetNumOwnedAuctions = function() return #owned end, GetOwnedAuctionInfo = function(i)
+            return { auctionID = 70 + i, itemKey = { itemID = owned[i].itemID }, buyoutAmount = owned[i].price, quantity = 1, status = 0 }
+        end, SendSearchQuery = function(k) asked = k.itemID end, CancelAuction = function(id) cancelled = id end,
+        IsSellItemValid = function(loc) return loc.slot ~= 3 end, ReplicateItems = function() end, QueryOwnedAuctions = function() end },
+        { __index = had.C_AuctionHouse })
+    M.Search(M.NextEntry(list))
+    fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
+    assert(opened == 2589 and quantity == 4, "the next item: " .. tostring(opened) .. " x" .. tostring(quantity))
+    M.Search(M.NextEntry(list))
+    assert(words == "Item 2592", "a thing with levels is searched by name")
+    M.Search(M.NextEntry(list))
+    assert(words == "of the Owl", "words")
+    have[2589], have[2592] = 7, 1
+    assert(M.NextEntry(list).text == "of the Owl", "what you have is not next")
+    -- the panel beside each tab of the window
+    local tab = 1
+    env.PanelTemplates_GetSelectedTab = function() return tab end
+    M.drawing = true
+    local panel = M.DrawPanel()
+    assert(#panel.data == 3 and panel:IsShown(), "the shopping page")
+    -- what the bags are worth: the most valuable first, a merchant's better price said, bound things left out
+    local bag = { { itemID = 2589, hyperlink = "item:2589::", stackCount = 20 }, { itemID = 4306, hyperlink = "item:4306::", stackCount = 2 },
+        { itemID = 2592, hyperlink = "item:2592::", stackCount = 9 }, { itemID = 2592, hyperlink = "item:2592::", stackCount = 9, isBound = true } }
+    env.C_Container = setmetatable({ GetContainerNumSlots = function(b) return b == 0 and #bag or 0 end,
+        GetContainerItemInfo = function(b, i) return b == 0 and bag[i] or nil end }, { __index = had.C_Container })
+    env.ItemLocation = { CreateFromBagAndSlot = function(_, b, i) return { bag = b, slot = i, IsValid = function() return true end } end }
+    local worth = M.BagWorth()
+    assert(#worth == 2 and worth[1].id == 4306 and worth[1].total == 4000 and worth[1].better, "worth: " .. #worth)
+    assert(M.PriceWarning(100, 200) == "merchant" and M.PriceWarning(100, 1, 300) == "low" and M.PriceWarning(900, 1, 300) == "high"
+        and not M.PriceWarning(310, 1, 300), "warnings")
+    tab = 2
+    assert(#M.DrawPanel().data == 2, "the page of the bags")
+    -- your auctions: undercut, then cancelled with the next click
+    tab = 3
+    M.lowestForeign = {}
+    M.DrawPanel()
+    assert(M.CancelStep() == "check" and asked == 2589, "the first click asks")
+    fire("COMMODITY_SEARCH_RESULTS_UPDATED", 2589)
+    panel = M.DrawPanel()
+    assert(panel.data[1].token == "state.danger" and M.CancelStep() == "cancel" and cancelled == 71, "the second one cancels")
+    -- what a recipe needs goes on a list of its own
+    M.AddRecipe({ { id = 2592, count = 4 } })
+    local all, db = M.Lists()
+    assert(#all == 2 and db.list == 2 and all[2].items[1].want == 5, "the list of the professions")
+    M.drawing = nil
+    ah:Hide(); panel:Hide()
+    for _, n in ipairs(names) do rawset(env, n, had[n]) end
+    env.VortexUIPricesDB = keep
+    -- the undercut switch moved here
+    local profile = { modules = { Automation = { undercut = false } } }
+    ns.Migrations:UpgradeProfile(profile, 13)
+    assert(profile.modules.Market.undercut == false and profile.modules.Automation.undercut == nil, "the old switch was not kept")
 end)
 try("spoken alerts: a phrase is a sound choice, your own words too, and nothing is offered without a voice", function()
     local Media, said, file = ns.Media, nil, nil

@@ -109,6 +109,8 @@ Mg.MODULE_MOVES = {
     { "Tracker", "countdown", "Encounters", "countdown" },
     -- the Quality of Life marker bar merged into the Group Frames raid marker bar
     { "Quality", "markers", "GroupFrames", "markers.show" },
+    -- the auction undercut belongs to Victonator
+    { "Automation", "undercut", "Market", "undercut" },
 }
 
 -- Settings whose value changed shape: { module, old path, new path, convert(old) -> new }.
@@ -334,6 +336,7 @@ Mg.steps = {
     { version = 11, run = keepPlaces },  -- new default places; frames the player moved stay where they were
     { version = 12, run = moveKeys },  -- Group Frames: buffs in "corners" -> each spell in its own place (RETIRED)
     { version = 13, run = newNames },  -- Phoenix UI is Vortex UI
+    { version = 14, run = moveKeys },  -- Automation.undercut -> Market.undercut (MODULE_MOVES)
 }
 
 function Mg:Run(sv)

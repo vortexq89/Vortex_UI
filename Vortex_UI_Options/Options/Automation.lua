@@ -41,8 +41,6 @@ ns:RegisterOptions("Automation", {
     { type = "toggle", key = "skipCinematics", label = "AUTO_SKIP_CINEMATICS", desc = "AUTO_SKIP_CINEMATICS_DESC",
       keywords = "movie cutscene" },
     { type = "toggle", key = "autoRelease", label = "AUTO_RELEASE", desc = "AUTO_RELEASE_DESC", keywords = "battleground spirit" },
-    { type = "toggle", key = "undercut", label = "AUTO_UNDERCUT", desc = "AUTO_UNDERCUT_DESC",
-      keywords = "auction house sell price undercut post" },
     { type = "header", label = "AUTO_PET", icon = "pet" },
     { type = "toggle", key = "petSummon", label = "AUTO_PET_SUMMON", desc = "AUTO_PET_SUMMON_DESC",
       keywords = "companion pet summon critter battle pet favourite favorite" },

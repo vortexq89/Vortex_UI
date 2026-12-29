@@ -93,7 +93,7 @@ end
 
 local function build(frame)
     card = CreateFrame("Frame", "VortexUI_MarketCraft", frame)
-    card:SetSize(620, 50)
+    card:SetSize(656, 50)
     card:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -6, -4)
     card:SetClampedToScreen(true)
     card:EnableMouse(true)
@@ -111,6 +111,9 @@ local function build(frame)
         c.value:SetWidth(w - 6); c.value:SetWordWrap(false)
         card.cells[key] = c
     end
+    card.add = W:IconButton(card, "add", 28, L.MARKET_CRAFT_ADD, L.MARKET_CRAFT_ADD_DESC)
+    card.add:SetPoint("RIGHT", -10, 0)
+    card.add.onClick = function() if card.recipe then M.AddRecipe(card.recipe.missing) end end
     ns.Script(card, "OnEnter", tip)
     ns.Script(card, "OnLeave", function() GameTooltip:Hide() end)
 end
@@ -121,6 +124,7 @@ local function paint()
     card.recipe = r or nil
     card:SetShown(r and true or false)
     if not r then return end
+    card.add:SetEnabledState(#r.missing > 0)
     local none = Theme:Wrap("–", "text.muted")
     local function money(v) return v and M.Money(v) or none end
     local known = r.cheap > 0

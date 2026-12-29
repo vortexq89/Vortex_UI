@@ -11,7 +11,7 @@ ns.title = "Vortex UI"
 ns.C = {
     MEDIA = "Interface\\AddOns\\" .. ADDON .. "\\Media\\",
     PREFIX = "|cff2fd3f7Vortex|r|cff9d8cffUI|r",
-    SCHEMA = 13,   -- the last ns.Migrations step; export strings carry it
+    SCHEMA = 14,   -- the last ns.Migrations step; export strings carry it
 }
 ns.C.TEXTURES = ns.C.MEDIA .. "Textures\\"
 ns.C.FONTS = ns.C.MEDIA .. "Fonts\\"

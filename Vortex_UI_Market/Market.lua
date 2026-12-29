@@ -17,6 +17,7 @@ local M = ns:NewModule("Market", {
         tooltip = true, age = true, trend = true, stack = true, -- what an item's tooltip says
         crafting = true,                                        -- the line under the profession window
         auto = false,                                           -- a full scan when the auction house opens
+        panel = true, undercut = true,                          -- beside the auction house; the price just under the lowest offer
     },
 })
 
@@ -205,13 +206,16 @@ function M:OnEnable()
     self.StartScan()
     self.StartTooltips()
     self.StartProfessions()
+    self.StartPanel(); self.StartShopping(); self.StartSelling(); self.StartUndercut()
 end
 function M:Refresh()
     self.RefreshScan()
     self.RefreshProfessions()
+    self.RefreshPanel()
 end
 M.OnSettingChanged = M.Refresh
 function M:OnDisable()
     self.RefreshScan()
     self.RefreshProfessions()
+    self.StopPanel(); self.StopShopping(); self.StopUndercut()
 end
