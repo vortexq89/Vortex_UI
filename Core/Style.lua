@@ -79,6 +79,13 @@ Opt.STRATA = {
     { value = "DIALOG", label = "STRATA_DIALOG" },
 }
 
+-- The choice for icons: the plain lines, then the collection (Core/Borders.lua), each with the group it is filtered by.
+Opt.ICON_BORDER = {}
+for _, e in ipairs(Opt.BORDER) do
+    Opt.ICON_BORDER[#Opt.ICON_BORDER + 1] = { value = e.value, label = e.label, group = "plain" }
+end
+for _, e in ipairs(ns.Borders.ART) do Opt.ICON_BORDER[#Opt.ICON_BORDER + 1] = { value = e.value, label = e.label, group = e.group } end
+
 local function extend(row, extra) return with(row, extra) end
 
 --[[ One row per text element: the font picker, with a cog for size, outline, shadow, colour and (when the
@@ -193,6 +200,23 @@ function Opt.Border(path, label, token, inline)
             { type = "range", key = path .. ".shadowSize", label = "SHADOW_SIZE", min = 0, max = 16, step = 1,
               disabled = function(m, unit) return ns.Skin:ShadowOf(spec(m, unit)) == "none" end },
         } }
+end
+
+-- The same row for icons, with the collection in a picker of its own. A picture has its own corners and thickness, and only a
+-- grey one takes a colour.
+function Opt.IconBorder(path, label, token)
+    local row = Opt.Border(path, label, token)
+    row.kind, row.values, row.keywords = "icon", Opt.ICON_BORDER, row.keywords
+        .. " black class vortex phoenix flame gold silver metal frost fel void arcane collection masque"
+    local function art(m, unit)
+        return ns.Borders.Get((ns.Util.GetPath(m.db, unit and path:gsub("@", unit) or path) or {}).style)
+    end
+    local function picture(m, unit) local e = art(m, unit); return e and e.file ~= nil end
+    local size, round, color = row.cog[1], row.cog[2], row.cog[3]
+    size.disabled = Opt.Either(size.disabled, picture)
+    round.disabled = Opt.Either(round.disabled, picture)
+    color.disabled = Opt.Either(color.disabled, function(m, unit) return picture(m, unit) and not art(m, unit).tint end)
+    return row
 end
 
 function Opt.Background(path, label, token)

@@ -10,7 +10,7 @@ ns:RegisterOptions("SpellHistory", {
         { value = "UP", label = "DIR_UP" }, { value = "DOWN", label = "DIR_DOWN" },
     } },
     { type = "header", label = "SH_ICONS", icon = "border" },
-    ns.Opt.Border("border", "SH_BORDER"),
+    ns.Opt.IconBorder("border", "SH_BORDER"),
     { type = "range", key = "zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true, keywords = "crop trim icon" },
     { type = "header", label = "SH_BEHAVIOUR", icon = "sliders" },
     { type = "toggle", key = "markFailed", label = "SH_FAILED", desc = "SH_FAILED_DESC", keywords = "interrupted failed kicked cancelled" },

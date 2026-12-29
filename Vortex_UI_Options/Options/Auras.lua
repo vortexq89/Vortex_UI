@@ -98,7 +98,7 @@ local schema = {
     { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true,
       disabled = flatOff },
     px({ type = "select", key = "shape", label = "AURAS_SHAPE", desc = "AURAS_SHAPE_DESC", values = SHAPE, combat = true }),
-    Opt.With(Opt.Border("border"), { disabled = flatOff }),
+    Opt.With(Opt.IconBorder("border"), { disabled = flatOff }),
     px({ type = "toggle", key = "typeBorder", label = "AURAS_TYPE_BORDER", desc = "AURAS_TYPE_BORDER_DESC",
       keywords = "debuff type magic curse poison disease colour" }),
     px({ type = "toggle", key = "buffTypes", label = "AURAS_BUFF_TYPES", desc = "AURAS_BUFF_TYPES_DESC", disabled = noTypes }),

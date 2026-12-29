@@ -30,7 +30,10 @@ local function mediaPicker(row, item, kind)
     return W:MediaPicker(row, kind, function()
         local list = Media:List(kind)
         -- (defaultLabel: what "" stands for on this row, when it is not the theme's font: "Normal font")
-        local default = item.defaultLabel and text(item.defaultLabel) or L.DEFAULT
+        -- A row whose own default is a named font says what the empty choice is instead: Appearance's font, a change like any other.
+        local own = item.key and row.m and ns.Util.GetPath(row.m.defaults, (item.key:gsub("@", "player")))
+        local default = item.defaultLabel and text(item.defaultLabel)
+            or (type(own) == "string" and own ~= "" and L.BORDER_THEME) or L.DEFAULT
         if item.allowDefault then table.insert(list, 1, { value = "", label = default }) end
         return list
     end)
@@ -75,7 +78,15 @@ local function makeControl(row, page, m, item)
             return out
         end)
     elseif t == "style" then
-        c = W:StylePicker(row, item.kind or "border", item.values)
+        if item.kind == "icon" then
+            c = W:MediaPicker(row, "border", function()
+                local out = {}
+                for i, v in ipairs(item.values) do out[i] = { value = v.value, label = text(v.label), group = v.group } end
+                return out
+            end)
+        else
+            c = W:StylePicker(row, item.kind or "border", item.values)
+        end
     elseif MEDIA_KIND[t] then
         c = mediaPicker(row, item, MEDIA_KIND[t])
     elseif t == "color" then

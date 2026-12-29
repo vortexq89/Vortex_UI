@@ -11,8 +11,8 @@ local L, Skin, Media, Style = ns.L, ns.Skin, ns.Media, ns.Style
 local M = ns:NewModule("Minimap", {
     label = "MINIMAP", desc = "MINIMAP_DESC", category = "interface", order = 80, reloadOnToggle = true,
     defaults = {
-        shape = "ROUND", rectHeight = 80, -- (6 Dec: the game's own round map by default; square left buttons on the corners)
-        border = Style.Border({ size = 2 }),
+        shape = "SQUARE", rectHeight = 80, -- (the owner, 28 Dec: a square in the theme's colour is the look Vortex starts with)
+        border = Style.Border({ style = "ember", size = 2 }),
         header = true, -- (Header.lua: the bar, the small buttons and the ring in Vortex's look)
         wheelZoom = true, autoZoom = 0, zoomButtons = true,
         zoneText = true, zone = Style.Text(12, { outline = "OUTLINE" }), zonePvP = true,

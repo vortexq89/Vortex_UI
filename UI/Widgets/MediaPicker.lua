@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 local W, Theme, Skin, Media = ns.Widgets, ns.Theme, ns.Skin, ns.Media
 
---[[ Card picker for fonts, status-bar textures and sounds.
+--[[ Card picker for fonts, status-bar textures, sounds and icon borders.
 
     The control looks like a dropdown, but its face is a real sample of the choice: a font name set in the
     font itself, a texture drawn as a bar, a sound with a play button. The popup is a grid of cards:
@@ -11,6 +11,7 @@ local W, Theme, Skin, Media = ns.Widgets, ns.Theme, ns.Skin, ns.Media
                  what you compare (the chosen card wears the accent border and a check mark)
       font       two columns, each with the family name and a pangram set in the face
       sound      three columns with a play button; clicking the card selects, the button only listens
+      border     five columns, each a spell of yours wearing the border, drawn by the code that dresses the real buttons
 
     Long lists are virtualised (only visible cards exist), filtered by a search box and a style/category
     dropdown, and pointing at a card calls owner.onHover(owner, value) so the page preview can try it.
@@ -20,6 +21,7 @@ local SPEC = {
     statusbar = { cols = 3, h = 52, rows = 6, width = 600 },
     font      = { cols = 2, h = 60, rows = 6, width = 600 },
     sound     = { cols = 3, h = 40, rows = 7, width = 600 },
+    border    = { cols = 5, h = 92, rows = 4, width = 600 },
 }
 local SAMPLE = "The quick brown fox · 0123"
 local SAMPLE_RU = "Съешь же ещё · 0123"
@@ -29,6 +31,7 @@ local function filterLabel(key)
     local up = key:upper()
     -- probed quietly: the in-game diagnostics counted every guess as a missing translation
     if ns.LocaleHas("MEDIA_STYLE_" .. up) then return L["MEDIA_STYLE_" .. up] end
+    if ns.LocaleHas("BORDERS_" .. up) then return L["BORDERS_" .. up] end
     if ns.LocaleHas("MEDIA_CAT_" .. up) then return L["MEDIA_CAT_" .. up] end
     if ns.LocaleHas("MEDIA_" .. up) then return L["MEDIA_" .. up] end
     return key
@@ -38,11 +41,35 @@ local function filterKey(kind, item)
     if item.group == "LibSharedMedia" then return "shared" end
     if kind == "statusbar" then return item.style or "vortex" end
     if kind == "font" then return item.category or "vortex" end
+    if kind == "border" then return item.group or "vortex" end
     return "vortex"
 end
 
 local function playSound(item)
     if item and item.sound then PlaySoundFile(item.sound, "Master") end
+end
+
+-- The icon that shows a border: what lies on your first action slots, one after the other.
+local function sampleIcon(i)
+    local found = {}
+    for slot = 1, 12 do
+        local tex = C_ActionBar.GetActionTexture(slot)
+        if tex and not ns.Secret.IsSecret(tex) then found[#found + 1] = tex end
+    end
+    return found[(i - 1) % math.max(1, #found) + 1] or 134400 -- (the question mark of an empty macro)
+end
+local function borderSample(parent, size)
+    local f = CreateFrame("Frame", nil, parent)
+    f:SetSize(size, size)
+    f.icon = f:CreateTexture(nil, "BACKGROUND")
+    f.icon:SetAllPoints()
+    function f:Wear(style, i)
+        self.icon:SetTexture(sampleIcon(i or 1))
+        Skin:IconZoom(self.icon, 0.08)
+        Skin:ClipIcon(self, self.icon)
+        Skin:BorderSpec(self, { style = style, size = 1, color = false, shadow = "auto", shadowSize = 0, round = -1 }, "border.black")
+    end
+    return f
 end
 
 local popup
@@ -99,7 +126,9 @@ end
 local function dress(c, kind, item)
     c.item, c.late = item, nil
     c.strip:Hide(); c.sample:Hide(); c.play:Hide()
+    if c.box then c.box:Hide() end
     c.name:ClearAllPoints()
+    c.name:SetJustifyH(kind == "border" and "CENTER" or "LEFT")
     -- a texture another addon shares names that addon ("Smooth · ElvUI"), so players know where it lives
     c.name:SetText(item.source and (item.label .. "  \194\183  " .. item.source) or item.label)
     if kind == "statusbar" then
@@ -132,6 +161,13 @@ local function dress(c, kind, item)
         c.sample:SetPoint("BOTTOMRIGHT", -10, 9)
         c.sample:SetJustifyH("LEFT")
         c.sample:Show()
+    elseif kind == "border" then
+        c.box = c.box or borderSample(c, 40)
+        c.box:SetPoint("TOP", 0, -13)
+        c.box:Wear(item.value, c.place)
+        c.box:Show()
+        c.name:SetPoint("BOTTOMLEFT", 5, 8)
+        c.name:SetPoint("BOTTOMRIGHT", -5, 8)
     else
         c.play:SetShown(item.sound ~= nil)
         c.name:SetPoint("LEFT", item.sound and 34 or 10, 0)
@@ -237,6 +273,7 @@ local function getPopup()
                 c:SetSize(w, spec.h)
                 c:ClearAllPoints()
                 c:SetPoint("TOPLEFT", col * (w + GAP), -row * (spec.h + GAP))
+                c.place = first + i
                 dress(c, self.kind, item)
                 c:Show()
             elseif c then
@@ -276,7 +313,7 @@ function W:MediaPicker(parent, kind, items, width)
     d.strip:SetPoint("LEFT", 8, 0); d.strip:SetSize(46, 12)
     d.strip:Hide()
     d.label = W.Text(d, "body", "text.primary")
-    d.label:SetPoint("LEFT", kind == "sound" and 30 or 10, 0)
+    d.label:SetPoint("LEFT", (kind == "sound" or kind == "border") and 32 or 10, 0)
     d.label:SetPoint("RIGHT", -26, 0)
     d.arrow = W.Icon(d, "chevron-down", 12)
     d.arrow:SetPoint("RIGHT", -9, 0)
@@ -298,6 +335,11 @@ function W:MediaPicker(parent, kind, items, width)
             self.label:ClearAllPoints()
             self.label:SetPoint("LEFT", self.strip, "RIGHT", 8, 0)
             self.label:SetPoint("RIGHT", self.play and self.play:IsShown() and self.play or self.arrow, "LEFT", -6, 0)
+        elseif self.kind == "border" then
+            self.box = self.box or borderSample(self, 16)
+            self.box:SetPoint("LEFT", 9, 0)
+            self.box:Wear(self.value)
+            self.strip:Hide()
         else
             self.strip:Hide()
         end
@@ -377,6 +419,7 @@ function W:MediaPicker(parent, kind, items, width)
             end
         end
         p:Render()
+        p.search:SetFocus() -- (type at once, and Escape closes the picker instead of the window behind it)
         ns.Anim:FadeIn(p, 0.1)
         PlaySound(SOUNDKIT.U_CHAT_SCROLL_BUTTON)
     end)

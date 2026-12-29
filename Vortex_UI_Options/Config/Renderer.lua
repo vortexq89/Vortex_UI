@@ -375,6 +375,7 @@ function Methods:BuildTab(tab, part)
 end
 
 local function openTab(page, tab, part)
+    ns.Widgets.HideTooltip() -- (the row it spoke about goes without the pointer leaving it)
     for _, row in ipairs(page:BuildTab(tab, part) or {}) do row:Refresh() end
     if page.built[tab or page.tab] or page.waiting then return end
     page.waiting = true

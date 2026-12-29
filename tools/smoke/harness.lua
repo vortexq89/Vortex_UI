@@ -7673,7 +7673,7 @@ try("minimap shape live", function()
     local map = env.Minimap
     local old = map.SetMaskTexture
     rawset(map, "SetMaskTexture", function(_, t) masks[#masks + 1] = t end)
-    assert(m.defaults.shape == "ROUND", "the game's round minimap is not the default")
+    assert(m.defaults.shape == "SQUARE" and m.defaults.border.style == "ember", "the map does not start as a square in the theme's colour")
     ns.DB:Set(m, "shape", "SQUARE")
     assert(env.GetMinimapShape() == "SQUARE" and masks[#masks] ~= m.ROUND_MASK, "Square did not apply live")
     ns.DB:Set(m, "shape", "ROUND")
@@ -9194,6 +9194,43 @@ try("action bars drivers", function()
 end)
 -- Glows and flames are the game's own animations, started when something is shown: Effects (General) says how much may move,
 -- and nothing of Vortex runs while they play.
+-- The icon borders: every choice draws something of its own, a picture leaves no line of the style before it, and back.
+try("borders: every one of the collection goes on an icon and comes off again", function()
+    local Skin, B = ns.Skin, ns.Borders
+    local f = env.CreateFrame("Button")
+    f:SetSize(45, 45)
+    local function spec(style, color) return { style = style, size = 2, color = color or false, shadow = "auto", shadowSize = 0, round = -1 } end
+    local seen = {}
+    for _, e in ipairs(B.ART) do
+        assert(not seen[e.value], "two borders keep the value " .. e.value); seen[e.value] = true
+        assert((e.file ~= nil) ~= (e.base ~= nil), e.value .. " is neither a picture nor a line, or both")
+        assert(e.tint or e.ring, e.value .. " has no colour for a button with a shape")
+        Skin:BorderSpec(f, spec("solid"))
+        assert(Skin:BorderPieces(f)[1]:IsShown())
+        Skin:BorderSpec(f, spec(e.value))
+        local t = B.PictureOf(f)
+        assert((t and t:IsShown() or false) == (e.file ~= nil), e.value .. ": picture shown or not")
+        if e.file then assert(not Skin:BorderPieces(f)[1]:IsShown(), e.value .. " leaves the old line under it") end
+    end
+    Skin:BorderSpec(f, spec("none"))
+    assert(not B.PictureOf(f):IsShown(), "no border, and a picture stays")
+    -- the player's colour goes on grey ones and not on painted ones
+    local red = { r = 1, g = 0, b = 0 }
+    assert(select(2, B.Color(B.Get("art_bevel_class"), red)) == 0, "a grey border does not take the picked colour")
+    assert(select(2, B.Color(B.Get("art_gold"), red)) == 1, "a painted border is tinted")
+    -- the row offers them all, each in a group, and only where icons are
+    local row = ns.Opt.IconBorder("border", "AB_BORDER")
+    assert(#row.values == #ns.Opt.BORDER + #B.ART, "the picker misses a border")
+    for _, v in ipairs(row.values) do assert(ns.LocaleHas(v.label) and v.group, v.value .. " has no name or group") end
+    -- on a real button: the sweep keeps to the icon, and a shape of its own takes the border's colour
+    local AB = ns.modules.ActionBars
+    local keep, shape = AB.db.border, AB.db.shape
+    AB.db.border = spec("art_phoenix")
+    AB.db.shape = "hex"
+    local r, g = AB:BorderColor()
+    assert(r == 1 and g < 0.6, "a shaped button does not wear the colour of the border")
+    AB.db.border, AB.db.shape = keep, shape
+end)
 try("effects: a glow stands still with Effects off or Reduce motion, and is not started over while it stands", function()
     local G, E, T = ns.Glow, ns.Effects, ns.Theme
     local keepFx, keepStill = T.settings.effects, T.settings.reduceMotion

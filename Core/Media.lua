@@ -79,6 +79,16 @@ M.textures = {
     -- what glows and flames are made of (tools/media/gen_effects.py)
     FX_DASH = T .. "FxDash", FX_COMET = T .. "FxComet", FX_SWEEP = T .. "FxSweep", FX_RING = T .. "FxRing",
     FX_FLAME = T .. "FxFlame",
+    -- borders around icons (Core/Borders.lua; tools/media/gen_borders.py)
+    FRAME_BEVEL = T .. "FrameBevel", FRAME_DOUBLE = T .. "FrameDouble", FRAME_CORNERS = T .. "FrameCorners",
+    FRAME_NEON = T .. "FrameNeon", FRAME_STUDS = T .. "FrameStuds", FRAME_ROPE = T .. "FrameRope",
+    FRAME_ONYX = T .. "FrameOnyx", FRAME_IRON = T .. "FrameIron", FRAME_STEEL = T .. "FrameSteel",
+    FRAME_SILVER = T .. "FrameSilver", FRAME_GOLD = T .. "FrameGold", FRAME_ROYAL = T .. "FrameRoyal",
+    FRAME_BRONZE = T .. "FrameBronze", FRAME_BLADES = T .. "FrameBlades", FRAME_CRYSTAL = T .. "FrameCrystal",
+    FRAME_STORM = T .. "FrameStorm", FRAME_PHOENIX = T .. "FramePhoenix", FRAME_EMBERS = T .. "FrameEmbers",
+    FRAME_FEATHER = T .. "FrameFeather", FRAME_FROST = T .. "FrameFrost", FRAME_FEL = T .. "FrameFel",
+    FRAME_VOID = T .. "FrameVoid", FRAME_ARCANE = T .. "FrameArcane", FRAME_BLOOD = T .. "FrameBlood",
+    FRAME_GROVE = T .. "FrameGrove", FRAME_HOLY = T .. "FrameHoly", FRAME_SWIPE = T .. "FrameSwipe",
 }
 
 -- The settings window's art (tools/media/gen_window_art.py): graphite surfaces, and white

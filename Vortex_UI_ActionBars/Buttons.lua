@@ -51,6 +51,8 @@ end
 
 function M:BorderColor()
     local b = self.db.border
+    local art = ns.Borders.Get(b.style)
+    if art then return ns.Borders.RingColor(art, b.color) end
     if b.style == "ember" and type(b.color) ~= "table" then return Theme:Color("accent.primary") end
     return Skin:SpecColor(b.color, "border.black")
 end

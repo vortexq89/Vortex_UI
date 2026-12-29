@@ -16,8 +16,8 @@ local Skin, Theme = ns.Skin, ns.Theme
 F.PARTS = { "bars", "minimap", "cast" }
 local CELL_W, CELL_H, COLS, ROWS, FRAMES = 256, 32, 2, 16, 32 -- the sheet (tools/media/gen_effects.py)
 local LOOK = {
-    subtle = { height = 14, alpha = 0.55, light = 0.20, time = 1.9 },
-    full   = { height = 22, alpha = 0.90, light = 0.36, time = 1.6 },
+    subtle = { height = 14, alpha = 0.78, light = 0.20, time = 1.9 },
+    full   = { height = 22, alpha = 0.95, light = 0.36, time = 1.6 },
 }
 F.LOOK = LOOK
 local TURN = { 0, -math.pi / 2, math.pi, math.pi / 2 }  -- top, right, bottom, left: every flame points away from the frame
@@ -40,7 +40,7 @@ local function tile(side)
     local t = side:CreateTexture(nil, "ARTWORK")
     t:SetTexture(ns.Media.textures.FX_FLAME)
     t:SetTexCoord(0, 1 / COLS, 0, 1 / ROWS) -- the first picture, for the moment before the game turns the pages
-    t:SetBlendMode("ADD")
+    t:SetBlendMode("BLEND") -- (light added to a bright ground turns grey; laid over it, the flame keeps the theme's colour)
     t.book = side.run:CreateAnimation("FlipBook")
     t.book:SetTarget(t)
     t.book:SetFlipBookRows(ROWS); t.book:SetFlipBookColumns(COLS); t.book:SetFlipBookFrames(FRAMES)

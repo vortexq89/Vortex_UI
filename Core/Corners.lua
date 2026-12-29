@@ -37,6 +37,7 @@ local function sealed(frame)
     end
     return false
 end
+Skin.Sealed = sealed
 
 -- The mask of a shape: a rounded box `inset` pixels inside the frame.
 local function fitMask(frame, sh, key, inset)
@@ -256,6 +257,11 @@ end
 -- A cooldown's sweep in the icon's shape.
 function Skin:Swipe(cooldown, spec)
     if not (cooldown and cooldown.SetSwipeTexture) then return end
+    local art = ns.Borders.Get(spec and spec.style)
+    if art and art.file then -- (the sweep darkens the icon, not the frame around it)
+        cooldown:SetSwipeTexture(Media.textures.FRAME_SWIPE)
+        return
+    end
     cooldown:SetSwipeTexture(self:CornerOf(spec) > 0 and Media.textures.ROUND_SWIPE or Media.textures.WHITE)
 end
 

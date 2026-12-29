@@ -942,6 +942,11 @@ function Sk:ResolveBorder(spec)
         style, size = t.borderStyle or "vortex", t.borderSize or size
         if style == "theme" then style = "vortex" end
     end
+    local art = ns.Borders.Get(style)
+    if art then
+        if art.file then return style, size, 0 end
+        style = art.base -- (a plain line whose colour is part of the choice)
+    end
     if style == "none" or style == "glow" then return style, size, 0 end
     return style, size, style == "pixel" and 1 or style == "thick" and math.max(2, size * 2) or size
 end
@@ -976,7 +981,21 @@ function Sk:BorderSpec(frame, spec, token)
     local style, size, thick = self:ResolveBorder(spec)
     local color = spec.color
     if spec.style == "theme" and type(color) ~= "table" then color = Theme.settings.borderColor end
-    local r, g, b, a = self:SpecColor(color, token or "border.black")
+    local art = ns.Borders.Get(spec.style)
+    if art and art.file then
+        -- a picture around an icon: its corners are the picture's, the icon's stay under it
+        self:SetCorners(frame, { round = 3 }, 0)
+        local s = state[frame]
+        hideLines(s, "inner")
+        if s and s.border then hideBorder(s.border) end
+        self:HideGlow(frame)
+        ns.Borders.Show(frame, art, color)
+        castShadow(self, frame, spec, style, size)
+        return
+    end
+    ns.Borders.Hide(frame)
+    local r, g, b, a
+    if art then r, g, b, a = ns.Borders.Color(art, color) else r, g, b, a = self:SpecColor(color, token or "border.black") end
     local lines = thick > 0
     self:SetCorners(frame, spec, math.floor(thick + 0.5))
     local s = state[frame]

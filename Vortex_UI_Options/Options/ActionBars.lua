@@ -117,7 +117,7 @@ ns:RegisterOptions("ActionBars", {
     { type = "toggle", gate = true, key = "style", label = "AB_STYLE_ON", desc = "AB_STYLE_ON_DESC", reload = true },
     { type = "select", key = "shape", label = "AB_SHAPE", desc = "AB_SHAPE_DESC", values = SHAPE, keywords = "round circle hex mask" },
     { type = "range", key = "iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true },
-    Opt.Border("border", "AB_BORDER"),
+    Opt.IconBorder("border", "AB_BORDER"),
     { type = "toggle", key = "desatCooldown", label = "AB_DESAT", desc = "AB_DESAT_DESC" },
     { type = "range", key = "cooldownAlpha", label = "AB_CD_ALPHA", min = 0, max = 1, step = 0.05, percent = true },
     { type = "range", key = "emptyAlpha", label = "AB_EMPTY_ALPHA", min = 0, max = 1, step = 0.05, percent = true },

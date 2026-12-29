@@ -99,11 +99,11 @@ def flame_frames():
     p = FLAME
     n, w, h, ss = p["frames"], p["w"], p["h"], p["ss"]
     rng = np.random.default_rng(23)
-    count = 46
+    count = 27
     pos = (np.arange(count) + rng.uniform(-0.35, 0.35, count)) / count * w   # where a tongue stands, in texels
-    foot = rng.uniform(3.2, 6.5, count)                                      # half its width at the foot
-    low = rng.uniform(0.18, 0.42, count)                                     # how high it stays at least ...
-    swing = rng.uniform(0.25, 0.58, count)                                   # ... and how much higher it flares
+    foot = rng.uniform(5.0, 9.0, count)                                      # half its width at the foot
+    low = rng.uniform(0.28, 0.50, count)                                     # how high it stays at least ...
+    swing = rng.uniform(0.28, 0.48, count)                                   # ... and how much higher it flares
     turns = rng.integers(1, 4, count); phase = rng.uniform(0, 1, count)
     flick = rng.integers(3, 7, count); fphase = rng.uniform(0, 1, count)
     bend = rng.uniform(-1, 1, count); bturns = rng.integers(1, 3, count); bphase = rng.uniform(0, 1, count)
@@ -123,13 +123,13 @@ def flame_frames():
             rel = np.clip(v / top, 0, 1)
             lean = (bend[k] * 0.5 + 0.9 * math.sin(tau * (bturns[k] * t + bphase[k]))) * 5.0 * rel ** 1.7
             dx = (x - pos[k] - lean + w / 2) % w - w / 2                      # the row joins itself left to right
-            half = foot[k] * (1 - rel) ** 0.8 + 0.35
+            half = foot[k] * (1 - rel) ** 1.05 * (1 + 0.35 * np.sin(rel * 5.0)) + 0.4
             one = np.exp(-(dx / half) ** 2) * (1 - rel) ** 0.55 * (v < top)
             gone *= 1 - 0.9 * one
         a = 1 - gone
         churn = sample(inner, x / w * 48, v * 6 - t * 12, np.full_like(v, t * 4))  # what climbs inside a tongue
-        a *= 0.62 + 0.38 * smoothstep(0.25, 0.75, churn)
-        a *= 0.30 + 0.70 * (1 - v) ** 1.25                                      # light at the foot, a breath at the tip
+        a *= 0.74 + 0.26 * smoothstep(0.25, 0.75, churn)
+        a *= 0.52 + 0.48 * (1 - v) ** 1.25                                      # light at the foot, a breath at the tip
         a = np.maximum(a, 0.55 * np.exp(-(v * h / 1.6) ** 2))                    # an unbroken line of light along the edge
         a *= 1 - smoothstep(0.86, 1.0, v)                                       # nothing reaches the upper edge
         img = Image.fromarray(np.clip(a * 255, 0, 255).astype(np.uint8)).resize((w, h), Image.LANCZOS)

@@ -17,6 +17,7 @@
     <Script file="Skin.lua"/>
     <Script file="Fonts.lua"/>
     <Script file="Corners.lua"/>
+    <Script file="Borders.lua"/>
     <Script file="Style.lua"/>
     <Script file="IconData.lua"/>
     <Script file="SpecIconData.lua"/>

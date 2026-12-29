@@ -210,7 +210,7 @@ ns:RegisterOptions("Tracker", {
       keywords = "cooldown manager weakauras skin", hidden = isCustom },
     { type = "toggle", key = "viewers.@.square", label = "TRACKER_SQUARE", desc = "TRACKER_SQUARE_DESC", disabled = unstyled,
       cog = { { type = "range", key = "viewers.@.zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true } } },
-    Opt.With(Opt.Border("viewers.@.border"), { disabled = round }),
+    Opt.With(Opt.IconBorder("viewers.@.border"), { disabled = round }),
     { type = "toggle", key = "viewers.@.hideDebuffBorder", label = "TRACKER_DEBUFF_BORDER", desc = "TRACKER_DEBUFF_BORDER_DESC",
       disabled = unstyled, hidden = isCustom },
     { type = "header", label = "TRACKER_BAR", icon = "textures", hidden = notBars },

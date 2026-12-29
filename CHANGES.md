@@ -2,6 +2,19 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.7.0 (29 Dec 2026)
+
+### New
+- **A collection of 34 icon borders** (29 Dec) for action buttons, cooldowns, buffs and the spell history: black (bevel, onyx, double, corners, iron), your class colour (line, glow, bevel, double, corners, neon, studs, rope), Vortex (blades, crystal, storm, and three in your theme's colour), Phoenix (flames in red and gold, burning rock, wings), metal (steel, silver, gold, royal gold, bronze) and the elements (frost, fel, void, arcane, blood, grove, holy). The plain lines, and no border at all, are still there. The picker shows each one around your own spells.
+- **Effects: off, subtle or full** (29 Dec): one switch on Appearance > Glows and effects says how much may move. Glows are the game's own animations now, so nothing of Vortex runs while they play, and there are three new ones: comet, shimmer and ring.
+- **A flame around the action bars, the minimap and the cast bar** (29 Dec), in your theme's colour: blue in Vortex, red in Phoenix. At "subtle" it rests in a fight; each of the three has a switch of its own.
+- **The minimap is a square in your theme's colour** (29 Dec) unless you picked a shape yourself. Round is still there under Minimap > Map shape.
+
+### Fixed
+- **Escape in the font picker closed the whole settings window** (29 Dec): it closes the picker now, and you can type a name as soon as the list opens.
+- **A tooltip stayed on the screen after a click on another tab** (29 Dec).
+- **"Default" meant two things in the font pickers** (29 Dec): where a setting starts with a font of its own, the empty choice is called "Follow Appearance" now, which is what it does.
+
 ## 2.6.0 (29 Dec 2026)
 
 ### New
