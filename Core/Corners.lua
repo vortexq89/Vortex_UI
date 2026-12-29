@@ -23,6 +23,9 @@ local Skin, Theme, Media = ns.Skin, ns.Theme, ns.Media
 local shapes = setmetatable({}, { __mode = "k" }) -- frame -> { radius, edge, textures = { [tex] = outer }, inner, outer }
 local owner = setmetatable({}, { __mode = "k" })  -- texture -> its shape
 local STRETCHED = Enum and Enum.UITextureSliceMode and Enum.UITextureSliceMode.Stretched
+-- the art of each shape: .. the corner in pixels, and drawn whole: .. the corner of 64
+local SLICED = { ROUND = Media.textures.ROUND, CUT = Media.textures.CUT, SCOOP = Media.textures.SCOOP }
+local WHOLE = { ROUND = Media.textures.ICON_ROUND, CUT = Media.textures.ICON_CUT, SCOOP = Media.textures.ICON_SCOOP }
 local CLAMP = "CLAMPTOBLACKADDITIVE"
 
 -- An aura button of the game's, or a part of one. The game shows and hides those by a secret, which it cannot once a script of ours
@@ -44,16 +47,16 @@ local function fitMask(frame, sh, key, inset)
     local n, one = Skin.Radius(frame, sh.radius)
     n = math.min(n - inset, ns.ShapeData.mask)
     if n < 1 then return nil end
+    local file = SLICED[Skin.ShapeOf(sh.radius)] .. n
     local m = sh.made[key]
     if not m then
         m = frame:CreateMaskTexture()
         sh.made[key] = m
     end
-    if sh[key .. "N"] == n and sh[key .. "Edge"] == inset and sh[key .. "One"] == one then return m end
+    if sh.files[m] == file and sh[key .. "Edge"] == inset and sh[key .. "One"] == one then return m end
     sh[key .. "Edge"], sh[key .. "One"] = inset, one
-    if sh[key .. "N"] ~= n then
-        sh[key .. "N"] = n
-        sh.files[m] = Media.textures.ROUND .. n
+    if sh.files[m] ~= file then
+        sh.files[m] = file
         m:SetTexture(sh.files[m], CLAMP, CLAMP)
         if m.SetTextureSliceMargins then
             m:SetTextureSliceMargins(n, n, n, n)
@@ -87,9 +90,9 @@ function fitIcon(frame, sh, inset)
             ns.HookScript(frame, "OnSizeChanged", function() if sh.radius and sh.radius > 0 then fitIcon(frame, sh, sh.edge) end end)
         end
     end
-    if sh.iconK ~= k then
-        sh.iconK = k
-        sh.files[m] = Media.textures.ROUND_ICON .. k
+    local file = WHOLE[Skin.ShapeOf(sh.radius)] .. k
+    if sh.files[m] ~= file then
+        sh.files[m] = file
         m:SetTexture(sh.files[m], CLAMP, CLAMP)
     end
     if sh.iconInset ~= inset * one then
@@ -262,9 +265,13 @@ function Skin:Swipe(cooldown, spec)
         cooldown:SetSwipeTexture(Media.textures.FRAME_SWIPE)
         return
     end
-    cooldown:SetSwipeTexture(self:CornerOf(spec) > 0 and Media.textures.ROUND_SWIPE or Media.textures.WHITE)
+    local radius = self:CornerOf(spec)
+    -- (it is stretched whole over the icon, whatever that measures; more than a third of a side is a circle)
+    local k = radius > ICON_SIDE / 3 and (Skin.ShapeOf(radius) == "ROUND" and 32 or 21) or 7
+    cooldown:SetSwipeTexture(radius > 0 and WHOLE[Skin.ShapeOf(radius)] .. k or Media.textures.WHITE)
 end
 
+function Skin.ForgetCorners() for _, sh in pairs(shapes) do sh.pixel = nil end end
 local function refitShape(frame, sh)
     if sh.radius and sh.radius > 0 and Skin.Reachable(frame) and sh.pixel ~= Skin.Pixels(frame, 1) then apply(frame, sh) end
 end

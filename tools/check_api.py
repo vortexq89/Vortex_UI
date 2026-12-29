@@ -337,7 +337,7 @@ for f in sorted((ROOT / "Media").rglob("*")):
         continue
     stem = f.stem
     # Round1 .. Round30, Icon1 .. Icon32, Edge1_1 .. Edge3_8, CursorThin_64 ..: picked by corner size (Core/Corners.lua, ns.ShapeData)
-    sized = re.fullmatch(r"(Round|Icon|Edge|Cursor)(?:Thin|Normal|Bold)?[\d_]+", stem)
+    sized = re.fullmatch(r"(Round|Cut|Scoop|IconCut|IconScoop|Icon|Edge|Cursor)(?:Thin|Normal|Bold)?[\d_]+", stem)
     used = (sized and sized[1] in literals) or stem in literals or f.name in literals or stem in ICON_TIERS or (toc_icon and toc_icon.endswith(stem))
     if not used:
         problems.append(f"{f.relative_to(ROOT)}: never referenced (dead media)")

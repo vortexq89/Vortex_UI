@@ -52,9 +52,14 @@ for i = 2, #Opt.BORDER do Opt.BORDER_GLOBAL[#Opt.BORDER_GLOBAL + 1] = Opt.BORDER
 Opt.CORNERS = {
     { value = -1, label = "BORDER_THEME" }, { value = 0, label = "CORNERS_SQUARE" }, { value = 2, label = "CORNERS_CRISP" },
     { value = 4, label = "CORNERS_SOFT" }, { value = 7, label = "CORNERS_ROUND" }, { value = 11, label = "CORNERS_FULL" },
+    { value = 40, label = "CORNERS_ENDS" }, -- half the height: bars with shaped ends, icons as circles
 }
 Opt.CORNERS_GLOBAL = {}
-for i = 2, #Opt.CORNERS do Opt.CORNERS_GLOBAL[#Opt.CORNERS_GLOBAL + 1] = Opt.CORNERS[i] end
+for i = 2, #Opt.CORNERS - 1 do Opt.CORNERS_GLOBAL[#Opt.CORNERS_GLOBAL + 1] = Opt.CORNERS[i] end
+Opt.CORNER_SHAPES = {
+    { value = "theme", label = "CORNER_SHAPE_THEME" }, { value = "ROUND", label = "CORNER_SHAPE_ROUND" },
+    { value = "CUT", label = "CORNER_SHAPE_CUT" }, { value = "SCOOP", label = "CORNER_SHAPE_SCOOP" },
+}
 Opt.SHADOW = {
     { value = "auto", label = "SHADOW_AUTO" }, { value = "none", label = "SHADOW_NONE" },
     { value = "soft", label = "SHADOW_SOFT" }, { value = "hard", label = "SHADOW_HARD" },

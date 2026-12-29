@@ -594,7 +594,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_NEW = "New",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.\n- Vcursive: a square for everybody in your group lights up when you can take a debuff off, and one click does it. By role and by key too, under Group Frames.\n- One icon on the minimap for all your addons: point at the Vortex button and the others open under it.\n- Layout mode: lines while you drag, groups of boxes, a list with a search, and any frame of the game picked with a click.", -- (written for 2.9.0)
+    WHATS_NEW_BODY = "- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.\n- VigWigs and LittleVigs: every boss and its abilities in one browser, with your own names for them. On WoW Forever the timers learn from your own pulls.\n- Vcursive: a square for everybody in your group lights up when you can take a debuff off, and one click does it. By role and by key too, under Group Frames.\n- One icon on the minimap for all your addons: point at the Vortex button and the others open under it.\n- Layout mode: lines while you drag, groups of boxes, a list with a search, and any frame of the game picked with a click.", -- (written for 2.9.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -5530,6 +5530,13 @@ ns.RegisterLocale("enUS", {
     CORNERS_SOFT = "Soft",
     CORNERS_ROUND = "Round",
     CORNERS_FULL = "Extra round",
+    CORNER_SHAPE_SCOOP = "Scooped",
+    CORNER_SHAPE_CUT = "Cut",
+    CORNER_SHAPE_ROUND = "Round",
+    CORNER_SHAPE_THEME = "The theme's own",
+    CORNER_SHAPE_DESC = "What the corners of bars, icons, frames and windows look like. By default each theme has its own: Phoenix, Red and Silver are cut, Violet is scooped, the others are round.",
+    CORNER_SHAPE = "Corner shape",
+    CORNERS_ENDS = "Whole ends (bars and circles)",
     GEN_LIVE_EDGE = "Light at the end of bars",
     GEN_LIVE_EDGE_DESC = "Every bar runs from a deep tone to full colour at its moving end, where a fine line of light sits. Off: an even bar, softly shaded from top to bottom.",
     GEN_SOFT_COLORS = "Calm bar colours",

@@ -119,6 +119,7 @@ local SIDES = { "top", "bottom", "left", "right" }
 local Shapes = ns.ShapeData
 local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 local IS_RIGHT, IS_BOTTOM = { TOPRIGHT = true, BOTTOMRIGHT = true }, { BOTTOMLEFT = true, BOTTOMRIGHT = true }
+local SHEETS = { ROUND = Media.textures.SHAPES_ROUND, CUT = Media.textures.SHAPES_CUT, SCOOP = Media.textures.SHAPES_SCOOP }
 local MAX_R, MAX_DISC = #Shapes.fill, 48
 
 -- n UI units as whole screen pixels at region's scale (at least one), and the size of one such pixel
@@ -127,14 +128,18 @@ local function whole(region, n)
     return math.max(1, math.floor(n / one + 0.5)), one
 end
 
+-- What the corners look like: ROUND | CUT | SCOOP (Theme.cornerShape). Switches, sliders and other pills stay round.
+local function shapeOf(radius) return radius == Sk.PILL and "ROUND" or Theme.cornerShape end
+Sk.ShapeOf = shapeOf
+
 -- Shows one picture of the sheet; corner (optional) turns the top-left art to that corner.
-local function setShape(tex, kind, n, corner)
+local function setShape(tex, kind, n, corner, shape)
     local at = Shapes[kind][n]
     local l, r = at[1] / Shapes.width, (at[1] + n) / Shapes.width
     local top, bottom = at[2] / Shapes.height, (at[2] + n) / Shapes.height
     if IS_RIGHT[corner] then l, r = r, l end
     if IS_BOTTOM[corner] then top, bottom = bottom, top end
-    tex:SetTexture(Media.textures.SHAPES)
+    tex:SetTexture(SHEETS[shape or "ROUND"])
     tex:SetTexCoord(l, r, top, bottom)
 end
 
@@ -189,8 +194,12 @@ local function radiusOf(frame, radius)
     local n, one = whole(frame, radius)
     n = math.min(n, MAX_R)
     -- a side the game keeps to itself (aura buttons in restricted combat) or not known yet does not count
-    if known(h) then n = math.min(n, math.floor(h / one / 2 + 0.01)) end
-    if known(w) then n = math.min(n, math.floor(w / one / 2 + 0.01)) end
+    h, w = known(h) and h / one, known(w) and w / one
+    local part = 2
+    -- (something about as wide as high keeps a third of each side straight: cut to the middle it is a diamond)
+    if h and w and h < 1.5 * w and w < 1.5 * h and shapeOf(radius) ~= "ROUND" then part = 3 end
+    if h then n = math.min(n, math.floor(h / part + 0.01)) end
+    if w then n = math.min(n, math.floor(w / part + 0.01)) end
     return math.max(1, n), one
 end
 
@@ -244,7 +253,7 @@ local function fitFill(rf)
     rf.right:SetPoint("TOPRIGHT", frame, "TOPRIGHT", -ix, -R - iy)
     rf.right:SetPoint("BOTTOMLEFT", frame, "BOTTOMRIGHT", -R - ix, R + iy)
     for _, c in ipairs(CORNERS) do
-        setShape(rf[c], "fill", n, c)
+        setShape(rf[c], "fill", n, c, shapeOf(rf.radius))
         rf[c]:ClearAllPoints()
         rf[c]:SetPoint(c, frame, c, IS_RIGHT[c] and -ix or ix, IS_BOTTOM[c] and iy or -iy)
         rf[c]:SetSize(R, R)
@@ -336,7 +345,7 @@ local function fitBorder(frame, s)
                 t = frame:CreateTexture(nil, b.layer, nil, 7)
                 b.arcs[c] = t
             end
-            setShape(t, "ring" .. math.max(1, math.min(3, math.floor(b.size + 0.5))), n, c)
+            setShape(t, "ring" .. math.max(1, math.min(3, math.floor(b.size + 0.5))), n, c, shapeOf(s.round))
             t:ClearAllPoints(); t:SetPoint(c); t:SetSize(R, R)
         end
     end
@@ -401,6 +410,16 @@ refit = function(tree)
     if Sk.RefitCorners then Sk.RefitCorners(tree) end
 end
 ns.Events:Listen("VUI_COMBAT_END", Sk, function() if closed then refit() end end)
+-- Another corner shape: everything is fitted anew.
+local drawn
+ns.Events:Listen("VUI_THEME_CHANGED", Sk, function()
+    if drawn and drawn ~= Theme.cornerShape then
+        for _, s in pairs(state) do s.pixel = nil end
+        Sk.ForgetCorners()
+        refit()
+    end
+    drawn = Theme.cornerShape
+end)
 
 -- hides a border made by Sk:Border, arcs included
 local function hideBorder(b)

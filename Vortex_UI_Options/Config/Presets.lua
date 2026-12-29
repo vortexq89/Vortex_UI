@@ -185,7 +185,10 @@ local function lookCard(parent, p, width, onApply, small)
     function c:Paint()
         self.inUse = p.key ~= nil and Config:CurrentTheme() == p.key
         self.check:SetShown(self.inUse)
+        local shape = Theme.cornerShape -- (the card wears its theme's own corners)
+        Theme.cornerShape = Theme:ShapeOf(p.general.preset, p.general.cornerShape or Theme.settings.cornerShape)
         Theme:With(Theme:TokensFor(p.general.preset, p.custom), draw, self)
+        Theme.cornerShape = shape
     end
     Skin:Register(c, c.Paint)
     if not p.key then c:EnableMouse(false) return c end

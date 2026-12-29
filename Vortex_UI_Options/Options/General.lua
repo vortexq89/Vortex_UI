@@ -140,6 +140,8 @@ ns.GlobalRows = {
       keywords = "border edge glow outline shadow pixel inset ember global" },
     { type = "select", key = "theme.corners", label = "CORNERS", desc = "CORNERS_DESC", values = Opt.CORNERS_GLOBAL,
       keywords = "corner radius rounded round square shape" },
+    { type = "select", key = "theme.cornerShape", label = "CORNER_SHAPE", desc = "CORNER_SHAPE_DESC", values = Opt.CORNER_SHAPES,
+      disabled = function() return ns.Theme.settings.corners == 0 end, keywords = "corner cut bevel chamfer scoop angled round" },
     { type = "range", key = "theme.borderSize", label = "BORDER_SIZE", min = 1, max = 6, step = 1 },
     { type = "color", key = "theme.borderColor", label = "BORDER_COLOR", token = "border.black", alpha = true, reset = true,
       classToken = true },

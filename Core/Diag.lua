@@ -34,7 +34,7 @@ local function media()
     for _, h in ipairs(ns.TextureData.halos) do add("halo", T .. h.file, 256, 64) end
     for _, b in ipairs(ns.TextureData.borders) do add("border", T .. b.file, 128, 16) end
     add("shape", T .. "FadeV", 8, 64)
-    add("shape", ns.Media.textures.SHAPES, ns.ShapeData.width, ns.ShapeData.height)
+    add("shape", ns.Media.textures.SHAPES_ROUND, ns.ShapeData.width, ns.ShapeData.height)
     local win = ns.Media.window
     add("window", win.SURFACE, 1600, 1200); add("window", win.RAIL, 512, 1200); add("window", win.HEADER_GLOW, 1024, 64)
     add("window", win.CORNER, 512, 512)

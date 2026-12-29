@@ -72,11 +72,12 @@ M.textures = {
     MINIMAP_RECT50 = T .. "MinimapRect50", MINIMAP_RECT60 = T .. "MinimapRect60", MINIMAP_RECT70 = T .. "MinimapRect70",
     MINIMAP_RECT80 = T .. "MinimapRect80", MINIMAP_RECT90 = T .. "MinimapRect90",
     EDGE = T .. "Edge",              -- <thickness>_<corner>: a tooltip's edge for the game to draw (Vortex_UI_Tooltip/Auras.lua)
-    ROUND = T .. "Round",            -- .. 1 to 30: a rounded box per corner size, sliced (Core/Corners.lua)
-    ROUND_ICON = T .. "Icon",        -- .. 1 to 32: the same drawn whole, for the game's icons
-    ROUND_SWIPE = T .. "RoundSwipe", -- a cooldown's sweep with those corners
+    -- a box with shaped corners, sliced: <shape>1 to <shape>30, and drawn whole for the game's icons: 1 to 32 (Core/Corners.lua)
+    ROUND = T .. "Round", CUT = T .. "Cut", SCOOP = T .. "Scoop",
+    ICON_ROUND = T .. "Icon", ICON_CUT = T .. "IconCut", ICON_SCOOP = T .. "IconScoop",
     MAP_RING = T .. "MapRing",       -- the round minimap's frame
-    SHAPES = T .. "Shapes", -- corners, corner strokes and discs, one picture per size (tools/media/gen_shapes.py)
+    SHAPES_ROUND = T .. "Shapes", SHAPES_CUT = T .. "ShapesCut", SHAPES_SCOOP = T .. "ShapesScoop",
+    -- (corners, corner strokes and discs, one picture per size: tools/media/gen_shapes.py)
     CURSOR = T .. "Cursor",          -- <Thin|Normal|Bold>_<size>: the ring around the cursor (Modules/Quality/Cursor.lua)
     SOFT_GLOW = T .. "SoftGlow", -- a soft pool of light (tools/media/gen_window_art.py)
     -- what glows and flames are made of (tools/media/gen_effects.py)

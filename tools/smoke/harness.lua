@@ -11304,6 +11304,44 @@ try("scrolling text: whose hit it was, from casts, swings and what a spell was s
     Mine.Reset()
     assert(add == nil and type(text) == "string", "text")
 end)
+try("each theme has its own corners, and one shape can be picked for all", function()
+    local T, Skin, S = ns.Theme, ns.Skin, ns.Theme.settings
+    local preset, picked, corners = S.preset, S.cornerShape, S.corners
+    local f = CreateFrame("Frame", nil, UIParent)
+    f:SetSize(200, 20)
+    local fill, icon = f:CreateTexture(), f:CreateTexture()
+    Skin:Clip(f, fill); Skin:ClipIcon(f, icon)
+    S.corners = 7
+    local drawn = {}
+    local function art(frame) return drawn[frame]:match("([^\\]+)$") end
+    local function watch(frame) -- what its first corner draws
+        local t = Skin:BorderPieces(frame)[5]
+        local set = t.SetTexture
+        rawset(t, "SetTexture", function(self, file, ...) drawn[frame] = file; return set(self, file, ...) end)
+    end
+    Skin:BorderSpec(f, { style = "solid", size = 1, shadow = "none" }); watch(f)
+    local function look(key, own)
+        S.preset, S.cornerShape = key, own or "theme"
+        T:Apply()
+        Skin:BorderSpec(f, { style = "solid", size = 1, shadow = "none" })
+        return T.cornerShape, art(f)
+    end
+    for _, c in ipairs({ { "vortex", nil, "ROUND", "Shapes" }, { "phoenix", nil, "CUT", "ShapesCut" }, { "violet", nil, "SCOOP", "ShapesScoop" },
+        { "phoenix", "ROUND", "ROUND", "Shapes" }, { "vortex", "CUT", "CUT", "ShapesCut" } }) do
+        local shape, file = look(c[1], c[2])
+        assert(shape == c[3] and file == c[4], ("%s: %s, %s"):format(c[1], shape, file))
+    end
+    -- a frame that nobody paints again follows a new shape by itself; a switch stays round
+    local still = CreateFrame("Frame", nil, UIParent); still:SetSize(100, 40)
+    Skin:SetRound(still, 6); Skin:Border(still); watch(still)
+    local pill = CreateFrame("Frame", nil, UIParent); pill:SetSize(40, 20)
+    Skin:SetRound(pill, Skin.PILL); Skin:Border(pill); watch(pill)
+    look("violet")
+    assert(art(still) == "ShapesScoop", "an old border kept its corners")
+    assert(art(pill) == "Shapes", "a pill lost its round ends")
+    S.preset, S.cornerShape, S.corners = preset, picked, corners
+    T:Apply()
+end)
 try("scrolling text takes the words of alerts and cooldowns, while it is on", function()
     local CT, Q, T = ns.modules.CombatText, ns.modules.Quality, ns.modules.Tracker
     local on, scroll, show = CT.db.scroll.enabled, Q.db.alerts.scroll, CT.db.scroll.areas.notify.show
@@ -14903,7 +14941,7 @@ try("round shapes are drawn pixel for pixel", function()
                     local file, tc, size = rawget(t, "spySetTexture"), rawget(t, "spySetTexCoord"), rawget(t, "spySetSize")
                     file = file and file[1]
                     local sheet
-                    if file == ns.Media.textures.SHAPES then sheet = ns.ShapeData; shapes = shapes + 1
+                    if file == ns.Media.textures.SHAPES_ROUND then sheet = ns.ShapeData; shapes = shapes + 1
                     elseif type(file) == "string" and file:find("\\Media\\Icons\\") then
                         for _, d in ipairs(ns.IconData.tiers) do if file:sub(-#d.file) == d.file then sheet = d end end
                         for _, d in ipairs(ns.IconData.deep) do

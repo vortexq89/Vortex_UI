@@ -129,8 +129,9 @@ local function stopWatch() if watch then watch:Cancel(); watch = nil end end
 local function point(button)
     if not (M.db.bin and (bin.count or 0) > 0 and launcher() == button) then return end
     M.PlaceBin(false)
+    if watch and bin.flyout:IsShown() then return end
+    stopWatch() -- (the bin was put away by something else)
     bin.flyout:Show()
-    if watch then return end
     local away = 0
     watch = ns.Ticker(0.15, function()
         away = (button:IsMouseOver() or bin.flyout:IsMouseOver(6, -6, -6, 6)) and 0 or away + 1
