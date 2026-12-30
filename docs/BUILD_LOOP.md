@@ -517,3 +517,5 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **Ideas, not built**: send the performance log too (it widens what leaves a player's PC, so the owner decides); "delivered" on the
   Bugs page through a small file the app writes. A new app version: `config.go`, `APP.latest` in the website's `worker/phoenix/api.mjs`,
   `VUI_APP` in `components/vortex-ui/data.ts`, the link in its `docs/guide.md`.
+  **Out** on 30 Dec, 12:02 (GitHub `app-v1.4.0` on `9fb845f`, full test 2793 s, exe checked by SHA-256; website). On the owner's PC the
+  new exe took the place of the running 1.3.0 by itself, and the first five reports of WoW Forever reached the database.
