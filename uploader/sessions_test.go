@@ -84,7 +84,7 @@ func TestPerformanceSwitchedOff(t *testing.T) {
 
 func crashInto(t *testing.T, game string) {
 	const name = "2026-12-27_08.26.47_Crash_34368.txt"
-	b, err := os.ReadFile(filepath.Join("testdata", name))
+	b, err := os.ReadFile(filepath.Join("testdata", "crash.sample"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -139,7 +139,7 @@ func TestCrashOfTheGame(t *testing.T) {
 }
 
 func TestCrashWithoutVortexIsNotOurs(t *testing.T) {
-	b, _ := os.ReadFile("testdata/2026-12-27_08.26.47_Crash_34368.txt")
+	b, _ := os.ReadFile("testdata/crash.sample")
 	if _, ok := ParseCrash("2026-12-27_08.26.47_Crash_34368.txt", strings.ReplaceAll(string(b), "Loaded> Vortex_UI ", "Unloaded> Vortex_UI ")); ok {
 		t.Fatal("Vortex UI was not loaded")
 	}
