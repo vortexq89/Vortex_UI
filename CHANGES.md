@@ -23,6 +23,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - The tab Loot feed is called Loot; it holds the rolls too.
 
 ### Fixed
+- **The strip under a recipe** (30 Dec) lay over the Crafting Orders tab; it hangs below the tabs now.
+- **The fold buttons of the quest list** (30 Dec) could hardly be seen; they are larger and stand out on any ground.
 - **Looks shared from an older version** (30 Dec): they could miss settings that came later; those are filled in now.
 
 ## 2.10.0 (30 Dec 2026)

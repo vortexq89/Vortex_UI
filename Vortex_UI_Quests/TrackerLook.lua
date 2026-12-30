@@ -74,9 +74,10 @@ end
 local rules = setmetatable({}, { __mode = "k" }) -- [heading] = the line under it
 local folds = setmetatable({}, { __mode = "k" }) -- [button of the game] = our picture on it
 
+local FOLD = 18
 local function foldLook(button)
     local g = folds[button]
-    if g then ns.Icons:Tint(g, g.hover and "accent.primary" or "text.secondary") end
+    if g then ns.Icons:Tint(g, g.hover and "accent.primary" or "text.primary") end
 end
 
 -- The game's red and gold buttons keep their place and their click; their pictures give way to one of ours.
@@ -87,16 +88,18 @@ local function dressButton(button, icon, show, x)
         if tex then if show then Skin:HideRegion(tex) else Skin:Restore(tex) end end
     end
     local g = folds[button]
-    if not show then if g then g:Hide() end return end
+    if not show then if g then g:Hide(); g.shade:Hide() end return end
     if not g then
-        g = W.Icon(button, icon, 14, "text.secondary", "ARTWORK")
+        g = W.Icon(button, icon, FOLD, "text.primary", "ARTWORK")
         g:SetPoint("CENTER", x or 0, 0)
+        g.shade = W.Icon(button, icon, FOLD, "bg.overlay", "BORDER") -- (dark under light shows on any ground)
+        g.shade:SetPoint("CENTER", g, 1, -1)
         folds[button] = g
         ns.HookScript(button, "OnEnter", function() g.hover = true; foldLook(button) end)
         ns.HookScript(button, "OnLeave", function() g.hover = false; foldLook(button) end)
     end
-    if g.icon ~= icon then g.icon = icon; ns.Icons:Apply(g, icon, 14) end
-    g:Show()
+    if g.icon ~= icon then g.icon = icon; ns.Icons:Apply(g, icon, FOLD); ns.Icons:Apply(g.shade, icon, FOLD) end
+    g:Show(); g.shade:Show()
     foldLook(button)
 end
 

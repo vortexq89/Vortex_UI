@@ -170,10 +170,10 @@ function M.FillCraft(strip, r)
     strip.cells.profit.value:SetText(r.profit and signed(r.profit) or none)
 end
 
--- under: how far below the window (the tabs of the customer's window hang where the strip would)
-local function build(frame, name, under)
+-- Under the tabs, which both windows hang below their edge
+local function build(frame, name)
     local strip = M.CraftCard(frame, name)
-    strip:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -6, -under)
+    strip:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -6, -34)
     strip:SetClampedToScreen(true)
     strip:EnableMouse(true)
     strip.add.onClick = function() if strip.recipe then M.AddRecipe(strip.recipe.missing) end end
@@ -220,7 +220,7 @@ local function hook()
     local frame = _G.ProfessionsFrame
     local page = frame and frame.CraftingPage and frame.CraftingPage.SchematicForm
     if card or not page then return end
-    card = build(frame, "VortexUI_MarketCraft", 4)
+    card = build(frame, "VortexUI_MarketCraft")
     local function recipe(form)
         local info = form.GetRecipeInfo and form:GetRecipeInfo()
         return info and info.recipeID, form.transaction and form.transaction:IsRecraft() and { recraft = true } or nil
@@ -239,7 +239,7 @@ end
 local function hookOrders()
     local frame = _G.ProfessionsCustomerOrdersFrame
     if wish or not (frame and frame.Form) then return end
-    wish = build(frame, "VortexUI_MarketOrder", 34)
+    wish = build(frame, "VortexUI_MarketOrder")
     follow(wish, frame.Form, function(form)
         local order = form.order
         if not order or form.committed then return end -- (one that is placed has its materials)

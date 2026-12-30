@@ -19,6 +19,8 @@ ns.CHANGELOG = {
             { "30 Dec", "See through the world map", "Minimap > Extras has an opacity for it" },
         },
         fixed = {
+            { "30 Dec", "The strip under a recipe", "Lay over the Crafting Orders tab; it hangs below the tabs now" },
+            { "30 Dec", "The fold buttons of the quest list", "Could hardly be seen; they are larger and stand out on any ground" },
             { "30 Dec", "Looks shared from an older version", "They could miss settings that came later; those are filled in now" },
         },
     },
