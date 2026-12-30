@@ -494,3 +494,8 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   cut the colour grids: a row now remembers its own height only while it is stretched beside a taller one. The README is new.
   **Setup**: potion, distance and loot rolls are choices there. **Website**: `tools/site_features.py <checkout>` writes the list of
   settings, `tools/screen.py --theme X --scene dungeon --game 1920x1080@0.71` draws the pictures of the seven themes.
+  **Out as 2.11.0** on 30 Dec, 10:19 (tag on `933459d`; full test 2846 s; GitHub with both zips checked by SHA-256, both game folders,
+  website, Discord; CurseForge and Wago with `--hold`). Seen in Retail, critical 0. It takes the place of 2.9.1 and 2.10.0 in the stores.
+  The study and `VUI_PLAN_CORRECTIONS.md` are worked off; what is not built stands above with its reason. **Open for the owner**:
+  releasing 2.11.0 at CurseForge and making both pages public, the app 1.3.0 (ingest key), and GitHub's front page: it shows `main`,
+  which is still Phoenix UI under MIT, until the default branch is changed or `main` is brought up to date.
