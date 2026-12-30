@@ -58,7 +58,7 @@ func ParseCrash(name, text string) (r Report, ok bool) {
 			c["timeInWorld"] = v
 		case "UIReloads", "LuaErrors":
 			if n, err := strconv.Atoi(v); err == nil {
-				c[strings.ToLower(t[1][:1])+t[1][1:]] = n
+				c[map[string]string{"UIReloads": "reloads", "LuaErrors": "luaErrors"}[t[1]]] = n
 			}
 		case "LoadingScreen.Enabled":
 			c["loadingScreen"] = v == "Yes"

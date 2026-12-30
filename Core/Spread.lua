@@ -73,7 +73,7 @@ ns.Events:On("PLAYER_REGEN_DISABLED", driver, function() if turns[1] then takeTu
 ns.OnUpdate(driver, function()
     if InCombatLockdown() then return end
     if turns[1] then takeTurns() else work() end
-end)
+end, "work in turns")
 
 function ns.Spread(fn, ...)
     last = last + 1

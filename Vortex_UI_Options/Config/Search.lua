@@ -87,7 +87,14 @@ local function readPage(src)
         haystack = (mLabel .. " " .. mDesc .. " " .. rail):lower() }
     local section = mLabel
     local tab
-    eachItem(src.own and Config:SchemaOf(src.key) or ns.options[src.key] or {}, function(item, parent)
+    local rows = ns.options[src.key]
+    if src.own then -- (a page that puts its rows together when it is asked: a step of its own, with the frame before and after it)
+        ns.Pause()
+        local ok, own = ns.Perf.Call(nil, "settings of " .. src.key, Config.SchemaOf, Config, src.key)
+        rows = ok and own
+        ns.Pause()
+    end
+    eachItem(rows or {}, function(item, parent)
         local where = parent and (section .. "  ›  " .. (L[parent.label] or parent.label)) or section
         local label = L[item.label] or item.label
         local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")

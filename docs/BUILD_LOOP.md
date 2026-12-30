@@ -527,3 +527,8 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **App**: `sessions.go`, `crash.go` (kind, addon, Lua stack from the game's crash text), `delivery.go`, a file that cannot be read is
   tried again and then named. **Website**: Performance page, crashes on Health, `alerts.mjs`, one player's data deletable whole ("all"
   used to leave sessions behind), sessions gone after 90 days, the privacy page rewritten. The contract stands in `docs/BUG_REPORTS.md`.
+  **Seen in Retail the same day**: a test error and three sessions were on the website a minute after each /reload, with what led to
+  them; the crash of 27 Dec came in with its line (`Skin.lua:625`, fixed since 2.2.0) and was marked fixed; the Bugs page said when
+  things were sent. The first numbers named two hitches (settings search 25 ms in one piece, skyriding dots painted ten times a
+  second), both changed. Each slow step now carries what ran inside it: login is 235 to 340 ms, most of it the action bars. That is
+  the next thing to spread out.

@@ -188,11 +188,12 @@ function P.Depth() return depth end
 
 function ns.SafeCall(fn, ...) return call(nil, nil, fn, ...) end
 
--- frame:SetScript("OnUpdate", fn) and frame:HookScript(script, fn), as steps. fn nil: no OnUpdate any more.
+-- frame:SetScript("OnUpdate", fn) and frame:HookScript(script, fn), as steps. fn nil: no OnUpdate any more. name: for the helpers,
+-- whose own file and line are never named.
 local perFrame = setmetatable({}, { __mode = "kv" })
-function ns.OnUpdate(target, fn)
+function ns.OnUpdate(target, fn, name)
     if fn and not perFrame[fn] then
-        local where = site()
+        local where = site() or name
         perFrame[fn] = function(...) call(where, "every frame", fn, ...) end
     end
     target:SetScript("OnUpdate", fn and perFrame[fn] or nil)
@@ -417,6 +418,17 @@ function P:Lines(brief)
     return out
 end
 
+-- The slowest things inside a step as one line, deepest first when one of them is nearly all of it.
+local function inside(list)
+    local out = {}
+    for i = 1, math.min(3, list and #list or 0) do
+        local x = list[i]
+        while x.parts and x.parts[1] and x.parts[1].ms > x.ms * 0.8 do x = x.parts[1] end
+        out[i] = ("%.1f ms %s"):format(x.ms, x.text:sub(1, 100))
+    end
+    return out[1] and table.concat(out, "; ") or nil
+end
+
 -- The same as numbers, for the session record (Core/Health.lua): the worst steps and stutters, whatever else runs, no text to read.
 function P:Numbers(maxSteps, maxStutters)
     local function round(v) return math.floor((v or 0) * 100 + 0.5) / 100 end
@@ -429,7 +441,7 @@ function P:Numbers(maxSteps, maxStutters)
     for i = 1, math.min(maxSteps, #list) do
         local s = list[i].s
         out.steps[i] = { text = list[i].text:sub(1, 160), n = s.n, ms = round(s.ms), worst = round(s.worst), fights = s.fights,
-            loading = s.loading }
+            loading = s.loading, inside = inside(s.parts) }
     end
     list = {}
     for i, s in ipairs(stutters) do list[i] = s end

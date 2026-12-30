@@ -1501,6 +1501,8 @@ try("performance log", function()
     ns.After(0, function() work(4) end)
     env.C_Timer.After = after
     took.OtherAddon = 0.2
+    local top = P:Numbers(5, 5).steps[1]
+    assert(top.worst == 32 and top.inside:find("30.0 ms Tooltip/Tooltip.lua:77", 1, true), "what ran inside: " .. tostring(top.inside))
     local lines = table.concat(P:Lines(), "\n")
     for _, want in ipairs({ "Stutters: 3. Vortex UI 1, other addons 1, loading 0, the game itself 1", "OtherAddon", "[timer] Tooltip/Tooltip.lua:77",
         "  30.0 ms  Tooltip/Tooltip.lua:77", "2.0 MB" }) do

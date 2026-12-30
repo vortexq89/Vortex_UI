@@ -77,10 +77,12 @@ function M:StyleSkyriding(f)
     f.surge:SetPoint("LEFT", f, "RIGHT", 6, 0)
     f.surge:SetShown(d.surge)
     Skin:IconFrame(f.surge, f.surge.Icon, ns.Style.Border(), 0.08)
-    f.parts = nil
+    f.parts, f.windMax = nil, nil
 end
 
 local function winds(f, now, max)
+    if f.windNow == now and f.windMax == max then return end -- (asked many times a second, changed a few times a minute)
+    f.windNow, f.windMax = now, max
     for i = 1, math.max(max, #f.winds) do
         local t = f.winds[i]
         if not t then t = f.lid:CreateTexture(nil, "OVERLAY"); f.winds[i] = t end

@@ -50,11 +50,13 @@ local function onBoss(_, event, id)
 end
 
 ---------------------------------------------------------------- who and where, without a name
+local spec -- the game no longer says it at logout
 local function where()
+    spec = ask(ns.DB.CurrentSpec, ns.DB) or spec
     local class = select(2, ask(UnitClass, "player"))
     local _, kind, difficulty = ask(GetInstanceInfo)
     return {
-        class = class, spec = (ask(ns.DB.CurrentSpec, ns.DB)), level = ask(UnitLevel, "player"), group = ask(GetNumGroupMembers),
+        class = class, spec = spec, level = ask(UnitLevel, "player"), group = ask(GetNumGroupMembers),
         instance = kind, difficulty = difficulty, encounter = final,
         scale = math.floor((ask(UIParent.GetEffectiveScale, UIParent) or 0) * 1000 + 0.5) / 1000,
     }
@@ -165,7 +167,6 @@ function H:Start()
     note("login or reload")
     readAnswer()
     Events:Listen("VUI_SETTING_CHANGED", H, onSetting)
-    Events:Listen("VUI_MODULE_STATE", H, onModule)
     Events:Listen("VUI_PROFILE_CHANGED", H, function() note("another profile") end)
     Events:Listen("VUI_THEME_CHANGED", H, function() note("theme changed") end)
     Events:On("PLAYER_REGEN_DISABLED", H, onFight)
@@ -174,5 +175,9 @@ function H:Start()
     Events:On("ENCOUNTER_START", H, onBoss)
     Events:On("ENCOUNTER_END", H, onBoss)
     Events:On("PLAYER_LOGOUT", H, function() H:Save() end)
-    ns.After(CHECK_AFTER, function() H:CheckFiles() end)
+    ns.After(CHECK_AFTER, function()
+        where()
+        Events:Listen("VUI_MODULE_STATE", H, onModule) -- (at login every module says that it is on)
+        H:CheckFiles()
+    end)
 end
