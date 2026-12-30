@@ -13,11 +13,13 @@ ns.CHANGELOG = {
             { "30 Dec", "Sim: compare your talent builds, and what drops", "All builds you saved for your spec against each other, the loot of any dungeon or raid of the season beside your own gear before you go there, and switches for raid buffs and for food, flask and potions" },
             { "30 Dec", "Eight alert sounds of our own", "Crystal, Bell, Ready, Warning, Alarm, Pop, Whoosh and Gong, in every sound picker" },
             { "30 Dec", "Blade corners and a raised border", "A shape that cuts two opposite corners, which the Vivid theme wears now, and a border with light on its upper edge" },
+            { "30 Dec", "Victonator counts crafting orders", "The strip with cost and profit stands under them too, with your pay and without what the customer sent" },
         },
         better = {
             { "30 Dec", "See through the world map", "Minimap > Extras has an opacity for it" },
         },
         fixed = {
+            { "30 Dec", "Looks shared from an older version", "They could miss settings that came later; those are filled in now" },
         },
     },
     { version = "2.10.0",

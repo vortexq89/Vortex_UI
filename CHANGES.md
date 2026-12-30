@@ -15,6 +15,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Sim: compare your talent builds, and what drops** (30 Dec): all builds you saved for your spec against each other, the loot of any dungeon or raid of the season beside your own gear before you go there, and switches for raid buffs and for food, flask and potions. The Vortex app does the calculating, so these wait for its next version.
 - **Eight alert sounds of our own** (30 Dec): Crystal, Bell, Ready, Warning, Alarm, Pop, Whoosh and Gong, in every sound picker.
 - **Blade corners and a raised border** (30 Dec): a shape that cuts two opposite corners, which the Vivid theme wears now, and a border with light on its upper edge.
+- **Victonator counts crafting orders** (30 Dec): the strip with cost and profit stands under them too, with your pay and without what the customer sent. Before you place an order it says what the materials cost against buying the finished thing. A tracked recipe says it all on its tooltip.
 
 ### Changed
 - **See through the world map** (30 Dec): Minimap > Extras has an opacity for it.
@@ -22,7 +23,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - The tab Loot feed is called Loot; it holds the rolls too.
 
 ### Fixed
-- A look shared from an older version could miss settings that came later.
+- **Looks shared from an older version** (30 Dec): they could miss settings that came later; those are filled in now.
 
 ## 2.10.0 (30 Dec 2026)
 

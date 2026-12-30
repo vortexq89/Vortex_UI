@@ -419,6 +419,7 @@ local api = {
                  RegisterAddOnCategory = function() end, OpenToCategory = function() end },
     -- (an enum that is not here answers 0 to every name)
     Enum = setmetatable({
+        CraftingOrderReagentSource = { Any = 0, Customer = 1, Crafter = 2, None = 3 },
         DamageMeterType = { DamageDone = 0, Dps = 1, HealingDone = 2, Hps = 3, Absorbs = 4, Interrupts = 5, Dispels = 6, DamageTaken = 7,
             AvoidableDamageTaken = 8, Deaths = 9, EnemyDamageTaken = 10 }, DamageMeterSessionType = { Overall = 0, Current = 1, Expired = 2 },
         ItemClass = { Consumable = 0, Container = 1, Weapon = 2, Gem = 3, Armor = 4, Reagent = 5, Tradegoods = 7, ItemEnhancement = 8, Recipe = 9,
@@ -9758,6 +9759,56 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     local strip = M.CraftCard(env.UIParent)
     M.FillCraft(strip, r)
     assert(strip.cells.sells.value:GetText() == M.Money(r.sells) and not strip.add.disabled, "the strip under the recipe is empty")
+    -- an order: the customer sent three, the pay stands where the sale stood; for the customer the auction house keeps nothing
+    local from = env.Enum.CraftingOrderReagentSource
+    local order = { tipAmount = 5000, consortiumCut = 1000, reagents = { { slotIndex = 1, source = from.Customer, reagentInfo = { quantity = 3 } },
+        { slotIndex = 1, source = from.Crafter, reagentInfo = { quantity = 2 } } } }
+    local o = M.Recipe(1, { order = order })
+    assert(o.cheap == 80 and o.pay == 4000 and o.profit == 3920 and not o.sells, "an order: " .. o.cheap .. " " .. tostring(o.profit))
+    M.FillCraft(strip, o)
+    assert(strip.cells.sells.name:GetText() == ns.L.MARKET_CRAFT_PAY and strip.cells.sells.value:GetText() == M.Money(4000), "the pay is not named")
+    order.reagents[1].reagentInfo.quantity = 5
+    o = M.Recipe(1, { order = order })
+    assert(o.profit == 4000 and #o.missing == 0, "an order with all its materials")
+    assert(M.Recipe(1, { buying = true }).profit == 7999800 and not M.Recipe(1, { recraft = true }).sells, "a customer's order, a recraft")
+    -- the game's windows and its quest list, as they are read
+    local had2 = { env.ProfessionsFrame, env.ProfessionsCustomerOrdersFrame, env.ProfessionsRecipeTracker }
+    local function form(fields)
+        local f = env.CreateFrame("Frame", nil, env.UIParent)
+        for k, v in pairs(fields) do f[k] = v end
+        f.Init = function() end
+        return f
+    end
+    local tip = {}
+    env.ProfessionsRecipeTracker = { OnBlockHeaderEnter = function() end, OnBlockHeaderLeave = function() end }
+    env.ProfessionsFrame = form({ CraftingPage = { SchematicForm = form({ GetRecipeInfo = function() return { recipeID = 1 } end }) },
+        OrdersPage = { OrderView = { order = order, OrderDetails = { SchematicForm = form({}) } } } })
+    env.ProfessionsCustomerOrdersFrame = form({ Form = form({ order = { spellID = 1 } }) })
+    order.spellID = 1
+    local card, wish = M.HookProfessions()
+    if card and wish then
+        env.ProfessionsFrame.OrdersPage.OrderView.OrderDetails.SchematicForm:Init()
+        M.PaintRecipe()
+        assert(card:IsShown() and card.recipe.pay == 4000, "no strip under a crafting order")
+        env.ProfessionsFrame.CraftingPage.SchematicForm:Init()
+        M.PaintRecipe()
+        assert(card.recipe.sells and not card.recipe.pay, "the strip keeps the order's numbers")
+        env.ProfessionsCustomerOrdersFrame.Form:Init()
+        M.PaintRecipe()
+        assert(wish:IsShown() and wish.recipe.buying, "no strip where an order is placed")
+        env.ProfessionsCustomerOrdersFrame.Form.committed = true
+        env.ProfessionsCustomerOrdersFrame.Form:Init()
+        M.PaintRecipe()
+        assert(not wish:IsShown(), "a strip under an order that is placed")
+        local line = rawget(tt, "AddDoubleLine")
+        rawset(tt, "AddDoubleLine", function(_, l) tip[l] = true end)
+        env.ProfessionsRecipeTracker:OnBlockHeaderEnter({ id = 1 })
+        assert(tip[ns.L.MARKET_CRAFT_CHEAP] and tip[ns.L.MARKET_CRAFT_PROFIT], "a tracked recipe says nothing")
+        rawset(tt, "AddDoubleLine", line)
+        card.current, wish.current = nil, nil
+        M.PaintRecipe()
+    end
+    env.ProfessionsFrame, env.ProfessionsCustomerOrdersFrame, env.ProfessionsRecipeTracker = had2[1], had2[2], had2[3]
     env.VortexUIPricesDB.vendor[2589] = 10
     assert(M.Recipe(1).cheap == 50, "a merchant sells it for less")
     now = now + 90 * day

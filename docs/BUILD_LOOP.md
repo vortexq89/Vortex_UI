@@ -123,12 +123,15 @@ Vortex error goes before this list.
    game on 25 Dec: 27 ms to make one frame's rows of aura icons (ten buttons to a row, each dressed at once: dress fewer, or cheaper),
    and 87 MB once every settings page was open (widgets are never given back: build a page's hidden tabs only when they are opened).
 9. **Patch 12.2.0**: read the PTR's API notes when they are out; the reference sources first.
-10. **From the comparison of 27 Dec with EllesmereUI 10.2.3**, not built yet: a loot-roll window of our own, distance to the target as
-   text, a potion-ready alert, a see-through map, restocking at a merchant, "current expansion only" in the auction house, cast lists
-   of the enemies around you. (Map coordinates are built: on the world map, under the minimap and as a data text.)
 10. Smaller: the other nine locales read page by page; names under spell tiles; a search result's path says "Share › Share" for
    Profiles. (The id snapshots are at the game's builds since turn 94: 12.1.7.71586 and 1.60.1.71619.)
 
+Not built, with the reason (30 Dec, so nobody plans them again): **boss packs for Retail** (the name of an ability is secret in a
+fight, so counts and phases need a table made by hand, and the good ones are not ours to take; the game's own timeline is there);
+**disenchant, prospect and mill values** (the game's data has no table for them, and other addons' tables are theirs); **"current
+expansion only" in the auction house** (the game keeps its own filter now); **selling from the bags** (the game's right-click puts an
+item up while the sell tab is open); **price files from the app** (would need a server job for every realm; a scan of the house takes
+one click); **grain on panels** (the gradients and window art do what it was for).
 Not built because the game does it: potions, healthstone and trinkets in the Cooldown Manager (its spec-agnostic entries since 12.1).
 Kept as text on purpose, though everything else is picked (no more typing, turns 49 to 51): encounter rules, group finder expressions,
 muted sound IDs, chat keywords, combat text messages, the action bar visibility macro. Encounters' bar groups and the second panel of
@@ -478,3 +481,14 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   Orgrimmar: 80 without movement, 81 with all edges at "subtle". The files of 2.9.1 at CurseForge must not be released: 2.10.0 takes
   their place. A full test is started by a command line of its own: its start script skips when "tools/test.py" stands in it.
   **Next**: new pictures for the website, the party and raid edge in a real group, Victonator at a real auction house.
+- **30 Dec 2026, turn 104 (2.11.0; the rest of the study)**: owner, 07:09: everything open is finished before the stores, and the website
+  is redone. Built: several boxes in Layout (`Modules/Movers/Several.lua`; the box chosen first stays where it is, one undo step),
+  short moments (`UI/Moments.lua`, the game's own animations, none on raid frames and nameplates), blade corners and the raised border,
+  eight sounds of our own (`tools/media/gen_sounds.py`), potion alert, distance, loot rolls (the game's roll windows are made invisible
+  and tiny, never hidden, or a roll would be lost), restocking, a see-through world map, every enemy cast, worth of the bags, Sim's
+  builds, buffs and drops (wait for the app 1.3.0). Victonator's strip stands under crafting orders and the window where orders are
+  placed, and a tracked recipe says its cost on its tooltip.
+  **Found by looking in the game**: a row that was measured beside a tall neighbour kept that height; loot rolls lay over the alerts.
+  **Found by the full test**: a text naming powers Forever lacks, and a version note without a title.
+  **Setup**: potion, distance and loot rolls are choices there. **Website**: `tools/site_features.py <checkout>` writes the list of
+  settings, `tools/screen.py --theme X --scene dungeon --game 1920x1080@0.71` draws the pictures of the seven themes.
