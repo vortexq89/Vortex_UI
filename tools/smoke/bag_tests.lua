@@ -47,9 +47,9 @@ return function(T)
                 local b = T.CreateFrame(kind, ...)
                 if kind == "ItemButton" then
                     rawset(b, "GetBankTabID", false)
-                    rawset(b, "Initialize", function(_, _, bag, slot)
-                        rawset(b, "GetBagID", function() return bag end); rawset(b, "GetID", function() return slot end)
-                    end)
+                    local bag, slot
+                    rawset(b, "SetBagID", function(_, id) bag = id end); rawset(b, "GetBagID", function() return bag end)
+                    rawset(b, "SetID", function(_, id) slot = id end); rawset(b, "GetID", function() return slot end)
                 end
                 return b
             end,
