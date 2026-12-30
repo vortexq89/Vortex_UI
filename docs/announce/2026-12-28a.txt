@@ -1,5 +1,0 @@
-Smoother: a new theme, colour or font no longer makes the game stutter
-The settings open about three times quicker
-/vortex finds things: /vortex appearance opens that page, /vortex raid health shows every setting about it
-Raid and party frames take a new look a few players at a time, whoever you see first
-Fixed: cast bars under unit frames were placed nine times over for every change

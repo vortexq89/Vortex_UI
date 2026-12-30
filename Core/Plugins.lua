@@ -1,6 +1,6 @@
 local _, ns = ...
 
---[[ Plugin loader (docs/PLUGIN_SPLIT.md). Each optional system ships as its own load-on-demand addon folder,
+--[[ Plugin loader. Each optional system ships as its own load-on-demand addon folder,
     Vortex_UI_<Key>, and is loaded only when the active profile has it on. A plugin that is not loaded is a
     placeholder module: it shows in the plugin manager, the sidebar and Home with its toggle, keeps its saved
     settings, and never runs. Turning it on loads the folder and enables it live (systems that take over Blizzard

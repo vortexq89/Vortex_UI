@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Blizzard's own windows as data: reads the XML of the pinned UI source (VUI_REF, AGENTS.md 2) and writes what
+"""Blizzard's own windows as data: reads the XML of the pinned UI source (VUI_REF) and writes what
 tools/smoke/blizzard.lua needs to build them in the harness, so tools/windows.py can look at Vortex's look on them.
 
   python3 tools/smoke/blizzard_xml.py retail|forever out.lua PVEFrame CharacterFrame ...

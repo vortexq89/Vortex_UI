@@ -9,7 +9,7 @@ local U = ns.Util
     a reload in the middle loses nothing; the choices are kept beside it (ui.setup), so the setup goes on where it was.
 
     Vortex's layout   every place and size of Vortex's frames at its default, the layout set for the role and the screen,
-                      the fit and the size worked out for the screen (docs/SETUP_PLAN.md), the game's own pieces clear of it.
+                      the fit and the size worked out for the screen, the game's own pieces clear of it.
     Your own style    nothing moves. On a first install the game keeps its frames and Vortex dresses them. ]]
 local I = {}
 Config.Setup = I

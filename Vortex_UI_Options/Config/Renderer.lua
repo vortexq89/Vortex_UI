@@ -15,7 +15,7 @@ local text = Page.Text
     (inline = true, and every text row). Keys may contain "@": it stands for the element picked in the chips.
 
     A page is a header that stays put, the element chips and the live preview under it, and one column of sections that
-    scrolls (docs/WINDOW_DESIGN.md). The pieces: PageHeader, Elements, PreviewCard, Sections, Rows; what a row reads and
+    scrolls. The pieces: PageHeader, Elements, PreviewCard, Sections, Rows; what a row reads and
     writes: Values.
 
     The rows of a tab are made when it is first opened (page:BuildTab): most of what a page costs is on tabs nobody looks at.

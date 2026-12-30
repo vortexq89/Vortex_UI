@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[ The Vortex filter language for the group list: a small expression grammar with its own tokenizer, parser
-    and evaluator (no loadstring, AGENTS rule 4). It is a clean-room design: the idea of typing a filter such as
+    and evaluator (no loadstring). It is a clean-room design: the idea of typing a filter such as
     `tanks == 0 and score >= 2000` is common to group-finder addons, the grammar, words and code are ours.
 
       expr   := or

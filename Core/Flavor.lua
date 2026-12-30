@@ -1,7 +1,7 @@
 local _, ns = ...
 
 --[[ ns.flavor: which game this client is. Vortex ships one code base for two games that share Mainline's UI
-    architecture (docs/research/wow-forever.md):
+    architecture:
       "retail"  — World of Warcraft: Midnight (Interface 120107, Vortex_UI.toc)
       "forever" — WoW Forever (Interface 16001, game type "forever"/"camelot", Vortex_UI_Forever.toc)
     The client's own interface number decides: it is always plain and set before any addon code runs, while
@@ -61,7 +61,7 @@ ns.FEATURES = {
     -- Premade group list helpers: Blizzard_GroupFinder (LFGListFrame) does not load on Forever (its TOC has
     -- "ExcludeLoadGameType: camelot"); Forever runs the secure, load-on-demand Blizzard_GroupFinder_VanillaStyle.
     lfgList = { retail = true },
-    -- Quest turn-in spots come from retail's QuestPOI tables; Forever's are not published (docs/QUEST_DATA.md).
+    -- Quest turn-in spots come from retail's QuestPOI tables; Forever's are not published.
     questTurnins = { retail = true },
     -- Quest data slices (Vortex_UI_Data): each client lists only the expansions it has data for.
     questSliceRetail = { retail = true },

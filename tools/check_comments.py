@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""The comments of the addon's code are for whoever reads it next (AGENTS.md 4): they say what the code does and why. No task or
+"""The comments of the addon's code are for whoever reads it next: they say what the code does and why. No task or
 plan numbers ("t213", "T1-5", "design v4"), and no other addon as the model ("as ElvUI does"). Naming one Vortex works with
-is fine (BigWigs, BugSack, Clique, Details!, LibSharedMedia). Exit code 1 on any find."""
+is fine (BigWigs, BugSack, Clique, Details!, LibSharedMedia). The repository is public: beside the README, the changelog and
+the credits no papers belong in it. Exit code 1 on any find."""
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -11,6 +13,7 @@ NOTES = re.compile(r"\bt\d{3}\b|\bT[123]-\d+\b|\b(?:design|plan) v\d|\(S\d{1,2}\
                    r"|\b(?:EllesmereUI|WindTools|MoveAny|Leatrix|sArena|Tust_EUI|Danders|Platynator)\b")
 # where the name is meant: a font other addons bring along
 FINE = {"Core/Media.lua": "Expressway", "Core/Migrations.lua": "ElvUI"}
+PUBLIC = {"README.md", "CHANGES.md", "CREDITS.md"}
 TOKEN = re.compile(r"""--\[(=*)\[.*?\]\1\]|--[^\n]*|\[(=*)\[.*?\]\2\]|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'""", re.S)
 
 
@@ -30,6 +33,11 @@ def main():
             if hit and not (rel in FINE and FINE[rel] in text):
                 found += 1
                 print("%s:%d: '%s' says nothing to a reader" % (rel, line + text.count("\n", 0, hit.start()), hit.group(0)))
+    tracked = subprocess.run(["git", "-C", str(ROOT), "ls-files", "*.md", "*.mdc", "docs"], capture_output=True, text=True).stdout.split("\n")
+    for name in filter(None, tracked):
+        if name not in PUBLIC and not name.startswith(("Media/", "docs/pictures/", "docs/samples/")):
+            found += 1
+            print("%s: not for the public repository" % name)
     print("check_comments: %d notes to rewrite" % found)
     return 1 if found else 0
 

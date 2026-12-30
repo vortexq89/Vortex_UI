@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vortex UI watch: what changed in the world since the last look, so the build loop stays current.
 
-  - WoW builds (wago.tools): retail `wow` and Forever `wowf`, against the build Vortex was checked on (AGENTS.md)
+  - WoW builds (wago.tools): retail `wow` and Forever `wowf`, against the build Vortex was checked on
   - Blizzard UI source (Gethe/wow-ui-source `live` and `forever`): new commits against the local references
   - The addons Vortex is measured against: their newest release tag (or HEAD) on GitHub, and the version installed
     in the game folders (the copy we study), so a stale study copy shows up
@@ -119,6 +119,10 @@ def engine(live):
     return lines, news
 
 
+# The game builds Vortex UI was last checked on
+CHECKED = {"wow": "12.1.7.71586", "wowf": "1.60.1.71619"}
+
+
 def builds():
     try:
         req = urllib.request.Request("https://wago.tools/api/builds/latest", headers=UA)
@@ -126,12 +130,6 @@ def builds():
         return {k: data[k]["version"] for k in ("wow", "wowf") if k in data and isinstance(data[k], dict)}
     except Exception as e:  # network refused or format changed: report it, never stop the watch
         return {"error": str(e)}
-
-
-def checked_builds():
-    text = open(os.path.join(ROOT, "AGENTS.md"), encoding="utf-8").read()
-    m = re.search(r"Build \| \*\*(\d+\.\d+\.\d+\.\d+)\*\*.*?Forever \*\*(\d+\.\d+\.\d+\.\d+)\*\*", text)
-    return {"wow": m.group(1), "wowf": m.group(2)} if m else {}
 
 
 def local_head(path):
@@ -171,7 +169,7 @@ def main(argv=None):
     state = json.load(open(STATE)) if os.path.exists(STATE) else {}
     new, lines = [], []
 
-    b, done = builds(), checked_builds()
+    b, done = builds(), CHECKED
     lines.append("## WoW builds")
     for k, label in (("wow", "Retail"), ("wowf", "Forever")):
         live = b.get(k)

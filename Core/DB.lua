@@ -1,6 +1,6 @@
 local _, ns = ...
 
---[[ ns.DB — sole owner of SavedVariables (docs/ARCHITECTURE.md §5).
+--[[ ns.DB — sole owner of SavedVariables.
     VortexUIDB = { schema, profiles = { [name] = { modules = { [key] = {...} } } },
                     profileKeys = { [char] = name }, specProfiles = { [char] = { enabled, [specIndex] = name } },
                     global = { modules = { [key] = {...} }, layouts = {}, ui = {} } }

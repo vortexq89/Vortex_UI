@@ -1,6 +1,6 @@
 local _, ns = ...
 
---[[ Public plugin API (docs/PLUGIN_API.md). The ONE global Vortex exposes for other addons: `VortexUI`.
+--[[ Public plugin API. The ONE global Vortex exposes for other addons: `VortexUI`.
     Stable contract, versioned by API_MAJOR (breaking change) and API_MINOR (additions). Everything a plugin needs
     goes through these functions; the internal namespace is not part of the contract.
     Plugins are ordinary Vortex modules: they get saved settings in the active profile, live on/off from the

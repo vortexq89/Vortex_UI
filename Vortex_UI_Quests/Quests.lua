@@ -6,7 +6,7 @@ local Style, Secret = ns.Style, ns.Secret
     givers and turn-ins, a waypoint arrow (Pins.lua, Arrow.lua) — and quest automation (Auto.lua).
     Giver positions come from the load-on-demand Vortex_UI_Data addon (facts from AllTheThings, MIT; turn-ins
     from Blizzard's QuestPOI tables), loaded only while a pin option is on. Everything here is plain quest
-    and map API work out of combat; nothing protected is touched (docs/QUEST_DATA.md). ]]
+    and map API work out of combat; nothing protected is touched. ]]
 local M = ns:NewModule("Quests", {
     label = "QUESTS", desc = "QUESTS_DESC", category = "utility", order = 25, icon = "maps", reloadOnToggle = true,
     defaults = {

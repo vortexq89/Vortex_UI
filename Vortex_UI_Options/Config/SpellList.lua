@@ -1,7 +1,7 @@
 local _, ns = ...
 local W, Skin, L = ns.Widgets, ns.Skin, ns.L
 
---[[ A list of spells or items shown as what it holds (docs/BUILD_LOOP.md, page checklist "Lists"): one tile per
+--[[ A list of spells or items shown as what it holds: one tile per
     entry with the real icon, the name on hover, right-click to take it out, drag to reorder, and a "+" tile that
     opens a picker of the character's own spells (or the items in their bags) with a search box. The stored value
     stays the comma separated text the module already reads, so every typed form (names, item:ID, trinket1,

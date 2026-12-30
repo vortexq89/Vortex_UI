@@ -1,7 +1,7 @@
 local _, ns = ...
 local Skin, Theme, Media, Secret = ns.Skin, ns.Theme, ns.Media, ns.Secret
 
---[[ Spec icon styles (docs/METER_ICONS_ILVL.md §2). Two kinds:
+--[[ Spec icon styles. Two kinds:
       the game's own spec icon (drawn by the client, nothing redistributed) under Vortex's masks, rings, frames and
       effects (tools/media/gen_spec_icons.py);
       "vortex": a badge of our own for every spec, in its class colour (tools/media/gen_spec_badges.py). In a fight in an

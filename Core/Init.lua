@@ -1,7 +1,7 @@
 local ADDON, ns = ...
 local L = ns.L
 
---[[ Boot sequence (ARCHITECTURE §3):
+--[[ Boot sequence:
     ADDON_LOADED  -> DB:Init (migrations), theme, module OnInitialize
     PLAYER_LOGIN  -> enable modules, Blizzard integration, one-time migration notice ]]
 local Init = {}

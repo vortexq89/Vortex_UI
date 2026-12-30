@@ -3,7 +3,7 @@ local L = ns.L
 local W = ns.Widgets
 local Config = ns.Config
 
---[[ Plugin manager (docs/PLUGIN_SPLIT.md §4): every optional system is its own Vortex_UI_<Key> addon folder,
+--[[ Plugin manager: every optional system is its own Vortex_UI_<Key> addon folder,
     loaded only when it is on. One row per plugin, grouped by category: state chip (Loaded / Off / Not installed /
     Needs reload), memory once loaded, and its switch. Header: counts, Enable all, Minimal. ]]
 local P = ns.Plugins

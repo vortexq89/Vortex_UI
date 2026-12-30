@@ -1,7 +1,0 @@
-The quest list in Vortex's look: calm headings, white titles, your accent on the quest you follow and on every count
-An empty damage meter stays out of sight until you point at it or the first fight fills it
-The chat's background fades with the lines and is back with the next message
-Menu row, bags and the buttons beside the chat are quiet tiles now; the gold frames on WoW Forever are gone
-Keys on the action buttons are shorter and always fit; empty slots show none
-Chat in Vortex's letters
-Everything can be switched back in the settings

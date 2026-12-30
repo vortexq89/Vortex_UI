@@ -4,7 +4,7 @@ local W, Skin = ns.Widgets, ns.Skin
 local Config = ns.Config
 
 --[[ About: identity, links, tools (every slash shortcut as a control), credits and the maintained standalone addons that replace
-    features removed in 2.0 (ARCHITECTURE §2, decision 1). ]]
+    features removed in 2.0. ]]
 local page = { key = "about", label = "ABOUT", desc = "ABOUT_DESC", icon = "about", locked = true, db = {} }
 
 --[[ Turn Vortex off: every Vortex_UI* addon off for this character, the sound a boss fight

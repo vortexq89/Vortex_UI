@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
---[[ ns.Health — how a session went, beside the errors (docs/BUG_REPORTS.md).
+--[[ ns.Health — how a session went, beside the errors.
 
     * The trail: the last things that happened (a setting, a module, a window, a fight, a new zone), as short lines.
       An error report carries the trail of the moment it was caught, so what led to it is known.

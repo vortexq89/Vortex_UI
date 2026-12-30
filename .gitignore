@@ -13,3 +13,10 @@ tools/watch/report.md
 # local secrets (Discord changelog webhook and others)
 .env
 .env.*
+
+# the author's own papers stay on his machine
+/docs/*
+!/docs/pictures/
+!/docs/samples/
+/AGENTS.md
+/.cursor/

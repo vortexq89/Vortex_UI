@@ -301,7 +301,7 @@ end
 -- so a nameplate has a place for each.
 function S.Before(env)
     S.env = env
-    -- the game's own words, where the reference checkouts are at hand (AGENTS.md 2): without them such a text reads "<stub>"
+    -- the game's own words, where the reference checkouts are at hand: without them such a text reads "<stub>"
     local words = loadfile((os.getenv("VUI_REF") or "") .. "/bir/Resources/GlobalStrings/enUS.lua")
     if words then
         local all = {}

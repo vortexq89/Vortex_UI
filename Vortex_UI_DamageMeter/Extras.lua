@@ -2,7 +2,7 @@ local _, ns = ...
 local L, Skin, Theme, W, Secret = ns.L, ns.Skin, ns.Theme, ns.Widgets, ns.Secret
 local M = ns.modules.DamageMeter
 
---[[ Meter extras (docs/DAMAGE_METER.md §5): item level per player, the standalone big fight timer, header colours
+--[[ Meter extras: item level per player, the standalone big fight timer, header colours
     and icon borders. Item levels come from the game's inspect data, read out of combat only: group members are
     inspected one at a time (every 1.5 s, never in combat or while the inspect window is open), cached by GUID,
     and a row shows its player's value when the row's GUID is a plain value (your own row always). ]]

@@ -1,6 +1,6 @@
 local _, ns = ...
 
---[[ Module manager (ARCHITECTURE §4).
+--[[ Module manager.
     ns:NewModule(key, def) -> module; def = { label, desc, category, order, icon, defaults, globalDefaults,
     requires, reloadOnToggle, locked, loadWhen, feature, descWithout }.
     A module whose `feature` this client lacks (ns:Supports, Core/Flavor.lua) is unavailable: never

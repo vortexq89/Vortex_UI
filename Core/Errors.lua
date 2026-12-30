@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
---[[ ns.Errors — the error catcher behind the Bugs module (ARCHITECTURE §15, docs/BUG_REPORTS.md).
+--[[ ns.Errors — the error catcher behind the Bugs module.
     Installed when this file loads, so everything that runs after Vortex_UI's Core is seen.
 
     * Lua errors: seterrorhandler(handler). 12.x Blizzard_ScriptErrors installs HandleLuaError the same
@@ -518,7 +518,7 @@ function E:Delete(r)
     if bySession[r.hash] == r then bySession[r.hash] = nil end
 end
 
--- "Mark as reported": a flag of the player's own (the uploader ignores it; it sends by id, see BUG_REPORTS.md).
+-- "Mark as reported": a flag of the player's own (the uploader ignores it; it sends by id).
 function E:SetReported(r, on) r.reported = on and true or nil end
 
 -- Sessions that have reports, newest first: { session, count, firstSeen }.

@@ -2,7 +2,7 @@ local _, ns = ...
 local L = ns.L
 local W, Skin = ns.Widgets, ns.Skin
 
---[[ Movers: positioning for the frames Edit Mode cannot reach (ARCHITECTURE §16).
+--[[ Movers: positioning for the frames Edit Mode cannot reach.
     * Only a curated list of Blizzard frames, each verified against 12.1.5 FrameXML to be outside Edit Mode
       and the UIParent managed-frame layout, plus Vortex's own frames (M:Register).
     * A runtime guard refuses anything Edit Mode manages (frame.system, isManagedFrame, or listed in

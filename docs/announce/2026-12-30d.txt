@@ -1,7 +1,0 @@
-Move several frames at once: Shift+click them in Layout mode, line them up, give them the same gap
-Your frames react: a light when a cast is done, a shake when it is interrupted, a ring when a cooldown is back
-New helpers: potion ready, distance to your target, restocking at merchants, and loot rolls in one tidy stack
-Victonator counts crafting orders too: your pay, your costs and what is left. Tracked recipes show it on their tooltip
-See every enemy cast around you, not only those aimed at you
-Eight new alert sounds, blade corners for the Vivid theme, and a see-through world map
-Easier to see: the fold buttons of the quest list

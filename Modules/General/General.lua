@@ -108,7 +108,7 @@ end
 M.SCALE_MIN, M.SCALE_MAX = 0.4, 1.15
 local gameScale -- UIParent's scale before Vortex first changed it (restored when the setting is turned off)
 
---[[ The size that suits this screen (docs/SETUP_PLAN.md has the measurements).
+--[[ The size that suits this screen.
     pixel: 768 / physical height, one UI unit per screen pixel.
     auto:  the same, but on a screen of many pixels not so small that text is hard to read.
     small: the smallest that is still readable, for the most room.

@@ -1,2 +1,0 @@
-Fixed: in Retail the game could refuse to use a potion, hearthstone or other usable item from Vortex UI's bags
-Logging in and /reload take Vortex UI a little less time: boss, arena and target frames, cast bars and chat windows behind other tabs are drawn a moment later

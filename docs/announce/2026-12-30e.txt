@@ -1,4 +1,0 @@
-The Vortex app 1.3.0 for Windows is out: it runs the sims of Vortex UI on your own PC (Retail)
-Compare your saved talent builds, and what a dungeon or raid drops, with your own gear
-See what the game's rotation helps cost you, and switch raid buffs, food, flask and potions on or off
-It replaces Phoenix Uploader, which can no longer send reports. Download: vq8s.com/vortex-ui, under Install

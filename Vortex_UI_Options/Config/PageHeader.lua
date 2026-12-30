@@ -182,7 +182,7 @@ local function buildButtons(h, page, m)
         place(h.reset, 4, -54)
     end
     if m.key and Config.Studio.Has(m.key) then
-        -- Vortex Studio (docs/STUDIO.md): the same settings, changed by clicking the frame's parts
+        -- Vortex Studio: the same settings, changed by clicking the frame's parts
         h.studio = W:Button(h, L.STUDIO_OPEN, "primary", "editmode")
         h.studio.onClick = function() Config.Studio.Open(m.key, page.scope and page.scope.unit) end
         place(h.studio, 10)

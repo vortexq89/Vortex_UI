@@ -1,6 +1,6 @@
 local _, ns = ...
 
---[[ ns.Theme — design tokens for the "Vortex Ember" design language (docs/ARCHITECTURE.md §11).
+--[[ ns.Theme — design tokens for the "Vortex Ember" design language.
     Modules never hard-code colours, fonts or spacing: they ask the theme. ]]
 local T = {}
 ns.Theme = T

@@ -1,6 +1,6 @@
 local _, ns = ...
 
---[[ ns.Migrations — ordered schema upgrades of VortexUIDB (ARCHITECTURE §5.4).
+--[[ ns.Migrations — ordered schema upgrades of VortexUIDB.
     Each step runs at most once, inside SafeCall, and must tolerate any shape of old data. ]]
 local Mg = {}
 ns.Migrations = Mg

@@ -16,7 +16,7 @@ local M = ns:NewModule("DamageMeter", {
     globalDefaults = { cvars = {} },
     defaults = {
         skin = true,
-        -- "vortex": Vortex's own meter windows (Meter.lua, docs/DAMAGE_METER.md); "blizzard": Blizzard's window, skinned
+        -- "vortex": Vortex's own meter windows (Meter.lua); "blizzard": Blizzard's window, skinned
         engine = "vortex",
         meter = {
             windows = 1, width = 280, rows = 7, rowHeight = 17, spacing = 1, headerHeight = 20,

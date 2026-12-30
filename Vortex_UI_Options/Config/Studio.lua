@@ -3,7 +3,7 @@ local L, W, Skin = ns.L, ns.Widgets, ns.Skin
 local Config = ns.Config
 local Page = Config.Page
 
---[[ Vortex Studio (docs/STUDIO.md): unit frames, nameplates and group frames as things you change by touching them, on one page
+--[[ Vortex Studio: unit frames, nameplates and group frames as things you change by touching them, on one page
     with a tab for each. The samples are drawn by the real builders on a canvas across the page; Player and Target stand side by
     side as in the game. On the left is a list of the parts, on the right the settings of the chosen part and nothing else: an
     ordinary schema page built from the rows of the full page, for that one element. A part of the sample can be clicked too, and

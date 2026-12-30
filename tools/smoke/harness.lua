@@ -874,7 +874,7 @@ end)
 for _, msg in ipairs({ "", "", "profile", "profile Default", "debug", "debug", "general", "nonsense", "reset", "help", "?", "bags", "minimap" }) do
     try("/vortex " .. msg, slashes.vui or error, msg)
 end
--- error catcher: the stored shape must match the uploader contract (docs/BUG_REPORTS.md)
+-- error catcher: the stored shape must match the uploader contract
 try("bugs contract", function()
     local E, db = ns.Errors, env.VortexUIBugsDB
     assert(type(db) == "table" and db.schema == 1, "VortexUIBugsDB missing or wrong schema")
@@ -2898,7 +2898,7 @@ try("the simple view says what it leaves out", function()
     assert(ui.simple == false and not page.more:IsShown(), "the click does not show them")
     C:Show("home")
 end)
--- Vortex Studio (docs/STUDIO.md): the frames on the canvas, their parts listed, a part opens only its rows
+-- Vortex Studio: the frames on the canvas, their parts listed, a part opens only its rows
 try("studio: unit frames", function()
     local C, S = ns.Config, ns.Config.Studio
     local function has(list, v) for _, x in ipairs(list) do if x == v then return true end end end
@@ -8933,7 +8933,7 @@ try("tab consistency", function()
             local page = C:Show(m.key)
             -- (tabs made of element groups show every section on every tab: nothing to split)
             if page and page.tabList and #page.tabList > 1 then
-                -- at most six tabs a page (docs/BUILD_LOOP.md, page checklist "Organising")
+                -- at most six tabs a page
                 if #page.tabList > 6 then problems[#problems + 1] = m.key .. " has " .. #page.tabList .. " tabs (six at most)" end
                 local perTab, seen = {}, {}
                 for _, r in ipairs(page.rows) do
@@ -15874,7 +15874,7 @@ try("vortex font and expressway", function()
     assert(not M.FontLoads("") and not M.FontLoads(nil), "the font probe accepts an empty path")
 end)
 
--- Public plugin API (Core/API.lua, docs/PLUGIN_API.md): a third-party plugin registered after login
+-- Public plugin API (Core/API.lua): a third-party plugin registered after login
 try("public plugin API", function()
     for _, mod in ipairs(ns.moduleList) do ns.Util.MergeDefaults(mod.db, mod.defaults) end -- after PLAYER_LOGOUT's strip
     local P = env.VortexUI
@@ -15978,7 +15978,7 @@ try("plugin API 1.3 and the sample plugin", function()
     ns:SetModuleEnabled("Hello_Sample", false)
 end)
 
--- Vortex damage meter (docs/DAMAGE_METER.md): rows from C_DamageMeter, secret amounts and names only reach sinks;
+-- Vortex damage meter: rows from C_DamageMeter, secret amounts and names only reach sinks;
 -- breakdown, targets, compare, graph, report, recap, filters, pinning, presets and keys
 try("spec icon styles", function()
     local SI = ns.SpecIcon

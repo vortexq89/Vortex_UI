@@ -6,7 +6,7 @@ move-folders:
   Vortex_UI/Vortex_UI_Data: Vortex_UI_Data
   # the settings saved while the addon was called Phoenix UI (Core/Inherit.lua)
   Vortex_UI/Phoenix_UI: Phoenix_UI
-  # plugins (docs/PLUGIN_SPLIT.md): one load-on-demand folder per system
+  # plugins: one load-on-demand folder per system
   Vortex_UI/Vortex_UI_AFK: Vortex_UI_AFK
   Vortex_UI/Vortex_UI_ActionBars: Vortex_UI_ActionBars
   Vortex_UI/Vortex_UI_Auras: Vortex_UI_Auras
@@ -40,12 +40,10 @@ manual-changelog:
 
 ignore:
   - .github
-  - .cursor
   - .luacheck
   - .luacheckrc
   - .gitignore
   - docs
   - tools
-  - AGENTS.md
   - README.md
   - uploader

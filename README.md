@@ -13,7 +13,7 @@
   <a href="https://vq8s.com/vortex-ui">🌐 Website</a> ·
   <a href="https://www.curseforge.com/projects/1912782">📦 CurseForge</a> ·
   <a href="https://addons.wago.io/addons/vortex-ui">📦 Wago</a> ·
-  <a href="https://vq8s.com/vortex-ui/docs">📖 Guide</a> ·
+  <a href="https://github.com/vortexq89/Vortex_UI/wiki">📖 Wiki</a> ·
   <a href="https://github.com/vortexq89/Vortex_UI/releases">⬇️ Download</a> ·
   <a href="CHANGES.md">📜 Changes</a>
 </p>
@@ -110,29 +110,15 @@ Open the settings with `/vortex`, from the Esc menu or from the minimap button.
 
 Vortex writes errors down by itself: the **Bugs** page shows them, ready to copy. With the
 [Vortex app](https://vq8s.com/vortex-ui) for Windows they can be sent to the author; names, realms and chat are removed first, and
-one switch turns it off. What is stored and sent: [docs/BUG_REPORTS.md](docs/BUG_REPORTS.md).
+one switch turns it off. [What is sent, and what never is](https://vq8s.com/vortex-ui/sentinel).
 
-## 🛠️ For developers
+Questions, ideas and bugs are welcome under [Issues](https://github.com/vortexq89/Vortex_UI/issues).
 
-```bash
-python3 tools/test.py               # everything, for both games, on this machine (--quick while working)
-python3 tools/screen.py retail --out pictures   # the game screen as pictures, without the game
-python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.12.1)
-python3 tools/stores.py --tag v2.12.1 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
-python3 tools/test.py --only simc    # the Sim export against the SimulationCraft addon's own code (tools/sync/)
-tools/install_hooks.sh              # once per clone: only a commit that passed can be pushed
-```
+## 🧩 For addon authors
 
-| 📄 | |
-|---|---|
-| [AGENTS.md](AGENTS.md) | the rules of this repository |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | how the code is built |
-| [docs/WINDOW_DESIGN.md](docs/WINDOW_DESIGN.md), [docs/SCREEN_DESIGN.md](docs/SCREEN_DESIGN.md) | how it looks, and why |
-| [docs/PLUGIN_API.md](docs/PLUGIN_API.md) | write your own plugin |
-| [docs/TESTING.md](docs/TESTING.md) | the check in the game before a release |
-
-GitHub stores the code and runs nothing: tests, packing and the uploads to CurseForge and Wago all happen on the author's machine,
-and their keys never leave it.
+Vortex has a public plugin interface: your addon can get its own page in the settings, a box in Layout mode, a block on the info bar
+and a theme of its own. The [Wiki](https://github.com/vortexq89/Vortex_UI/wiki/Plugin-API) explains it, and
+[docs/samples/Vortex_UI_Hello](docs/samples/Vortex_UI_Hello) is a small plugin to start from.
 
 ## 🙏 Credits and licence
 

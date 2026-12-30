@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Writes the WoW Forever TOCs from the retail ones (docs/research/wow-forever.md).
+"""Writes the WoW Forever TOCs from the retail ones.
 
 The client picks AddOnName_Forever.toc on WoW Forever (game type "forever", alias "camelot") and falls back to
 AddOnName.toc everywhere else, so each addon ships both. The Forever TOCs are generated and never edited by hand:
@@ -19,7 +19,7 @@ FOREVER_INTERFACE = "16001"  # WoW Forever 1.60.1 (warcraft.wiki.gg/wiki/TOC_for
 TOCS = [ROOT / "Vortex_UI.toc", ROOT / "Vortex_UI_Options" / "Vortex_UI_Options.toc",
         ROOT / "Vortex_UI_Data" / "Vortex_UI_Data.toc",
         ROOT / "Phoenix_UI" / "Phoenix_UI.toc"]  # the settings from before the new name (Core/Inherit.lua)
-# plugin folders (docs/PLUGIN_SPLIT.md): Vortex_UI_<System>/Vortex_UI_<System>.toc
+# plugin folders: Vortex_UI_<System>/Vortex_UI_<System>.toc
 TOCS += sorted(t for t in ROOT.glob("Vortex_UI_*/Vortex_UI_*.toc")
                if not t.stem.endswith("_Forever") and t not in TOCS)
 

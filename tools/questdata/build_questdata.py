@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Builds the Vortex_UI_Data addon's quest slices (docs/research/NPC_DATA.md, docs/QUEST_DATA.md).
+"""Builds the Vortex_UI_Data addon's quest slices.
 
-Sources (facts only, see Vortex_UI_Data/LICENSE-ATT.txt and docs/QUEST_DATA.md):
+Sources (facts only, see Vortex_UI_Data/LICENSE-ATT.txt):
   * AllTheThings source DB (github.com/ATTWoWAddon/AllTheThings, MIT): quest -> giver NPC, giver coordinates,
     prerequisites, faction/race/class limits, minimum level, daily/weekly flags, English names from the DB's
     comments. Read by tools/questdata/att_extract.lua (Vortex's own reader, run with lua5.1).

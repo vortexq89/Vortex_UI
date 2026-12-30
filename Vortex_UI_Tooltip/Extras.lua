@@ -41,7 +41,7 @@ function M.CountLine(bags, withBank, withAll)
 end
 
 ---------------------------------------------------------------- IDs and item counts
--- NPC IDs come from UnitCreatureID (never parsed out of a GUID; AGENTS.md rule 4).
+-- NPC IDs come from UnitCreatureID (never parsed out of a GUID).
 function M:AddID(tt, kind, data, unit)
     if not (self.db.ids and self.db.idKinds[kind]) or not data then return end
     local id = data.id

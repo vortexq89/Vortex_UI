@@ -9,7 +9,7 @@ blizzard.lua, blizzard_scenes.lua) and drawn with the game's art from the refere
 again (tools/smoke/blizzard_check.lua: old art still in sight, the game's font, dark words, tabs, anything that does not come back).
 --art: no pictures; the names of the game's own art still in sight, with its size and where it is: what looks old among them goes
 into the lists of Vortex_UI_Skins/Art.lua.
-Needs VUI_REF (AGENTS.md 2) with wow-ui-textures and db2; without them it is skipped."""
+Needs VUI_REF with wow-ui-textures and db2; without them it is skipped."""
 import argparse
 import concurrent.futures
 import os

@@ -3,9 +3,9 @@ local Style, Secret = ns.Style, ns.Secret
 
 --[[ GroupFinder: filters, sorting, highlights and sign-up helpers for Blizzard's premade group list
     (LFGListFrame), plus applicant details for group leaders. Clean-room: the feature ideas are common to
-    group-finder addons; the design and code are ours (docs/research/premade-groups-filter.md).
+    group-finder addons; the design and code are ours.
 
-    Taint rules (AGENTS rule 2, docs/ARCHITECTURE.md §13):
+    Taint rules:
       * Blizzard's list, selection and sign-up stay Blizzard's. Vortex never writes LFGListFrame fields, never
         replaces or reorders its results table and never calls its select/sign-up functions or
         C_LFGList.ApplyToGroup (undocumented). Groups that fail a Vortex filter are dimmed, not removed.
@@ -48,7 +48,7 @@ local M = ns:NewModule("GroupFinder", {
 M.LUST = { SHAMAN = true, MAGE = true, HUNTER = true, EVOKER = true }
 M.BREZ = { DRUID = true, DEATHKNIGHT = true, WARLOCK = true, PALADIN = true }
 
--- Words of the filter language and what they read (shown on the help line and in docs/GROUP_FINDER.md).
+-- Words of the filter language and what they read (shown on the help line).
 M.WORDS = {
     age = "minutes listed", members = "players in the group", slots = "free places",
     tanks = "tanks", heals = "healers", dps = "damage dealers",

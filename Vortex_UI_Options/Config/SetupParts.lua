@@ -58,8 +58,8 @@ Config.SETUP_PARTS = {
       keys = { "clock", "gold", "fps", "durability", "spec", "keystone", "bags", "volume", "blocks" } },
 }
 --[[ What a version line brought, by page (its key: "theme", a part's module, "features", "places") and by feature. The setup marks it
-    "New" for whoever finished the setup of an earlier version, until the page has been opened. Every release fills this in (AGENTS.md,
-    section 6); lines older than the last few can go. ]]
+    "New" for whoever finished the setup of an earlier version, until the page has been opened. Every release
+    fills this in; lines older than the last few can go. ]]
 Config.SETUP_NEW = {
     ["2.12"] = { "play" },
     ["2.11"] = { "play", "theme", "features" },
