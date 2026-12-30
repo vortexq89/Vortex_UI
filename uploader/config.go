@@ -13,7 +13,7 @@ import (
 // Set at build time:  -ldflags "-X main.defaultIngestKey=<PHOENIX_INGEST_KEY> -X main.defaultEndpoint=<url>"
 // A config.json next to the exe (or in the data folder) overrides both.
 var (
-	version          = "1.3.0"
+	version          = "1.4.0"
 	defaultEndpoint  = "https://vq8s.com/phoenix/api/ingest"
 	defaultIngestKey = "" // placeholder: filled at release time, never committed
 )
@@ -22,7 +22,7 @@ var (
 type Config struct {
 	Endpoint    string   `json:"endpoint,omitempty"`
 	IngestKey   string   `json:"ingestKey,omitempty"`
-	WowPaths    []string `json:"wowPaths,omitempty"`    // extra _retail_ (or World of Warcraft) folders to scan
+	WowPaths    []string `json:"wowPaths,omitempty"`    // extra World of Warcraft folders to scan
 	ScanSeconds int      `json:"scanSeconds,omitempty"` // how often the background mode looks for changes (default 60)
 	Disabled    bool     `json:"disabled,omitempty"`    // true: never upload (the uploader still runs and logs)
 

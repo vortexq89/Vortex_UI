@@ -11,7 +11,8 @@ One self-contained Windows exe, no installer, no runtime.
 
 Addons cannot reach the internet. Vortex UI writes its reports to
 `World of Warcraft\_retail_\WTF\Account\<account>\SavedVariables\Vortex_UI.lua` (variable `VortexUIBugsDB`) when
-the player logs out or types `/reload`. The uploader reads that file and POSTs reports it has not sent yet.
+the player logs out or types `/reload`. The uploader reads that file, for Retail and for WoW Forever (`_forever_`, since 1.4.0),
+and POSTs reports it has not sent yet.
 
 ## What it does
 
@@ -20,18 +21,25 @@ the player logs out or types `/reload`. The uploader reads that file and POSTs r
   Extra folders can be added with `--wow` or `wowPaths` in config.json.
 - **Reads the file safely**: a small parser for the SavedVariables subset of Lua (tables, strings, numbers,
   booleans, nil). Nothing is executed; anything else (function calls, expressions) is refused.
+- **Loses nothing on the way** (1.4.0): a new report first goes, already scrubbed, into `outbox.json` in the data folder
+  and leaves it only when the server's receipt names it (`stored`: the ids and counts its database holds after the upload).
+  Being offline, a restart, clearing the list in the game or the addon's limit of 500 reports cannot lose it any more. A
+  batch the server cannot read is halved until the one bad report stands alone; that one is put aside and tried again by
+  the next version of the app, the others go through. Switching reports off in the addon empties that account's outbox.
 - **Sends only what is new**: `state.json` remembers each report id and the count it was sent with. A report is
   sent again only when its count grew (the same error happened more often). The server is idempotent too, so a
   lost state file only produces "already there" answers.
 - **Background or once**: double-click starts it in the tray (status, Upload now, Open log, Open data folder,
   Vortex UI page, Start with Windows, Quit) and it re-checks every 60 s, only re-reading files whose time stamp
   changed. `--once` scans, uploads and exits (exit code 0 ok, 1 error, 2 no WoW folder found).
-- **Polite on errors**: 429 / 5xx / network errors back off and retry (honouring `Retry-After`); a refused key
-  (403) is logged and the background mode waits 30 minutes before trying again (Upload now tries at once).
+- **Polite on errors**: 429 / 5xx / network errors back off and retry (honouring `Retry-After`, else after 1, 2, 4 ... 30 minutes); a refused
+  key (403) keeps every report, says that a newer app is needed and tries again after 30 minutes (Upload now: at once).
+- **Says when it is out of date** (1.4.0): once a day it reads the newest version number from the public status page. The
+  tray menu then shows "Get the new version", which opens vq8s.com/vortex-ui. It never downloads or replaces itself.
 - **Logs** to `uploader.log` (rotated at 1 MB) in the data folder: `%LOCALAPPDATA%\Vortex UI Uploader`.
 
 What travels: the report fields of the shared contract (id, hash, kind, message, stack, locals, count, first/last
-seen, session, addon version, interface, build, locale, source) plus the random 16-hex `installId` the addon made.
+seen, session, addon version, interface, build, locale, source, flavor = Retail or Forever) plus the random 16-hex `installId` the addon made.
 No character, realm or account names: the account folder name is only used in the local log. The addon strips
 identity before it stores a report, and the uploader repeats that on what it sends (GUIDs, BattleTags, Windows user
 and account folders, every realm and character folder name of the account, text-like string locals).
@@ -115,10 +123,10 @@ longer matches, so the app refuses it and the Sim page shows the error until the
 VortexUploader.exe                     tray / background (first run also adds itself to "start with Windows")
 VortexUploader.exe --once              scan, upload, exit
 VortexUploader.exe --once --dry-run    show what would be sent
-  --wow <folder>        a World of Warcraft or _retail_ folder (repeatable)
+  --wow <folder>        a World of Warcraft folder (repeatable)
   --endpoint <url>      override the ingest URL (https only; http allowed for localhost testing)
   --key <key>           override the ingest key
-  --data-dir <folder>   where config.json, state.json and uploader.log live
+  --data-dir <folder>   where config.json, state.json, outbox.json and uploader.log live
   --no-tray             background without the tray icon
   --no-sim              ignore sim requests (config: "simDisabled": true)
   --allow-simc-download agree to download the verified SimulationCraft build without the dialog
@@ -164,7 +172,9 @@ tools/smoke/harness.lua .`) and `testdata/sim_results.lua` by the Go writer (`UP
 
 It also covers the parser (escapes, long strings, comments, refusals, depth limit), reading the sample
 file in `testdata/`, the sent-state rules, batching, the endpoint policy, folder detection, and a full cycle
-against a fake server (send, re-run sends nothing, a grown count is re-sent, a refused key surfaces).
+against a fake server (send, re-run sends nothing, a grown count is re-sent, a refused key surfaces). `outbox_test.go` is the
+delivery promise: offline with the list cleared and the app restarted, one bad report, an incomplete receipt, a foreign
+sign-in page that answers 200, a refused key.
 
 ## Third-party code
 

@@ -12,16 +12,20 @@ import (
 // install (it has WTF, Interface or the game executable). Sources, in order: config.json / --wow, the
 // Windows registry, Battle.net's own config and product database, then the usual install folders on every drive.
 
-// retailOf turns ".../World of Warcraft" or ".../World of Warcraft/_retail_" (or a path inside it) into the _retail_ folder.
-func retailOf(p string) string {
+var gameFolders = []string{"_retail_", "_forever_"}
+
+// gamesOf turns ".../World of Warcraft", or one of its game folders (or a path inside one), into all its game folders.
+func gamesOf(p string) []string {
 	p = strings.TrimSpace(strings.Trim(p, "\"'"))
 	if p == "" {
-		return ""
+		return nil
 	}
-	p = filepath.Clean(p)
-	for q := p; ; {
-		if strings.EqualFold(filepath.Base(q), "_retail_") {
-			return q
+	root := filepath.Clean(p)
+	for q := root; ; {
+		for _, g := range gameFolders {
+			if strings.EqualFold(filepath.Base(q), g) {
+				root = filepath.Dir(q)
+			}
 		}
 		parent := filepath.Dir(q)
 		if parent == q {
@@ -29,10 +33,25 @@ func retailOf(p string) string {
 		}
 		q = parent
 	}
-	return filepath.Join(p, "_retail_")
+	var out []string
+	for _, g := range gameFolders {
+		out = append(out, filepath.Join(root, g))
+	}
+	return out
 }
 
-func isRetail(dir string) bool {
+// retailOnly keeps the folders sims are for: SimulationCraft does not know WoW Forever.
+func retailOnly(dirs []string) []string {
+	var out []string
+	for _, d := range dirs {
+		if strings.EqualFold(filepath.Base(d), "_retail_") {
+			out = append(out, d)
+		}
+	}
+	return out
+}
+
+func isGame(dir string) bool {
 	for _, n := range []string{"WTF", "Interface", "Wow.exe", "WowT.exe"} {
 		if _, err := os.Stat(filepath.Join(dir, n)); err == nil {
 			return true
@@ -53,8 +72,8 @@ func pathsInText(b []byte) []string {
 	return out
 }
 
-// DetectRetail returns every retail folder found, deduplicated, in discovery order.
-func DetectRetail(extra []string) []string {
+// DetectGames returns every game folder found, deduplicated, in discovery order.
+func DetectGames(extra []string) []string {
 	var cand []string
 	cand = append(cand, extra...)
 	if v := os.Getenv("VORTEX_WOW_PATH"); v != "" {
@@ -64,17 +83,15 @@ func DetectRetail(extra []string) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, c := range cand {
-		r := retailOf(c)
-		if r == "" {
-			continue
-		}
-		k := strings.ToLower(r)
-		if seen[k] {
-			continue
-		}
-		seen[k] = true
-		if isRetail(r) {
-			out = append(out, r)
+		for _, r := range gamesOf(c) {
+			k := strings.ToLower(r)
+			if seen[k] {
+				continue
+			}
+			seen[k] = true
+			if isGame(r) {
+				out = append(out, r)
+			}
 		}
 	}
 	return out

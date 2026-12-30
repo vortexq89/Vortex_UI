@@ -28,12 +28,16 @@ type App struct {
 	holdUntil time.Time            // server asked us to wait (429 / 5xx / offline)
 	status    string
 	sims      *SimService // nil with --no-sim / --dry-run
+	out       *Outbox
+	misses    int       // uploads in a row that did not get through
+	update    string    // a newer version of this app
+	asked     time.Time // when we last looked for one
 }
 
 // Summary of one cycle.
 type Summary struct {
-	Folders, Files, Reports, Pending, Accepted, Updated, Duplicates, Rejected, OptedOut int
-	Err                                                                                 error
+	Folders, Files, Reports, Pending, Accepted, Updated, Duplicates, Rejected, OptedOut, Confirmed int
+	Err                                                                                            error
 }
 
 func (s Summary) String() string {
@@ -60,7 +64,7 @@ func NewApp(dataDir string, log *Logger, extraWow []string, endpoint, key string
 		return nil, err
 	}
 	WriteTemplate(dataDir)
-	return &App{cfg: cfg, cfgPath: path, dataDir: dataDir, log: log, state: LoadState(dataDir), up: NewUploader(cfg.Endpoint, cfg.IngestKey),
+	return &App{cfg: cfg, cfgPath: path, dataDir: dataDir, log: log, state: LoadState(dataDir), out: LoadOutbox(dataDir), up: NewUploader(cfg.Endpoint, cfg.IngestKey),
 		extraWow: append(extraWow, cfg.WowPaths...), dryRun: dry, done: map[string]time.Time{}, status: "Starting"}, nil
 }
 
@@ -70,11 +74,11 @@ func (a *App) setStatus(s string) { a.mu.Lock(); a.status = s; a.mu.Unlock() }
 func (a *App) folders(force bool) []string {
 	if force || a.retail == nil || time.Since(a.retailAt) > 10*time.Minute {
 		prev := len(a.retail)
-		a.retail = DetectRetail(a.extraWow)
+		a.retail = DetectGames(a.extraWow)
 		a.retailAt = time.Now()
 		if force || len(a.retail) != prev {
 			if len(a.retail) == 0 {
-				a.log.Printf("no World of Warcraft _retail_ folder found (add \"wowPaths\" to config.json or pass --wow)")
+				a.log.Printf("no World of Warcraft _retail_ or _forever_ folder found (add \"wowPaths\" to config.json or pass --wow)")
 			}
 			for _, r := range a.retail {
 				a.log.Printf("watching %s", r)
@@ -109,33 +113,120 @@ func (a *App) Cycle(force bool) Summary {
 			if ok {
 				a.done[f] = st.ModTime()
 			}
-			if s.Err != nil {
-				var re *RetryError
-				var fe *FatalError
-				if errors.As(s.Err, &re) {
-					a.holdUntil = time.Now().Add(re.After)
-				} else if errors.As(s.Err, &fe) {
-					a.holdUntil = time.Now().Add(fatalHold) // e.g. a refused key: no point asking every minute
-				}
-				break
-			}
 		}
+	}
+	a.saveOutbox() // on the disk before anything goes out
+	if !a.dryRun && !a.cfg.Disabled {
+		a.deliver(&s)
+		a.saveOutbox()
 	}
 	if err := a.state.Save(); err != nil {
 		a.log.Printf("could not save state: %v", err)
 	}
+	waiting, refused := a.out.Len()
 	switch {
+	case s.Err != nil && waiting > 0:
+		a.setStatus(fmt.Sprintf("%d report(s) kept until they get through: %v", waiting, s.Err))
 	case s.Err != nil:
 		a.setStatus("Waiting: " + s.Err.Error())
-	case s.Pending > 0:
-		a.setStatus(fmt.Sprintf("Sent %d report(s) at %s", s.Accepted+s.Updated, time.Now().Format("15:04")))
-	case a.status == "Starting":
+	case refused > 0:
+		a.setStatus(fmt.Sprintf("Delivered, %d kept for a newer version of this app", refused))
+	case s.Confirmed > 0:
+		a.setStatus(fmt.Sprintf("%d report(s) delivered and confirmed at %s", s.Confirmed, time.Now().Format("15:04")))
+	case a.Status() == "Starting":
 		a.setStatus("Up to date")
 	}
 	return s
 }
 
-// file handles one SavedVariables file; true when everything in it is delivered.
+func (a *App) saveOutbox() {
+	if a.dryRun {
+		return
+	}
+	if err := a.out.Save(); err != nil {
+		a.log.Printf("could not save the outbox: %v", err)
+	}
+}
+
+// deliver sends what waits in the outbox. A report leaves it only when the server's receipt names it.
+func (a *App) deliver(s *Summary) {
+	for install, rs := range a.out.Waiting() {
+		if a.cfg.IngestKey == "" {
+			s.Err = &FatalError{Err: errors.New("no ingest key configured (config.json \"ingestKey\")")}
+		}
+		for _, b := range Batches(rs) {
+			if s.Err == nil {
+				s.Err = a.send(install, b, s)
+			}
+		}
+	}
+	if s.Err == nil {
+		a.misses = 0
+		return
+	}
+	a.log.Printf("upload failed: %v", s.Err)
+	a.misses++
+	hold := fatalHold // e.g. a refused key: no point asking every minute
+	var re *RetryError
+	if errors.As(s.Err, &re) {
+		if hold = re.After; !re.Told { // the server did not say when: 1, 2, 4 ... 30 minutes
+			hold = min(time.Minute<<min(a.misses-1, 5), fatalHold)
+		}
+	}
+	a.holdUntil = time.Now().Add(hold)
+}
+
+// send delivers one batch. A batch the server will not take is cut in half until the report it stumbles over stands alone;
+// that one is put aside, so it cannot hold up the others.
+func (a *App) send(install string, b []Report, s *Summary) error {
+	res, err := a.up.Send(install, b)
+	var fe *FatalError
+	if errors.As(err, &fe) && fe.Content {
+		if len(b) == 1 {
+			a.out.Refuse(b[0].ID, fe.Error())
+			s.Rejected++
+			a.log.Printf("  put aside %s: %v", b[0].ID, err)
+			return nil
+		}
+		if err := a.send(install, b[:len(b)/2], s); err != nil {
+			return err
+		}
+		return a.send(install, b[len(b)/2:], s)
+	}
+	if res != nil {
+		a.heard(res.App)
+	}
+	if err != nil {
+		return err
+	}
+	refused := map[string]bool{}
+	for _, rj := range res.Rejected {
+		refused[rj.ID] = true
+		a.out.Refuse(rj.ID, rj.Reason)
+		a.log.Printf("  server rejected %s: %s", rj.ID, rj.Reason)
+	}
+	var sure []Report
+	for _, r := range b {
+		if !refused[r.ID] && (res.Stored == nil || res.Stored[r.ID] >= r.Count) {
+			sure = append(sure, r)
+			a.out.Confirmed(r.ID, r.Count)
+		}
+	}
+	a.state.MarkSent(sure)
+	s.Accepted += res.Accepted
+	s.Updated += res.Updated
+	s.Duplicates += res.Duplicates
+	s.Rejected += len(res.Rejected)
+	s.Confirmed += len(sure)
+	a.log.Printf("  sent %d: accepted %d, updated %d, already there %d, rejected %d, confirmed %d", len(b), res.Accepted, res.Updated,
+		res.Duplicates, len(res.Rejected), len(sure))
+	if missing := len(b) - len(sure) - len(res.Rejected); missing > 0 {
+		return &RetryError{Err: fmt.Errorf("the server confirmed %d of %d reports", len(sure), len(b))}
+	}
+	return nil
+}
+
+// file reads one SavedVariables file and puts what is new into the outbox; true when nothing in it is left to pick up.
 func (a *App) file(path string, s *Summary) bool {
 	db, err := ReadBugsDB(path)
 	if err != nil {
@@ -160,6 +251,9 @@ func (a *App) file(path string, s *Summary) bool {
 		if p := a.state.Pending(db.Reports); len(p) > 0 && !a.dryRun { // --dry-run changes nothing
 			a.state.MarkSkipped(p)
 		}
+		if n := a.out.DropInstall(db.InstallID); n > 0 {
+			a.log.Printf("forgot %d report(s) that waited for this account", n)
+		}
 		s.OptedOut++
 		a.log.Printf("skipping %s (account %s): \"Send error reports to the author\" is off in Vortex UI", path, db.Account)
 		return true
@@ -180,32 +274,11 @@ func (a *App) file(path string, s *Summary) bool {
 		a.log.Printf("uploading is disabled in config.json")
 		return false
 	}
-	if a.cfg.IngestKey == "" {
-		s.Err = &FatalError{errors.New("no ingest key configured (config.json \"ingestKey\")")}
-		a.log.Printf("%v", s.Err)
-		return false
-	}
 	scrub := NewScrubber(path)
 	for i := range pending {
 		pending[i] = scrub.Report(pending[i])
 	}
-	for _, b := range Batches(pending) {
-		res, err := a.up.Send(db.InstallID, b)
-		if err != nil {
-			s.Err = err
-			a.log.Printf("upload failed: %v", err)
-			return false
-		}
-		a.state.MarkSent(b)
-		s.Accepted += res.Accepted
-		s.Updated += res.Updated
-		s.Duplicates += res.Duplicates
-		s.Rejected += len(res.Rejected)
-		for _, rj := range res.Rejected {
-			a.log.Printf("  server rejected %s: %s", rj.ID, rj.Reason)
-		}
-		a.log.Printf("  sent %d: accepted %d, updated %d, already there %d, rejected %d", len(b), res.Accepted, res.Updated, res.Duplicates, len(res.Rejected))
-	}
+	a.out.Put(db.InstallID, pending)
 	return true
 }
 
@@ -237,6 +310,7 @@ func (a *App) Loop(stop <-chan struct{}, kick <-chan struct{}) {
 		go a.sims.Worker(stop)
 	}
 	a.report(a.Cycle(true))
+	a.AskNews()
 	a.scanSims(true)
 	for {
 		select {
@@ -250,6 +324,7 @@ func (a *App) Loop(stop <-chan struct{}, kick <-chan struct{}) {
 			a.scanSims(true)
 		case <-t.C:
 			a.report(a.Cycle(false))
+			a.AskNews()
 		case <-simTick.C:
 			a.scanSims(false)
 		}
@@ -260,7 +335,7 @@ const simScanEvery = 5 * time.Second
 
 func (a *App) scanSims(force bool) {
 	if a.sims != nil {
-		a.sims.Enqueue(a.sims.Scan(a.folders(false), force))
+		a.sims.Enqueue(a.sims.Scan(retailOnly(a.folders(false)), force))
 	}
 }
 
@@ -270,7 +345,7 @@ func (a *App) RunSimsOnce() int {
 		return 0
 	}
 	n := 0
-	for _, q := range a.sims.Scan(a.folders(false), true) {
+	for _, q := range a.sims.Scan(retailOnly(a.folders(false)), true) {
 		res := a.sims.Run(q)
 		a.log.Printf("sim %s: %s %s", q.ID, res.State, res.Error)
 		n++
@@ -279,7 +354,7 @@ func (a *App) RunSimsOnce() int {
 }
 
 func (a *App) report(s Summary) {
-	if s.Pending > 0 || s.Err != nil {
+	if s.Pending > 0 || s.Confirmed > 0 || s.Err != nil {
 		a.log.Printf("%s", s)
 	}
 }

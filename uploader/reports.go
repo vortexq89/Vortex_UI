@@ -26,6 +26,7 @@ type Report struct {
 	Build        string `json:"build"`
 	Locale       string `json:"locale"`
 	Source       string `json:"source"`
+	Flavor       string `json:"flavor,omitempty"`
 }
 
 // BugsDB is what one account's SavedVariables file holds.
@@ -41,7 +42,7 @@ type BugsDB struct {
 
 const savedVariable = "VortexUIBugsDB"
 
-// SavedVariablesFiles lists every account's Vortex_UI.lua under a _retail_ folder.
+// SavedVariablesFiles lists every account's Vortex_UI.lua under a game folder (_retail_, _forever_).
 func SavedVariablesFiles(retail string) []string {
 	m, _ := filepath.Glob(filepath.Join(retail, "WTF", "Account", "*", "SavedVariables", "Vortex_UI.lua"))
 	sort.Strings(m)
@@ -111,7 +112,7 @@ func ReadBugsDB(path string) (*BugsDB, error) {
 			Stack: str(t, "stack"), Locals: str(t, "locals"), Count: integer(t, "count"),
 			FirstSeen: integer(t, "firstSeen"), LastSeen: integer(t, "lastSeen"), Session: integer(t, "session"),
 			AddonVersion: str(t, "addonVersion"), Interface: integer(t, "interface"), Build: str(t, "build"),
-			Locale: str(t, "locale"), Source: str(t, "source"),
+			Locale: str(t, "locale"), Source: str(t, "source"), Flavor: str(t, "flavor"),
 		}
 		if r.ID == "" || r.Hash == "" || r.Message == "" {
 			db.Skipped++

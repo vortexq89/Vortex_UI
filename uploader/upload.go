@@ -26,11 +26,13 @@ type uploadBody struct {
 
 // UploadResult is the server's answer.
 type UploadResult struct {
-	OK         bool   `json:"ok"`
-	Accepted   int    `json:"accepted"`
-	Updated    int    `json:"updated"`
-	Duplicates int    `json:"duplicates"`
-	Error      string `json:"error"`
+	OK         bool             `json:"ok"`
+	Accepted   int              `json:"accepted"`
+	Updated    int              `json:"updated"`
+	Duplicates int              `json:"duplicates"`
+	Error      string           `json:"error"`
+	Stored     map[string]int64 `json:"stored"` // the receipt: report id -> the count the server's database holds now
+	App        AppNews          `json:"app"`
 	Rejected   []struct {
 		ID     string `json:"id"`
 		Reason string `json:"reason"`
@@ -40,15 +42,19 @@ type UploadResult struct {
 // RetryError says when to try again (429 / 5xx / network).
 type RetryError struct {
 	After time.Duration
+	Told  bool // the server named the time itself
 	Err   error
 }
 
 func (e *RetryError) Error() string {
-	return fmt.Sprintf("%v (retry in %s)", e.Err, e.After.Round(time.Second))
+	return e.Err.Error()
 }
 
 // FatalError is a refusal that retrying will not fix (bad key, bad request).
-type FatalError struct{ Err error }
+type FatalError struct {
+	Err     error
+	Content bool // it is about what was sent, not about this app or its key
+}
 
 func (e *FatalError) Error() string { return e.Err.Error() }
 
@@ -86,36 +92,42 @@ func Batches(rs []Report) [][]Report {
 func (u *Uploader) Send(installID string, rs []Report) (*UploadResult, error) {
 	body, err := json.Marshal(uploadBody{Schema: schema, InstallID: installID, Uploader: version, Reports: rs})
 	if err != nil {
-		return nil, &FatalError{err}
+		return nil, &FatalError{Err: err}
 	}
 	req, err := http.NewRequest(http.MethodPost, u.Endpoint, bytes.NewReader(body))
 	if err != nil {
-		return nil, &FatalError{err}
+		return nil, &FatalError{Err: err}
 	}
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("X-Phoenix-Key", u.Key)
 	req.Header.Set("User-Agent", "VortexUploader/"+version+" (+https://vq8s.com/vortex-ui)")
 	res, err := u.Client.Do(req)
 	if err != nil {
-		return nil, &RetryError{After: time.Minute, Err: err}
+		return nil, &RetryError{Err: errors.New("no connection to vq8s.com")}
 	}
 	defer res.Body.Close()
-	raw, _ := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	raw, err := io.ReadAll(io.LimitReader(res.Body, 1<<20))
+	if err != nil {
+		return nil, &RetryError{Err: errors.New("the server's answer broke off")}
+	}
 	var out UploadResult
 	_ = json.Unmarshal(raw, &out)
 	switch {
 	case res.StatusCode == http.StatusOK && out.OK:
 		return &out, nil
 	case res.StatusCode == http.StatusTooManyRequests || res.StatusCode >= 500:
-		after := 5 * time.Minute
+		after, told := time.Duration(0), false
 		if s, err := strconv.Atoi(res.Header.Get("Retry-After")); err == nil && s > 0 {
-			after = time.Duration(s) * time.Second
+			after, told = time.Duration(s)*time.Second, true
 		}
-		return nil, &RetryError{After: after, Err: fmt.Errorf("server said %d %s", res.StatusCode, msg(out, raw))}
+		return nil, &RetryError{After: after, Told: told, Err: fmt.Errorf("server said %d %s", res.StatusCode, msg(out, raw))}
 	case res.StatusCode == http.StatusForbidden:
-		return nil, &FatalError{errors.New("the ingest key was refused (403) - check ingestKey in config.json")}
+		return &out, &FatalError{Err: errors.New("this version of the app is no longer accepted, get the new one at " + website)}
+	case res.StatusCode == http.StatusOK: // 200 without the server's own words: a hotel's sign-in page, a proxy
+		return nil, &RetryError{Err: errors.New("something other than vq8s.com answered")}
 	default:
-		return nil, &FatalError{fmt.Errorf("server said %d %s", res.StatusCode, msg(out, raw))}
+		about := res.StatusCode == http.StatusBadRequest || res.StatusCode == http.StatusRequestEntityTooLarge
+		return nil, &FatalError{Err: fmt.Errorf("server said %d %s", res.StatusCode, msg(out, raw)), Content: about}
 	}
 }
 

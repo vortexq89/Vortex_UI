@@ -118,13 +118,19 @@ func TestEndpointPolicy(t *testing.T) {
 	}
 }
 
-func TestRetailDetection(t *testing.T) {
+func TestGameDetection(t *testing.T) {
 	root := t.TempDir()
 	wow := filepath.Join(root, "World of Warcraft")
 	_ = os.MkdirAll(filepath.Join(wow, "_retail_", "WTF"), 0o755)
-	got := DetectRetail([]string{wow, filepath.Join(wow, "_retail_"), filepath.Join(root, "nothing")})
-	if len(got) != 1 || filepath.Base(got[0]) != "_retail_" {
-		t.Fatalf("%v", got)
+	_ = os.MkdirAll(filepath.Join(wow, "_forever_", "WTF"), 0o755)
+	for _, from := range []string{wow, filepath.Join(wow, "_retail_"), filepath.Join(wow, "_forever_", "WTF")} {
+		got := DetectGames([]string{from, filepath.Join(root, "nothing")})
+		if len(got) != 2 || filepath.Base(got[0]) != "_retail_" || filepath.Base(got[1]) != "_forever_" {
+			t.Fatalf("from %s: %v", from, got)
+		}
+		if r := retailOnly(got); len(r) != 1 || filepath.Base(r[0]) != "_retail_" {
+			t.Fatalf("sims are for Retail: %v", r)
+		}
 	}
 	cfg := []byte(`{"Client":{"Install":{"DefaultInstallPath":"D:\\Games\\ALL GAMES"}},"x":"D:\\Games\\ALL GAMES\\World of Warcraft\\_retail_"}`)
 	if p := pathsInText(cfg); len(p) != 1 || !strings.HasSuffix(p[0], `ALL GAMES\World of Warcraft`) {

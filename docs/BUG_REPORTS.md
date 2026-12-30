@@ -66,7 +66,13 @@ VortexUIBugsDB = {
 
 ## Upload
 
-The uploader finds every `WTF\Account\*\SavedVariables\Vortex_UI.lua`, parses `VortexUIBugsDB` and posts new
+The uploader finds every `WTF\Account\*\SavedVariables\Vortex_UI.lua` of Retail and of WoW Forever, parses `VortexUIBugsDB` and posts new
 reports to `https://vq8s.com/phoenix/api/ingest`. Download it from <https://vq8s.com/vortex-ui>. The settings page
 *Bugs → Upload reports to VQ8S.com* holds the **Send error reports to the author** switch and shows the install ID
 so players can quote it. `/vortex bugs share` toggles the switch, `/vortex bugs share on|off` sets it.
+
+## What is guaranteed, and what is not
+
+From the moment the game has written the file, a report arrives: the uploader (1.4.0+) keeps it on the PC until the server's
+receipt names it. Before that moment nobody can help: an addon cannot write to the disk, the game does it at `/reload`, logout
+and exit. When the game itself crashes, what was caught since the last save is gone.

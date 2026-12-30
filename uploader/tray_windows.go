@@ -20,6 +20,8 @@ func runTray(app *App, stop chan struct{}, kick chan struct{}) {
 		status := systray.AddMenuItem("Starting…", "")
 		status.Disable()
 		systray.AddSeparator()
+		update := systray.AddMenuItem("Get the new version", website)
+		update.Hide()
 		now := systray.AddMenuItem("Upload now", "Scan the SavedVariables and send anything new")
 		logs := systray.AddMenuItem("Open log", "uploader.log")
 		folder := systray.AddMenuItem("Open data folder", "config, state and log")
@@ -48,7 +50,11 @@ func runTray(app *App, stop chan struct{}, kick chan struct{}) {
 				case <-t.C:
 					s := app.Status()
 					status.SetTitle(s)
-					systray.SetTooltip("Vortex Uploader · " + s)
+					systray.SetTooltip(short("Vortex Uploader · "+s, 120))
+					if v := app.Update(); v != "" {
+						update.SetTitle("Get the new version " + v)
+						update.Show()
+					}
 					if app.sims != nil {
 						simStatus.SetTitle(app.sims.Status())
 						showIf(simReport, app.sims.Report() != "")
@@ -74,12 +80,14 @@ func runTray(app *App, stop chan struct{}, kick chan struct{}) {
 					case kick <- struct{}{}:
 					default:
 					}
+				case <-update.ClickedCh:
+					open(website)
 				case <-logs.ClickedCh:
 					open(app.log.Path())
 				case <-folder.ClickedCh:
 					open(app.dataDir)
 				case <-site.ClickedCh:
-					open("https://vq8s.com/vortex-ui")
+					open(website)
 				case <-startup.ClickedCh:
 					on := !startup.Checked()
 					if err := setStartup(on); err == nil {
@@ -105,4 +113,12 @@ func showIf(m *systray.MenuItem, on bool) {
 	} else {
 		m.Hide()
 	}
+}
+
+// Windows cuts a tooltip at 127 characters, in the middle of a letter if it must.
+func short(s string, n int) string {
+	if r := []rune(s); len(r) > n {
+		return string(r[:n-1]) + "…"
+	}
+	return s
 }
