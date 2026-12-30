@@ -27,6 +27,7 @@ the game screen means "live or yours": your cast, your row in the meter, your ta
 |---|---|---|
 | Corners | One radius for the whole screen (4 UI units), cut out of fills, icons and portraits with sliced masks whose corners are drawn pixel for pixel. Meter rows 3 at most, minimap round | `Skin:Clip`, `Skin:SetCorners`, `theme.corners`, a border's `round` |
 | Edge | Border style "Vortex": a dark hairline and a close, faint shadow. Everything follows Appearance; small icons carry no shadow | `Style.Border()` |
+| Theme edge | Around every part (bars, map, cast bar, player, target, focus, party and raid as one block, chat, meter, micro and game menu, settings window): a line and a soft light in the theme's colour, and on it what the theme is made of: Vortex flames, Phoenix sparks, Clean ice, Vivid lightning, Grove vines, Crimson thorns, Moonlight mist. Lower on small frames (`F.STYLE`), never between two frames that touch, still in a fight at "subtle" | `UI/Flame.lua`, `edge` in `T.presets`, `tools/media/gen_effects.py --edges out.png` |
 | Light | `Skin:LiveEdge(bar, shade, strength)`; bar texture "Light" adds light from above | `theme.liveEdge`, `BarLight` |
 | Colour | `U.BarColor(r, g, b)`: 12 % calmer, never brighter than white text can be read on. Names in text keep the game's colours | `theme.softColors` |
 | Type | Vortex Font 2: Sofia Sans Semi Condensed, regular 540, semibold 670, bold 790, tabular figures, box centred on the capitals; Latin, Greek and Cyrillic | tools/media/vortex_font/build.py |

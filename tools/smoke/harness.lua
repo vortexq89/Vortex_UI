@@ -1057,8 +1057,9 @@ try("movers", function()
     local count = {}
     for _, entry in ipairs(M:GetEntries()) do count[M.GroupOf(entry)] = (count[M.GroupOf(entry)] or 0) + 1 end
     assert(count.frames and count.bars and count.combat and count.windows, "a group of Layout mode is empty")
+    M:Focus("uf.player")
     M:ShowGroup("bars")
-    assert(M.ShownGroup() == "bars" and M.GroupOf(M:GetSelected()) == "bars", "the selected box is not one that stands there")
+    assert(M.ShownGroup() == "bars" and M:GetSelected() == nil, "a box that does not stand there is still selected")
     M:Focus("uf.player")
     assert(M.ShownGroup() == "all" and M:GetSelected().key == "uf.player", "a box of another group cannot be reached")
     assert(#M:Choices() > 20, "the list of the bar is short")

@@ -462,3 +462,13 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   unlisted: making them public is the owner's step. From here on each release goes to both with the same command.
   **The website's feature list** is written from the options in one go (harness with no tests, then the list), not with the full test.
   **Next**: the review goes on with the game screen, Layout mode, Victonator's panel, the window skins and the glows page.
+- **Turn 103, 30 Dec 2026: 2.10.0 (theme edges; the second round of the interface review)**. Owner, 04:30: the blue border and flames
+  on cast bar, map, player and target, group, raid, chat, meter, micro menu, game menu and the settings window too, each theme with its
+  own border and effect, without losing frames. `UI/Flame.lua` now draws the theme's edge for nine parts; six new sheets from
+  `tools/media/gen_effects.py`. A roster that stays as large or a theme that fades in only changes the colour, nothing starts over.
+  The game's own menus get a frame of ours beside them (`Flame:Around`): the game arranges their children, ours must not be among them.
+  **Found by looking in the game**: the strip under a recipe (2.9.0) never showed a number, since its button has no
+  `SetEnabledState`, and every stand-in of the offline game answered it. A frame the addon makes without a template now has the methods
+  of `tools/smoke/widget_methods.txt` and its own, no others. The price arrows had no glyph in the font (an empty box);
+  `tools/check_locales.py` looks up every sign in the fonts.
+  Layout mode chose a frame by itself when it opened; the bar asks for one now. The offline pictures draw a square map, and flames.
