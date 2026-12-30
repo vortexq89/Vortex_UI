@@ -2,8 +2,8 @@ local _, ns = ...
 local L, P = ns.L, ns.Previews
 local W = ns.Widgets
 
---[[ The helpers of Quality of Life side by side as they stand on the screen, built and styled by the module itself. What is
-    switched off is drawn faint, so the picture shows what there is to have. ]]
+--[[ The helpers of Quality of Life as they stand on the screen, each tab its own, built and styled by the module itself. What
+    is switched off is drawn faint, so the picture shows what there is to have. ]]
 local ROW = 40
 local OFF = 0.55 -- (stronger than elsewhere: at first everything here is off)
 
@@ -21,8 +21,12 @@ P:Register("helpers", {
         local arrow = W.Icon(stage, "cursor", 18, "text.primary", "OVERLAY")
         local VALUES = { crit = 24.8, haste = 18.3, mastery = 41.6, versatility = 9.2, leech = 3.1, avoidance = 2.4, speed = 100,
             dodge = 8.5, parry = 12.1, block = 22.7 }
+        -- the cursor and the skyriding bar stand alone, in the middle, on the tabs that set them up
+        local parts = { [stats] = "combat", [alerts] = "combat", [cross] = "combat", [cursor] = "cursor", [arrow] = "cursor" }
+        if raid then parts[raid] = "combat" end
+        if sky then parts[sky] = "travel" end
         return function(self)
-            local db = m.db
+            local db, tab = m.db, self.close or "combat"
             m:StyleStats(stats)
             m.FillStats(stats, VALUES)
             stats:ClearAllPoints()
@@ -46,7 +50,7 @@ P:Register("helpers", {
             m:StyleCursor(cursor)
             m.SampleCursor(cursor)
             cursor:ClearAllPoints()
-            cursor:SetPoint("TOP", 90, -P.MARGIN - 1.6 * ROW)
+            cursor:SetPoint("CENTER")
             off(cursor, db.cursorRing)
             arrow:ClearAllPoints()
             arrow:SetPoint("TOPLEFT", cursor, "CENTER", -2, 2)
@@ -64,10 +68,11 @@ P:Register("helpers", {
                 m:StyleSkyriding(sky)
                 m.SampleSkyriding(sky)
                 sky:ClearAllPoints()
-                sky:SetPoint("TOP", -10, -P.MARGIN - 3.6 * ROW)
+                sky:SetPoint("CENTER")
                 off(sky, db.skyriding.enabled)
                 P.Hot(self, sky, "skyriding.enabled", L.QUALITY_SKYRIDING, { "skyriding.enabled", "skyriding.width", "skyriding.height" })
             end
+            for part, where in pairs(parts) do part:SetShown(where == tab) end
         end
     end,
 })

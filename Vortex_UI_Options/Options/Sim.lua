@@ -421,7 +421,7 @@ ns:RegisterOptions("Sim", {
     { type = "select", key = "fight.style", label = "SIM_FIGHT_STYLE", desc = "SIM_FIGHT_STYLE_DESC", values = styles,
       keywords = "patchwerk dungeon slice movement cleave simc fight style" },
     { type = "range", key = "fight.targets", label = "SIM_TARGETS", min = 1, max = 10, step = 1 },
-    { type = "range", key = "fight.length", label = "SIM_LENGTH", desc = "SIM_LENGTH_DESC", min = 60, max = 600, step = 30 },
+    { type = "range", key = "fight.length", label = "SIM_LENGTH", unit = "s", desc = "SIM_LENGTH_DESC", min = 60, max = 600, step = 30 },
     { type = "select", key = "rotation", label = "SIM_ROTATION", desc = "SIM_ROTATION_DESC", values = rotations,
       keywords = "apl action priority list assisted highlight one button single rotation simc" },
     { type = "button", label = "SIM_TEST", desc = "SIM_TEST_DESC", button = "SIM_TEST_BUTTON", icon = "test",

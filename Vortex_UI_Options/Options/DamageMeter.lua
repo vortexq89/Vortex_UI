@@ -209,7 +209,7 @@ add({
     meter({ type = "toggle", key = "meter.tooltip", label = "DM_TOOLTIP", desc = "DM_TOOLTIP_DESC" }),
     meter({ type = "range", key = "meter.idleAlpha", label = "DM_IDLE_ALPHA", desc = "DM_IDLE_ALPHA_DESC",
       min = 0.1, max = 1, step = 0.05, percent = true }),
-    meter({ type = "range", key = "meter.rate", label = "DM_RATE", desc = "DM_RATE_DESC",
+    meter({ type = "range", key = "meter.rate", label = "DM_RATE", unit = "s", desc = "DM_RATE_DESC",
       min = 0.1, max = 2, step = 0.1 }),
     { type = "select", label = "DM_NEW", desc = "DM_NEW_DESC", values = {
         { value = "keep", label = "DM_NEW_KEEP" }, { value = "reset", label = "DM_NEW_RESET" }, { value = "ask", label = "DM_NEW_ASK" },

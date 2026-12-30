@@ -129,7 +129,7 @@ ns:RegisterOptions("CastBars", {
     ------------------------------------------------------------ behaviour
     { type = "tab", label = "TAB_BEHAVIOUR", preview = false },
     { type = "header", label = "CB_END", icon = "error" },
-    px({ type = "range", key = "bars.@.hold", label = "CB_HOLD", desc = "CB_HOLD_DESC", min = 0, max = 3, step = 0.1 }),
+    px({ type = "range", key = "bars.@.hold", label = "CB_HOLD", unit = "s", desc = "CB_HOLD_DESC", min = 0, max = 3, step = 0.1 }),
     px({ type = "toggle", key = "bars.@.flash", label = "CB_FLASH", desc = "CB_FLASH_DESC", keywords = "interrupted flash success" }),
     { type = "header", label = "CB_ENEMY", icon = "interrupt", hidden = notMine },
     px({ type = "toggle", key = "bars.@.kick", label = "CB_KICK", desc = "CB_KICK_DESC", hidden = notMine,

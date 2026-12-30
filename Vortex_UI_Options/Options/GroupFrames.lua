@@ -436,7 +436,7 @@ ns:RegisterOptions("GroupFrames", splice({
     vc({ type = "key", key = "vcursive.keys.self", label = "VCURSIVE_KEY_SELF", desc = "VCURSIVE_KEY_DESC" }),
     vc({ type = "key", key = "vcursive.keys.mouse", label = "VCURSIVE_KEY_MOUSE", desc = "VCURSIVE_KEY_DESC" }),
     ------------------------------------------------------------ click casting (ClickCast.lua)
-    { type = "tab", label = "TAB_BEHAVIOUR", preview = false },
+    { type = "tab", label = "GF_TAB_CLICK", preview = false },
     { type = "description", text = "GF_NOTE", hidden = vortex },
     { type = "header", label = "GF_TAB_CLICK", icon = "mouse" },
     px({ type = "toggle", key = "clickCast.enabled", label = "GF_CC_ENABLE", desc = "GF_CC_ENABLE_DESC", combat = true,

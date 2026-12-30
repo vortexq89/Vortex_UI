@@ -77,10 +77,11 @@ ns:RegisterOptions("Quality", {
       cog = { { type = "sound", key = "alerts.whisperSound", label = "QUALITY_ALERTS_SOUND" } } },
     { type = "toggle", key = "alerts.durability", label = "QUALITY_ALERTS_REPAIR", desc = "QUALITY_ALERTS_REPAIR_DESC",
       keywords = "durability repair broken armor",
-      cog = { { type = "range", key = "alerts.durabilityAt", label = "QUALITY_ALERTS_REPAIR_AT", min = 5, max = 60, step = 5 } } },
+      cog = { { type = "range", key = "alerts.durabilityAt", label = "QUALITY_ALERTS_REPAIR_AT",
+        unit = "%", min = 5, max = 60, step = 5 } } },
     { type = "toggle", key = "alerts.scroll", label = "QUALITY_ALERTS_SCROLL", desc = "QUALITY_ALERTS_SCROLL_DESC", disabled = noAlerts,
       keywords = "scrolling combat text notices" },
-    { type = "range", key = "alerts.duration", label = "QUALITY_FEED_DURATION", min = 1, max = 8, step = 0.5, disabled = noAlerts },
+    { type = "range", key = "alerts.duration", label = "FCT_DURATION", unit = "s", min = 1, max = 8, step = 0.5, disabled = noAlerts },
     Opt.With(Opt.Text("alerts.text", "QUALITY_STATS_TEXT", { min = 12, max = 40, colorless = true }), { disabled = noAlerts }),
 
     { type = "header", label = "QUALITY_STATS", icon = "stats" },
@@ -115,7 +116,7 @@ ns:RegisterOptions("Quality", {
       disabled = function(m) return noCross(m) or m.db.crosshair.style == "ring" end },
     cross({ type = "toggle", key = "crosshair.combatOnly", label = "QUALITY_RING_COMBAT" }),
 
-    { type = "tab", label = "QUALITY_TAB_CURSOR" },
+    { type = "tab", label = "QUALITY_TAB_CURSOR", close = "cursor" },
     { type = "header", label = "QUALITY_CURSOR", icon = "cursor" },
     { type = "toggle", key = "cursorRing", label = "QUALITY_RING", desc = "QUALITY_RING_DESC", gate = true,
       keywords = "cursor mouse ring circle highlight" },
@@ -133,7 +134,7 @@ ns:RegisterOptions("Quality", {
       keywords = "cursor trail sparkle" }),
     ringRow({ type = "toggle", key = "ringCombatOnly", label = "QUALITY_RING_COMBAT", desc = "QUALITY_RING_COMBAT_DESC" }),
 
-    { type = "tab", label = "QUALITY_TAB_TRAVEL" },
+    { type = "tab", label = "QUALITY_TAB_TRAVEL", close = "travel" },
     { type = "header", label = "QUALITY_SKYRIDING", icon = "skyriding", feature = "skyriding" },
     sky({ type = "toggle", key = "skyriding.enabled", label = "QUALITY_SKYRIDING", desc = "QUALITY_SKYRIDING_DESC", gate = true,
       disabled = false, keywords = "dragonriding vigor glide speed second wind whirling surge mount" }),
@@ -161,7 +162,7 @@ ns:RegisterOptions("Quality", {
     { type = "button", label = "QUALITY_FLIGHT_FORGET", desc = "QUALITY_FLIGHT_FORGET_DESC", button = "QUALITY_FLIGHT_FORGET_BUTTON",
       icon = "delete", func = function(m) m:ForgetFlights() end },
 
-    { type = "tab", label = "QUALITY_TAB_FEED" },
+    { type = "tab", label = "QUALITY_TAB_FEED", preview = false },
     { type = "header", label = "QUALITY_FEED", icon = "loot" },
     { type = "toggle", key = "feed.enabled", label = "QUALITY_FEED_SHOW", desc = "QUALITY_FEED_DESC", gate = true,
       keywords = "loot feed received items gold money currency toast list" },
@@ -171,13 +172,13 @@ ns:RegisterOptions("Quality", {
     { type = "toggle", key = "feed.money", label = "QUALITY_FEED_MONEY", desc = "QUALITY_FEED_MONEY_DESC", disabled = noFeed },
     { type = "toggle", key = "feed.currency", label = "QUALITY_FEED_CURRENCY", disabled = noFeed },
     { type = "header", label = "QUALITY_FEED_LAYOUT", icon = "layout" },
-    { type = "range", key = "feed.duration", label = "QUALITY_FEED_DURATION", min = 2, max = 20, step = 1, disabled = noFeed },
+    { type = "range", key = "feed.duration", label = "FCT_DURATION", unit = "s", min = 2, max = 20, step = 1, disabled = noFeed },
     { type = "range", key = "feed.rows", label = "QUALITY_FEED_ROWS", min = 1, max = 10, step = 1, disabled = noFeed },
     { type = "range", key = "feed.width", label = "UF_WIDTH", min = 180, max = 400, step = 2, disabled = noFeed },
     { type = "select", key = "feed.grow", label = "QUALITY_FEED_GROW", values = {
         { value = "up", label = "GROW_UP" }, { value = "down", label = "GROW_DOWN" } }, disabled = noFeed },
 
-    { type = "tab", label = "QUALITY_TAB_INTERFACE" },
+    { type = "tab", label = "QUALITY_TAB_INTERFACE", preview = false },
     { type = "header", label = "QUALITY_INTERFACE", icon = "quality" },
     { type = "toggle", key = "hideTalkingHead", label = "HIDE_TALKING_HEAD", desc = "HIDE_TALKING_HEAD_DESC" },
     { type = "toggle", key = "hideZoneText", label = "QUALITY_ZONE_TEXT", desc = "QUALITY_ZONE_TEXT_DESC",
@@ -218,7 +219,7 @@ ns:RegisterOptions("Quality", {
     { type = "toggle", key = "filterErrors", label = "FILTER_ERRORS", desc = "FILTER_ERRORS_DESC", keywords = "red text spam" },
     { type = "toggle", key = "achievementScreenshot", label = "ACHIEVEMENT_SCREENSHOT", desc = "ACHIEVEMENT_SCREENSHOT_DESC" },
 
-    { type = "tab", label = "QUALITY_TAB_GAME" },
+    { type = "tab", label = "QUALITY_TAB_GAME", preview = false },
     { type = "header", label = "QUALITY_CAMERA", icon = "camera" },
     cvarRow("cameraDistanceMaxZoomFactor", "number", { label = "QUALITY_CAMERA_MAX", desc = "QUALITY_CAMERA_MAX_DESC",
       min = 1, max = 2.6, step = 0.1,

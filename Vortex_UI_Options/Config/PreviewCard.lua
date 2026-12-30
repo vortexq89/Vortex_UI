@@ -26,7 +26,7 @@ local QUICK_TYPES = { range = true, toggle = true, select = true }
 local function quickControl(content, page, m, it, y, named)
     local c, step
     if it.type == "range" then
-        c, step = W:Slider(content, it.min or 0, it.max or 100, it.step or 1, it.percent, it.zero and L[it.zero]), 50
+        c, step = W:Slider(content, it.min or 0, it.max or 100, it.step or 1, it.percent, it.zero and L[it.zero], it.unit), 50
         c:SetPoint("TOPLEFT", 12, -(y + 16))
         c:SetPoint("RIGHT", -12, 0)
     elseif it.type == "toggle" then

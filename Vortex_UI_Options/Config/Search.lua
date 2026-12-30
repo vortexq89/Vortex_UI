@@ -202,8 +202,7 @@ local function formatValue(item, v, m)
             if type(o) == "table" and o.value == v then return L[o.label] or tostring(o.label), "text.secondary" end
         end
     elseif item.type == "range" and type(v) == "number" then
-        if item.percent then return ("%d%%"):format(math.floor(v * 100 + 0.5)), "text.secondary" end
-        return (v == math.floor(v)) and tostring(v) or ("%.2f"):format(v), "text.secondary"
+        return W.Amount(v, item.step, item.percent, item.zero and L[item.zero], item.unit), "text.secondary"
     elseif item.type == "key" and type(v) == "string" then
         return W.KeyText(v), "text.secondary"
     elseif item.type == "input" and type(v) == "string" and v ~= "" and #v <= 24 then

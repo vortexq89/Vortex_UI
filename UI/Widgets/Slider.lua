@@ -7,22 +7,23 @@ local function snap(v, min, max, step)
     return ns.Util.Round(v, 4)
 end
 
--- zero: the word for 0 where it is not an amount ("Off", "Any", "Auto")
-local function fmt(v, step, isPercent, zero)
+-- A number as the settings write it. isPercent: a share of 1. zero: the word for 0 where it is not an amount ("Off", "Any").
+-- unit: "s" (seconds) or "%" (percent, saved as it is read).
+function W.Amount(v, step, isPercent, zero, unit)
     if zero and v == 0 then return zero end
     if isPercent then return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
-    if step and step >= 1 then return ("%d"):format(v) end
-    local text = ("%.2f"):format(v):gsub("0+$", "")
-    return (text:gsub("%.$", ""))
+    local text = step and step >= 1 and ("%d"):format(v) or ("%.2f"):format(v):gsub("0+$", ""):gsub("%.$", "")
+    if unit == "s" then return ns.L.UNIT_SECONDS:format(text) end
+    return unit and text .. unit or text
 end
 
 -- Slider: a slim pill track, the accent up to a white knob with a soft shadow (an accent halo while it is hovered or
 -- dragged), and the value in a field that can be typed into.
-function W:Slider(parent, min, max, step, isPercent, zero)
+function W:Slider(parent, min, max, step, isPercent, zero, unit)
     local E = W.Metrics.slider
     local s = CreateFrame("Frame", nil, parent)
     s:SetSize(W.CONTROL_WIDTH, 26)
-    s.min, s.max, s.step, s.isPercent, s.zero = min, max, step, isPercent, zero
+    s.min, s.max, s.step, s.isPercent, s.zero, s.unit = min, max, step, isPercent, zero, unit
     s.value = min
 
     local bar = CreateFrame("Button", nil, s)
@@ -78,7 +79,7 @@ function W:Slider(parent, min, max, step, isPercent, zero)
         self.glow:SetVertexColor(r, g, b, hot and 0.30 or 0)
         self.box:PaintField(self.boxHover or self.box:HasFocus())
         if not self.box:HasFocus() then
-            self.box:SetText(fmt(self.value, self.step, self.isPercent, self.zero))
+            self.box:SetText(W.Amount(self.value, self.step, self.isPercent, self.zero, self.unit))
             self.box:SetCursorPosition(0) -- the start, not the tail
         end
     end
@@ -145,8 +146,7 @@ function W:Slider(parent, min, max, step, isPercent, zero)
     ns.Script(bar, "OnLeave", function() s.hover = false; layout(s) end)
 
     ns.Script(box, "OnEnterPressed", function(self)
-        local text = self:GetText():gsub("%%", "")
-        local n = tonumber(text)
+        local n = tonumber(self:GetText():gsub(",", "."):match("%-?[%d%.]+")) -- (whatever unit stands behind it)
         if n then
             if s.isPercent then n = n / 100 end
             s.value = snap(n, s.min, s.max, s.step)

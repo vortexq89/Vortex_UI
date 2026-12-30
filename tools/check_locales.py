@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Locale coverage: every key the code uses must exist in Locales/enUS.lua, and every enUS key must be used.
 Every translation (Locales/<locale>.lua) must define exactly the enUS keys, with the same format specifiers,
-line breaks and colour codes, and be listed in Locales/Locales.xml. The English texts are written for players: no words that
+line breaks and colour codes, none of them still in English, and be listed in Locales/Locales.xml. The English texts are written for players: no words that
 only an addon author knows (JARGON).
 
 Keys are found as L.KEY / L["KEY"] and as UPPER_SNAKE string literals in option schemas and module
@@ -71,6 +71,8 @@ FOR_AUTHORS = ("DIAG", "BUGS", "ERR", "CVAR", "ABOUT_DEV", "SLASH", "CREDITS")  
 jargon = [(k, JARGON.search(v).group(0)) for k, v in en_values.items() if JARGON.search(v) and not k.startswith(FOR_AUTHORS)]
 for k, word in jargon:
     print(f"not plain English: {k} says '{word}'")
+NAMES = ("BUGS_FIELD_CLIENT", "COMBATTEXT", "FCT_SCROLL_ENABLE", "SKINS_PGF", "QUESTS_SLICE_MIDNIGHT",
+         "QUESTS_SLICE_TWW")  # the same in every language
 xml = (ROOT / "Locales" / "Locales.xml").read_text(encoding="utf-8")
 problems = 0
 for path in sorted((ROOT / "Locales").glob("*.lua")):
@@ -88,6 +90,8 @@ for path in sorted((ROOT / "Locales").glob("*.lua")):
         ev = en_values.get(k)
         if ev is None:
             continue
+        if v == ev and len(re.findall(r"[A-Za-z]{3,}", v)) > 2 and k not in NAMES:
+            bad.append(f"{k}: still in English")
         if sorted(SPEC.findall(ev)) != sorted(SPEC.findall(v)):
             bad.append(f"{k}: format specifiers differ from enUS")
         if "|4" in v and not re.search(r"%d[^%]*\|4[^:;|]+:[^;|]+;", v):

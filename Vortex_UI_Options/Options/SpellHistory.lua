@@ -14,6 +14,6 @@ ns:RegisterOptions("SpellHistory", {
     { type = "range", key = "zoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01, percent = true, keywords = "crop trim icon" },
     { type = "header", label = "SH_BEHAVIOUR", icon = "sliders" },
     { type = "toggle", key = "markFailed", label = "SH_FAILED", desc = "SH_FAILED_DESC", keywords = "interrupted failed kicked cancelled" },
-    { type = "range", key = "fade", label = "SH_FADE", desc = "SH_FADE_DESC", min = 0, max = 30, step = 1, zero = "OFF" },
+    { type = "range", key = "fade", label = "SH_FADE", unit = "s", desc = "SH_FADE_DESC", min = 0, max = 30, step = 1, zero = "OFF" },
     { type = "toggle", key = "inCombatOnly", label = "SH_COMBAT_ONLY", desc = "SH_COMBAT_ONLY_DESC" },
 })

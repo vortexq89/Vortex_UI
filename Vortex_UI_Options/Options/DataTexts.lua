@@ -139,7 +139,7 @@ ns:RegisterOptions("DataTexts", {
     { type = "toggle", key = "latency", label = "DT_LATENCY", keywords = "ping ms" },
     { type = "toggle", key = "speed", label = "DT_SPEED", keywords = "movement" },
     { type = "toggle", key = "durability", label = "DT_DURABILITY", keywords = "repair armor" },
-    { type = "range", key = "durabilityWarn", label = "DT_DURABILITY_WARN", desc = "DT_DURABILITY_WARN_DESC", min = 5, max = 50,
+    { type = "range", key = "durabilityWarn", label = "DT_DURABILITY_WARN", unit = "%", desc = "DT_DURABILITY_WARN_DESC", min = 5, max = 50,
       step = 5, disabled = function(m) return not m.db.durability end },
     { type = "toggle", key = "bags", label = "DT_BAGS", desc = "DT_BAGS_DESC", keywords = "free slots inventory space" },
     { type = "toggle", key = "itemlevel", label = "DT_ITEMLEVEL", desc = "DT_ITEMLEVEL_DESC", keywords = "ilvl gear average" },

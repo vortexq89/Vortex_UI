@@ -236,7 +236,7 @@ local schema = {
       cog = { { type = "range", key = "styles.@.cast.iconZoom", label = "ICON_ZOOM", min = 0, max = 0.3, step = 0.01,
         percent = true } } }),
     cx({ type = "toggle", key = "styles.@.cast.shield", label = "CB_SHIELD", desc = "CB_SHIELD_DESC" }),
-    cx({ type = "range", key = "styles.@.cast.hold", label = "CB_HOLD", desc = "CB_HOLD_DESC", min = 0, max = 3, step = 0.1 }),
+    cx({ type = "range", key = "styles.@.cast.hold", label = "CB_HOLD", unit = "s", desc = "CB_HOLD_DESC", min = 0, max = 3, step = 0.1 }),
     cx({ type = "toggle", key = "styles.@.cast.flash", label = "CB_FLASH", desc = "CB_FLASH_DESC" }),
     cx(Opt.Text("styles.@.cast.text", "CB_SPELL_FONT", { place = true, show = true, max = 20 })),
     cx({ type = "range", key = "styles.@.cast.nameLength", label = "CB_NAME_LENGTH", desc = "CB_NAME_LENGTH_DESC", min = 0, max = 40,

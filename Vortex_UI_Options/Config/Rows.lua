@@ -69,7 +69,7 @@ local function makeControl(row, page, m, item)
     if t == "toggle" then
         c = W:Toggle(row)
     elseif t == "range" then
-        c = W:Slider(row, item.min, item.max, item.step, item.percent, item.zero and L[item.zero])
+        c = W:Slider(row, item.min, item.max, item.step, item.percent, item.zero and L[item.zero], item.unit)
     elseif t == "select" then
         c = W:Dropdown(row, function()
             local values = type(item.values) == "function" and item.values(m) or item.values

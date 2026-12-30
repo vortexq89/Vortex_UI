@@ -1,5 +1,5 @@
 local _, ns = ...
-local L, U = ns.L, ns.Util
+local L, U, W = ns.L, ns.Util, ns.Widgets
 local Config = ns.Config
 
 --[[ What a row of a settings page reads and writes: its value (for the element picked on the page), its default, undo, the
@@ -265,9 +265,7 @@ function Page.Describe(item, m, v)
     local t = item.type
     if t == "toggle" then return v and L.TIP_ON or L.OFF end
     if t == "range" and type(v) == "number" then
-        if item.zero and v == 0 then return L[item.zero] end
-        if item.percent then return ("%d%%"):format(math.floor(v * 100 + 0.5)) end
-        return (item.step or 1) < 1 and ("%.2f"):format(v):gsub("0+$", ""):gsub("%.$", "") or tostring(v)
+        return W.Amount(v, item.step or 1, item.percent, item.zero and L[item.zero], item.unit)
     end
     if t == "select" or t == "style" then
         local values = type(item.values) == "function" and item.values(m) or item.values or {}

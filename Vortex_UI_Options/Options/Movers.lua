@@ -84,6 +84,23 @@ local function FRAMES(m)
     end
     return out
 end
+-- Layout profiles: Vortex spots per Edit Mode layout, and copying one set into the one in use.
+local copyFrom
+local function LAYOUTS()
+    local out = {}
+    for _, n in ipairs(ns.EditMode:Layouts()) do out[#out + 1] = { value = n, label = n } end
+    return out
+end
+local noLayouts = function() return #ns.EditMode:Layouts() == 0 end
+schema[#schema + 1] = { type = "header", label = "MOVERS_PROFILES", icon = "profiles" }
+schema[#schema + 1] = { type = "description", text = function() return L.MOVERS_PROFILES_TEXT:format(ns.EditMode:ActiveLayout()) end }
+schema[#schema + 1] = { type = "select", label = "MOVERS_PROFILES_FROM", desc = "MOVERS_PROFILES_FROM_DESC", values = LAYOUTS,
+    hidden = noLayouts, get = function() return copyFrom or ns.EditMode:Layouts()[1] end, set = function(_, v) copyFrom = v end }
+schema[#schema + 1] = { type = "button", label = "MOVERS_PROFILES_COPY", desc = "MOVERS_PROFILES_COPY_DESC",
+    button = "MOVERS_PROFILES_COPY", icon = "copy", combat = true, hidden = noLayouts, func = function()
+        if ns.EditMode:CopyLayout(copyFrom or ns.EditMode:Layouts()[1]) then copyFrom = nil end
+    end }
+
 schema[#schema + 1] = { type = "tab", label = "MOVERS_FRAMES" }
 schema[#schema + 1] = { type = "header", label = "MOVERS_FIND", icon = "search" }
 schema[#schema + 1] = { type = "select", label = "MOVERS_FIND_LIST", desc = "MOVERS_FIND_LIST_DESC", values = FRAMES,
@@ -163,22 +180,4 @@ local windows = {
       func = function(m) m:SetWindowScale(pickedWindow, nil); if ns.Config.RebuildPage then ns.Config:RebuildPage("Movers") end end },
 }
 for _, item in ipairs(windows) do schema[#schema + 1] = item end
-schema[#schema + 1] = { type = "tab", label = "MOVERS_PROFILES" }
--- Layout profiles: Vortex spots per Edit Mode layout, and copying one set into the one in use.
-local copyFrom
-local function LAYOUTS()
-    local out = {}
-    for _, n in ipairs(ns.EditMode:Layouts()) do out[#out + 1] = { value = n, label = n } end
-    return out
-end
-local noLayouts = function() return #ns.EditMode:Layouts() == 0 end
-schema[#schema + 1] = { type = "header", label = "MOVERS_PROFILES", icon = "profiles" }
-schema[#schema + 1] = { type = "description", text = function() return L.MOVERS_PROFILES_TEXT:format(ns.EditMode:ActiveLayout()) end }
-schema[#schema + 1] = { type = "select", label = "MOVERS_PROFILES_FROM", desc = "MOVERS_PROFILES_FROM_DESC", values = LAYOUTS,
-    hidden = noLayouts, get = function() return copyFrom or ns.EditMode:Layouts()[1] end, set = function(_, v) copyFrom = v end }
-schema[#schema + 1] = { type = "button", label = "MOVERS_PROFILES_COPY", desc = "MOVERS_PROFILES_COPY_DESC",
-    button = "MOVERS_PROFILES_COPY", icon = "copy", combat = true, hidden = noLayouts, func = function()
-        if ns.EditMode:CopyLayout(copyFrom or ns.EditMode:Layouts()[1]) then copyFrom = nil end
-    end }
-
 ns:RegisterOptions("Movers", schema)

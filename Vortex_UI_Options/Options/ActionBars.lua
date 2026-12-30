@@ -55,7 +55,7 @@ ns:RegisterOptions("ActionBars", {
     ------------------------------------------------------------ bars
     { type = "tab", label = "TRACKER_TAB_LAYOUT" },
     { type = "header", label = "GENERAL", icon = "actionbars" },
-    { type = "select", key = "mode", label = "AB_MODE", desc = "AB_MODE_DESC", values = MODE, reload = true,
+    { type = "select", key = "mode", label = "CB_MODE", desc = "AB_MODE_DESC", values = MODE, reload = true,
       keywords = "bartender dominos own bars edit mode" },
     { type = "header", label = "AB_LAYOUT", icon = "layout" },
     bars({ type = "toggle", gate = true, key = "bars.@.enabled", label = "AB_ENABLE", desc = "AB_ENABLE_DESC", combat = true }),

@@ -115,7 +115,7 @@ local schema = {
     { type = "header", label = "AURAS_TIMER", icon = "clock" },
     px({ type = "select", key = "durationFormat", label = "AURAS_FORMAT", desc = "AURAS_FORMAT_DESC", values = FORMAT,
       keywords = "duration time format minutes seconds" }),
-    px({ type = "range", key = "precise", label = "AURAS_PRECISE", desc = "AURAS_PRECISE_DESC", min = 0, max = 30, step = 1,
+    px({ type = "range", key = "precise", label = "AURAS_PRECISE", unit = "s", desc = "AURAS_PRECISE_DESC", min = 0, max = 30, step = 1,
       zero = "OFF" }),
     px({ type = "toggle", key = "colorByTime", label = "AURAS_COLOR_TIME", desc = "AURAS_COLOR_TIME_DESC" }),
     px({ type = "colors", keys = { "colors.expiring", "colors.soon", "colors.normal" },

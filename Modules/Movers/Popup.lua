@@ -8,7 +8,7 @@ local M = ns:GetModule("Movers")
     to open the full options page. Frames without a known set get their place, what they move with and the full-page button.
     A frame whose width or height is a setting can take another frame's: "Same width as" writes that setting once, so the
     two line up (nothing ties them together afterwards). ]]
--- rows: { setting, label, lowest, highest, step }. size: the names of the settings that are the frame's own width and height
+-- rows: { setting, label, lowest, highest, step, unit }. size: the names of the settings that are the frame's own width and height
 -- on the screen (those can be matched to another frame's; a button's width or a row's height cannot).
 local WH = { width = "width", height = "height" }
 local SETS = {
@@ -21,7 +21,7 @@ local SETS = {
         { "width", "UF_WIDTH", 60, 600, 1 }, { "height", "UF_HEIGHT", 6, 60, 1 } } },
     fct = { module = "CombatText", root = "scroll.areas", size = WH, rows = {
         { "width", "FCT_AREA_WIDTH", 100, 600, 10 }, { "height", "FCT_AREA_HEIGHT", 60, 500, 10 },
-        { "scale", "FCT_AREA_SCALE", 0.5, 2, 0.05 }, { "duration", "FCT_DURATION", 0.6, 6, 0.1 } } },
+        { "scale", "FCT_AREA_SCALE", 0.5, 2, 0.05 }, { "duration", "FCT_DURATION", 0.6, 6, 0.1, "s" } } },
     -- the party and the raid draw a profile (the raid the one in use); the other groups have no size of their own
     gf = { module = "GroupFrames", path = function(m, element)
             if element == "party" then return "profiles.party" end
@@ -160,7 +160,7 @@ function M:OpenPopup(e, anchor)
         local r = row(popup, i)
         local key, label, lo, hi, step = def[1], def[2], def[3], def[4], def[5]
         r.label:SetText(L[label])
-        r.slider.min, r.slider.max, r.slider.step = lo, hi, step
+        r.slider.min, r.slider.max, r.slider.step, r.slider.unit = lo, hi, step, def[6]
         r.slider:SetValue(spec.data[key])
         r.slider.onChange = function(_, v)
             if InCombatLockdown() then return end

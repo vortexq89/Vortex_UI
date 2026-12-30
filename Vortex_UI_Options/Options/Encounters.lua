@@ -124,7 +124,7 @@ ns:RegisterOptions("Encounters", flat({
     { type = "range", key = "timeline.height", label = "ENC_HEIGHT", min = 12, max = 40, step = 1, disabled = notBars },
     { type = "range", key = "timeline.spacing", label = "ENC_SPACING", min = 0, max = 12, step = 1, disabled = notBars },
     { type = "range", key = "timeline.max", label = "ENC_MAX_BARS", min = 3, max = 15, step = 1, disabled = notBars },
-    { type = "range", key = "timeline.horizon", label = "ENC_HORIZON", desc = "ENC_HORIZON_DESC", min = 0, max = 120,
+    { type = "range", key = "timeline.horizon", label = "ENC_HORIZON", unit = "s", desc = "ENC_HORIZON_DESC", min = 0, max = 120,
       step = 5, zero = "ZERO_ANY", disabled = notBars },
     { type = "select", key = "timeline.grow", label = "ENC_GROW", disabled = notBars, values = {
         { value = "UP", label = "ENC_GROW_UP", icon = "arrow-up" }, { value = "DOWN", label = "ENC_GROW_DOWN", icon = "arrow-down" } } },
@@ -133,7 +133,8 @@ ns:RegisterOptions("Encounters", flat({
     { type = "color", key = "timeline.color", label = "ENC_BAR_COLOR", token = "accent.primary", reset = true, disabled = notBars },
     { type = "toggle", key = "timeline.emphasize", label = "ENC_EMPHASIZE", desc = "ENC_EMPHASIZE_DESC", disabled = notBars,
       cog = {
-        { type = "range", key = "timeline.emphasizeAt", label = "ENC_EMPHASIZE_AT", min = 2, max = 15, step = 1, disabled = noEmphasis },
+        { type = "range", key = "timeline.emphasizeAt", label = "ENC_EMPHASIZE_AT",
+          unit = "s", min = 2, max = 15, step = 1, disabled = noEmphasis },
         { type = "color", key = "timeline.emphasizeColor", label = "ENC_EMPHASIZE_COLOR", token = "state.danger", reset = true,
           disabled = noEmphasis },
       } },
