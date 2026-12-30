@@ -533,3 +533,6 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   every opening of the settings), and skyriding dots painted ten times a second; both changed. WoW Forever sent its session too, and showed
   that the app's scrubber took a folder called "20" for a name and ate line numbers. Each slow step now carries what ran inside it: login is 235 to 340 ms, most of it the action bars. That is
   the next thing to spread out.
+  **Out** on 30 Dec, 14:22: 2.12.0 (tag on `ce62869`, full test 2827 s, GitHub with both zips by SHA-256, both game folders, website,
+  Discord; CurseForge 10735638 and 10735640 and Wago with `--hold`) and the Vortex app 1.5.1 (`app-v1.5.1`). Seen in Retail and WoW
+  Forever with 0 bugs; the last build (search and memory count) was not opened in the game again. **Owner**: at CurseForge release only 2.12.0.
