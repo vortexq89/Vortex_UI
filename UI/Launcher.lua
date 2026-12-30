@@ -24,7 +24,7 @@ function Launcher:Load()
     if self.failed then return false end
     local reason
     VortexUI_Bridge = ns
-    local ok, loaded, why = pcall(C_AddOns.LoadAddOn, OPTIONS)
+    local ok, loaded, why = ns.Perf.Call(nil, "load the settings", C_AddOns.LoadAddOn, OPTIONS)
     VortexUI_Bridge = nil
     if ok and loaded and Config.loaded then
         -- Updating only one of the two folders leaves the window out of step with the addon: say so once.

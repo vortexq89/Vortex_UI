@@ -227,11 +227,11 @@ function M:SpawnExtras()
         ns.Events:On("PLAYER_SWING", self, onSwing)
     end
     self:SpawnOnMe() -- OnMe.lua
-    self:RefreshExtras()
+    self:RefreshExtras(true)
 end
 
-function M:RefreshExtras()
-    if self.RefreshOnMe then self:RefreshOnMe() end
+function M:RefreshExtras(first)
+    if self.RefreshOnMe then self:RefreshOnMe(first) end
     layoutGCD()
     layoutSwing()
 end

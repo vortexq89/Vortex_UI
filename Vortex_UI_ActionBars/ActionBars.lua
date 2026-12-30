@@ -256,6 +256,7 @@ function M:OnEnable()
     self:HookQuickKeybind() -- Keybind.lua (the window may already be loaded)
     self:EnableButtons()                 -- Buttons.lua (both modes)
     if self:IsVortex() then self:EnableBars() end -- Bars.lua
+    self:DressButtons()                  -- Buttons.lua (after the bars: their layout updates every button several times)
     self:EnableExtras()                  -- Extras.lua
     self:RefreshRing()                   -- Ring.lua
     self:SetupUprank()                   -- Uprank.lua (Forever)

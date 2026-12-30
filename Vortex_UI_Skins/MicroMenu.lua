@@ -107,7 +107,6 @@ function M.SkinMicroButton(button, glyph)
         if type(button[fn]) == "function" then ns.Hook(button, fn, function(self) fade(self); paintTile(self) end) end
     end
     Skin:Register(button, dressTile)
-    dressTile(button)
     return t
 end
 
@@ -211,8 +210,9 @@ function M:SkinMicroMenu()
         local b = _G[entry[1]]
         if b then
             if on then
+                local had = tiles[b]
                 M.SkinMicroButton(b, entry[2])
-                dressTile(b)
+                if had then dressTile(b) end -- (a new one is dressed by now)
             elseif live[b] then
                 live[b] = nil -- switched off: Blizzard's art back, not blank buttons until a reload
                 for _, r in ipairs(artOf(b)) do Skin:Restore(r) end

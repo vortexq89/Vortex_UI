@@ -74,14 +74,13 @@ function M:SpawnOnMe()
     end)
     local movers = ns:GetModule("Movers")
     if movers then movers:Register("cb." .. KEY, holder, L.CB_ONME, M.MoverStore(KEY)) end
-    M:RefreshOnMe()
 end
 
-function M:RefreshOnMe()
+function M:RefreshOnMe(first)
     local list = M.bars[KEY]
     if not list then return end
     local b = M:Bar(KEY)
-    M.PlaceKey(KEY)
+    M.PlaceKey(KEY, first)
     for i, f in ipairs(list) do
         if not b.enabled or i > (b.count or 4) then f.active = nil; f:Hide(); release(f) end
     end

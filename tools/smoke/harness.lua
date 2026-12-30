@@ -593,9 +593,27 @@ local Blizzard = Shot and os.getenv("VUI_SHOT_BLIZZARD") and dofile(ROOT .. "/to
 if Blizzard then Blizzard.Load({ ns = ns, env = env, Geo = Geo, regions = regions, regionMethods = regionMethods, frameMethods = frameMethods, scripts = scripts }) end
 rawset(env, "C_CurrencyInfo", setmetatable({ GetBackpackCurrencyInfo = function() end }, { __index = env.C_CurrencyInfo }))
 fire("ADDON_LOADED", NAME)
+-- (nobody is there at a login but you: what waits for its unit is looked at in "the login leaves what nobody sees for later")
+local boot, unitExists = { layouts = {} }, rawget(env, "UnitExists") or env.UnitExists
+rawset(env, "UnitExists", function(unit) return unit == "player" end)
+do
+    local cb, uf = ns:Loaded("CastBars"), ns:Loaded("UnitFrames")
+    for _, m in ipairs({ cb or false, uf or false }) do
+        local name = m and (m == cb and "LayoutBar" or "Layout")
+        local real = name and m[name]
+        if real then
+            m[name] = function(self, f, ...) boot.layouts[f.token or f] = (boot.layouts[f.token or f] or 0) + 1; return real(self, f, ...) end
+            boot[#boot + 1] = function() m[name] = real end
+        end
+    end
+end
 fire("PLAYER_LOGIN")
+boot.atLogin = {}
+for f, n in pairs(boot.layouts) do boot.atLogin[f] = n end
 fire("PLAYER_ENTERING_WORLD", true, false)
 ns.SpreadAll()
+for _, back in ipairs(boot) do back() end
+rawset(env, "UnitExists", unitExists)
 -- Nothing is visible to the stubs, and most tests look at what is not on a screen: a new look reaches everything at once here.
 -- "a new look reaches the screen first" tests the real thing.
 -- The same for what modules do one after the other ("a change reaches the modules in turn").
@@ -1554,6 +1572,32 @@ try("work spread over frames", function()
     assert(log.last and tostring(said):find("on purpose"), "a job that breaks takes the others with it")
 end)
 -- A new colour or corner is painted on what is on the screen, the rest follows; a newer one takes over; in a fight all at once.
+try("the login leaves what nobody sees for later", function()
+    local cb, uf = ns:Loaded("CastBars"), ns:Loaded("UnitFrames")
+    if not (cb and uf and cb:IsVortex() and uf:IsVortex()) then return end
+    -- (the player: the frame and the bar of the cast)
+    assert(boot.atLogin.player == 2, "the player's frame and cast bar stand at once: " .. tostring(boot.atLogin.player))
+    for f, n in pairs(boot.atLogin) do assert(f == "player", "laid out at the login already: " .. tostring(f) .. " x" .. n) end
+    for _, token in ipairs({ "target", "focus", "boss1", "boss5" }) do
+        assert((boot.layouts[token] or 0) == 2, token .. " got its looks once: " .. tostring(boot.layouts[token]))
+    end
+    -- a cast that comes before the bar's turn finishes it first
+    local f, n, real = cb.bars.target[1], 0, cb.LayoutBar
+    cb.LayoutBar = function(...) n = n + 1; return real(...) end
+    cb:LayoutLater(f, 200, 20)
+    assert(f.later and n == 0, "it waits")
+    cb:StartSample(f, { kind = "cast", name = "Test", total = 2 })
+    assert(not f.later and n == 1, "the bar is finished before it shows")
+    ns.SpreadAll()
+    cb.LayoutBar = real
+    assert(n == 1, "and only once")
+    cb:StopSample(f)
+end)
+try("buttons of the bars are dressed once, after the bars stand", function()
+    local ab = ns:Loaded("ActionBars")
+    if not ab then return end
+    for _, b in ipairs(ab:Buttons()) do assert(ab.IsDressed(b), "a button without its look: " .. tostring(b:GetName())) end
+end)
 try("a new look reaches the screen first", function()
     ns.SpreadAll()
     local function thing(seen) return { IsVisible = function() return seen end } end

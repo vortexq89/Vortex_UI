@@ -608,6 +608,9 @@ function M:Layout(f)
     local key = f.unitKey
     local u = self:Unit(key)
     local cp = key == "player" and self.db.classPower or nil
+    if cp and f.ClassPower and f.classPowerActive == nil and not f.sample then -- (asked before the first layout, or it is done twice)
+        f.classPowerActive = (f.detached or cp.show ~= "off") and M.ReadClassPower() ~= nil
+    end
     local g = M.Geometry(u, { classPower = cp and f.ClassPower and f.classPowerActive and cp or nil, noPower = f.noPower })
     if not f.headerChild then f:SetSize(u.width, u.height) end
     shape(f, u)

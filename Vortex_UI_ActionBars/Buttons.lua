@@ -23,6 +23,8 @@ local weak = { __mode = "k" }
 local outOfRange = setmetatable({}, weak)
 local tinted = setmetatable({}, weak)
 local states = setmetatable({}, weak) -- [button] = "range" | "power" | "unusable", as it is painted now
+local undressed = setmetatable({}, weak) -- [button] = true from the login until it is styled: what the game tells it before that is
+                                         -- read then, once (the bars' first layout made the game update every button up to nine times)
 local parts = setmetatable({}, weak) -- button -> { mask, ring, slot, masked = { [region] = true }, atlas = {} }
 
 local function partsOf(button)
@@ -219,7 +221,7 @@ local function paintKey(button, state)
 end
 
 local function paint(button)
-    if not M:IsEnabled() or not known[button] then return end
+    if not M:IsEnabled() or not known[button] or undressed[button] then return end
     local db, fb = M.db, M.db.feedback
     local kind = known[button].kind
     local state = (outOfRange[button] and db.rangeTint) and "range" or nil
@@ -248,7 +250,7 @@ local function paint(button)
 end
 
 local function onRange(button, checksRange, inRange)
-    if not known[button] then return end
+    if not known[button] or undressed[button] then return end
     if Secret.IsSecret(checksRange) or Secret.IsSecret(inRange) then return end
     local out = (checksRange and not inRange) or nil
     if out == outOfRange[button] then
@@ -294,7 +296,7 @@ local function glowColor(spec, token)
 end
 
 local function onAlert(_, button)
-    if not known[button] or not M:IsEnabled() then return end
+    if not known[button] or undressed[button] or not M:IsEnabled() then return end
     local style = M.db.feedback.proc
     local manager = ActionButtonSpellAlertManager
     local has = manager and manager.HasAlert and manager:HasAlert(button)
@@ -313,7 +315,7 @@ local function onAlert(_, button)
 end
 
 local function onAssist(_, button, shown)
-    if not known[button] or not M:IsEnabled() then return end
+    if not known[button] or undressed[button] or not M:IsEnabled() then return end
     local style = M.db.feedback.assist
     local frame = button.AssistedCombatHighlightFrame
     if frame then frame:SetAlpha(style == "blizzard" and 1 or 0) end
@@ -351,7 +353,7 @@ local function fitKey(hk, button)
 end
 
 local function hotkeys(button)
-    if not known[button] or not M:IsEnabled() then return end
+    if not known[button] or undressed[button] or not M:IsEnabled() then return end
     local hk = button.HotKey
     if not hk then return end
     local db = M.db
@@ -393,6 +395,7 @@ function M:QualityBorder(frame, q, empty)
 end
 
 local function contents(button)
+    if undressed[button] then return end
     if button.HotKey then button.HotKey:SetAlpha(keyAlpha(button)) end
     if not M.db.style then return end
     local action = button.action
@@ -400,6 +403,7 @@ local function contents(button)
 end
 
 local function style(button)
+    undressed[button] = nil
     local db, fb = M.db, M.db.feedback
     if db.style then
         Skin:HideRegion(button.NormalTexture)
@@ -469,16 +473,32 @@ local function hookMethod(b, name, fn)
     if type(b[name]) == "function" then ns.Hook(b, name, fn) end
 end
 
+-- Styles a button that still waits for it (a bar that was off or a slot that was empty may show at any moment).
+local function dressNow(button)
+    if undressed[button] and M:IsEnabled() then Skin:Register(button, style) end
+end
+M.DressNow = dressNow
+function M.IsDressed(button) return not undressed[button] end
+
+-- Once the bars stand: what is on the screen now, the rest (bars that are off, empty slots) in the frames after the login.
+function M:DressButtons()
+    for _, b in ipairs(list) do
+        local seen = b:IsVisible()
+        if Secret.IsSecret(seen) or seen then dressNow(b) else ns.Spread(dressNow, b) end
+    end
+end
+
 function M:EnableButtons()
     collect()
     for _, b in ipairs(list) do
-        Skin:Register(b, style)
+        undressed[b] = true
         hookMethod(b, "UpdateUsable", paint)
         hookMethod(b, "UpdateHotkeys", hotkeys)
         hookMethod(b, "SetHotkeys", hotkeys)
-        hookMethod(b, "UpdateButtonArt", style)
+        hookMethod(b, "UpdateButtonArt", function(button) if not undressed[button] then style(button) end end)
         hookMethod(b, "Update", contents)
         ns.HookScript(b, "OnEnter", tooltip)
+        ns.HookScript(b, "OnShow", M.DressNow)
     end
     ns.Hook("ActionButton_UpdateRangeIndicator", onRange)
     ns.Hook("ActionButton_ApplyCooldown", onCooldown)
@@ -507,5 +527,5 @@ end
 
 function M:RefreshButtons()
     if not self:IsEnabled() then return end
-    for _, b in ipairs(list) do style(b) end
+    for _, b in ipairs(list) do if undressed[b] then dressNow(b) else style(b) end end
 end

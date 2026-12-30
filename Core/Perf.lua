@@ -419,9 +419,9 @@ function P:Lines(brief)
 end
 
 -- The slowest things inside a step as one line, deepest first when one of them is nearly all of it.
-local function inside(list)
+local function inside(list, most)
     local out = {}
-    for i = 1, math.min(3, list and #list or 0) do
+    for i = 1, math.min(most, list and #list or 0) do
         local x = list[i]
         while x.parts and x.parts[1] and x.parts[1].ms > x.ms * 0.8 do x = x.parts[1] end
         out[i] = ("%.1f ms %s"):format(x.ms, x.text:sub(1, 100))
@@ -441,7 +441,7 @@ function P:Numbers(maxSteps, maxStutters)
     for i = 1, math.min(maxSteps, #list) do
         local s = list[i].s
         out.steps[i] = { text = list[i].text:sub(1, 160), n = s.n, ms = round(s.ms), worst = round(s.worst), fights = s.fights,
-            loading = s.loading, inside = inside(s.parts) }
+            loading = s.loading, inside = inside(s.parts, s.ms > 60 and MAX_PARTS or 3) }
     end
     list = {}
     for i, s in ipairs(stutters) do list[i] = s end

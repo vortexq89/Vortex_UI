@@ -68,7 +68,8 @@ M.AnchorOf = anchorOf
 
 function M:IsAttached(key) return anchorOf(key, 1) ~= nil end
 
-local function placeKey(key)
+local function placeKey(key, first)
+    local lay = first == true and key ~= "player" and M.LayoutLater or M.LayoutBar
     local holder, list = holders[key], bars[key]
     if not holder then return end
     local b = M:Bar(key)
@@ -87,11 +88,11 @@ local function placeKey(key)
         if anchor then
             f:SetParent(anchor)
             f:SetFrameLevel(anchor:GetFrameLevel() + 2)
-            M:LayoutBar(f, anchor:GetWidth(), anchor:GetHeight())
+            lay(M, f, anchor:GetWidth(), anchor:GetHeight())
             f:SetPoint("TOPLEFT", anchor, "TOPLEFT", 0, 0)
         else
             f:SetParent(holder)
-            M:LayoutBar(f, b.width, b.height)
+            lay(M, f, b.width, b.height)
             local off = (i - 1) * step
             if b.growth == "UP" then f:SetPoint("BOTTOMLEFT", holder, "BOTTOMLEFT", 0, off)
             elseif b.growth == "RIGHT" then f:SetPoint("TOPLEFT", holder, "TOPLEFT", off, 0)
@@ -200,7 +201,7 @@ local function spawn()
     if spawned then return end
     spawned = true
     for _, key in ipairs(M.KEYS) do spawnKey(key) end
-    for _, key in ipairs(M.KEYS) do placeKey(key) end
+    for _, key in ipairs(M.KEYS) do placeKey(key, true) end
     parkBlizzard()
     registerEvents()
     M:SpawnExtras() -- Extras.lua

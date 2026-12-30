@@ -273,6 +273,7 @@ function M:ShowCast(f, keepHold)
         if not keepHold or not f.hideAt then f.active = nil; unbindTime(f); f:Hide() end
         return
     end
+    M.FinishBar(f)
     local b = self:Bar(f.key)
     f.kind, f.active, f.castBarID, f.spellID = kind, true, castBarID, spellID
     f.notInterruptible = flag(notInt)
@@ -460,6 +461,7 @@ local function sampleExtras(self, f, s, b)
 end
 
 function M:StartSample(f, s)
+    M.FinishBar(f)
     local b = self:Bar(f.key)
     f.sample = s
     f.kind, f.active = s.kind or "cast", true

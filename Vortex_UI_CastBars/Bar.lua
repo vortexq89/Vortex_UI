@@ -117,7 +117,7 @@ end
 function M:LayoutBar(f, w, h)
     local b = self:Bar(f.key)
     f:SetSize(w, h)
-    f.w, f.h = w, h
+    f.w, f.h, f.later = w, h, nil
     local g = M.Geometry(b, w, h)
     local bar = f.Bar
     bar:ClearAllPoints()
@@ -176,6 +176,17 @@ function M:LayoutBar(f, w, h)
     for _, t in ipairs(f.Ticks) do t:Hide() end
     for _, t in ipairs(f.Stages) do t:Hide() end
     f.layoutDone = true
+end
+
+-- At the login only the player's bar is laid out at once. The others (five bosses, five arena enemies ...) have their size and
+-- place and get their looks in the frames after, or when a cast comes first: their looks were most of what the module cost there.
+function M:LayoutLater(f, w, h)
+    f:SetSize(w, h)
+    f.later = { w, h }
+    ns.Spread(M.FinishBar, f)
+end
+function M.FinishBar(f)
+    if f.later then M:LayoutBar(f, f.later[1], f.later[2]) end
 end
 
 -- n thin marks at x offsets (from the bar's start, honouring reverse fill) in a pool.

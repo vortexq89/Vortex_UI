@@ -191,8 +191,25 @@ local function spawnKey(key)
     if movers then movers:Register("uf." .. key, holder, L["UF_" .. key:upper()], store(key)) end
 end
 
--- Position, size and stacking of one unit key's frames (out of combat).
-local function placeNow(key)
+-- At the login a frame whose unit is not there (five bosses, five arena enemies, a target ...) gets its size and place, and its
+-- inside in the frames after: UpdateAll does it when the unit comes first, and what still waits is done before a fight begins,
+-- because the inside of a secure frame is not laid out in one.
+local waiting = {}
+local function finish(f)
+    if not waiting[f] then return end
+    waiting[f] = nil
+    if not f.layoutDone and not InCombatLockdown() then M:Layout(f) end
+end
+ns.Events:On("PLAYER_REGEN_DISABLED", waiting, function() for f in pairs(waiting) do finish(f) end end)
+local function layoutLater(f, u)
+    f:SetSize(u.width, u.height)
+    M:LayoutCastAnchor(f, u)
+    waiting[f] = true
+    ns.Spread(finish, f)
+end
+
+-- Position, size and stacking of one unit key's frames (out of combat). first: at the login.
+local function placeNow(key, first)
     local holder, list = holders[key], frames[key]
     if not holder then return end
     local u = M:Unit(key)
@@ -209,7 +226,8 @@ local function placeNow(key)
     holder:SetPoint(u.point, UIParent, u.point, u.x / scale, u.y / scale)
     M.ApplyVisibility(key)
     for i, f in ipairs(list) do
-        M:Layout(f)
+        local later = first and M.plain(UnitExists(f.token)) and not UnitExists(f.token)
+        if later then layoutLater(f, u) else M:Layout(f) end
         f:ClearAllPoints()
         local off = (i - 1) * step
         local owner = u.attach and key == "arenapet" and frames.arena and frames.arena[i]
@@ -228,7 +246,7 @@ local function placeNow(key)
             if f.watched then UnregisterUnitWatch(f); f.watched = nil end
             f:Hide()
         end
-        M:UpdateAll(f)
+        if not later then M:UpdateAll(f) end
     end
     -- Vortex cast bars re-fit the anchors
     ns.Events:Fire("VUI_UF_LAYOUT", key)
@@ -332,7 +350,10 @@ local function vehicleSwap()
     local inVehicle = UnitHasVehicleUI("player")
     inVehicle = M.plain(inVehicle) and inVehicle
     if p then watchUnit(p, inVehicle and "vehicle" or "player"); M:UpdateAll(p) end
-    if pet then watchUnit(pet, inVehicle and "player" or "pet"); M:UpdateAll(pet) end
+    if pet then
+        watchUnit(pet, inVehicle and "player" or "pet")
+        if not waiting[pet] or pet:IsVisible() then M:UpdateAll(pet) end -- (without a pet its inside comes later)
+    end
 end
 
 local tickers
@@ -384,7 +405,9 @@ local function registerEvents()
     E:ListenInTurn("VUI_THEME_CHANGED", M, M.Refresh)
     E:Listen("VUI_AURA_IDS", M, function()
         M.ResetAuras()
-        eachFrame(function(f) M:LayoutAuras(f, M:Unit(f.unitKey)); M:UpdateAuras(f) end)
+        eachFrame(function(f)
+            if f.layoutDone then M:LayoutAuras(f, M:Unit(f.unitKey)); M:UpdateAuras(f) end
+        end)
     end)
     if not tickers then tickers = ns.Ticker(0.2, function() ns.SafeCall(tick) end) end
 end
@@ -430,7 +453,7 @@ local function spawn()
     parkBlizzard()
     for _, key in ipairs(M.UNITS) do spawnKey(key) end
     -- arena pets anchor to the arena frames: those are placed first
-    for _, key in ipairs(M.UNITS) do placeNow(key) end
+    for _, key in ipairs(M.UNITS) do placeNow(key, true) end
     lendSpellbars()
     adoptTotems()
     M:SetupArena()     -- Arena.lua: the game's DR trays and trinkets on our arena frames

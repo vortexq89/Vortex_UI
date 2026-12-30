@@ -796,7 +796,12 @@ function Config:ResetPosition()
 end
 
 function Config:Show(key)
-    local f = self:Build()
+    local f = self.frame
+    if not f then
+        local ok
+        ok, f = ns.Perf.Call(nil, "build the settings window", self.Build, self)
+        if not ok then return end
+    end
     key = key or self.current or "home"
     if not self:EntryExists(key) then key = "home" end
     ns.Health.Note("settings, page " .. key)
