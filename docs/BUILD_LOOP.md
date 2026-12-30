@@ -497,5 +497,9 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **Out as 2.11.0** on 30 Dec, 10:19 (tag on `933459d`; full test 2846 s; GitHub with both zips checked by SHA-256, both game folders,
   website, Discord; CurseForge and Wago with `--hold`). Seen in Retail, critical 0. It takes the place of 2.9.1 and 2.10.0 in the stores.
   The study and `VUI_PLAN_CORRECTIONS.md` are worked off; what is not built stands above with its reason. **Open for the owner**:
-  releasing 2.11.0 at CurseForge and making both pages public, the app 1.3.0 (ingest key), and GitHub's front page: it shows `main`,
+  releasing 2.11.0 at CurseForge and making both pages public, and GitHub's front page: it shows `main`,
   which is still Phoenix UI under MIT, until the default branch is changed or `main` is brought up to date.
+  **The Vortex app 1.3.0 is out** (30 Dec, 11:00; GitHub release `app-v1.3.0`, not marked as the latest, or it would take the addon's
+  place). The ingest key was lost, so a new one was made on Cloudflare (owner, 10:37): the PC's `.env` keeps it as `PHOENIX_INGEST_KEY`,
+  never on GitHub. All nine kinds of sim ran through the app with a real engine built from SimulationCraft's source (12.1.7), and the
+  exe ran on the owner's PC and sent its reports. Not seen: a sim started in the game, with the app's own download of the engine.
