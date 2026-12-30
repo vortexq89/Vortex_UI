@@ -455,3 +455,10 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   (`UpdateScrollChildRect`), and the setup's picture of your own places had a round map and one chat window.
   Seen in both games: setup, search, Group Frames, both chat panels level, 0 bugs.
   **Next** (owner, 30 Dec): go through every place of the interface for font, visuals, wording and names, elements, order and lists.
+- **Turn 102, 30 Dec 2026: out as 2.9.1, and the first files on CurseForge and Wago.** GitHub release (both zips checked by SHA-256),
+  both game folders, website, Discord. Full test of `ba66626` 2451 s, all passed; its note reached the PC by bundle.
+  **Stores** (`tools/stores.py --tag v2.9.1 --hold` on the PC, after a clean dry run): CurseForge took both files (Retail 10725259,
+  Forever 10725261) and holds them for the owner's own release; Wago took both versions (HTTP 201). Both project pages are still
+  unlisted: making them public is the owner's step. From here on each release goes to both with the same command.
+  **The website's feature list** is written from the options in one go (harness with no tests, then the list), not with the full test.
+  **Next**: the review goes on with the game screen, Layout mode, Victonator's panel, the window skins and the glows page.

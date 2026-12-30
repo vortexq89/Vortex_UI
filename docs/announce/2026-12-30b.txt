@@ -1,0 +1,4 @@
+Settings read more easily: sliders say what they set, such as "6 s" or "60%", and names mean the same everywhere
+Quality of life, reminders and the other settings pages are sorted anew, and each sample shows what its open tab sets
+All ten languages are complete: 146 texts that were still in English are translated
+The setup no longer says "This bar is empty" under a new player's action bars
