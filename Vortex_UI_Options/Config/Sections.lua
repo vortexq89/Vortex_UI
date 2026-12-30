@@ -17,7 +17,7 @@ local CHEV, RESET, GATE = -15, -34, -62 -- the title line's right end: fold arro
 -- the line: one left over at the end does, so its control lines up with the others.
 local function pairWith(row, nextRow, cellW)
     if not (row.compact and row:FitsHalf(cellW)) then return false, false end
-    return nextRow ~= nil and not nextRow.isDescription and nextRow:FitsHalf(cellW), true
+    return nextRow ~= nil and not nextRow.isDescription and not nextRow.item.fullWidth and nextRow:FitsHalf(cellW), true
 end
 
 -- a hairline over every line but the first: it guides the eye across a long section without boxes or bands behind the rows

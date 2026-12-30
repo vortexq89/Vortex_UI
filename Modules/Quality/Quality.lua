@@ -35,7 +35,7 @@ local M = ns:NewModule("Quality", {
         -- how far away the target is (Distance.lua)
         distance = { enabled = false, text = Style.Text(18, { outline = "OUTLINE" }), point = "CENTER", x = 0, y = -46 },
         -- loot rolls in one stack instead of the game's windows (LootRolls.lua)
-        rolls = { enabled = false, width = 340, grow = "down", point = "TOP", x = 0, y = -230 },
+        rolls = { enabled = false, width = 340, grow = "down", point = "TOP", x = 330, y = -255 },
         crosshair = { enabled = false, style = "cross", size = 22, width = 2, gap = 5, color = false, alpha = 0.9, outline = true,
             combatOnly = false, point = "CENTER", x = 0, y = 0 },
         -- vigor, speed, Second Wind and Whirling Surge (Skyriding.lua)

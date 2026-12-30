@@ -418,7 +418,8 @@ ns:RegisterOptions("Sim", {
           ns.DB:Set(m, "loot", v)
           ns.Events:Fire("VUI_SIM_CHANGED")
       end },
-    { type = "select", key = "lootDifficulty", label = "SIM_LOOT_DIFFICULTY", values = function() return Sim():LootDifficulties() end,
+    { type = "select", key = "lootDifficulty", label = "SIM_LOOT_DIFFICULTY", desc = "SIM_LOOT_DIFFICULTY_DESC",
+      values = function() return Sim():LootDifficulties() end,
       disabled = function(m) return m.db.loot == 0 end, set = function(m, v)
           ns.DB:Set(m, "lootDifficulty", v)
           ns.Events:Fire("VUI_SIM_CHANGED")

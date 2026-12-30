@@ -448,7 +448,11 @@ end
 -- the height a wrapped description needs, once its width is set
 function Row:Measure()
     local item, c = self.item, self.control
-    if not (self.desc and self.desc:IsShown()) or self.mode == "gate" then return end
+    if self.mode == "gate" then return end
+    if not (self.desc and self.desc:IsShown()) then
+        if item.type ~= "custom" then self:SetHeight(item.height or ROW_H) end -- (it may have stood beside a taller one before)
+        return
+    end
     local base = item.height or ROW_H_DESC
     local top = 9 + self.label:GetStringHeight() + 4 + self.desc:GetStringHeight()
     if not (item.fullWidth and c) then

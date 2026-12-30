@@ -72,6 +72,7 @@ function M.AlignChosen(side)
         elseif side == "bottom" then t[3] = y - h / 2 + t[5] / 2
         else t[3] = y end
     end
+    table.remove(list, 1) -- (it stands where it is)
     return M.PlaceSeveral(list)
 end
 
@@ -92,5 +93,5 @@ function M.SpaceChosen(across)
         t[at] = edge + gap + t[size] / 2
         edge = t[at] + t[size] / 2
     end
-    return M.PlaceSeveral(list)
+    return M.PlaceSeveral({ unpack(list, 2, n - 1) })
 end
