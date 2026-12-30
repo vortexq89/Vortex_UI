@@ -290,7 +290,7 @@ P:Register("actionbar", {
                 end
             end
             note:SetPoint("TOP", stage, "TOP", 0, -y)
-            note:SetShown(self.sampled)
+            note:SetShown(self.sampled and not self.portrait)
         end
     end,
 })

@@ -2,6 +2,17 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.9.1 (30 Dec 2026)
+
+### Changed
+- **Every page and window of the settings looked through again** (30 Dec), for order, names and wording. Times and shares say what they are ("6 s", "60%"); the quality of life samples show what the open tab sets and nothing else; reminders are sorted into what they remind you of and how; Vortex's own windows have short names, with loot, talks and quests in a part of their own.
+- **All ten languages are complete** (30 Dec): 146 texts that were still in English in the others, most of them of the minimap, the reminders and the boss sounds, are translated.
+- Layout has three tabs: how Vortex's places follow Edit Mode stands under Layout mode now. On Group Frames, More is called Click casting, which is what it holds.
+- "Vortex look" and "Keybinds" have one name everywhere.
+
+### Fixed
+- **The setup said "This bar is empty"** (30 Dec) under the action bars of a new player.
+
 ## 2.9.0 (30 Dec 2026)
 
 ### New
