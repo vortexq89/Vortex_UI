@@ -12,6 +12,7 @@ ns.CHANGELOG = {
         better = {
         },
         fixed = {
+            { "30 Dec", "Three small hitches", "That the new log found: opening the settings no longer counts the memory of every addon (about 30 ms), the search reads the settings in smaller pieces" },
         },
     },
     { version = "2.11.0",

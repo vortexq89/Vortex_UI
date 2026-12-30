@@ -15,8 +15,8 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - An addon that fails all the time can no longer push Vortex UI's own errors out of the list.
 - The setup asks about both kinds of reports.
 
-### Faster
-- Three small hitches the new log found. Opening the settings no longer counts the memory of every addon (about 30 ms), the search reads the settings in smaller pieces, and the skyriding bar paints its Second Wind dots only when they change.
+### Fixed
+- **Three small hitches** (30 Dec) that the new log found: opening the settings no longer counts the memory of every addon (about 30 ms), the search reads the settings in smaller pieces, and the skyriding bar paints its Second Wind dots only when they change.
 
 ## 2.11.0 (30 Dec 2026)
 

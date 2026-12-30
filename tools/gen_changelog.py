@@ -51,6 +51,8 @@ def build():
             versions.append((re.sub(r"\s*\(.*\)$", "", line[3:].strip()), {"new": [], "better": [], "fixed": []}))
         elif line.startswith("### "):
             group = GROUP.get(line[4:].strip())
+            if not group and len(versions) == 1:
+                raise SystemExit(f"CHANGES.md: the newest version has a part \"{line[4:].strip()}\"; the window knows {', '.join(GROUP)}")
         m = re.match(r"^- \*\*(.+?)\*\*\s*(\([^)]*\))?:?\s*(.*)", line)
         entry = m and versions and group and item(m.group(1).strip(), m.group(2), m.group(3))
         if entry:
