@@ -519,7 +519,7 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   `VUI_APP` in `components/vortex-ui/data.ts`, the link in its `docs/guide.md`.
   **Out** on 30 Dec, 12:02 (GitHub `app-v1.4.0` on `9fb845f`, full test 2793 s, exe checked by SHA-256; website). On the owner's PC the
   new exe took the place of the running 1.3.0 by itself, and the first five reports of WoW Forever reached the database.
-- **30 Dec 2026, turn 106 (logs and reports without gaps; 2.12.0, app 1.5.0, owner)**: "on by default" for the performance log, and
+- **30 Dec 2026, turn 106 (logs and reports without gaps; 2.12.0, app 1.5.1, owner)**: "on by default" for the performance log, and
   everything else the chain missed. The website had tables for sessions, performance and addon lists since autumn; nothing filled them.
   **Addon**: `Core/Health.lua` (trail of the last 15 things that happened in every report; one record per session, error-free ones too;
   folders of two versions are noticed; the app's answer), `Perf:Numbers`, `sharePerf`, another addon's flood no longer pushes out our
@@ -529,6 +529,7 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   used to leave sessions behind), sessions gone after 90 days, the privacy page rewritten. The contract stands in `docs/BUG_REPORTS.md`.
   **Seen in Retail the same day**: a test error and three sessions were on the website a minute after each /reload, with what led to
   them; the crash of 27 Dec came in with its line (`Skin.lua:625`, fixed since 2.2.0) and was marked fixed; the Bugs page said when
-  things were sent. The first numbers named two hitches (settings search 25 ms in one piece, skyriding dots painted ten times a
-  second), both changed. Each slow step now carries what ran inside it: login is 235 to 340 ms, most of it the action bars. That is
+  things were sent. The first numbers named hitches: `UpdateAddOnMemoryUsage` whenever the search read the plugins page (32 ms at
+  every opening of the settings), and skyriding dots painted ten times a second; both changed. WoW Forever sent its session too, and showed
+  that the app's scrubber took a folder called "20" for a name and ate line numbers. Each slow step now carries what ran inside it: login is 235 to 340 ms, most of it the action bars. That is
   the next thing to spread out.

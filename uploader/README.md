@@ -39,9 +39,9 @@ and POSTs reports it has not sent yet.
   A newer exe that you start takes over from an older one beside the clock, and Windows starts the new one from then on.
 - **Logs** to `uploader.log` (rotated at 1 MB) in the data folder: `%LOCALAPPDATA%\Vortex UI Uploader`.
 
-- **Sessions, performance and crashes** (1.5.0): the addon's session records go the same way as errors. When the game crashed, the
+- **Sessions, performance and crashes** (1.5.1): the addon's session records go the same way as errors. When the game crashed, the
   kind of crash, the addon, its Lua stack, the build and the loaded addons are read from the game's text file, never the dump.
-- **Answers the game** (1.5.0): `Sim/Delivery.lua` in the addon's folder says what was confirmed, what waits and what is fixed.
+- **Answers the game** (1.5.1): `Sim/Delivery.lua` in the addon's folder says what was confirmed, what waits and what is fixed.
 
 What travels: the report fields of the shared contract (id, hash, kind, message, stack, locals, count, first/last
 seen, session, addon version, interface, build, locale, source, flavor = Retail or Forever) plus the random 16-hex `installId` the addon made.

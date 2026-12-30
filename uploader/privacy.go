@@ -31,7 +31,8 @@ func NewScrubber(svFile string) *Scrubber {
 	account := filepath.Dir(filepath.Dir(svFile))
 	seen := map[string]bool{}
 	add := func(n string) {
-		if len([]rune(n)) >= 2 && !seen[n] {
+		// a number is no name (the game keeps folders like "20" there), and it would eat the line numbers of every report
+		if len([]rune(n)) >= 2 && !(len(n) < 6 && strings.Trim(n, "0123456789") == "") && !seen[n] {
 			seen[n] = true
 		}
 	}

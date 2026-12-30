@@ -1,4 +1,4 @@
--- Written by the Vortex app (1.5.0). Data only; it is replaced after every sim.
+-- Written by the Vortex app (1.5.1). Data only; it is replaced after every sim.
 VortexUISimResults = {
 	["schema"] = 1,
 	["written"] = 1761130001,

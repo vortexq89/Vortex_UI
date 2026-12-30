@@ -65,7 +65,6 @@ local function counts()
 end
 
 local function schema()
-    if UpdateAddOnMemoryUsage and not InCombatLockdown() then UpdateAddOnMemoryUsage() end
     local s = {
         { type = "header", label = "PLUGINS", icon = "addon" },
         { type = "description", text = "PLUGINS_INTRO" },
@@ -89,6 +88,8 @@ local function schema()
 end
 
 Config:RegisterPage("plugins", function(parent)
+    -- it looks through every addon, 30 ms and more: for the page that shows it, not for the search that only reads the rows
+    if UpdateAddOnMemoryUsage and not InCombatLockdown() then UpdateAddOnMemoryUsage() end
     return Config.BuildSchemaPage(parent, page, schema())
 end, { label = page.label, icon = page.icon, object = page, schema = schema })
 

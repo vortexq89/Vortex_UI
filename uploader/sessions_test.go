@@ -15,7 +15,7 @@ const sessionLua = `VortexUIBugsDB = {
 		{ ["id"] = "7f3a9c2e5b1d4e60-9-1", ["hash"] = "a1b2c3d4e5f60718", ["kind"] = "error", ["count"] = 1, ["session"] = 9,
 			["message"] = "Interface/AddOns/Vortex_UI_Skins/Dress.lua:9: broke", ["stack"] = "", ["locals"] = "", ["source"] = "Vortex_UI",
 			["zone"] = "Dornogal", ["combat"] = true, ["flavor"] = "forever",
-			["context"] = { ["class"] = "MONK", ["trail"] = { "1 s: login or reload", "9 s: said Sometester" } } },
+			["context"] = { ["class"] = "MONK", ["trail"] = { "X.lua:42: login or reload", "9 s: said Sometester" } } },
 	},
 	["sessions"] = {
 		{ ["id"] = "7f3a9c2e5b1d4e60-9-0", ["session"] = 9, ["time"] = 1798600000, ["length"] = 600, ["addonVersion"] = "2.12.0",
@@ -31,6 +31,7 @@ func sessionApp(t *testing.T, f *fakeServer, perf string) (*App, string, string)
 	acc := filepath.Join(game, "WTF", "Account", "ACC")
 	_ = os.MkdirAll(filepath.Join(acc, "SavedVariables"), 0o755)
 	_ = os.MkdirAll(filepath.Join(acc, "Somerealm", "Sometester"), 0o755)
+	_ = os.MkdirAll(filepath.Join(acc, "42", "Sometester"), 0o755)
 	_ = os.MkdirAll(filepath.Join(game, "Errors"), 0o755)
 	_ = os.MkdirAll(filepath.Join(game, "Interface", "AddOns", "Vortex_UI", "Sim"), 0o755)
 	sv := filepath.Join(acc, "SavedVariables", "Vortex_UI.lua")
@@ -52,7 +53,7 @@ func TestSessionsTravelWithTheirNumbers(t *testing.T) {
 	b := f.bodies[0]
 	raw, _ := json.Marshal(b)
 	for _, want := range []string{`"kind":"heartbeat"`, `"over":[5,1]`, `"cpu":{"Vortex_UI":0.02}`, `"module":"Skins"`, `"zone":"Dornogal"`, `"combat":true`,
-		`"trail":["1 s: login or reload","9 s: said \u003cplayer\u003e"]`, `"modules":["Bugs","Skins"]`} {
+		`"trail":["X.lua:42: login or reload","9 s: said \u003cplayer\u003e"]`, `"modules":["Bugs","Skins"]`} {
 		if !strings.Contains(string(raw), want) {
 			t.Errorf("missing %s in %s", want, raw)
 		}
