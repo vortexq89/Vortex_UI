@@ -163,6 +163,7 @@ function M:SkinGameMenu(menu)
     menu = menu or _G.GameMenuFrame
     if not menu then return end
     local on = self:IsEnabled() and self.db.gameMenu and true or false
+    ns.Flame:Around(menu, "menu", on)
     if not on then
         if header then header:Hide() end
         for button in pairs(rows) do M.UnskinMenuButton(button) end

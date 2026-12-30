@@ -295,6 +295,30 @@ function M.GroupsThere(groups, used)
     return math.min(groups, math.max(last, 4))
 end
 
+-- The theme's edge around the party and around the raid as one block (UI/Flame.lua): a header is as large as the people in it.
+local EDGE = { neighbours = function()
+    local out = {}
+    for i = 1, 8 do out[i] = headers["g" .. i] end
+    return out
+end }
+local edgeAsked
+local function edge(h, on, opts)
+    if on and h:IsShown() then ns.Flame:Attach(h, "group", opts) else ns.Flame:Detach(h) end
+end
+-- Once the headers have laid out who is there. Only around somebody: a header without people is a point on the screen.
+local function edges()
+    if edgeAsked then return end
+    edgeAsked = true
+    ns.After(0, function()
+        edgeAsked = nil
+        local used, people = occupied(), members() > 0
+        local raid = next(used) ~= nil
+        edge(headers.party, people and not raid)
+        edge(headers.raid, raid and not M.SplitGroups(M:Profile(M.raidProfile)))
+        for i = 1, 8 do edge(headers["g" .. i], used[i], EDGE) end
+    end)
+end
+
 -- Everything: the raid profile for the roster, each header's attributes, places and visibility (out of combat).
 local function layoutNow()
     if not spawned then return end
@@ -329,6 +353,7 @@ local function layoutNow()
         h.vuiLabelGap = M.LabelGap(rp)
         groupLabel(h, i, rp.groupLabels and split and i <= groups, used)
     end
+    edges()
     local rh = headers.raid
     rh:ClearAllPoints()
     rh:SetPoint(c, holders.raid, c, 0, 0)
@@ -402,6 +427,7 @@ local function rosterChanged()
         M:Layout()
     end
     refreshLabels()
+    edges()
     for _, b in ipairs(buttons) do if unitOf(b) then b.Spots:SetUnit(unitOf(b), UnitGUID(unitOf(b))) end end
     M:UpdateAllButtons()
 end

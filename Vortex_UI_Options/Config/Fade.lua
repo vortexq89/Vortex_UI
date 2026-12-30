@@ -77,7 +77,9 @@ function F:Look(preset)
     want, ask = preset, ask + 1
     local mine = ask
     ns.After(0.12, function()
-        if mine == ask then F:To(want and Theme:TokensFor(want) or nil) end
+        if mine ~= ask then return end
+        ns.Flame.lent = want
+        F:To(want and Theme:TokensFor(want) or nil)
     end)
 end
 function F:Showing() return shown end

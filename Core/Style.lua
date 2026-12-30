@@ -237,7 +237,13 @@ Opt.VISION = {
     { value = "none", label = "GEN_VISION_NONE" }, { value = "redgreen", label = "GEN_VISION_REDGREEN" },
     { value = "blueyellow", label = "GEN_VISION_BLUEYELLOW" },
 }
--- The flames around bars, map and cast bar (UI/Flame.lua).
+-- The theme's edge (UI/Flame.lua): what stands on it, and in which colour.
+Opt.EDGES = {
+    { value = "theme", label = "GEN_EDGE_THEME" }, { value = "flame", label = "GEN_EDGE_FLAME" },
+    { value = "embers", label = "GEN_EDGE_EMBERS" }, { value = "frost", label = "GEN_EDGE_FROST" },
+    { value = "arcs", label = "GEN_EDGE_ARCS" }, { value = "wisps", label = "GEN_EDGE_WISPS" },
+    { value = "thorns", label = "GEN_EDGE_THORNS" }, { value = "mist", label = "GEN_EDGE_MIST" },
+}
 Opt.FLAMES = {
     { value = "theme", label = "GEN_FLAME_THEME" }, { value = "class", label = "GEN_FLAME_CLASS" },
     { value = "vortex", label = "GEN_FLAME_VORTEX" }, { value = "phoenix", label = "GEN_FLAME_PHOENIX" },

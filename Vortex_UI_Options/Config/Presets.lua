@@ -159,6 +159,10 @@ local function lookCard(parent, p, width, onApply, small)
     c.bars[1]:SetPoint("BOTTOMLEFT", 14, 40); c.bars[1]:SetPoint("BOTTOMRIGHT", -14, 40)
     c.bars[2]:SetPoint("BOTTOMLEFT", 14, 26); c.bars[2]:SetPoint("BOTTOMRIGHT", -14, 26)
     c.bars[3]:SetPoint("BOTTOMLEFT", 14, 13); c.bars[3]:SetPoint("BOTTOMRIGHT", -14, 13)
+    -- the theme's edge around the first bar, in its own colours
+    local colors = Theme:PresetColors(p.general.preset, p.custom)
+    ns.Flame:Attach(c.bars[1], "window", { preset = p.general.preset, size = 0.45, always = true,
+        colors = { colors.primary, colors.glow } })
     c.name = c.bars[1]:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     c.name:SetPoint("LEFT", 6, 0)
     local function draw(self)

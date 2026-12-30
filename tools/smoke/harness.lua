@@ -9821,6 +9821,7 @@ try("effects: a flame burns along the edges, rests in a fight when subtle, and n
     F:Refresh("bars")
     set("off", false)
     assert(not F:IsLit(bar) and not F:IsLit(cast), "Effects off lights no flame")
+    assert(F.HolderOf(cast):IsShown() and not F.HolderOf(cast).fire:IsShown(), "the line of the theme goes with what moves")
     set("subtle", true)
     assert(not F:IsLit(bar), "Reduce motion lights no flame")
     set("subtle", false)
@@ -9841,6 +9842,32 @@ try("effects: a flame burns along the edges, rests in a fight when subtle, and n
     assert(shown(F.HolderOf(bar).sides[3]) == 0 and shown(F.HolderOf(bar).sides[1]) > 0, "a flame burns into the bar under it")
     F:Detach(bar); F:Detach(cast)
     assert(not F:IsLit(bar) and not F:IsLit(cast), "detached flames go out")
+    -- every theme has an edge of its own; a picked one stays; a theme card shows its theme's
+    local preset, seen = T.settings.preset, {}
+    for _, p in ipairs(T.presets) do
+        T.settings.preset = p.key
+        assert(F.LOOKS[F.Look()], p.key .. " has an edge without a picture")
+        if not (p.key == "class" or p.key == "custom" or p.plugin) then
+            assert(not seen[F.Look()], p.key .. " has the edge of another theme")
+            seen[F.Look()] = true
+        end
+    end
+    T.settings.preset = "vortex"
+    assert(F.Look() == "flame" and F.Look("azure") == "frost", "Vortex burns, Clean freezes")
+    T.settings.flame.look = "mist"
+    assert(F.Look() == "mist" and F.Look("azure") == "mist", "a picked edge")
+    T.settings.preset, T.settings.flame.look = preset, nil
+    -- the game's own menus: beside them, never among their children; and nothing around a group nobody is in
+    local menu = env.CreateFrame("Frame"); menu:SetSize(200, 40); menu:Show()
+    T.settings.flame.menu = true
+    local b = F:Around(menu, "menu", true)
+    assert(b:GetParent() == env.UIParent and F:IsLit(b), "around a window of the game")
+    F:Around(menu, "menu", false)
+    assert(not F:IsLit(b), "and gone with its skin")
+    local empty = env.CreateFrame("Frame"); empty:SetSize(0.1, 0.1)
+    F:Attach(empty, "bars")
+    assert(not F.HolderOf(empty).body:IsShown(), "an edge around nobody")
+    F:Detach(empty)
     T.settings.flame = keepFlame
     set(keepFx, keepStill)
 end)

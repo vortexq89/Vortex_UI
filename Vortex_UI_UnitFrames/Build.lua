@@ -602,6 +602,7 @@ local function layoutExtras(self, f, u, g, key)
 end
 
 -- The frame's size, bars, texts and indicators from its settings. Secure frames: out of combat only.
+local EDGED = { player = true, target = true, focus = true } -- these wear the theme's edge (UI/Flame.lua)
 -- (Its strata is the holder's, set where it is placed: a sample in the settings window stays on the window's, not behind it.)
 function M:Layout(f)
     local key = f.unitKey
@@ -612,6 +613,7 @@ function M:Layout(f)
     shape(f, u)
     Skin:Backdrop(f, u.background, "bg.sunken")
     Skin:BorderSpec(f, u.border, "border.black")
+    if EDGED[key] then ns.Flame:Attach(f, "units") else ns.Flame:Detach(f) end
     layoutBgTexture(f, u)
     layoutHealth(self, f, u, g, key)
     layoutPrediction(self, f, u, g, key)

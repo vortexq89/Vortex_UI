@@ -82,7 +82,8 @@ M.textures = {
     SOFT_GLOW = T .. "SoftGlow", -- a soft pool of light (tools/media/gen_window_art.py)
     -- what glows and flames are made of (tools/media/gen_effects.py)
     FX_DASH = T .. "FxDash", FX_COMET = T .. "FxComet", FX_SWEEP = T .. "FxSweep", FX_RING = T .. "FxRing",
-    FX_FLAME = T .. "FxFlame",
+    FX_FLAME = T .. "FxFlame", FX_EMBERS = T .. "FxEmbers", FX_FROST = T .. "FxFrost", FX_ARCS = T .. "FxArcs",
+    FX_WISPS = T .. "FxWisps", FX_THORNS = T .. "FxThorns", FX_MIST = T .. "FxMist",
     -- borders around icons (Core/Borders.lua; tools/media/gen_borders.py)
     FRAME_BEVEL = T .. "FrameBevel", FRAME_DOUBLE = T .. "FrameDouble", FRAME_CORNERS = T .. "FrameCorners",
     FRAME_NEON = T .. "FrameNeon", FRAME_STUDS = T .. "FrameStuds", FRAME_ROPE = T .. "FrameRope",

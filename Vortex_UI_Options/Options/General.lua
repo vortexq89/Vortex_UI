@@ -88,7 +88,6 @@ end
 
 -- The global rows of Vortex › Colors, Fonts and Textures. They stay General's settings
 -- (module = "General"), so profiles, reset and presets keep working; the pages are built in Config/Appearance.lua.
-local function noEffects() return ns.Effects.Still() end
 local function owned(list)
     for _, item in ipairs(list) do item.module = "General" end
     return list
@@ -160,14 +159,29 @@ ns.GlobalRows = {
     { type = "header", label = "GEN_EFFECTS", icon = "theme", desc = "GEN_EFFECTS_DESC" },
     { type = "select", key = "theme.effects", label = "GEN_EFFECTS_LEVEL", desc = "GEN_EFFECTS_LEVEL_DESC", values = Opt.EFFECTS,
       keywords = "effects animation motion moving glow flame fire calm still quiet performance" },
-    { type = "toggle", key = "theme.flame.bars", label = "GEN_FLAME_BARS", desc = "GEN_FLAME_BARS_DESC",
-      keywords = "flame fire burn edge border action bar", disabled = noEffects },
-    { type = "toggle", key = "theme.flame.minimap", label = "GEN_FLAME_MINIMAP", desc = "GEN_FLAME_MINIMAP_DESC",
-      keywords = "flame fire burn edge border minimap map", disabled = noEffects },
-    { type = "toggle", key = "theme.flame.cast", label = "GEN_FLAME_CAST", desc = "GEN_FLAME_CAST_DESC",
-      keywords = "flame fire burn edge border cast bar", disabled = noEffects },
+    { type = "header", label = "GEN_EDGE", icon = "presets", desc = "GEN_EDGE_DESC" },
+    { type = "select", key = "theme.flame.look", label = "GEN_EDGE_LOOK", desc = "GEN_EDGE_LOOK_DESC", values = Opt.EDGES,
+      keywords = "theme edge border flame fire sparks embers frost ice lightning vines thorns mist stars" },
     { type = "select", key = "theme.flame.color", label = "GEN_FLAME_COLOR", desc = "GEN_FLAME_COLOR_DESC", values = Opt.FLAMES,
-      keywords = "flame fire colour color red blue class phoenix vortex fel arcane holy", disabled = noEffects },
+      keywords = "flame fire colour color red blue class phoenix vortex fel arcane holy edge border" },
+    { type = "toggle", key = "theme.flame.bars", label = "GEN_FLAME_BARS", desc = "GEN_FLAME_BARS_DESC",
+      keywords = "theme edge border flame fire frost light action bar" },
+    { type = "toggle", key = "theme.flame.units", label = "GEN_FLAME_UNITS",
+      keywords = "theme edge border flame fire frost light player target focus unit frame" },
+    { type = "toggle", key = "theme.flame.group", label = "GEN_FLAME_GROUP", desc = "GEN_FLAME_GROUP_DESC",
+      keywords = "theme edge border flame fire frost light party raid" },
+    { type = "toggle", key = "theme.flame.cast", label = "GEN_FLAME_CAST", desc = "GEN_FLAME_CAST_DESC",
+      keywords = "theme edge border flame fire frost light cast bar" },
+    { type = "toggle", key = "theme.flame.minimap", label = "GEN_FLAME_MINIMAP", desc = "GEN_FLAME_MINIMAP_DESC",
+      keywords = "theme edge border flame fire frost light minimap map" },
+    { type = "toggle", key = "theme.flame.chat", label = "GEN_FLAME_CHAT",
+      keywords = "theme edge border flame fire frost light chat" },
+    { type = "toggle", key = "theme.flame.meter", label = "GEN_FLAME_METER",
+      keywords = "theme edge border flame fire frost light damage meter healing" },
+    { type = "toggle", key = "theme.flame.menu", label = "GEN_FLAME_MENU",
+      keywords = "theme edge border flame fire frost light micro menu game menu escape" },
+    { type = "toggle", key = "theme.flame.window", label = "GEN_FLAME_WINDOW",
+      keywords = "theme edge border flame fire frost light settings window gui" },
     }),
 }
 

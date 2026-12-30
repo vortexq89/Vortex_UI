@@ -228,6 +228,10 @@ def draw_tex(canvas, it, s):
     def put(img, *more):
         if cut is not None:
             img.putalpha(ImageChops.multiply(img.getchannel('A'), cut))
+        if it.get('rot'):  # quarter turns round the middle
+            img = img.rotate(math.degrees(it['rot']), Image.NEAREST, expand=True)
+            paste(canvas, img, X + (Wd - img.width) // 2, Y + (Ht - img.height) // 2, it.get('clip'), s, *more)
+            return
         paste(canvas, img, X, Y, it.get('clip'), s, *more)
     alpha = it.get('alpha', 1)
     tex = it.get('tex')

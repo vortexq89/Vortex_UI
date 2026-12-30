@@ -60,20 +60,20 @@ local CONTRAST_WASH = { 0.3, 0.3, 0.3, 1 }
 -- The accent: Vortex aqua over violet (default), six more for the other themes (Config/Presets.lua), the class colour, or one
 -- colour you pick. surface leans the graphite of every panel toward the accent's temperature (a factor per channel,
 -- about as bright as before); wash does the same to the window's painted stone, which is warm by itself. shape: the theme's own
--- corners (ROUND unless it says so).
+-- corners (ROUND unless it says so). edge: what stands along the edges of the frames (UI/Flame.lua, F.LOOKS; fire unless it says so).
 T.presets = {
     { key = "vortex",  label = "THEME_VORTEX",  primary = "2FD3F7", secondary = "9DF7EA", glow = "5B3DF5",
       surface = { 0.84, 0.95, 1.38 }, wash = { 0.72, 0.82, 1 } },
-    { key = "phoenix", label = "THEME_PHOENIX", primary = "FF7D0A", secondary = "FFB547", glow = "FF5500", shape = "CUT" },
-    { key = "azure",   label = "THEME_AZURE",   primary = "5AAEFF", secondary = "A9D6FF", glow = "1F7BFF",
+    { key = "phoenix", label = "THEME_PHOENIX", primary = "FF7D0A", secondary = "FFB547", glow = "FF5500", shape = "CUT", edge = "embers" },
+    { key = "azure",   label = "THEME_AZURE",   primary = "5AAEFF", secondary = "A9D6FF", glow = "1F7BFF", edge = "frost",
       surface = { 0.80, 0.97, 1.34 }, wash = { 0.70, 0.84, 1 } },
-    { key = "violet",  label = "THEME_VIOLET",  primary = "B78CFF", secondary = "DCC8FF", glow = "7B3DFF",
+    { key = "violet",  label = "THEME_VIOLET",  primary = "B78CFF", secondary = "DCC8FF", glow = "7B3DFF", edge = "arcs",
       surface = { 1.04, 0.88, 1.34 }, wash = { 0.84, 0.76, 1 } },
-    { key = "emerald", label = "THEME_EMERALD", primary = "46DB9A", secondary = "A6F2CF", glow = "0FA968",
+    { key = "emerald", label = "THEME_EMERALD", primary = "46DB9A", secondary = "A6F2CF", glow = "0FA968", edge = "wisps",
       surface = { 0.80, 1.10, 1.00 }, wash = { 0.70, 0.96, 0.86 } },
-    { key = "crimson", label = "THEME_CRIMSON", primary = "FF6B81", secondary = "FFB3BE", glow = "E0213F", shape = "CUT",
+    { key = "crimson", label = "THEME_CRIMSON", primary = "FF6B81", secondary = "FFB3BE", glow = "E0213F", shape = "CUT", edge = "thorns",
       surface = { 1.28, 0.90, 0.94 }, wash = { 1, 0.80, 0.82 } },
-    { key = "silver",  label = "THEME_SILVER",  primary = "C8D2E4", secondary = "F0F4FC", glow = "8494B4", shape = "SCOOP",
+    { key = "silver",  label = "THEME_SILVER",  primary = "C8D2E4", secondary = "F0F4FC", glow = "8494B4", shape = "SCOOP", edge = "mist",
       surface = { 0.94, 1.00, 1.12 }, wash = { 0.78, 0.86, 0.98 } },
     { key = "class",   label = "THEME_CLASS" },
     { key = "custom",  label = "THEME_CUSTOM" },
@@ -108,7 +108,9 @@ T.settings = {
     powerColors = {}, dispelColors = {},
     vision = "none", contrast = false, -- easier to see: none | redgreen | blueyellow (T.VISION), and high contrast
     icons = "color", -- how Vortex's own icons are drawn: color | relief | flat (Core/Icons.lua)
-    effects = "subtle", flame = { bars = true, minimap = true, cast = true, color = "theme" }, -- what moves on the screen (UI/Effects.lua)
+    effects = "subtle", -- what moves on the screen (UI/Effects.lua)
+    flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true, window = true,
+        color = "theme", look = "theme" }, -- the theme's edge: where it stands (UI/Flame.lua)
 }
 
 local function lighten(r, g, b, f) return r + (1 - r) * f, g + (1 - g) * f, b + (1 - b) * f end
@@ -268,6 +270,11 @@ function T:ShapeOf(key, picked)
     if picked and picked ~= "theme" then return picked end
     for _, p in ipairs(self.presets) do if p.key == key then return p.shape or "ROUND" end end
     return "ROUND"
+end
+
+function T:EdgeOf(key)
+    for _, p in ipairs(self.presets) do if p.key == key then return p.edge or "flame" end end
+    return "flame"
 end
 
 local lastPreset

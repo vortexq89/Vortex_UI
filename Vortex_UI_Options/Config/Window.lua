@@ -702,6 +702,7 @@ function Config:Build()
     setScale(f, math.max(MIN_SCALE, math.min(MAX_SCALE, tonumber(s.scale) or 1)))
     Skin:Register(f, function(self)
         Skin:Panel(self, "base", { border = "border.strong", shadow = 18, round = ROUND })
+        ns.Flame:Attach(self, "window")
         -- graphite under everything (never pure black), the window art on top of it
         -- (buildArt); General > Window art off leaves the plain graphite.
         if not self.flatBG then

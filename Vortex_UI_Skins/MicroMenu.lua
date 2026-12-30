@@ -205,6 +205,7 @@ function M:SkinMicroMenu()
     local on = self:IsEnabled() and self.db.microMenu and true or false
     for _, name in ipairs(BAG_BUTTONS) do M.SkinBagButton(_G[name], on) end
     rowFrames(on)
+    if _G.MicroMenu then ns.Flame:Around(_G.MicroMenu, "menu", on) end
     backpack(on)
     for _, entry in ipairs(self.MICRO) do
         local b = _G[entry[1]]

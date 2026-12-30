@@ -106,6 +106,7 @@ end
 local function paintWindow(window)
     local header = windows[window]
     M:StyleWindow(window)
+    ns.Flame:Attach(window, "meter")
     Skin:Panel(header, "raised", { border = false, sheen = 14 })
     Skin:Gradient(header.line, "HORIZONTAL", "accent.primary", "accent.primary", 1, 0)
     if window.SessionTimer then Skin:TextSpec(window.SessionTimer, M.db.value, "number", "text.secondary") end

@@ -28,7 +28,9 @@ local M = ns:NewModule("General", {
             outline = "NONE", soundChannel = "Master", classColors = CLASS_DEFAULTS,
             powerColors = POWER_DEFAULTS, dispelColors = DISPEL_DEFAULTS,
             vision = "none", contrast = false,
-            icons = "color", effects = "subtle", flame = { bars = true, minimap = true, cast = true, color = "theme" },
+            icons = "color", effects = "subtle",
+            flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true,
+                window = true, color = "theme", look = "theme" },
         },
         -- (6 Dec: re-fonting ~50 Blizzard font objects changed every menu and cut text: off by default)
         blizzardFonts = false, mute = "",

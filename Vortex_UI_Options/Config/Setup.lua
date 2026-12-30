@@ -142,18 +142,18 @@ end
 -- The samples of a part side by side on its plate, as large as the part says and never wider than its place.
 local function samples(on, part, m)
     local list, panes = part.samples, {}
-    local cell = (WIDTH - 40) / #list
+    local cell, high = (WIDTH - 40) / #list, part.height or PLATE_H
     for i, s in ipairs(list) do
         local holder = CreateFrame("Frame", nil, on)
         local pg = { scope = { unit = s[2] }, portrait = true, Targets = function() return { s[2] } end }
         holder:SetScale(part.scale or 1.4)
-        holder:SetSize(cell / holder:GetScale(), PLATE_H / holder:GetScale())
+        holder:SetSize(cell / holder:GetScale(), high / holder:GetScale())
         holder:SetPoint("CENTER", on, "LEFT", (20 + cell * (i - 0.5)) / holder:GetScale(), 0)
         local pane = P:Create(s[1], holder, m, pg)
         function pg.Layout()
             local scale = pane:Fit(cell / holder:GetScale() - 20)
             local tall = (pane.contentH or 0) * scale * holder:GetScale()
-            if tall > PLATE_H - 24 then pane:SetScale(scale * (PLATE_H - 24) / tall); scale = pane:GetScale() end
+            if tall > high - 24 then pane:SetScale(scale * (high - 24) / tall); scale = pane:GetScale() end
             pane:ClearAllPoints()
             pane:SetPoint("CENTER", -(pane.contentShift or 0), -(pane.contentRise or 0))
             pane:SetWidth(math.max(60, cell / holder:GetScale() / math.max(0.05, scale)))
@@ -205,7 +205,7 @@ step({ key = "start", group = L.INST_GROUP_YOU, icon = "home", label = "INST_STA
         end
     end })
 
-local CARD_H = 146
+local CARD_H, LOOK_H = 146, PLATE_H - 84 -- a theme card; the stage under them, with three rows of choices below it
 step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_LOOK", title = "INST_LOOK", desc = "INST_LOOK_DESC",
     build = function(body)
     local cw = math.floor((WIDTH - 3 * GAP) / 4)
@@ -219,12 +219,12 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
     -- the frames of the player and the target, drawn by the module itself: they follow the theme
     local UF = ns:GetModule("UnitFrames")
     if UF then
-        local stage = plate(body, PLATE_H - 46)
+        local stage = plate(body, LOOK_H)
         stage:SetPoint("TOPLEFT", 0, -2 * (CARD_H + GAP) - 6)
-        samples(stage, { samples = { { "unitframe", "player" }, { "unitframe", "target" } }, scale = 1.6 }, UF)
+        samples(stage, { samples = { { "unitframe", "player" }, { "unitframe", "target" } }, scale = 1.6, height = LOOK_H }, UF)
     end
     -- under it, what the themes leave to the player: icons, corners, what moves, and colours for every pair of eyes
-    local top = -2 * (CARD_H + GAP) - 6 - (PLATE_H - 46) - GAP + 4
+    local top = -2 * (CARD_H + GAP) - 6 - LOOK_H - GAP + 4
     local general, sets = ns.modules.General, {}
     local column = math.floor((WIDTH + GAP) / 3)
     local function choice(place, label, key, values)
@@ -241,8 +241,9 @@ step({ key = "theme", group = L.INST_GROUP_YOU, icon = "palette", label = "INST_
     choice(1, L.CORNER_SHAPE, "theme.cornerShape", ns.Opt.CORNER_SHAPES)
     choice(2, L.CORNERS, "theme.corners", ns.Opt.CORNERS_GLOBAL)
     choice(3, L.GEN_EFFECTS_LEVEL, "theme.effects", ns.Opt.EFFECTS)
-    choice(4, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
-    choice(5, L.GEN_VISION, "theme.vision", ns.Opt.VISION) -- (colours for eyes that see some of them alike)
+    choice(4, L.GEN_EDGE, "theme.flame.look", ns.Opt.EDGES)
+    choice(5, L.GEN_FLAME_COLOR, "theme.flame.color", ns.Opt.FLAMES)
+    choice(6, L.GEN_VISION, "theme.vision", ns.Opt.VISION) -- (colours for eyes that see some of them alike)
     return function()
         for _, c in ipairs(body.cards) do c:Paint() end
         for _, set in ipairs(sets) do set() end

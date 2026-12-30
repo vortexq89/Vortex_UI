@@ -160,10 +160,11 @@ function M:StyleWindow(cf)
         Skin:Backdrop(s.bg, db.background, "bg.sunken")
         Skin:BorderSpec(s.bg, db.border, "border.strong")
         s.bg:Show()
+        ns.Flame:Attach(s.bg, "chat")
         M.WakeGround(cf)
         windowTextures(cf, false)
     else
-        if s.bg then s.bg:Hide() end
+        if s.bg then s.bg:Hide(); ns.Flame:Detach(s.bg) end
         windowTextures(cf, true)
     end
     -- the window's own fading, time visible and line count are kept the first time so Restore gives them back

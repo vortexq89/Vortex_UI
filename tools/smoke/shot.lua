@@ -167,6 +167,7 @@ function S.Install(ctx)
         local t = rawget(self, "__tc") or { 0, 1, 0, 1 }
         return t[1], t[3], t[1], t[4], t[2], t[3], t[2], t[4]
     end
+    rm.SetRotation = function(self, a) rawset(self, "__rot", a ~= 0 and a or nil) end
     rm.SetDrawLayer = function(self, l, sub) rawset(self, "__layer", l); rawset(self, "__sub", tonumber(sub) or 0) end
     rm.GetDrawLayer = function(self) return rawget(self, "__layer") or "ARTWORK", rawget(self, "__sub") or 0 end
     rm.GetParent = function(self) return Geo.parent[self] end
@@ -355,6 +356,8 @@ function S.Run(ctx)
         W0, H0, px = 768 / gh * gw / gs, 768 / gs, gh * gs / 768
         rawset(env, "GetPhysicalScreenSize", function() return gw, gh end)
         env.PixelUtil.GetPixelToUIUnitFactor = function() return 768 / gh end
+        env.PixelUtil.SetWidth = function(o, n) o:SetWidth(n) end
+        env.PixelUtil.SetHeight = function(o, n) o:SetHeight(n) end
     else
         env.PixelUtil.GetPixelToUIUnitFactor = function() return 1 end -- (one unit, one pixel of the picture)
     end
@@ -391,6 +394,7 @@ function S.Run(ctx)
     Geo.root, Geo.rootW, Geo.rootH = UI, W0, H0
     rawset(UI, "__w", W0); rawset(UI, "__h", H0); UI.GetSize = function() return W0, H0 end; UI.SetScale = function() end
         ns.Theme.settings.reduceMotion = true -- (a page is drawn as it stands, not on its way in)
+        ns.Effects.Level = function() return "subtle" end -- (but what stands on the theme's edges is there)
     -- VUI_SHOT_LOCALE=deDE: the settings in that language (its strings over enUS, as the client does)
     local loc = os.getenv("VUI_SHOT_LOCALE")
     if loc and loc ~= "enUS" then
@@ -589,7 +593,7 @@ function S.Run(ctx)
                     if own then item.natx, item.naty, item.nats = w == 0 and x or nil, h == 0 and y or nil, Geo.EffectiveScale(r) end
                     if l and w and h and (own or w > 0 and h > 0) then
                         item.rect = { l, H0 - b - h, w, h }
-                        item.th = rawget(r, "__th"); item.tv = rawget(r, "__tv"); item.grey = rawget(r, "__grey")
+                        item.th = rawget(r, "__th"); item.tv = rawget(r, "__tv"); item.grey = rawget(r, "__grey"); item.rot = rawget(r, "__rot")
                         item.tex = rawget(r, "__tex"); item.tc = rawget(r, "__tc"); item.vc = tint(r); item.masks = masksOf(r); item.grad = rawget(r, "__grad"); item.blend = rawget(r, "__blend")
                         if item.tex or item.grad then items[#items + 1] = item end -- (a tint without a picture is nothing)
                     end
