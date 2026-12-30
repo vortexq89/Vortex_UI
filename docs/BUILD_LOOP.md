@@ -472,3 +472,9 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   of `tools/smoke/widget_methods.txt` and its own, no others. The price arrows had no glyph in the font (an empty box);
   `tools/check_locales.py` looks up every sign in the fonts.
   Layout mode chose a frame by itself when it opened; the bar asks for one now. The offline pictures draw a square map, and flames.
+  Owner, 06:14: borders can be changed or hidden, each by itself: "None" and "Only a line of light" for all, a switch and a cog per place.
+  **Out as 2.10.0** on 30 Dec, 07:04 (tag on `b9925c9`; full test 2683 s; GitHub with both zips checked by SHA-256, both game folders,
+  website, Discord; CurseForge and Wago with `--hold`). Seen in both games, critical 0. **Frames per second** at one spot in
+  Orgrimmar: 80 without movement, 81 with all edges at "subtle". The files of 2.9.1 at CurseForge must not be released: 2.10.0 takes
+  their place. A full test is started by a command line of its own: its start script skips when "tools/test.py" stands in it.
+  **Next**: new pictures for the website, the party and raid edge in a real group, Victonator at a real auction house.

@@ -1,0 +1,5 @@
+Every theme has an edge of its own: blue flames for Vortex, sparks for Phoenix, ice for Clean, lightning for Vivid, vines for Grove, thorns for Crimson, mist and stars for Moonlight
+It goes around your action bars, player and target, party and raid, cast bar, minimap, chat, damage meter, micro menu, game menu and the settings window
+Hide it anywhere you like, keep only a still line of light, or give one place another edge: Appearance > Glows and effects
+Victonator has a live sample on its page, and cost and profit under your recipes show again
+Layout mode asks for a frame and names its tools
