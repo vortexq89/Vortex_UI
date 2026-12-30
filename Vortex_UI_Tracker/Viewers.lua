@@ -256,6 +256,7 @@ local function onDone(frame)
     if not realReady[frame] then return end
     realReady[frame] = nil
     M.PlayReady(v, frame)
+    ns.Moments:Play("ready", frame, M:GlowColor(key, "readyColor"))
     if v.readyGlow == "none" then return end
     local r, g, b, a = M:GlowColor(key, "readyColor")
     ns.Glow:Show(frame, v.readyGlow, r, g, b, a, "ready")

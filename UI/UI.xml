@@ -3,6 +3,7 @@
     <Script file="Anim.lua"/>
     <Script file="Effects.lua"/>
     <Script file="Glow.lua"/>
+    <Script file="Moments.lua"/>
     <Script file="Flame.lua"/>
     <Script file="EmblemFX.lua"/>
     <Script file="Auras\Time.lua"/>

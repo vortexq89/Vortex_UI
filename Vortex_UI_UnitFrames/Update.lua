@@ -974,7 +974,7 @@ local function pipValue(info, i, order, now)
     return (i <= (info.cur or 0)) and 1 or 0
 end
 
-local function drawPips(cp, info)
+local function drawPips(cp, info, live)
     local db = M.db.classPower
     cp.bar:Hide()
     local n = math.max(1, math.min(10, info.max or 5))
@@ -1012,6 +1012,12 @@ local function drawPips(cp, info)
         p:Show()
     end
     for i = n + 1, #cp.pips do cp.pips[i]:Hide() end
+    -- the points that are new since the last look answer (runes come back by themselves all the time)
+    local full = not info.runes and math.min(n, math.floor(info.cur or 0)) or 0
+    if live then
+        for i = (cp.full or full) + 1, full do ns.Moments:Play("point", cp.pips[i], cpColor(info.kind, chargedSet[i])) end
+        cp.full = full
+    end
     separators(cp, n, db.separators and db.shape == "bar" and db.spacing == 0)
 end
 
@@ -1036,7 +1042,7 @@ function M:UpdateClassPower(f)
     if not f.classPowerActive then return end
     local single = info.kind == "Stagger" or not plain(info.cur) or not plain(info.max)
         or (not info.runes and type(info.max) ~= "number")
-    if single then drawSingle(cp, info, not f.sample) else drawPips(cp, info) end
+    if single then drawSingle(cp, info, not f.sample) else drawPips(cp, info, not f.sample) end
     countText(cp, info)
     cpAlpha(cp, info, f.sample)
 end

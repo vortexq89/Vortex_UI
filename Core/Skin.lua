@@ -125,7 +125,8 @@ local SIDES = { "top", "bottom", "left", "right" }
 local Shapes = ns.ShapeData
 local CORNERS = { "TOPLEFT", "TOPRIGHT", "BOTTOMLEFT", "BOTTOMRIGHT" }
 local IS_RIGHT, IS_BOTTOM = { TOPRIGHT = true, BOTTOMRIGHT = true }, { BOTTOMLEFT = true, BOTTOMRIGHT = true }
-local SHEETS = { ROUND = Media.textures.SHAPES_ROUND, CUT = Media.textures.SHAPES_CUT, SCOOP = Media.textures.SHAPES_SCOOP }
+local SHEETS = { ROUND = Media.textures.SHAPES_ROUND, CUT = Media.textures.SHAPES_CUT, SCOOP = Media.textures.SHAPES_SCOOP,
+    SQUARE = Media.textures.SHAPES_SQUARE }
 local MAX_R, MAX_DISC = #Shapes.fill, 48
 
 -- n UI units as whole screen pixels at region's scale (at least one), and the size of one such pixel
@@ -134,7 +135,8 @@ local function whole(region, n)
     return math.max(1, math.floor(n / one + 0.5)), one
 end
 
--- What the corners look like: ROUND | CUT | SCOOP (Theme.cornerShape). Switches, sliders and other pills stay round.
+-- What the corners look like: ROUND | CUT | SCOOP | BLADE, which is cut at two opposite corners (Theme.cornerShape).
+-- Switches, sliders and other pills stay round.
 local function shapeOf(radius) return radius == Sk.PILL and "ROUND" or Theme.cornerShape end
 Sk.ShapeOf = shapeOf
 
@@ -145,6 +147,7 @@ local function setShape(tex, kind, n, corner, shape)
     local top, bottom = at[2] / Shapes.height, (at[2] + n) / Shapes.height
     if IS_RIGHT[corner] then l, r = r, l end
     if IS_BOTTOM[corner] then top, bottom = bottom, top end
+    if shape == "BLADE" then shape = (IS_RIGHT[corner] ~= IS_BOTTOM[corner]) and "SQUARE" or "CUT" end
     tex:SetTexture(SHEETS[shape or "ROUND"])
     tex:SetTexCoord(l, r, top, bottom)
 end
@@ -1025,6 +1028,12 @@ function Sk:BorderSpec(frame, spec, token)
             self:SetBorderColor(frame, r, g, b, a)
         end
         if style == "inset" then inner(frame, px(frame, thick), 1, 1, 1, 0.08) end
+        if style == "raised" then -- light on the upper edge, shade on the lower one
+            inner(frame, px(frame, thick), 1, 1, 1, 0.05)
+            s = state[frame]
+            s.inner.top:SetVertexColor(1, 1, 1, 0.28)
+            s.inner.bottom:SetVertexColor(0, 0, 0, 0.5)
+        end
     end
     if style == "glow" then
         self:Glow(frame, 4 + size * 3, "Tight", r, g, b, a)

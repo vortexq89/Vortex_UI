@@ -792,6 +792,8 @@ function S.Run(ctx)
             bar:Show(); bar:Update(); scene("layout", bar)
             Mv.GetSelected = function() return Mv:GetEntry("uf.player") end
             bar:Update(); scene("layout_chosen", bar)
+            Mv:Select(Mv:GetEntry("uf.player")); Mv:Mark(Mv:GetEntry("uf.target")); Mv:Mark(Mv:GetEntry("uf.focus"))
+            bar:Update(); scene("layout_several", bar); Mv:Select(nil)
             Mv.GetSelected = get; bar:Hide()
         end
         local E, stack = ns.Errors, "[Core/Fonts.lua]:113: in function 'Face'\n[Vortex_UI_Skins/Dress.lua]:41: in function <Dress.lua:38>"

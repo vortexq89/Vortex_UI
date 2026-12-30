@@ -34,7 +34,7 @@ TEMPLATES, ATLASES = set(REF["templates"]), set(REF["atlases"])
 LUA_METHODS = {"byte", "find", "format", "gmatch", "gsub", "len", "lower", "match", "rep", "reverse", "sub", "upper"}
 # Client methods the generated reference misses: GameTooltip intrinsics and `--[[static]] function`
 # constructors in Blizzard_ObjectAPI (verified in wow-ui-source 12.1.7).
-CLIENT_EXTRA = {"SetInboxItem", "SetLootItem", "SetLootCurrency", "SetSpellByID", "SetCurrencyByID", "SetQuestItem", "SetQuestCurrency", "SetSendMailItem", "SetMerchantItem", "SetBuybackItem", "SetInventoryItem", "SetCurrencyToken", "AddDoubleLine", "AddLine", "NumLines", "SetOwner", "SetTotem", "SetBagItem", "CreateFromEquipmentSlot", "CreateFromBagAndSlot"}
+CLIENT_EXTRA = {"SetInboxItem", "SetLootItem", "SetLootCurrency", "SetSpellByID", "SetCurrencyByID", "SetQuestItem", "SetQuestCurrency", "SetSendMailItem", "SetMerchantItem", "SetBuybackItem", "SetLootRollItem", "SetInventoryItem", "SetCurrencyToken", "AddDoubleLine", "AddLine", "NumLines", "SetOwner", "SetTotem", "SetBagItem", "CreateFromEquipmentSlot", "CreateFromBagAndSlot"}
 # Public API of optional third-party addons we integrate with (Details! "API UI.txt"); always pcall'd.
 THIRD_PARTY = {"GetInstance", "SetBarSettings", "SetBarTextSettings", "InstanceColor", "AttributeMenu",
                "GetButtonList", "GetMinimapButton",  # LibDBIcon-1.0 (embedded by other addons)
@@ -338,7 +338,7 @@ for f in sorted((ROOT / "Media").rglob("*")):
         continue
     stem = f.stem
     # Round1 .. Round30, Icon1 .. Icon32, Edge1_1 .. Edge3_8, CursorThin_64 ..: picked by corner size (Core/Corners.lua, ns.ShapeData)
-    sized = re.fullmatch(r"(Round|Cut|Scoop|IconCut|IconScoop|Icon|Edge|Cursor)(?:Thin|Normal|Bold)?[\d_]+", stem)
+    sized = re.fullmatch(r"(Round|Cut|Scoop|Blade|IconCut|IconScoop|IconBlade|Icon|Edge|Cursor)(?:Thin|Normal|Bold)?[\d_]+", stem)
     used = (sized and sized[1] in literals) or stem in literals or f.name in literals or stem in ICON_TIERS or (toc_icon and toc_icon.endswith(stem))
     if not used:
         problems.append(f"{f.relative_to(ROOT)}: never referenced (dead media)")

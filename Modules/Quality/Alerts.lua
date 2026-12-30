@@ -3,7 +3,8 @@ local L, Skin, W = ns.L, ns.Skin, ns.Widgets
 local M = ns.modules.Quality
 
 --[[ Alerts: short lines in one place of the screen, for what is easy to miss: a fight begins or ends, somebody of the group died,
-    armor that is about to break, a whisper. Several at once stand under one another, the newest on top; each goes on its own. ]]
+    armor that is about to break, a potion that can be drunk again, a whisper. Several at once stand under one another,
+    the newest on top; each goes on its own. ]]
 local OWNER = {}
 local LINES, GAP = 4, 4
 local box
@@ -68,6 +69,7 @@ function M.AlertSamples()
     add(M.db.combatAlert, L.QUALITY_COMBAT_IN, "state.danger", "cat-combat")
     add(d.deaths, L.QUALITY_ALERT_DIED:format(L.PREVIEW_PARTY_HEALER), "text.primary", "deaths")
     add(d.durability, L.QUALITY_ALERT_REPAIR:format(d.durabilityAt), "state.warning", "durability")
+    add(d.potion, L.QUALITY_ALERT_POTION, "state.success", "test")
     add(d.whisper, L.QUALITY_ALERT_WHISPER:format(L.PREVIEW_PARTY_DPS1), "accent.primary", "chat")
     return out
 end
@@ -138,6 +140,44 @@ local function whisper(_, event, _, sender)
     if M.db.alerts.whisperSound ~= "" then ns.Media:PlaySound(M.db.alerts.whisperSound) end
 end
 
+-- All potions share one cooldown. The one you drank says when it ends; with none left in the bags the last one seen still does.
+local potions, potionEnds
+local CONSUMABLE, POTION = 0, 1
+local function potionsInBags()
+    local seen = potions or {}
+    for bag = 0, NUM_BAG_SLOTS do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            local id = info and info.itemID
+            if id and not seen[id] then
+                local _, _, _, _, _, class, kind = C_Item.GetItemInfoInstant(id)
+                if class == CONSUMABLE and kind == POTION then seen[id] = true end
+            end
+        end
+    end
+    return seen
+end
+function M.WatchPotion()
+    for id in pairs(potions or potionsInBags()) do
+        local start, length, running = C_Item.GetItemCooldown(id)
+        if ns.Secret.IsSecret(start) or ns.Secret.IsSecret(length) then return end
+        if running and start and start > 0 and (length or 0) >= 30 then -- (shorter ones are the global cooldown)
+            local ends = start + length
+            if not potionEnds or math.abs(ends - potionEnds) > 0.5 then
+                potionEnds = ends
+                ns.After(math.max(0, ends - GetTime()), function()
+                    if potionEnds ~= ends then return end -- (drunk again, or set back)
+                    potionEnds = nil
+                    if not (M:IsEnabled() and M.db.alerts.potion) then return end
+                    M:Say(L.QUALITY_ALERT_POTION, "state.success", "test")
+                    if M.db.alerts.potionSound ~= "" then ns.Media:PlaySound(M.db.alerts.potionSound) end
+                end)
+            end
+            return
+        end
+    end
+end
+
 function M:ListenAlerts()
     ns.Events:OffAll(OWNER)
     local d = self.db.alerts
@@ -147,6 +187,11 @@ function M:ListenAlerts()
         for _, e in ipairs({ "UPDATE_INVENTORY_DURABILITY", "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD" }) do
             ns.Events:On(e, OWNER, durability)
         end
+    end
+    if d.potion then
+        potions = potionsInBags()
+        ns.Events:On("BAG_UPDATE_DELAYED", OWNER, function() if not InCombatLockdown() then potions = potionsInBags() end end)
+        ns.Events:On("BAG_UPDATE_COOLDOWN", OWNER, M.WatchPotion)
     end
     if d.whisper then
         ns.Events:On("CHAT_MSG_WHISPER", OWNER, whisper)

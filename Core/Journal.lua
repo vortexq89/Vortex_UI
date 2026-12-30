@@ -48,23 +48,73 @@ local function bossList(instanceID)
     end
     return out
 end
-function J.Bosses(instanceID)
-    if not J.Has() then return {} end
-    local out = bossList(instanceID)
-    if out[1] or not (instanceID and EJ_SelectInstance) then return out end
+-- Runs ask() with the journal on an instance, on the difficulty named or one the instance has, and puts back what it had.
+local function onInstance(instanceID, wanted, ask)
     local window = _G.EncounterJournal
     local was = type(window) == "table" and window.instanceID or nil
     local difficulty = EJ_GetDifficulty and EJ_GetDifficulty()
     EJ_SelectInstance(instanceID)
-    if EJ_IsValidInstanceDifficulty and EJ_SetDifficulty and not (difficulty and EJ_IsValidInstanceDifficulty(difficulty)) then
-        for _, d in ipairs(DIFFICULTIES) do
-            if EJ_IsValidInstanceDifficulty(d) then EJ_SetDifficulty(d) break end
+    local valid, set = EJ_IsValidInstanceDifficulty, EJ_SetDifficulty
+    if valid and set then
+        if wanted and valid(wanted) then set(wanted)
+        elseif not (difficulty and valid(difficulty)) then
+            for _, d in ipairs(DIFFICULTIES) do
+                if valid(d) then set(d) break end
+            end
         end
     end
-    out = bossList(instanceID)
+    local out = ask()
     if type(was) == "number" and was ~= instanceID then EJ_SelectInstance(was) end
-    if difficulty and EJ_SetDifficulty and EJ_GetDifficulty() ~= difficulty then EJ_SetDifficulty(difficulty) end
+    if difficulty and set and EJ_GetDifficulty() ~= difficulty then set(difficulty) end
     return out
+end
+function J.Bosses(instanceID)
+    if not J.Has() then return {} end
+    local out = bossList(instanceID)
+    if out[1] or not (instanceID and EJ_SelectInstance) then return out end
+    return onInstance(instanceID, nil, function() return bossList(instanceID) end)
+end
+
+-- The difficulties an instance has, hardest first: { { id, name }, … }
+function J.Difficulties(instanceID)
+    if not (J.Has() and EJ_IsValidInstanceDifficulty and instanceID) then return {} end
+    return onInstance(instanceID, nil, function()
+        local out = {}
+        for _, d in ipairs(DIFFICULTIES) do
+            local name = EJ_IsValidInstanceDifficulty(d) and GetDifficultyInfo(d)
+            if plain(name) and name then out[#out + 1] = { id = d, name = tostring(name) } end
+        end
+        return out
+    end)
+end
+
+-- What drops in an instance for a class and spec: { link, … }, and whether the game still loads some of it (it says so with
+-- EJ_LOOT_DATA_RECIEVED). Not asked while the game's journal is open: the player is reading it.
+function J.Loot(instanceID, difficulty, classID, specID)
+    if not (J.Has() and EJ_GetNumLoot and C_EncounterJournal and C_EncounterJournal.GetLootInfoByIndex) then return {}, false end
+    local window = _G.EncounterJournal
+    if type(window) == "table" and window.IsShown and window:IsShown() then return nil, true end
+    local missing = false
+    local out = onInstance(instanceID, difficulty, function()
+        local wasClass, wasSpec = EJ_GetLootFilter()
+        local slot = C_EncounterJournal.GetSlotFilter()
+        EJ_SetLootFilter(classID, specID)
+        C_EncounterJournal.ResetSlotFilter()
+        local list, seen = {}, {}
+        for i = 1, tonumber(EJ_GetNumLoot()) or 0 do
+            local info = C_EncounterJournal.GetLootInfoByIndex(i)
+            local link = type(info) == "table" and info.link
+            if link and plain(link) then
+                if not seen[link] then seen[link] = true; list[#list + 1] = link end
+            else
+                missing = true
+            end
+        end
+        EJ_SetLootFilter(wasClass, wasSpec)
+        C_EncounterJournal.SetSlotFilter(slot)
+        return list
+    end)
+    return out, missing
 end
 
 --[[ Walks the ability tree from rootID. visit(info, id, depth) returns true to descend into the children.

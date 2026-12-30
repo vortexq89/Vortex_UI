@@ -24,8 +24,9 @@ local shapes = setmetatable({}, { __mode = "k" }) -- frame -> { radius, edge, te
 local owner = setmetatable({}, { __mode = "k" })  -- texture -> its shape
 local STRETCHED = Enum and Enum.UITextureSliceMode and Enum.UITextureSliceMode.Stretched
 -- the art of each shape: .. the corner in pixels, and drawn whole: .. the corner of 64
-local SLICED = { ROUND = Media.textures.ROUND, CUT = Media.textures.CUT, SCOOP = Media.textures.SCOOP }
-local WHOLE = { ROUND = Media.textures.ICON_ROUND, CUT = Media.textures.ICON_CUT, SCOOP = Media.textures.ICON_SCOOP }
+local SLICED = { ROUND = Media.textures.ROUND, CUT = Media.textures.CUT, SCOOP = Media.textures.SCOOP, BLADE = Media.textures.BLADE }
+local WHOLE = { ROUND = Media.textures.ICON_ROUND, CUT = Media.textures.ICON_CUT, SCOOP = Media.textures.ICON_SCOOP,
+    BLADE = Media.textures.ICON_BLADE }
 local CLAMP = "CLAMPTOBLACKADDITIVE"
 
 -- An aura button of the game's, or a part of one. The game shows and hides those by a secret, which it cannot once a script of ours

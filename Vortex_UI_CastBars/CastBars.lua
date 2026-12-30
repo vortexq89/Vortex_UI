@@ -87,6 +87,7 @@ local DEFAULTS = {
     -- Blizzard mode (Blizzard.lua): the 2.0 skin of Blizzard's own bars
     style = true, icon = true, timer = true, classColor = false, iconZoom = 0.08,
 }
+DEFAULTS.bars.onme.all = false -- every enemy cast, not only the ones aimed at you
 DEFAULTS.bars.onme.count = 4 -- before NewModule: a plugin gets its defaults the moment it registers
 local M = ns:NewModule("CastBars", {
     label = "CASTBARS", desc = "CASTBARS_DESC", category = "interface", order = 40, reloadOnToggle = true,

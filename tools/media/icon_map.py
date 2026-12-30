@@ -75,6 +75,10 @@ ICONS = [
     ("window", "browser"), ("eye", "eye"), ("imbue", "fire-simple"), ("minus", "minus"),
     # layout mode: the middle of the screen, the mirror image
     ("center", "align-center-horizontal"), ("middle", "align-center-vertical"), ("mirror", "flip-horizontal"),
+    # several boxes: their edges on one line, the same gap between them
+    ("align-left", "align-left"), ("align-right", "align-right"), ("align-top", "align-top"), ("align-bottom", "align-bottom"),
+    ("even-x", "columns"), ("even-y", "rows"),
+    ("dice", "dice-five"), ("restock", "shopping-cart"),
 ]
 
 # What an icon is made of in the set "in colour": name -> (body, line[, full]). full fills every closed shape of the glyph, where
@@ -123,5 +127,5 @@ MATERIALS = {
     "crosshair": ("ruby", "steel"), "cursor": ("steel", "steel"), "skyriding": ("cyan", "cyan"),
     "portal": ("leather", "gold"), "backup": ("leather", "gold"), "bubble": ("emerald", "steel"), "quest": ("gold", "ember"),
     "target": ("ruby", "paper", True), "hearth": ("sapphire", "gold", True), "mouse": ("steel", "steel"),
-    "window": ("sapphire", "steel"), "eye": ("emerald", "steel"), "imbue": ("ember", "gold"),
+    "dice": ("ruby", "bone"), "restock": ("gold", "steel"), "window": ("sapphire", "steel"), "eye": ("emerald", "steel"), "imbue": ("ember", "gold"),
 }

@@ -48,6 +48,15 @@ local S = ns.C.MEDIA .. "Sounds\\"
 M.sounds = {
     { key = "AlertOnYou", name = "Vortex: Alert (on you)", label = "SOUND_ALERT_ON_YOU", path = S .. "AlertOnYou.ogg" },
     { key = "AlertUnderYou", name = "Vortex: Alert (under you)", label = "SOUND_ALERT_UNDER_YOU", path = S .. "AlertUnderYou.ogg" },
+    -- our own (tools/media/gen_sounds.py)
+    { key = "VortexCrystal", name = "Vortex: Crystal", label = "SOUND_V_CRYSTAL", path = S .. "Vortex\\Crystal.ogg" },
+    { key = "VortexBell", name = "Vortex: Bell", label = "SOUND_V_BELL", path = S .. "Vortex\\Bell.ogg" },
+    { key = "VortexReady", name = "Vortex: Ready", label = "SOUND_V_READY", path = S .. "Vortex\\Ready.ogg" },
+    { key = "VortexWarning", name = "Vortex: Warning", label = "SOUND_V_WARNING", path = S .. "Vortex\\Warning.ogg" },
+    { key = "VortexAlarm", name = "Vortex: Alarm", label = "SOUND_V_ALARM", path = S .. "Vortex\\Alarm.ogg" },
+    { key = "VortexPop", name = "Vortex: Pop", label = "SOUND_V_POP", path = S .. "Vortex\\Pop.ogg" },
+    { key = "VortexWhoosh", name = "Vortex: Whoosh", label = "SOUND_V_WHOOSH", path = S .. "Vortex\\Whoosh.ogg" },
+    { key = "VortexGong", name = "Vortex: Gong", label = "SOUND_V_GONG", path = S .. "Vortex\\Gong.ogg" },
 }
 -- Countdown voices: M:Voice(key, n) -> the file that says n (1-10).
 M.voices = { { key = "Jim", name = "Jim" }, { key = "David", name = "David" } }
@@ -73,10 +82,12 @@ M.textures = {
     MINIMAP_RECT80 = T .. "MinimapRect80", MINIMAP_RECT90 = T .. "MinimapRect90",
     EDGE = T .. "Edge",              -- <thickness>_<corner>: a tooltip's edge for the game to draw (Vortex_UI_Tooltip/Auras.lua)
     -- a box with shaped corners, sliced: <shape>1 to <shape>30, and drawn whole for the game's icons: 1 to 32 (Core/Corners.lua)
-    ROUND = T .. "Round", CUT = T .. "Cut", SCOOP = T .. "Scoop",
+    ROUND = T .. "Round", CUT = T .. "Cut", SCOOP = T .. "Scoop", BLADE = T .. "Blade",
     ICON_ROUND = T .. "Icon", ICON_CUT = T .. "IconCut", ICON_SCOOP = T .. "IconScoop",
+    ICON_BLADE = T .. "IconBlade",
     MAP_RING = T .. "MapRing",       -- the round minimap's frame
     SHAPES_ROUND = T .. "Shapes", SHAPES_CUT = T .. "ShapesCut", SHAPES_SCOOP = T .. "ShapesScoop",
+    SHAPES_SQUARE = T .. "ShapesSquare",
     -- (corners, corner strokes and discs, one picture per size: tools/media/gen_shapes.py)
     CURSOR = T .. "Cursor",          -- <Thin|Normal|Bold>_<size>: the ring around the cursor (Modules/Quality/Cursor.lua)
     SOFT_GLOW = T .. "SoftGlow", -- a soft pool of light (tools/media/gen_window_art.py)

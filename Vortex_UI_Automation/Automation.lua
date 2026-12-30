@@ -12,7 +12,8 @@ local M = ns:NewModule("Automation", {
     label = "AUTOMATION", desc = "AUTOMATION_DESC", category = "utility", order = 20,
     defaults = {
         repair = "off", sellJunk = false, fillDelete = true, -- acting for the player starts off (audit C14)
-        bulkBuy = true, rareAlert = true, alreadyKnown = true, declineDuels = false, acceptInvites = false,
+        bulkBuy = true, restockOn = true, restock = "", -- (BulkBuy.lua, Restock.lua)
+        rareAlert = true, alreadyKnown = true, declineDuels = false, acceptInvites = false,
         acceptResurrect = false, autoRelease = false, skipCinematics = false,
         fastLoot = false, openContainers = false, -- (Containers.lua)
         confirmBoP = false, gossip = false, declinePetDuels = false, declineGuild = false,
@@ -133,6 +134,7 @@ end
 local hooked
 function M:OnEnable()
     self:SetupBulkBuy() -- BulkBuy.lua
+    self:SetupRestock() -- Restock.lua
     self:SetupRareAlert() -- RareAlert.lua
     self:SetupAlreadyKnown() -- AlreadyKnown.lua
     self:SetupPetSummon() -- PetSummon.lua

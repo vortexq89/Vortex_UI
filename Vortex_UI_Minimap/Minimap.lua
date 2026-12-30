@@ -23,7 +23,7 @@ local M = ns:NewModule("Minimap", {
         compartment = true,
         bin = true, binColumns = 4, binSize = 28, binIgnore = "", binMouseover = false, binMode = "vortex",
         binLook = true, binCorner = "TOPRIGHT",
-        pingNames = true, worldMapCoords = true, worldMapScale = 1, zoneLevels = true,
+        pingNames = true, worldMapCoords = true, worldMapScale = 1, worldMapAlpha = 1, zoneLevels = true,
         mapReveal = true, revealTint = false, revealAlpha = 0.85, -- (untinted: the map keeps its own colours)
         -- Extras.lua: info line, difficulty text, vault button, clicks, fade, mouse-over texts
         info = false, infoLatency = "world", infoInterval = 2,
@@ -339,11 +339,26 @@ local function applyMapScale()
 end
 M.ApplyMapScale = applyMapScale
 
+-- A map you can see through, windowed or not. The game fades the whole map while you walk; this is the map's own picture and its
+-- frame, so the two work together.
+local mapClear = false
+local function applyMapAlpha()
+    local map = WorldMapFrame
+    if not (map and map.ScrollContainer) then return end
+    local want = (M:IsEnabled() and ns:Supports("worldMapCoords")) and (tonumber(M.db.worldMapAlpha) or 1) or 1
+    if want == 1 and not mapClear then return end
+    mapClear = want ~= 1
+    map.ScrollContainer:SetAlpha(want)
+    if map.BorderFrame then map.BorderFrame:SetAlpha(math.min(1, want + 0.25)) end
+end
+M.ApplyMapAlpha = applyMapAlpha
+
 local mapHooked = false
 local function hookMapScale()
     if mapHooked or not WorldMapFrame then return end
     mapHooked = true
     ns.HookScript(WorldMapFrame, "OnShow", applyMapScale)
+    ns.HookScript(WorldMapFrame, "OnShow", applyMapAlpha)
     EventRegistry:RegisterCallback("WorldMapMinimized", applyMapScale, M)
     EventRegistry:RegisterCallback("WorldMapMaximized", applyMapScale, M)
 end
@@ -352,7 +367,9 @@ end
 local function onAddOn(_, name)
     if name == "Blizzard_HybridMinimap" then hybridMask()
     elseif name == "Blizzard_TimeManager" then styleClock(); M:HookClockTip()
-    elseif name == "Blizzard_WorldMap" then setupMapCoords(); hookMapScale(); applyMapScale(); M:SetupZoneLevels(); M:SetupReveal() end
+    elseif name == "Blizzard_WorldMap" then
+        setupMapCoords(); hookMapScale(); applyMapScale(); applyMapAlpha(); M:SetupZoneLevels(); M:SetupReveal()
+    end
     if M.db.bin then M.ScanBinSoon() end
 end
 
@@ -389,6 +406,7 @@ function M:Refresh()
     setupMapCoords()
     hookMapScale()
     applyMapScale()
+    applyMapAlpha()
     self:SetupZoneLevels() -- ZoneLevels.lua
     self:DrawZoneLevels()
     self:SetupReveal() -- Reveal.lua

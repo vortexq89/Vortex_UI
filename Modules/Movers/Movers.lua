@@ -181,17 +181,24 @@ local function copy(s)
     return t
 end
 -- Where entry e is now, with its attachment and the frames attached to it: they follow it, so they go back with it.
-local function snapshot(e, time)
+local function snapshot(e)
     local kids = {}
     for i, kid in ipairs(M.Followers(e.key)) do kids[i] = { key = kid.key, before = copy(saved(kid)) } end
-    return { key = e.key, before = copy(saved(e)), link = M.CopyLink(e.key), kids = kids, time = time }
+    return { key = e.key, before = copy(saved(e)), link = M.CopyLink(e.key), kids = kids }
 end
--- Called before a change to entry e: remembers where it was.
+-- Called before a change to entry e, or to several at once (a list): remembers where they were, as one step.
+local together = false -- several frames move as one step: each of them does not make its own
 local function record(e)
+    if together then return end
+    local list = e.key and { e } or e
+    local id = ""
+    for _, it in ipairs(list) do id = id .. it.key .. " " end
     local now = GetTime()
     local last = history[#history]
-    if last and last.key == e.key and now - last.time < MERGE then last.time = now; return end
-    history[#history + 1] = snapshot(e, now)
+    if last and last.id == id and now - last.time < MERGE then last.time = now; return end
+    local step = { id = id, time = now }
+    for i, it in ipairs(list) do step[i] = snapshot(it) end
+    history[#history + 1] = step
     if #history > HISTORY_MAX then table.remove(history, 1) end
     wipe(future)
 end
@@ -205,14 +212,8 @@ local function setSaved(e, s)
         restore(e)
     end
 end
-local function moveStep(from, to)
-    local h = table.remove(from)
-    if not h then return false end
+local function putBack(h)
     local e = byKey[h.key]
-    if not e then return false end
-    local f = resolve(e)
-    if f and blocked(f) then from[#from + 1] = h; return false end
-    to[#to + 1] = snapshot(e, 0)
     setSaved(e, h.before)
     M.db.links[h.key] = h.link
     M.WhileFollowing(function()
@@ -222,6 +223,20 @@ local function moveStep(from, to)
         end
     end)
     if M.AfterStep then M.AfterStep(e) end
+end
+local function moveStep(from, to)
+    local step = table.remove(from)
+    if not step then return false end
+    local back = { id = "", time = 0 }
+    for i = #step, 1, -1 do
+        local e = byKey[step[i].key]
+        if not e then table.remove(step, i) -- (a frame that is not in Layout mode any more)
+        elseif resolve(e) and blocked(resolve(e)) then from[#from + 1] = step; return false end
+    end
+    if #step == 0 then return false end
+    for i, h in ipairs(step) do back[i] = snapshot(byKey[h.key]) end
+    to[#to + 1] = back
+    for i = #step, 1, -1 do putBack(step[i]) end
     return true
 end
 function M:Undo() return moveStep(history, future) end
@@ -324,6 +339,27 @@ local function commit(e, cx, cy, scale, alpha)
 end
 M.PlaceAt = placeAt
 
+-- Several frames to new centres { { e, cx, cy }, ... } as one step of Undo.
+function M.PlaceSeveral(list)
+    local all = {}
+    for i, t in ipairs(list) do
+        local f = resolve(t[1])
+        if not f or blocked(f) then return false end
+        all[i] = t[1]
+    end
+    record(all)
+    together = true
+    for _, t in ipairs(list) do ns.SafeCall(commit, t[1], t[2], t[3]) end
+    together = false
+    for _, t in ipairs(list) do
+        M:SyncOverlay(t[1].key)
+        for _, kid in ipairs(M.Followers(t[1].key)) do M:SyncOverlay(kid.key) end
+    end
+    if toolbar then toolbar:Update() end
+    ns.Events:Fire("VUI_MOVERS")
+    return true
+end
+
 local function snapped(v, origin)
     local g = M.db.gridSize
     if not M.db.snap or g <= 0 then return v end
@@ -360,15 +396,16 @@ local overlays = {}
 
 local function paintOverlay(o)
     local sel = selected == o.entry
+    local with = not sel and M.IsMarked(o.entry) -- chosen together with it (Shift+click)
     -- the frame the selected one is attached to, and the ones attached to it, light up with it
     local kin = selected and not sel and M.AreLinked(o.entry.key, selected.key)
     -- glass rather than a slab: the box is easy to find and grab, and what it covers still shows through
-    Skin:Panel(o, "base", { border = (sel or kin) and "accent.primary" or "border.strong", round = W.Metrics.radius.box,
+    Skin:Panel(o, "base", { border = (sel or kin or with) and "accent.primary" or "border.strong", round = W.Metrics.radius.box,
         fillA = o.big and 0.35 or 0.66 })
     o.linkIcon:SetShown(M.LinkTarget(o.entry.key) ~= nil)
     -- big boxes (combat text areas, banners) are mostly empty space: a faint fill keeps the frames under them
     -- readable (they covered half the screen)
-    W.Color(o.fill, "accent.primary", sel and 0.22 or (o.big and 0.04 or 0.1))
+    W.Color(o.fill, "accent.primary", (sel or with) and 0.22 or (o.big and 0.04 or 0.1))
     Skin:Text(o.label, o.role or "body", sel and "text.primary" or "text.secondary")
 end
 
@@ -428,7 +465,8 @@ end
 local function otherBoxes(self)
     local out = {}
     for _, other in pairs(overlays) do
-        if other ~= self and other:IsShown() and not M.Follows(other.entry.key, self.entry.key) then
+        if other ~= self and other:IsShown() and not M.Follows(other.entry.key, self.entry.key)
+            and not (M.IsMarked(other.entry) and self.dragging) then
             local x, y = other:GetCenter()
             if x then out[#out + 1] = { x, y, other:GetWidth(), other:GetHeight() } end
         end
@@ -451,13 +489,15 @@ local function dropPoint(self)
     return cx, cy, atX, atY
 end
 
-local function selectEntry(e)
+-- keep: the frames chosen with it stay chosen when e is one of them (it is dragged or nudged, and they come along)
+local function selectEntry(e, keep)
+    M.KeepMarks(selected, e, keep)
     selected = e
-    for _, o in pairs(overlays) do paintOverlay(o) end
-    if toolbar then toolbar:Update() end
+    M:PaintBoxes()
 end
 
 local function nudge(e, dx, dy)
+    if M.HasMarks() and e == selected then return M.MoveChosen(dx, dy) end
     local f = resolve(e)
     if not f or blocked(f) then return end
     local cx, cy = centerOf(f)
@@ -745,11 +785,13 @@ local function overlayFor(e)
     Skin:Register(o, paintOverlay)
     ns.Script(o, "OnDragStart", function(self)
         if blocked(resolve(e)) then return end
-        selectEntry(e)
+        selectEntry(e, true)
         self.dragging = true
-        -- the boxes of the frames attached to it hang on this one until it is dropped
+        -- the boxes of the frames attached to it, and of the ones chosen with it, hang on this one until it is dropped
         local x, y = self:GetCenter()
-        for _, kid in ipairs(M.Followers(e.key)) do
+        local along = M.Followers(e.key)
+        for _, other in ipairs(M.Marks()) do along[#along + 1] = other end
+        for _, kid in ipairs(along) do
             local box = overlays[kid.key]
             local bx, by
             if box and box:IsShown() then bx, by = box:GetCenter() end
@@ -772,10 +814,15 @@ local function overlayFor(e)
     ns.Script(o, "OnDragStop", function(self)
         self:StopMovingOrSizing()
         ns.OnUpdate(self, nil)
-        self.dragging = false
         M.ShowGuides()
         local cx, cy = dropPoint(self)
+        self.dragging = false
         self.others = nil
+        if M.HasMarks() then
+            local x, y = centerOf(resolve(e))
+            if x then M.MoveChosen(cx - x, cy - y) end
+            return
+        end
         commit(e, cx, cy)
         syncOverlay(self)
         for _, kid in ipairs(M.Followers(e.key)) do M:SyncOverlay(kid.key) end
@@ -783,7 +830,9 @@ local function overlayFor(e)
         ns.Events:Fire("VUI_MOVERS")
     end)
     ns.Script(o, "OnClick", function(_, button)
-        if button == "RightButton" then M:ResetFrame(e.key) else selectEntry(e) end
+        if button == "RightButton" then M:ResetFrame(e.key)
+        elseif IsShiftKeyDown() then M:Mark(e)
+        else selectEntry(e) end
     end)
     -- Click to edit in the world: a double-click on a box opens that frame's settings, scoped to it
     ns.Script(o, "OnDoubleClick", function(_, button)
@@ -799,7 +848,7 @@ local function overlayFor(e)
         local dir = ARROWS[key]
         if dir then
             local step = IsShiftKeyDown() and 10 or 1
-            selectEntry(e)
+            selectEntry(e, true)
             nudge(e, dir[1] * step, dir[2] * step)
         elseif key == "ESCAPE" then
             M:SetUnlocked(false)
@@ -932,6 +981,7 @@ function M:SetUnlocked(on)
         if not (selected and usable(selected) and M.InGroup(selected)) then selected = nil end -- (the bar asks for one)
         selectEntry(selected)
     else
+        M.KeepMarks(selected, nil)
         if grid then grid:Hide() end
         self:ShowVeil(false)
         M.ShowGuides()
@@ -948,6 +998,10 @@ end
 
 function M:GetSelected() return selected end
 function M:Select(e) selectEntry(e) end
+function M:PaintBoxes()
+    for _, o in pairs(overlays) do paintOverlay(o) end
+    if toolbar then toolbar:Update() end
+end
 M.Usable = usable
 function M:ShowGrid(on)
     ns.DB:Set(self, "grid", on and true or false)

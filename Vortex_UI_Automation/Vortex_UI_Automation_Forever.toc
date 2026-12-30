@@ -4,7 +4,7 @@
 ## Notes: Vortex UI plugin: Automation. Turn it on or off in /vortex > Plugins.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.10.0
+## Version: 2.11.0
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@
@@ -19,6 +19,7 @@
 Bridge.lua
 Automation.lua
 BulkBuy.lua
+Restock.lua
 RareAlert.lua
 AlreadyKnown.lua
 Macros.lua

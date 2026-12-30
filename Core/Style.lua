@@ -42,6 +42,7 @@ Opt.BORDER = {
     { value = "theme", label = "BORDER_THEME" }, { value = "vortex", label = "BORDER_VORTEX" }, { value = "none", label = "BORDER_NONE" },
     { value = "pixel", label = "BORDER_PIXEL" }, { value = "solid", label = "BORDER_SOLID" },
     { value = "thick", label = "BORDER_THICK" }, { value = "inset", label = "BORDER_INSET" },
+    { value = "raised", label = "BORDER_RAISED" },
     { value = "shadow", label = "BORDER_SHADOW" }, { value = "glow", label = "BORDER_GLOW" },
     { value = "ember", label = "BORDER_EMBER" },
 }
@@ -63,6 +64,7 @@ Opt.EFFECTS = {
 Opt.CORNER_SHAPES = {
     { value = "theme", label = "CORNER_SHAPE_THEME" }, { value = "ROUND", label = "CORNER_SHAPE_ROUND" },
     { value = "CUT", label = "CORNER_SHAPE_CUT" }, { value = "SCOOP", label = "CORNER_SHAPE_SCOOP" },
+    { value = "BLADE", label = "CORNER_SHAPE_BLADE" },
 }
 Opt.SHADOW = {
     { value = "auto", label = "SHADOW_AUTO" }, { value = "none", label = "SHADOW_NONE" },

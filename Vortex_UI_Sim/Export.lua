@@ -330,6 +330,18 @@ local function forSpec(text, specID)
     return to:GetExportString()
 end
 
+-- The saved talent builds of the spec you play, without the one in use: { { name, talents }, … }
+function X.Builds()
+    local c = character()
+    local out, active = {}, C_ClassTalents.GetActiveConfigID()
+    for _, configID in ipairs(c and C_ClassTalents.GetConfigIDsBySpecID(c.specID) or {}) do
+        local text = configID ~= active and talentText(configID)
+        local info = text and C_Traits.GetConfigInfo(configID)
+        if info then out[#out + 1] = { name = tostring(info.name or ""), talents = text } end
+    end
+    return out
+end
+
 local function offspecLines(out, c)
     for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(select(3, UnitClass("player"))) do
         local specID, specName = C_SpecializationInfo.GetSpecializationInfo(index)

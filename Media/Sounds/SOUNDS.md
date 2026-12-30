@@ -26,3 +26,9 @@ error.ogg ships without a licence and is not reused). Dedicated to the public do
 | Bugs/Glitch.ogg | Vortex: Glitch | five short jumpy tones |
 | Bugs/Fatal.ogg | Vortex: Fatal | one low falling buzz |
 | Bugs/Blip.ogg | Vortex: Blip | one soft high blip |
+
+## Vortex's own alert sounds (Media/Sounds/Vortex)
+
+Made for Vortex UI on 30 Dec 2026 by `tools/media/gen_sounds.py` out of plain tones (no samples, nothing taken from
+anywhere). Dedicated to the public domain under CC0 1.0. In every sound picker as "Vortex: Crystal", "Bell", "Ready",
+"Warning", "Alarm", "Pop", "Whoosh" and "Gong".

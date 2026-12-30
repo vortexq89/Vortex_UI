@@ -54,7 +54,7 @@ call `redraw()` when it changed. Players pick the block themselves.
 
 ## Themes (1.3)
 `RegisterTheme("Vendor_Name", { name, desc, primary, secondary, glow, corners, shape, texture, border })`, colours as `RRGGBB`,
-`shape` one of ROUND, CUT, SCOOP. It stands beside Vortex's own under Appearance and in the setup. Call it while your addon loads.
+`shape` one of ROUND, CUT, SCOOP, BLADE. It stands beside Vortex's own under Appearance and in the setup. Call it while your addon loads.
 
 ## Prices and notices (1.3)
 - `GetPrice(itemLinkOrID)` → copper, days old, usual price; nil when Victonator is off or never saw the item. `Listen("VUI_PRICES", …)`.

@@ -10,7 +10,7 @@ local ROWS, ROW_H = 6, 22
 local STYLE_KEY = { Patchwerk = "PATCHWERK", CastingPatchwerk = "CASTING", LightMovement = "LIGHT",
     HeavyMovement = "HEAVY", HecticAddCleave = "HECTIC", DungeonSlice = "SLICE", DungeonRoute = "ROUTE" }
 local STAT_KEY = { Str = "STR", Agi = "AGI", Int = "INT", Crit = "CRIT", Haste = "HASTE", Mastery = "MASTERY", Vers = "VERS" }
-local MODES = { gear = true, compare = true, best = true, weights = true, rotation = true }
+local MODES = { gear = true, compare = true, best = true, weights = true, rotation = true, talents = true }
 local ROTATIONS = { assisted = true, onebutton = true, own = true }
 
 function C.ModeLabel(mode) return MODES[mode] and L["SIM_MODE_" .. mode:upper()] or tostring(mode or "") end

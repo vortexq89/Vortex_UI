@@ -1035,6 +1035,121 @@ try("bugs scrub", function()
     E:Clear("all")
 end)
 -- movers: Edit Mode systems are refused, positions round-trip through the profile
+-- the newer helpers of Quality of Life and the merchant: rolls, distance, potion, restocking
+try("quality: rolls, distance, potion, restock", function()
+    local Q, A = ns.modules.Quality, ns:Loaded("Automation")
+    local keep, C_Item, C_Spell, C_Container = {}, env.C_Item, env.C_Spell, env.C_Container
+    local function put(t, k, v) keep[#keep + 1] = { t, k, rawget(t, k) }; rawset(t, k, v) end
+    -- rolls
+    local chosen
+    put(env, "GetLootRollItemInfo", function(id)
+        if id == 9 then return nil end
+        return 1, "Roll " .. id, 2, 4, true, id ~= 2, true, false, 0, 0, 0, 0, id == 2
+    end)
+    put(env, "ITEM_BIND_ON_PICKUP", "Binds when picked up")
+    put(env, "GetLootRollItemLink", function() return nil end)
+    put(env, "GetLootRollTimeLeft", function() return 5000 end)
+    put(env, "GetActiveLootRollIDs", function() return {} end)
+    put(env, "RollOnLoot", function(id, kind) chosen = id .. ":" .. kind end)
+    Q.db.rolls.enabled = true
+    Q:ListenRolls()
+    Q.AddRoll(1, 10000); Q.AddRoll(2, 10000); Q.AddRoll(2, 10000); Q.AddRoll(9, 10000)
+    local rows = Q.RollBox().rows
+    assert(rows[1].roll == 1 and rows[2].roll == 2 and not rows[3], "two rolls, each once, none without an item")
+    assert(rows[1].dice[1].can and not rows[2].dice[1].can and rows[2].dice[4].can, "what may be rolled")
+    scripts[rows[2].dice[1]].OnClick(rows[2].dice[1]); assert(chosen == nil, "a roll the game refuses was sent")
+    scripts[rows[2].dice[4]].OnClick(rows[2].dice[4]); assert(chosen == "2:4", "the transmog roll: " .. tostring(chosen))
+    Q.DropRoll(1); assert(rows[1].roll == 2 and not rows[2].roll, "the next one moves up")
+    Q.DropRoll(); assert(not rows[1].roll, "all rolls taken back")
+    Q.db.rolls.enabled = false
+    Q:ListenRolls(); Q:ApplyRolls()
+    -- distance: between the last spell that does not reach and the first that does
+    local far = 22
+    put(env, "UnitCanAttack", function() return true end)
+    put(C_Spell, "IsSpellInRange", function(spell) if spell == 99 then return nil end return far <= spell end)
+    local ranges = { harm = { { 5, 5 }, { 8, 8 }, { 12, 99 }, { 25, 25 }, { 40, 40 } }, help = {} }
+    local low, high = Q.DistanceOf("target", ranges); assert(low == 8 and high == 25, "distance: " .. tostring(low))
+    far = 60; low, high = Q.DistanceOf("target", ranges); assert(low == 40 and high == nil, "beyond every spell")
+    assert(Q.DistanceOf("target", { harm = {}, help = {} }) == nil, "a distance out of nothing")
+    -- potion: said once, when its cooldown ends
+    local said, say, after, due, now = 0, Q.Say, ns.After, {}, env.GetTime()
+    local start = now
+    put(C_Item, "GetItemInfoInstant", function(id) return id, "", "", "", 1, id == 50 and 0 or 7, 1 end)
+    put(C_Item, "GetItemCooldown", function(id) if id == 50 then return start, 300, true end return 0, 0, true end)
+    put(C_Container, "GetContainerNumSlots", function(bag) return bag == 0 and 2 or 0 end)
+    put(C_Container, "GetContainerItemInfo", function(_, slot) return { itemID = slot == 1 and 60 or 50 } end)
+    Q.Say = function() said = said + 1 end
+    ns.After = function(delay, fn) due[#due + 1] = { delay, fn } end
+    Q.db.alerts.potion = true
+    Q.WatchPotion(); Q.WatchPotion()
+    assert(#due == 1 and math.abs(due[1][1] - 300) < 1, "one alarm at the end of the cooldown")
+    start = start + 10; Q.WatchPotion()
+    due[1][2](); assert(said == 0, "an older potion answered")
+    due[2][2](); assert(said == 1, "the potion is ready")
+    Q.db.alerts.potion = false
+    Q.Say, ns.After = say, after
+    -- restock: only what is missing, what is sold for money, and what the purse holds
+    if A then
+        assert(#A.RestockRead("3371=20, 17 = 5, junk") == 2 and A.RestockWrite(A.RestockRead("3371=20, 17=5")) == "3371=20, 17=5", "the list")
+        A:RestockSet(3371, 25); assert(A:RestockWants(3371) == 25, "an item put on the list")
+        A:RestockSet(3371, 0); assert(A:RestockWants(3371) == nil and A.db.restock == "", "and taken off")
+        A.db.restock = "1=20, 2=10, 3=10, 4=10"
+        local shop = { { 1, price = 100, stackCount = 5 }, { 2, price = 10, stackCount = 1, hasExtendedCost = true }, { 3, price = 1000, stackCount = 1 } }
+        put(env, "GetMerchantNumItems", function() return #shop end)
+        put(env, "GetMerchantItemID", function(i) return shop[i][1] end)
+        put(env, "GetMerchantItemMaxStack", function() return 10 end)
+        put(env, "C_MerchantFrame", { GetItemInfo = function(i) return shop[i] end })
+        put(C_Item, "GetItemCount", function(id) return id == 1 and 5 or 0 end)
+        put(C_Item, "GetItemNameByID", function(id) return "Item " .. id end)
+        put(env, "C_CurrencyInfo", { GetCoinTextureString = tostring })
+        put(env, "GetMoney", function() return 2500 end)
+        put(env, "IsShiftKeyDown", function() return false end)
+        local bought = {}
+        put(env, "BuyMerchantItem", function(i, n) bought[#bought + 1] = i .. "x" .. n end)
+        assert(A:Restock() == 2, "restocked kinds")
+        assert(table.concat(bought, " ") == "1x10 1x5 3x2", "bought: " .. table.concat(bought, " ")) -- 15 for 300, then 2 of the dear ones
+        A.db.restock = ""
+    end
+    for i = #keep, 1, -1 do rawset(keep[i][1], keep[i][2], keep[i][3]) end
+end)
+-- short moments: each plays once with the game's own animations, only where it may, and never on a secure frame
+try("moments", function()
+    local Mo, st = ns.Moments, ns.Theme.settings
+    local was, motion = st.effects, st.reduceMotion
+    st.effects, st.reduceMotion = "subtle", false
+    local f = env.CreateFrame("Frame", nil, env.UIParent)
+    f:SetSize(120, 20)
+    local seen = true
+    rawset(f, "IsVisible", function() return seen end)
+    for _, kind in ipairs(Mo.KINDS) do
+        assert(st.moments[kind] == true, kind .. " is not on by default")
+        assert(Mo:Play(kind, f), kind .. " does not play")
+        st.moments[kind] = false
+        assert(not Mo:Play(kind, f), kind .. " plays although it is switched off")
+        st.moments[kind] = true
+    end
+    st.effects = "off"
+    assert(not Mo:Play("cast", f), "a moment with Effects off")
+    st.effects = "full"; st.reduceMotion = true
+    assert(not Mo:Play("cast", f), "a moment with Reduce motion")
+    st.reduceMotion = false
+    seen = false
+    assert(not Mo:Play("cast", f), "a moment on a frame nobody sees")
+    st.effects, st.reduceMotion = was, motion
+    -- a new class point answers, the ones that were there do not, and neither do points that are spent
+    local UF, played, play = ns.modules.UnitFrames, {}, Mo.Play
+    local cp, read = UF.byToken.player, UF.ReadClassPower
+    if cp and cp.ClassPower then
+        Mo.Play = function(_, kind, pip) played[#played + 1] = kind; assert(pip, "no pip") end
+        local now = 2
+        UF.ReadClassPower = function() return { kind = "ComboPoints", cur = now, max = 5 } end
+        UF:UpdateClassPower(cp); played = {}
+        now = 4; UF:UpdateClassPower(cp); assert(#played == 2, "two new points: " .. #played)
+        UF:UpdateClassPower(cp); assert(#played == 2, "the same points twice")
+        now = 0; UF:UpdateClassPower(cp); assert(#played == 2, "spent points")
+        UF.ReadClassPower, Mo.Play = read, play
+    end
+end)
 try("movers", function()
     local M = ns.modules.Movers
     assert(M.IsManaged({ system = 1 }) and M.IsManaged({ isManagedFrame = true }) and not M.IsManaged({}),
@@ -1075,6 +1190,45 @@ try("movers", function()
     M.ToMiddle(e, false); assert(nudged[1] == 0 and nudged[2] == h / 2 - 200, "not in the middle up and down")
     M.Mirror(e); assert(nudged[1] == w - 200, "not the mirror's place")
     M.Nudge, M.Usable, M.CenterOf = keep, usable, center
+    -- several boxes: lined up with the first, the same gap between them, moved together, and each of it one step of Undo
+    M.db.showHidden = true
+    M:SetUnlocked(true)
+    M:ClearHistory()
+    local a, b, c = M:GetEntry("Errors"), M:GetEntry("ZoneText"), M:GetEntry("TopWidgets")
+    local spot = { [a] = { 100, 100, 40, 20 }, [b] = { 180, 300, 60, 20 }, [c] = { 500, 220, 20, 20 } }
+    local place = M.PlaceSeveral
+    local function one() return 1 end
+    M.Usable = function(entry) return spot[entry] and { of = entry, GetScale = one, GetAlpha = one } end
+    M.CenterOf = function(f) return unpack(spot[f.of]) end
+    M.PlaceSeveral = function(list) for _, t in ipairs(list) do spot[t[1]][1], spot[t[1]][2] = t[2], t[3] end return true end
+    M:Select(a); M:Mark(b)
+    assert(M.HasMarks() and M.IsMarked(b) and M:GetSelected() == a, "Shift+click does not add a box")
+    assert(M.SpaceChosen(true) == false, "two boxes have no gap to share")
+    M.AlignChosen("left"); assert(spot[b][1] == 110 and spot[a][1] == 100, "left edges")
+    M.AlignChosen("bottom"); assert(spot[b][2] == 100, "bottom edges")
+    M:Mark(c); M.SpaceChosen(true)
+    assert(spot[a][1] == 100 and spot[c][1] == 500 and spot[b][1] == 305, "the gaps differ: " .. spot[b][1]) -- 120..490 less 60: 155 each
+    M:Mark(a); assert(M:GetSelected() == b and #M.Marks() == 1, "the first one taken away: the next leads")
+    M:Select(c); assert(not M.HasMarks(), "a plain click keeps the others chosen")
+    M.PlaceSeveral, M.Usable, M.CenterOf = place, usable, center
+    local two = {} -- (frames of the addon's own: the game's are stand-ins here that say Edit Mode manages them)
+    for i = 1, 2 do
+        two[i] = env.CreateFrame("Frame", nil, env.UIParent)
+        M:Register("test.several" .. i, two[i], "Test " .. i)
+        two[i] = M:GetEntry("test.several" .. i)
+    end
+    M:SetUnlocked(true)
+    M:Select(two[1]); M:Mark(two[2])
+    local frames, k1, k2 = M.db.frames, two[1].key, two[2].key
+    M.Nudge(two[1], 30, 0)
+    assert(frames[k1] and frames[k2], "only one of the two moved")
+    assert(M:Undo() and frames[k1] == nil and frames[k2] == nil and not M:CanUndo(), "one step for both")
+    assert(M:Redo() and frames[k1] and frames[k2], "and one to do it again")
+    M:Undo()
+    for _, entry in ipairs(two) do for i = #M:GetEntries(), 1, -1 do if M:GetEntries()[i] == entry then table.remove(M:GetEntries(), i) end end end
+    M.db.showHidden = hidden
+    M:SetUnlocked(false)
+    assert(not M.HasMarks(), "the list outlives Layout mode")
 end)
 -- mythic+ timer: Edit Mode sample, a live run with splits, completion and personal best
 retailTry("mythic+ timer", function()
@@ -9198,6 +9352,33 @@ retailTry("sim", function()
     M.db.mode = "rotation"
     way = env.VortexUISimDB.requests[assert(M:Prepare())]
     assert(way.mode == "rotation" and #way.items == 0 and M:SetCount("rotation", {}, {}) == 2, "the rotation comparison")
+    assert(way.raidBuffs == nil and way.consumables == nil, "the usual switches are written")
+    -- the saved talent builds beside the one in use, and the switches that are off
+    local X, builds = ns.SimExport, {}
+    local ask = X.Builds
+    X.Builds = function() return builds end
+    M.db.mode = "talents"
+    local none, why = M:Prepare()
+    assert(none == nil and why == "SIM_ERR_BUILDS", "a comparison with nothing to compare")
+    for i = 1, 30 do builds[i] = { name = "Build " .. i, talents = "C" .. i } end
+    M.db.raidBuffs, M.db.consumables = false, false
+    way = env.VortexUISimDB.requests[assert(M:Prepare())]
+    assert(#way.builds == M.MAX_BUILDS and way.builds[2].name == "Build 2" and M:SetCount("talents", {}, {}) == M.MAX_BUILDS, "the builds")
+    assert(way.raidBuffs == false and way.consumables == false, "the switches that are off")
+    M.db.raidBuffs, M.db.consumables, X.Builds = true, true, ask
+    -- drops of a dungeon: asked again only while the game still loads some of them
+    local J, asked, more = ns.Journal, 0, true
+    local loot, wearable, levelOf = J.Loot, rawget(env.C_Item, "IsEquippableItem"), rawget(env.C_Item, "GetDetailedItemLevelInfo")
+    env.C_Item.IsEquippableItem = function() return true end
+    env.C_Item.GetDetailedItemLevelInfo = function() return 700 end
+    J.Loot = function(id, difficulty) asked = asked + 1; assert(id == 77 and difficulty == nil); return { ring }, more end
+    M.db.loot = 77
+    assert(#M:LootItems() == 1 and M:LootItems()[1].source == "loot" and asked == 2, "drops while the game loads them")
+    more = false; M:LootItems(); M:LootItems()
+    assert(asked == 3 and #M:ExtraItems() == 1, "drops that are all there are asked for again")
+    M.db.loot = 0
+    assert(#M:LootItems() == 0, "no place, no drops")
+    J.Loot, env.C_Item.IsEquippableItem, env.C_Item.GetDetailedItemLevelInfo = loot, wearable, levelOf
     M:Cancel()
     rawset(env, "time", nil)
     M.db.mode = "compare"
@@ -11574,6 +11755,17 @@ try("each theme has its own corners, and one shape can be picked for all", funct
         local shape, file = look(c[1], c[2])
         assert(shape == c[3] and file == c[4], ("%s: %s, %s"):format(c[1], shape, file))
     end
+    -- a blade: two opposite corners cut, the other two square
+    look("violet")
+    Skin:BorderSpec(f, { style = "raised", size = 1, shadow = "none" })
+    local pieces, blade = Skin:BorderPieces(f), {}
+    for i = 5, 8 do
+        local set = pieces[i].SetTexture
+        rawset(pieces[i], "SetTexture", function(self, file, ...) blade[i] = file:match("([^\\]+)$"); return set(self, file, ...) end)
+    end
+    look("vortex"); look("violet")
+    assert(blade[5] == "ShapesCut" and blade[6] == "ShapesSquare" and blade[7] == "ShapesSquare" and blade[8] == "ShapesCut",
+        ("blade: %s %s %s %s"):format(tostring(blade[5]), tostring(blade[6]), tostring(blade[7]), tostring(blade[8])))
     -- a frame that nobody paints again follows a new shape by itself; a switch stays round
     local still = CreateFrame("Frame", nil, UIParent); still:SetSize(100, 40)
     Skin:SetRound(still, 6); Skin:Border(still); watch(still)

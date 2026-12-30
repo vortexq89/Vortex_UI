@@ -3,13 +3,14 @@ local Opt = ns.Opt
 
 local cvar = ns.Combat.CVarAccessors
 local function noFlight(m) return not m.db.flight.enabled end
+local function noRolls(m) return not m.db.rolls.enabled end
 local function noFeed(m) return not m.db.feed.enabled end
 local function noRaid(m) return not (m.db.raid.battleRes or m.db.raid.lust) end
 local function noStats(m) return not m.db.stats.enabled end
 local function noCross(m) return not m.db.crosshair.enabled end
 local function noAlerts(m)
     local d = m.db.alerts
-    return not (m.db.combatAlert or d.deaths or d.whisper or d.durability)
+    return not (m.db.combatAlert or d.deaths or d.whisper or d.durability or d.potion)
 end
 local function raid(row) return Opt.With(row, { feature = "raidCooldowns" }) end
 local function cross(row) return Opt.With(row, { disabled = noCross }) end
@@ -75,6 +76,9 @@ ns:RegisterOptions("Quality", {
     { type = "toggle", key = "alerts.whisper", label = "QUALITY_ALERTS_WHISPER", desc = "QUALITY_ALERTS_WHISPER_DESC",
       keywords = "whisper message tell battle.net",
       cog = { { type = "sound", key = "alerts.whisperSound", label = "QUALITY_ALERTS_SOUND" } } },
+    { type = "toggle", key = "alerts.potion", label = "QUALITY_ALERTS_POTION", desc = "QUALITY_ALERTS_POTION_DESC",
+      keywords = "potion ready cooldown drink healing mana combat",
+      cog = { { type = "sound", key = "alerts.potionSound", label = "QUALITY_ALERTS_SOUND" } } },
     { type = "toggle", key = "alerts.durability", label = "QUALITY_ALERTS_REPAIR", desc = "QUALITY_ALERTS_REPAIR_DESC",
       keywords = "durability repair broken armor",
       cog = { { type = "range", key = "alerts.durabilityAt", label = "QUALITY_ALERTS_REPAIR_AT",
@@ -115,6 +119,12 @@ ns:RegisterOptions("Quality", {
     { type = "toggle", key = "crosshair.outline", label = "QUALITY_CROSS_OUTLINE",
       disabled = function(m) return noCross(m) or m.db.crosshair.style == "ring" end },
     cross({ type = "toggle", key = "crosshair.combatOnly", label = "QUALITY_RING_COMBAT" }),
+
+    { type = "header", label = "QUALITY_DISTANCE", icon = "size" },
+    { type = "toggle", key = "distance.enabled", label = "QUALITY_DISTANCE", desc = "QUALITY_DISTANCE_DESC", gate = true,
+      keywords = "range distance target yards meters far reach" },
+    Opt.With(Opt.Text("distance.text", "QUALITY_STATS_TEXT", { min = 8, max = 40, colorless = true }),
+        { disabled = function(m) return not m.db.distance.enabled end }),
 
     { type = "tab", label = "QUALITY_TAB_CURSOR", close = "cursor" },
     { type = "header", label = "QUALITY_CURSOR", icon = "cursor" },
@@ -163,6 +173,14 @@ ns:RegisterOptions("Quality", {
       icon = "delete", func = function(m) m:ForgetFlights() end },
 
     { type = "tab", label = "QUALITY_TAB_FEED", preview = false },
+    { type = "header", label = "QUALITY_ROLLS", icon = "dice" },
+    { type = "toggle", key = "rolls.enabled", label = "QUALITY_ROLLS", desc = "QUALITY_ROLLS_DESC", gate = true,
+      keywords = "loot roll need greed pass transmog dice group window" },
+    { type = "range", key = "rolls.width", label = "UF_WIDTH", min = 260, max = 560, step = 2, disabled = noRolls },
+    { type = "select", key = "rolls.grow", label = "QUALITY_FEED_GROW", values = { { value = "up", label = "DIR_UP" },
+        { value = "down", label = "DIR_DOWN" } }, disabled = noRolls },
+    { type = "button", label = "QUALITY_ROLLS_TEST", button = "QUALITY_ROLLS_TEST_BUTTON", icon = "preview", disabled = noRolls,
+      func = function(m) m:ShowTest(not m.testShown) end },
     { type = "header", label = "QUALITY_FEED", icon = "loot" },
     { type = "toggle", key = "feed.enabled", label = "QUALITY_FEED_SHOW", desc = "QUALITY_FEED_DESC", gate = true,
       keywords = "loot feed received items gold money currency toast list" },
@@ -171,7 +189,7 @@ ns:RegisterOptions("Quality", {
       disabled = function(m) return noFeed(m) or not m.db.feed.items end },
     { type = "toggle", key = "feed.money", label = "QUALITY_FEED_MONEY", desc = "QUALITY_FEED_MONEY_DESC", disabled = noFeed },
     { type = "toggle", key = "feed.currency", label = "QUALITY_FEED_CURRENCY", disabled = noFeed },
-    { type = "header", label = "QUALITY_FEED_LAYOUT", icon = "layout" },
+    { type = "group", label = "QUALITY_FEED_LAYOUT" },
     { type = "range", key = "feed.duration", label = "FCT_DURATION", unit = "s", min = 2, max = 20, step = 1, disabled = noFeed },
     { type = "range", key = "feed.rows", label = "QUALITY_FEED_ROWS", min = 1, max = 10, step = 1, disabled = noFeed },
     { type = "range", key = "feed.width", label = "UF_WIDTH", min = 180, max = 400, step = 2, disabled = noFeed },

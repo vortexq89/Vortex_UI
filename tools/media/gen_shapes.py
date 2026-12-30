@@ -16,7 +16,8 @@ Outputs (run from the repo root: python3 tools/media/gen_shapes.py):
   Media/Textures/Edge<t>_<r>.tga  the edge of a tooltip the game draws itself: t px thick, with r px corners
   Media/Textures/MapRing.tga  the round minimap's frame
   Media/Textures/Cursor*.tga  the cursor rings: thin, normal and bold at three sizes
-  Each of Shapes, Round and Icon comes in three corner shapes: round, Cut (a straight cut) and Scoop (a bite taken out)"""
+  Each of Shapes, Round and Icon comes in four corner shapes: round, Cut (a straight cut), Scoop (a bite taken out) and
+  Blade (cut at two opposite corners)"""
 import pathlib
 
 import numpy as np
@@ -39,7 +40,9 @@ SHAPES = {
     "": lambda x, y, r: r - np.hypot(x - r, y - r),        # round
     "Cut": lambda x, y, r: (x + y - r) / np.sqrt(2),       # a straight cut
     "Scoop": lambda x, y, r: np.hypot(x, y) - r,           # a bite taken out
+    "Square": lambda x, y, r: np.minimum(x, y),            # no cut at all: the two corners a Blade keeps
 }
+# A Blade is cut at the top left and the bottom right only. Its corner pieces are those of Cut and Square.
 
 
 def corner(r, stroke=None, shape=""):
@@ -56,9 +59,10 @@ def disc(d):
 
 def save_box(size, r, name, shape=""):
     box = np.ones((size, size), np.float32)
-    art = corner(r, shape=shape)
-    box[:r, :r], box[:r, -r:] = art, art[:, ::-1]
-    box[-r:, :r], box[-r:, -r:] = art[::-1], art[::-1, ::-1]
+    art = corner(r, shape="Cut" if shape == "Blade" else shape)
+    box[:r, :r], box[-r:, -r:] = art, art[::-1, ::-1]
+    if shape != "Blade":
+        box[:r, -r:], box[-r:, :r] = art[:, ::-1], art[::-1]
     alpha = Image.fromarray((box * 255 + 0.5).astype(np.uint8))
     white = Image.new("L", alpha.size, 255)
     Image.merge("RGBA", (white, white, white, alpha)).save(ROOT / "Media" / "Textures" / (name + ".tga"), compression=None)
@@ -145,6 +149,7 @@ def main():
     cursor_rings()
     for shape in SHAPES: # (every sheet has the same places)
         at, rows = save_sheet(shape)
+    for shape in ("", "Cut", "Scoop", "Blade"):
         for r in range(1, MAX_MASK + 1):
             save_box(32 if r <= 14 else 64, r, "%s%d" % (shape or "Round", r), shape)  # (sizes are powers of two, as the game wants them)
         for k in range(1, MAX_ICON + 1):

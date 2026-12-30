@@ -31,7 +31,10 @@ local function newIcon(parent)
     ns.Script(f.Cooldown, "OnCooldownDone", function()
         local key = realCD[f]
         realCD[f] = nil
-        if key then M.PlayReady(M:Viewer(key), f) end
+        if key then
+            M.PlayReady(M:Viewer(key), f)
+            ns.Moments:Play("ready", f, M:GlowColor(key, "readyColor"))
+        end
     end)
     f.Charge = CreateFrame("Cooldown", nil, f, "CooldownFrameTemplate")
     f.Charge:SetAllPoints()

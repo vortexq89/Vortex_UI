@@ -295,9 +295,9 @@ step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY
     for _, h in ipairs(I.HELPERS) do
         if I:Offers(h) or h.key == "meters" then
             local n = #body.rows
-            local r = switchCard(body, w, 46, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
+            local r = switchCard(body, w, 38, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
             W.AttachTooltip(r, L[h.label], L[h.desc])
-            r:SetPoint("TOPLEFT", n % 3 * (w + GAP), -456 - math.floor(n / 3) * 53)
+            r:SetPoint("TOPLEFT", n % 3 * (w + GAP), -454 - math.floor(n / 3) * 43)
             r.helper = h
             body.rows[n + 1] = r
         end

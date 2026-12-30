@@ -86,8 +86,9 @@ local function dispelColors()
       desc = "GEN_DISPEL_COLORS_DESC", keywords = "dispel debuff colour color magic curse poison disease bleed" }
 end
 
+local function stillScreen(m) return m.db.theme.effects == "off" end
 -- One place of the theme's edge (UI/Flame.lua): its switch, and behind the cog an edge of its own.
-local function noEdge() return ns.Theme.settings.flame.look == "none" end
+local function noEdge(m) return m.db.theme.flame.look == "none" end
 local function edgeRow(o)
     return { type = "toggle", key = "theme.flame." .. o.part, label = o.label, desc = o.desc, disabled = noEdge,
         keywords = "theme edge border flame fire frost light hide " .. o.words,
@@ -168,6 +169,19 @@ ns.GlobalRows = {
     { type = "header", label = "GEN_EFFECTS", icon = "theme", desc = "GEN_EFFECTS_DESC" },
     { type = "select", key = "theme.effects", label = "GEN_EFFECTS_LEVEL", desc = "GEN_EFFECTS_LEVEL_DESC", values = Opt.EFFECTS,
       keywords = "effects animation motion moving glow flame fire calm still quiet performance" },
+    { type = "header", label = "GEN_MOMENTS", icon = "bolt", desc = "GEN_MOMENTS_DESC" },
+    { type = "toggle", key = "theme.moments.cast", label = "GEN_MOMENT_CAST", desc = "GEN_MOMENT_CAST_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation cast done finish" },
+    { type = "toggle", key = "theme.moments.stop", label = "GEN_MOMENT_STOP", desc = "GEN_MOMENT_STOP_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation interrupt kick shake" },
+    { type = "toggle", key = "theme.moments.ready", label = "GEN_MOMENT_READY", desc = "GEN_MOMENT_READY_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation cooldown ready back" },
+    { type = "toggle", key = "theme.moments.point", label = "GEN_MOMENT_POINT", desc = "GEN_MOMENT_POINT_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation combo point holy power chi class" },
+    { type = "toggle", key = "theme.moments.target", label = "GEN_MOMENT_TARGET", desc = "GEN_MOMENT_TARGET_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation target change select" },
+    { type = "toggle", key = "theme.moments.fight", label = "GEN_MOMENT_FIGHT", desc = "GEN_MOMENT_FIGHT_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation combat start pull" },
     { type = "header", label = "GEN_EDGE", icon = "presets", desc = "GEN_EDGE_DESC" },
     { type = "select", key = "theme.flame.look", label = "GEN_EDGE_LOOK", desc = "GEN_EDGE_LOOK_DESC", values = Opt.EDGES,
       keywords = "theme edge border flame fire sparks embers frost ice lightning vines thorns mist stars" },

@@ -4,8 +4,8 @@ local L, Style = ns.L, ns.Style
 --[[ Quality of life: small, independent tweaks of Blizzard behaviour.
     * hide zone text and the boss kill banner: their own events are unregistered (as UIErrorsFrame's error
       event already is in combat) and registered back when the option goes off; nothing else is touched;
-    * helpers on the screen, a file each: cursor ring, alerts, raid cooldowns, stats, crosshair, skyriding bar, flight timer
-      and loot feed;
+    * helpers on the screen, a file each: cursor ring, alerts, raid cooldowns, stats, crosshair, target distance, skyriding bar,
+      flight timer, loot feed and loot rolls;
     * an "already known" tint on merchant items (tooltip data line ITEM_SPELL_KNOWN), icon vertex colour only.
     Camera distance and the safe CVars live on the page as CVar rows (account settings). ]]
 local M = ns:NewModule("Quality", {
@@ -23,6 +23,7 @@ local M = ns:NewModule("Quality", {
         combatAlert = false, combatSound = "",
         alerts = { scroll = false,
             deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
+            potion = false, potionSound = "",
             duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -312 },
         -- the group's battle resurrections and Bloodlust (RaidCooldowns.lua)
         raid = { battleRes = false, lust = false, where = "instances", size = 38, spacing = 6,
@@ -31,6 +32,10 @@ local M = ns:NewModule("Quality", {
         stats = { enabled = false, crit = true, haste = true, mastery = true, versatility = true, leech = false, avoidance = false,
             speed = false, dodge = false, parry = false, block = false, labels = true, colors = true, side = "LEFT",
             text = Style.Text(13), spacing = 3, point = "BOTTOMLEFT", x = 24, y = 252 }, -- (over the chat's tabs, under the party)
+        -- how far away the target is (Distance.lua)
+        distance = { enabled = false, text = Style.Text(18, { outline = "OUTLINE" }), point = "CENTER", x = 0, y = -46 },
+        -- loot rolls in one stack instead of the game's windows (LootRolls.lua)
+        rolls = { enabled = false, width = 340, grow = "down", point = "TOP", x = 0, y = -230 },
         crosshair = { enabled = false, style = "cross", size = 22, width = 2, gap = 5, color = false, alpha = 0.9, outline = true,
             combatOnly = false, point = "CENTER", x = 0, y = 0 },
         -- vigor, speed, Second Wind and Whirling Surge (Skyriding.lua)
@@ -200,7 +205,8 @@ function M:SetupMovers()
     none:Hide()
     for _, h in ipairs({ { "alerts", L.QUALITY_ALERTS, "ApplyAlerts" }, { "raid", L.QUALITY_RAID, "ApplyRaid", "raidCooldowns" },
         { "stats", L.QUALITY_STATS, "ApplyStats" }, { "crosshair", L.QUALITY_CROSSHAIR, "ApplyCrosshair" },
-        { "skyriding", L.QUALITY_SKYRIDING, "ApplySkyriding", "skyriding" } }) do
+        { "skyriding", L.QUALITY_SKYRIDING, "ApplySkyriding", "skyriding" }, { "distance", L.QUALITY_DISTANCE, "ApplyDistance" },
+        { "rolls", L.QUALITY_ROLLS, "ApplyRolls" } }) do
         if ns:Supports(h[4]) then self:Movable("quality." .. h[1], none, h[2], h[1], function() M[h[3]](M) end) end
     end
 end
@@ -213,6 +219,10 @@ function M:ApplyHelpers()
     self:ApplyStats()      -- Stats.lua
     self:ApplyCrosshair()  -- Crosshair.lua
     self:ApplySkyriding()  -- Skyriding.lua
+    self:ListenDistance()  -- Distance.lua
+    self:ApplyDistance()
+    self:ListenRolls()     -- LootRolls.lua
+    self:ApplyRolls()
 end
 
 function M:ShowTest(show)

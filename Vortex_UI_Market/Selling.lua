@@ -44,6 +44,22 @@ function M.BagWorth()
 end
 
 -- What is odd about a price: "merchant" | "low" | "high" | nil.
+-- What the bags would bring at the auction house, by the prices known now, and how many kinds of things have one.
+function M.BagsTotal()
+    local sum, kinds, seen = 0, 0, {}
+    for bag = 0, NUM_TOTAL_EQUIPPED_BAG_SLOTS or 5 do
+        for slot = 1, C_Container.GetContainerNumSlots(bag) or 0 do
+            local info = C_Container.GetContainerItemInfo(bag, slot)
+            local price = info and not info.isBound and info.hyperlink and M.Price(info.hyperlink)
+            if price then
+                sum = sum + price.price * (info.stackCount or 1)
+                if not seen[info.itemID] then seen[info.itemID], kinds = true, kinds + 1 end
+            end
+        end
+    end
+    return math.floor(sum * CUT), kinds
+end
+
 function M.PriceWarning(price, merchant, usual)
     if not price or price <= 0 then return end
     if (merchant or 0) > 0 and price * CUT <= merchant then return "merchant" end

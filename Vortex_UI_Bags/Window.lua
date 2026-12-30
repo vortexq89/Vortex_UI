@@ -238,7 +238,16 @@ local function build()
     -- the gold of all your characters, as the data bar tells it
     ns.Script(win.gold, "OnEnter", function(self)
         local texts = ns:Loaded("DataTexts")
-        if texts then W.ShowTooltip(self, texts:TooltipFor("gold")) end
+        local market = ns:Loaded("Market")
+        local worth, kinds = 0, 0
+        if market then worth, kinds = market.BagsTotal() end
+        local line = kinds > 0 and L.BAGS_WORTH:format(C_CurrencyInfo.GetCoinTextureString(worth)) or nil
+        if texts then
+            local title, body = texts:TooltipFor("gold")
+            W.ShowTooltip(self, title, line and ((body and body ~= "" and body .. "\n\n" or "") .. line) or body)
+        elseif line then
+            W.ShowTooltip(self, L.BAGS, line)
+        end
     end)
     ns.Script(win.gold, "OnLeave", W.HideTooltip)
     win.addBox = dropBox("add", L.BAGS_NEW_CATEGORY, function(id) M:AskCategory(id) end)

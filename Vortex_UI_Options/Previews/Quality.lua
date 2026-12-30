@@ -17,12 +17,13 @@ P:Register("helpers", {
         local raid = ns:Supports("raidCooldowns") and m.BuildRaid(stage)
         local sky = ns:Supports("skyriding") and m.BuildSkyriding(stage)
         local cursor, cross = m.BuildCursor(stage), m.BuildCrosshair(stage)
-        local stats, alerts = m.BuildStats(stage), m.BuildAlerts(stage)
+        local stats, alerts, far = m.BuildStats(stage), m.BuildAlerts(stage), m.BuildDistance(stage)
         local arrow = W.Icon(stage, "cursor", 18, "text.primary", "OVERLAY")
         local VALUES = { crit = 24.8, haste = 18.3, mastery = 41.6, versatility = 9.2, leech = 3.1, avoidance = 2.4, speed = 100,
             dodge = 8.5, parry = 12.1, block = 22.7 }
         -- the cursor and the skyriding bar stand alone, in the middle, on the tabs that set them up
-        local parts = { [stats] = "combat", [alerts] = "combat", [cross] = "combat", [cursor] = "cursor", [arrow] = "cursor" }
+        local parts = { [stats] = "combat", [alerts] = "combat", [cross] = "combat", [far] = "combat",
+            [cursor] = "cursor", [arrow] = "cursor" }
         if raid then parts[raid] = "combat" end
         if sky then parts[sky] = "travel" end
         return function(self)
@@ -46,6 +47,12 @@ P:Register("helpers", {
             cross:SetPoint("TOP", -30, -P.MARGIN - 2 * ROW)
             if not db.crosshair.enabled then cross:SetAlpha(OFF * db.crosshair.alpha) end
             P.Hot(self, cross, "crosshair.enabled", L.QUALITY_CROSSHAIR, { "crosshair.enabled", "crosshair.style", "crosshair.size" })
+
+            m:PaintDistance(far, 8, 25)
+            far:ClearAllPoints()
+            far:SetPoint("TOP", 60, -P.MARGIN - 2 * ROW)
+            off(far, db.distance.enabled)
+            P.Hot(self, far, "distance.enabled", L.QUALITY_DISTANCE, { "distance.enabled", "distance.text.size" })
 
             m:StyleCursor(cursor)
             m.SampleCursor(cursor)

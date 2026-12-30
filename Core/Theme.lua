@@ -67,7 +67,7 @@ T.presets = {
     { key = "phoenix", label = "THEME_PHOENIX", primary = "FF7D0A", secondary = "FFB547", glow = "FF5500", shape = "CUT", edge = "embers" },
     { key = "azure",   label = "THEME_AZURE",   primary = "5AAEFF", secondary = "A9D6FF", glow = "1F7BFF", edge = "frost",
       surface = { 0.80, 0.97, 1.34 }, wash = { 0.70, 0.84, 1 } },
-    { key = "violet",  label = "THEME_VIOLET",  primary = "B78CFF", secondary = "DCC8FF", glow = "7B3DFF", edge = "arcs",
+    { key = "violet",  label = "THEME_VIOLET",  primary = "B78CFF", secondary = "DCC8FF", glow = "7B3DFF", shape = "BLADE", edge = "arcs",
       surface = { 1.04, 0.88, 1.34 }, wash = { 0.84, 0.76, 1 } },
     { key = "emerald", label = "THEME_EMERALD", primary = "46DB9A", secondary = "A6F2CF", glow = "0FA968", edge = "wisps",
       surface = { 0.80, 1.10, 1.00 }, wash = { 0.70, 0.96, 0.86 } },
@@ -109,9 +109,12 @@ T.settings = {
     vision = "none", contrast = false, -- easier to see: none | redgreen | blueyellow (T.VISION), and high contrast
     icons = "color", -- how Vortex's own icons are drawn: color | relief | flat (Core/Icons.lua)
     effects = "subtle", -- what moves on the screen (UI/Effects.lua)
+    moments = { cast = true, stop = true, ready = true, point = true, target = true, fight = true }, -- short answers (UI/Moments.lua)
     flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true, window = true,
         color = "theme", look = "theme", own = {} }, -- the theme's edge: where it stands (UI/Flame.lua)
 }
+
+local FIRST = T.settings -- how each of them starts
 
 local function lighten(r, g, b, f) return r + (1 - r) * f, g + (1 - g) * f, b + (1 - b) * f end
 
@@ -279,7 +282,11 @@ end
 
 local lastPreset
 function T:Apply(settings)
-    if settings then self.settings = settings end
+    if settings then
+        -- (a look somebody shared from an older version lacks what came since)
+        for k, v in pairs(FIRST) do if settings[k] == nil then settings[k] = type(v) == "table" and CopyTable(v) or v end end
+        self.settings = settings
+    end
     if held > 0 then dirty = true return end
     local before = lastPreset and lastPreset ~= self.settings.preset and self:Snapshot() or nil
     lastPreset = self.settings.preset

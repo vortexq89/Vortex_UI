@@ -17,7 +17,8 @@ local L, Secret, W = ns.L, ns.Secret, ns.Widgets
     Item keys are "itemID:bonusIDs…" (sorted), the same on both sides and on tooltips. rotation says how the sim
     plays (M.ROTATIONS; an app that does not know the field plays SimulationCraft's own list); the mode "rotation"
     sims the game's two rotation helps beside it, and its sets carry the keys "rotation:assisted" and
-    "rotation:onebutton".
+    "rotation:onebutton". The mode "talents" sims the builds in builds = { { name, talents } } beside the one in use.
+    raidBuffs = false and consumables = false leave out what others cast on you and what you eat and drink.
 
     The other way to a sim needs no app: Copy for Raidbots (or /vortex simc, /simc) shows the character as the
     text the SimulationCraft addon writes (Export.lua), to paste into a site or the SimulationCraft program. ]]
@@ -31,13 +32,15 @@ local M = ns:NewModule("Sim", {
         tooltip = true,
         maxAge = 14,
         bank = false, vault = false,
+        loot = 0, lootDifficulty = 0, -- the journal's instance whose drops are listed too, and on which difficulty
+        raidBuffs = true, consumables = true,
     },
 })
 
 local SCHEMA = 1
 local HISTORY = 10
 local IMPORT_DAYS = 30 -- results and import marks older than this are ignored
-M.MODES = { "gear", "compare", "best", "weights", "rotation" }
+M.MODES = { "gear", "compare", "best", "talents", "weights", "rotation" }
 -- How a sim plays the character: SimulationCraft's own priority list, the game's Assisted Highlight, the game's
 -- Single-Button Assistant, or the list the player gave the Vortex app as a file.
 M.ROTATIONS = { "best", "assisted", "onebutton", "own" }
@@ -45,6 +48,7 @@ M.STYLES = { "Patchwerk", "CastingPatchwerk", "LightMovement", "HeavyMovement", 
     "DungeonRoute" }
 M.MAX_COMBOS = 400
 M.MAX_ITEMS = 60
+M.MAX_BUILDS = 20
 
 ---------------------------------------------------------------- saved data
 local db -- VortexUISimDB
@@ -355,7 +359,7 @@ function M:ScanBank()
     ns.Events:Fire("VUI_SIM_CHANGED")
 end
 
--- Cached entries -> picker items (same shape as bag items, plus source = "bank" | "vault").
+-- Cached entries -> picker items (same shape as bag items, plus source = "bank" | "vault" | "loot").
 function M.FromLinks(entries, source)
     local out = {}
     for _, e in ipairs(entries or {}) do
@@ -389,6 +393,45 @@ function M:ExtraItems()
     end
     if self.db.vault then
         for _, it in ipairs(M.FromLinks(self:VaultLinks(), "vault")) do out[#out + 1] = it end
+    end
+    for _, it in ipairs(self:LootItems()) do out[#out + 1] = it end
+    return out
+end
+
+-- What drops for your spec in the chosen dungeon or raid. The game's journal has some items only a moment later: it
+-- says so, and the list is asked for again then.
+local drops = {} -- what was asked for last: key, items
+function M:LootItems()
+    local id, difficulty = self.db.loot, self.db.lootDifficulty
+    if id == 0 then return {} end
+    local spec = C_SpecializationInfo.GetSpecializationInfo(C_SpecializationInfo.GetSpecialization() or 0) or 0
+    local key = ("%d:%d:%d"):format(id, difficulty, spec)
+    if drops.key == key then return drops.items end
+    local links, more = ns.Journal.Loot(id, difficulty ~= 0 and difficulty or nil, select(3, UnitClass("player")), spec)
+    local list = {}
+    for _, link in ipairs(links or {}) do
+        if C_Item.IsEquippableItem(link) then list[#list + 1] = { link = link, level = C_Item.GetDetailedItemLevelInfo(link) or 0 } end
+    end
+    drops.items = M.FromLinks(list, "loot")
+    drops.key = not more and key or nil
+    return drops.items
+end
+
+-- The dungeons and raids of the season to choose from.
+function M.LootPlaces()
+    local J, out = ns.Journal, { { value = 0, label = L.SIM_LOOT_NONE } }
+    local tier = EJ_GetCurrentTier and EJ_GetCurrentTier()
+    for _, raid in ipairs(tier and { true, false } or {}) do
+        for _, it in ipairs(J.Instances(raid, tier)) do
+            out[#out + 1] = { value = it.id, label = it.name, group = raid and L.SIM_LOOT_RAIDS or L.SIM_LOOT_DUNGEONS }
+        end
+    end
+    return out
+end
+function M:LootDifficulties()
+    local out = { { value = 0, label = L.SIM_LOOT_HARDEST } }
+    for _, d in ipairs(self.db.loot ~= 0 and ns.Journal.Difficulties(self.db.loot) or {}) do
+        out[#out + 1] = { value = d.id, label = d.name }
     end
     return out
 end
@@ -437,6 +480,7 @@ end
 function M:SetCount(mode, items, equipped)
     if mode == "best" then return self:Combos(items, equipped) end
     if mode == "rotation" then return 2 end
+    if mode == "talents" then return math.min(#X.Builds(), self.MAX_BUILDS) end
     if mode ~= "compare" then return 0 end
     local n = 0
     for _, it in ipairs(items) do n = n + ((it.slot == "finger" or it.slot == "trinket" or it.slot == "weapon") and 2 or 1) end
@@ -461,6 +505,8 @@ function M:Prepare()
     if (mode == "compare" or mode == "best") and #items == 0 then return nil, "SIM_ERR_NOTHING" end
     if #items > self.MAX_ITEMS then return nil, "SIM_ERR_TOO_MANY" end
     if mode == "best" and self:Combos(items, equipped) > self.MAX_COMBOS then return nil, "SIM_ERR_COMBOS" end
+    local builds = mode == "talents" and X.Builds()
+    if builds and #builds == 0 then return nil, "SIM_ERR_BUILDS" end
     local profile, err = X.Profile()
     if not profile then return nil, err end
     local sv, me = bind(), self:CharKey()
@@ -471,6 +517,12 @@ function M:Prepare()
         rotation = mode ~= "rotation" and self.db.rotation ~= "best" and self.db.rotation or nil,
         fight = { style = self.db.fight.style, length = self.db.fight.length, targets = self.db.fight.targets },
         profile = profile, equipped = {}, items = {} }
+    if not self.db.raidBuffs then req.raidBuffs = false end
+    if not self.db.consumables then req.consumables = false end
+    if builds then
+        req.builds = {}
+        for i = 1, math.min(#builds, self.MAX_BUILDS) do req.builds[i] = builds[i] end
+    end
     for _, slot in ipairs(self.PAPERDOLL) do
         if equipped[slot] then req.equipped[#req.equipped + 1] = pack(equipped[slot]) end
     end
@@ -657,6 +709,10 @@ function M:OnEnable()
     end)
     ns.Events:On("BANKFRAME_OPENED", self, function() self.bankOpen = true; self:ScanBank() end)
     ns.Events:On("BANKFRAME_CLOSED", self, function() self.bankOpen = false end)
+    ns.Events:On("EJ_LOOT_DATA_RECIEVED", self, function()
+        if self.db.loot == 0 or drops.key then return end
+        ns.After(0.3, function() if self.active then ns.Events:Fire("VUI_SIM_CHANGED") end end, "sim.loot")
+    end)
     ns.Events:On("WEEKLY_REWARDS_UPDATE", self, function() ns.Events:Fire("VUI_SIM_CHANGED") end)
     self:RegisterSimc()
 end

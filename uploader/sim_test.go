@@ -513,6 +513,45 @@ func TestRotationPlan(t *testing.T) {
 	}
 }
 
+func TestTalentBuildsAndSwitches(t *testing.T) {
+	read := func(extra string) ([]SimRequest, []error) {
+		path := filepath.Join(t.TempDir(), "Vortex_UI.lua")
+		body := `VortexUISimDB = { ["schema"] = 1, ["requests"] = { ["aaa111"] = { ["id"] = "aaa111", ["char"] = "A-B", ["mode"] = "talents", ` + extra +
+			` ["profile"] = "mage=\"A\"\nspec=fire\ntalents=CABBBBBBBBBB", ["equipped"] = {}, ["items"] = {} } } }`
+		_ = os.WriteFile(path, []byte(body), 0o644)
+		reqs, bad, err := ReadSimRequests(path, "")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return reqs, bad
+	}
+	reqs, bad := read(`["raidBuffs"] = false, ["consumables"] = false, ["builds"] = { { ["name"] = "Keys | \"x\"", ["talents"] = "CADDDDDDDDDD" } },`)
+	if len(bad) != 0 || len(reqs) != 1 || !reqs[0].NoRaid || !reqs[0].NoFood || len(reqs[0].Builds) != 1 {
+		t.Fatalf("the request: %+v %v", reqs, bad)
+	}
+	p, err := BuildPlan(reqs[0])
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"optimal_raid=0", "flask=disabled", "temporary_enchant=disabled", `profileset."t1"+=talents=CADDDDDDDDDD`} {
+		if !strings.Contains(p.Input, "\n"+want+"\n") {
+			t.Errorf("input lacks %q:\n%s", want, p.Input)
+		}
+	}
+	if strings.Contains(p.Input, "Keys") || p.Sets[0].Label != `Keys | "x"` {
+		t.Errorf("the build's name belongs on the label only: %+v\n%s", p.Sets, p.Input)
+	}
+	reqs, bad = read(`["builds"] = { { ["name"] = "a", ["talents"] = "CADDDDDDDDDD" } },`)
+	if len(bad) != 0 || reqs[0].NoRaid || reqs[0].NoFood {
+		t.Fatalf("a request that names no switch: %+v %v", reqs, bad)
+	}
+	for name, text := range map[string]string{"no build": "", "another option": `["builds"] = { { ["name"] = "a", ["talents"] = "CADD\nhtml=x" } },`} {
+		if reqs, bad := read(text); len(reqs) != 0 || len(bad) != 1 {
+			t.Errorf("%s was taken: %+v", name, reqs)
+		}
+	}
+}
+
 func TestCleanActions(t *testing.T) {
 	got, skipped, err := CleanActions("# a comment\r\n\r\nactions.precombat=flask\nactions = fireball , if = x\nactions+=/call_action_list,name=cds,if=target.time_to_die<30|fight_remains>=1.5*gcd\n" +
 		"mage=\"X\"\noutput=C:\\evil.txt\nactions.cds+=/use_items,slots=trinket1:trinket2\n")

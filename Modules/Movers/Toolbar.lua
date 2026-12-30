@@ -154,7 +154,7 @@ function M:BuildToolbar()
         arrows[i] = b
     end
     t.arrows = arrows
-    t.tools = { arrows[1], arrows[2], arrows[3], arrows[4] } -- what needs a frame to work on
+    t.tools, t.many = {}, {} -- what works on one frame, and on several of them
     t.scaleName = W.Text(t, "desc", "text.secondary")
     t.scaleName:SetText(L.SCALE)
     local last = arrows[4]
@@ -189,6 +189,28 @@ function M:BuildToolbar()
     t.settings:SetPoint("RIGHT", t.reset, "LEFT", -8, 0)
     t.settings.onClick = function() M.OpenSettings(M:GetSelected()) end
     for _, part in ipairs({ t.scaleName, t.scale, t.alphaName, t.alpha, t.reset, t.settings }) do t.tools[#t.tools + 1] = part end
+    -- in their place while several frames are chosen: their edges or middles on one line with the first, the same gap between them
+    last = arrows[4]
+    for i, b in ipairs({ { "align-left", L.MOVERS_ALIGN_LEFT, "left" }, { "center", L.MOVERS_ALIGN_X, "x" },
+        { "align-right", L.MOVERS_ALIGN_RIGHT, "right" }, { "align-top", L.MOVERS_ALIGN_TOP, "top" },
+        { "middle", L.MOVERS_ALIGN_Y, "y" }, { "align-bottom", L.MOVERS_ALIGN_BOTTOM, "bottom" } }) do
+        local k = W:IconButton(t, b[1], 26, b[2], L.MOVERS_ALIGN_DESC)
+        k:SetPoint("LEFT", last, "RIGHT", (i == 1 or i == 4) and 14 or 2, 0)
+        k.onClick = function() M.AlignChosen(b[3]) end
+        last = k
+        t.many[i] = k
+    end
+    t.even = {}
+    for i, b in ipairs({ { "even-x", L.MOVERS_EVEN_X, true }, { "even-y", L.MOVERS_EVEN_Y, false } }) do
+        local k = W:IconButton(t, b[1], 26, b[2], L.MOVERS_EVEN_DESC)
+        k:SetPoint("LEFT", last, "RIGHT", i == 1 and 14 or 2, 0)
+        k.onClick = function() M.SpaceChosen(b[3]) end
+        last = k
+        t.many[#t.many + 1], t.even[i] = k, k
+    end
+    t.count = W.Text(t, "desc", "text.secondary")
+    t.count:SetPoint("LEFT", last, "RIGHT", 18, 0)
+    t.many[#t.many + 1] = t.count
     -- in their place while no frame is chosen
     t.hint = W.Text(t, "desc", "text.secondary")
     t.hint:SetPoint("BOTTOMLEFT", 16, 18)
@@ -200,7 +222,7 @@ function M:BuildToolbar()
         Skin:Gradient(self.accent, "HORIZONTAL", "accent.primary", "accent.secondary")
         Skin:Text(self.title, "heading", "text.primary", W.TITLE_SIZE)
         Skin:Text(self.pos, "number", "text.muted")
-        for _, fs in ipairs({ self.scaleName, self.alphaName, self.hint }) do Skin:Text(fs, "desc", "text.secondary") end
+        for _, fs in ipairs({ self.scaleName, self.alphaName, self.hint, self.count }) do Skin:Text(fs, "desc", "text.secondary") end
     end)
 
     function t:Update()
@@ -210,7 +232,15 @@ function M:BuildToolbar()
         self.groups:SetValue(M.ShownGroup())
         local s = e and M.db.frames[e.key]
         self.pos:SetText(not e and "" or s and s.point and ("%s %d, %d"):format(s.point, s.x, s.y) or L.MOVERS_DEFAULT_POS)
-        for _, part in ipairs(self.tools) do part:SetShown(e ~= nil) end
+        local several = M.HasMarks()
+        for _, part in ipairs(self.arrows) do part:SetShown(e ~= nil) end
+        for _, part in ipairs(self.tools) do part:SetShown(e ~= nil and not several) end
+        for _, part in ipairs(self.many) do part:SetShown(several) end
+        if several then
+            local n = #M.Marks() + 1
+            self.count:SetText(L.MOVERS_SEVERAL:format(n, tostring(M:LabelOf(e))))
+            for _, b in ipairs(self.even) do W.SetEnabledState(b, n > 2) end
+        end
         self.hint:SetShown(e == nil)
         self.grid.active, self.snap.active = M.db.grid, M.db.snap
         ns.Icons:SetState(self.grid.icon, M.db.grid and "active" or nil)

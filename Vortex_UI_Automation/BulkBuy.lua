@@ -58,11 +58,23 @@ function M:OpenBulkBuy(index)
     local name = itemInfo(index)
     if not name then return end
     if not popup then
-        popup = W:Popup(L.AUTO_BULK, 320, 120, "gold")
-        popup.input = W:Input(popup, 120)
-        popup.input:SetPoint("BOTTOMLEFT", 16, 16)
+        popup = W:Popup(L.AUTO_BULK, 340, 162, "gold")
+        popup.input = W:Input(popup, 130)
+        popup.input:SetPoint("TOPLEFT", 16, -72)
         popup.buy = W:Button(popup, L.AUTO_BULK_BUY, "primary", "check", 120)
-        popup.buy:SetPoint("BOTTOMRIGHT", -16, 14)
+        popup.buy:SetPoint("TOPRIGHT", -16, -70)
+        -- the same number as what you always want to have (Restock.lua); 0 takes the item off that list
+        popup.keep = W:Button(popup, L.AUTO_RESTOCK_KEEP, "secondary", "restock", 308)
+        popup.keep:SetPoint("BOTTOMLEFT", 16, 14)
+        W.AttachTooltip(popup.keep, L.AUTO_RESTOCK_KEEP, L.AUTO_RESTOCK_KEEP_DESC)
+        popup.keep.onClick = function()
+            local n, id = tonumber(popup.input:GetValue()), GetMerchantItemID(popup.index)
+            if n and n >= 0 and id then
+                M:RestockSet(id, math.min(math.floor(n), 10000))
+                M:Restock()
+            end
+            popup:Hide()
+        end
         popup.label = W.Text(popup, "body", "text.primary")
         popup.label:SetPoint("TOPLEFT", 16, -42); popup.label:SetPoint("TOPRIGHT", -16, -42)
         popup.buy.onClick = function()
@@ -76,7 +88,8 @@ function M:OpenBulkBuy(index)
     end
     popup.index = index
     popup.label:SetText(name)
-    popup.input:SetText("")
+    local id = GetMerchantItemID(index)
+    popup.input:SetText(tostring(id and M:RestockWants(id) or ""))
     popup:Show()
     popup.input:SetFocus()
     return popup

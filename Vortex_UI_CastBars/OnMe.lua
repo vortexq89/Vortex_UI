@@ -5,7 +5,8 @@ local M = ns:GetModule("CastBars")
 --[[ Casts on me: a stack of cast bars for enemy casts aimed at you (nameplate units). Who a spell targets can be
     a secret value, so it is never read or compared: each claimed slot is shown through
     Region:SetAlphaFromBoolean(PlayerIsSpellTarget(unit)), which the game resolves itself. A cast on someone
-    else therefore holds a slot invisibly until it ends. Off by default (Cast Bars > Target > Casts on me). ]]
+    else therefore holds a slot invisibly until it ends. With "all" every enemy cast around you has a bar.
+    Off by default (Cast Bars > Target > Casts on me). ]]
 local KEY = "onme"
 local MAX = 6
 local slotOf = {} -- unit -> bar
@@ -29,6 +30,7 @@ local function release(f)
 end
 
 local function aimAtMe(f, unit)
+    if M:Bar(KEY).all then f:SetAlpha(1); return end
     if not PlayerIsSpellTarget then f:SetAlpha(1); return end
     local ok, yes = pcall(PlayerIsSpellTarget, unit)
     if ok then f:SetAlphaFromBoolean(yes, 1, 0) else f:SetAlpha(0) end

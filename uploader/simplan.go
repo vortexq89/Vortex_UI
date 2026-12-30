@@ -6,6 +6,7 @@ package main
 // best:     every combination of equipped and ticked items (rings and trinkets as pairs, two-handers clear the
 //           off hand), capped at maxCombos; the equipped set is the baseline actor.
 // weights:  the baseline with calculate_scale_factors, reported relative to the primary stat.
+// talents:  one profileset for each saved talent build; the baseline plays the one in use.
 // rotation: SimulationCraft's own list as the baseline, and one profileset for each of the game's rotation helps.
 //
 // Every mode but "rotation" plays the way the request names: SimulationCraft's own priority list, the game's
@@ -90,6 +91,12 @@ func BuildPlan(r SimRequest) (SimPlan, error) {
 	for _, l := range rotationLines(r.Rotation, r.OwnList) {
 		b.WriteString(l + "\n")
 	}
+	if r.NoFood {
+		b.WriteString("flask=disabled\nfood=disabled\npotion=disabled\naugmentation=disabled\ntemporary_enchant=disabled\n")
+	}
+	if r.NoRaid {
+		b.WriteString("optimal_raid=0\n")
+	}
 	fmt.Fprintf(&b, "fight_style=%s\nmax_time=%d\ndesired_targets=%d\ntarget_error=0.2\n", r.Fight.Style, r.Fight.Length, r.Fight.Targets)
 	b.WriteString("report_details=0\n")
 	switch r.Mode {
@@ -106,6 +113,11 @@ func BuildPlan(r SimRequest) (SimPlan, error) {
 		p.Sets = sets
 	case "rotation":
 		p.Sets = rotationSets()
+	case "talents":
+		for i, t := range r.Builds {
+			p.Sets = append(p.Sets, simSet{Name: fmt.Sprintf("t%d", i+1), Lines: []string{"talents=" + t.Talents},
+				Keys: []string{fmt.Sprintf("talents:%d", i+1)}, Label: t.Name})
+		}
 	}
 	if (r.Mode == "compare" || r.Mode == "best") && len(p.Sets) == 0 {
 		return p, errors.New("none of the ticked items fits a slot that can be compared")
@@ -390,7 +402,7 @@ func ReadReport(path string, r SimRequest, plan SimPlan) (SimResult, error) {
 	res.Items = map[string]SimSetResult{}
 	for _, sr := range best {
 		res.Sets = append(res.Sets, sr)
-		if r.Mode == "rotation" { // (a way to play is not an item: nothing for a tooltip)
+		if r.Mode == "rotation" || r.Mode == "talents" { // (neither is an item: nothing for a tooltip)
 			continue
 		}
 		for _, k := range sr.Keys {

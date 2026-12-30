@@ -39,20 +39,29 @@ type SimFight struct {
 	Targets int64
 }
 
+// SimBuild is a saved talent build: its name in the game and its talent string.
+type SimBuild struct {
+	Name    string
+	Talents string
+}
+
 // SimRequest is one entry of VortexUISimDB.requests.
 type SimRequest struct {
 	ID       string
 	Created  int64
 	Char     string
-	Mode     string   // gear, compare, best, weights, rotation
+	Mode     string   // gear, compare, best, weights, rotation, talents
 	Rotation string   // how the sim plays: "" (SimulationCraft's own list), assisted, onebutton, own
 	OwnList  []string // the checked lines of the player's own list (rotation "own"), read by the app from its data folder
 	Fight    SimFight
 	Profile  []string // the checked profile lines
 	Equipped []SimItem
 	Items    []SimItem
-	File     string // the SavedVariables file it came from
-	Retail   string // its _retail_ folder
+	Builds   []SimBuild // mode "talents": the saved builds to compare with the one in use
+	NoRaid   bool       // without the buffs a raid brings
+	NoFood   bool       // without flask, food, potion, rune and weapon oil
+	File     string     // the SavedVariables file it came from
+	Retail   string     // its _retail_ folder
 }
 
 var (
@@ -96,7 +105,7 @@ func slotsOf(group string) []string {
 var simFightStyles = map[string]bool{"Patchwerk": true, "CastingPatchwerk": true, "LightMovement": true,
 	"HeavyMovement": true, "HecticAddCleave": true, "DungeonSlice": true, "DungeonRoute": true}
 
-var simModes = map[string]bool{"gear": true, "compare": true, "best": true, "weights": true, "rotation": true}
+var simModes = map[string]bool{"gear": true, "compare": true, "best": true, "weights": true, "rotation": true, "talents": true}
 
 // simRotations are the ways a sim can play the character. "best" and "" are SimulationCraft's own priority list.
 var simRotations = map[string]bool{"": true, "best": true, "assisted": true, "onebutton": true, "own": true}
@@ -401,7 +410,50 @@ func parseRequest(t *Table) (SimRequest, error) {
 	if (r.Mode == "compare" || r.Mode == "best") && len(r.Items) == 0 {
 		return r, errors.New("no items ticked")
 	}
+	r.NoRaid, r.NoFood = isFalse(t, "raidBuffs"), isFalse(t, "consumables")
+	if r.Mode == "talents" {
+		if r.Builds, err = readBuilds(t); err != nil {
+			return r, err
+		}
+	}
 	return r, nil
+}
+
+// isFalse tells a switch that was turned off from one the addon does not know (a missing field).
+func isFalse(t *Table, k string) bool {
+	v, _ := t.Get(k)
+	b, ok := v.(bool)
+	return ok && !b
+}
+
+func readBuilds(t *Table) ([]SimBuild, error) {
+	v, _ := t.Get("builds")
+	list, _ := v.(*Table)
+	var out []SimBuild
+	for _, e := range list.List() {
+		it, ok := e.(*Table)
+		if !ok {
+			return nil, errors.New("talent build is not a table")
+		}
+		b := SimBuild{Name: strings.TrimSpace(str(it, "name")), Talents: str(it, "talents")}
+		if !talentValue.MatchString(b.Talents) {
+			return nil, fmt.Errorf("talent build %q is not a talent export string", clip(b.Name))
+		}
+		if len([]rune(b.Name)) > 60 {
+			b.Name = string([]rune(b.Name)[:60])
+		}
+		if b.Name == "" {
+			b.Name = fmt.Sprintf("#%d", len(out)+1)
+		}
+		out = append(out, b)
+		if len(out) > 20 {
+			return nil, errors.New("too many talent builds")
+		}
+	}
+	if len(out) == 0 {
+		return nil, errors.New("no saved talent build to compare")
+	}
+	return out, nil
 }
 
 func clampInt(v, lo, hi, def int64) int64 {

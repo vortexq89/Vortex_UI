@@ -122,6 +122,9 @@ local GAME_ART = {
     battleres = "Spell_Nature_Reincarnation", journal = "INV_Misc_Book_07", portal = "Spell_Arcane_PortalDalaran",
     ["map-pin"] = "INV_Misc_Map_01", ["power-bar"] = "INV_Potion_76",
     center = "INV_Misc_EngGizmos_30", middle = "INV_Misc_EngGizmos_30", mirror = "INV_Misc_EngGizmos_30",
+    ["align-left"] = "INV_Misc_EngGizmos_30", ["align-right"] = "INV_Misc_EngGizmos_30", ["align-top"] = "INV_Misc_EngGizmos_30",
+    ["align-bottom"] = "INV_Misc_EngGizmos_30", ["even-x"] = "INV_Misc_EngGizmos_30", ["even-y"] = "INV_Misc_EngGizmos_30",
+    dice = "INV_Misc_Gem_Variety_01", restock = "INV_Misc_Bag_10",
 }
 function I.GameMapped(name)
     return GAME_LINE[name] ~= nil or GAME_ART[name] ~= nil

@@ -281,7 +281,7 @@ local function buildFooter(row)
         local sets = m:SetCount(m.db.mode, items, m:Equipped())
         local hint = L["SIM_HINT_" .. m.db.mode:upper()]
         if m.db.mode == "rotation" then hint = hint:format(m.RotationLabel("assisted"), m.RotationLabel("onebutton")) end
-        if m.db.mode == "compare" or m.db.mode == "best" then
+        if m.db.mode == "compare" or m.db.mode == "best" or m.db.mode == "talents" then
             hint = hint .. "  " .. L.SIM_SETS:format(sets)
             if m.db.mode == "best" and sets > m.MAX_COMBOS then hint = hint .. "  " .. L.SIM_ERR_COMBOS end
         end
@@ -412,6 +412,17 @@ ns:RegisterOptions("Sim", {
     { type = "toggle", key = "bank", label = "SIM_BANK", desc = "SIM_BANK_DESC", keywords = "bank warband gear include" },
     { type = "toggle", key = "vault", label = "SIM_VAULT", desc = "SIM_VAULT_DESC", keywords = "great vault weekly reward",
       feature = "vault" },
+    { type = "select", key = "loot", label = "SIM_LOOT", desc = "SIM_LOOT_DESC", values = function() return Sim().LootPlaces() end,
+      keywords = "droptimizer drops loot dungeon raid journal what drops for me", set = function(m, v)
+          ns.DB:Set(m, "lootDifficulty", 0)
+          ns.DB:Set(m, "loot", v)
+          ns.Events:Fire("VUI_SIM_CHANGED")
+      end },
+    { type = "select", key = "lootDifficulty", label = "SIM_LOOT_DIFFICULTY", values = function() return Sim():LootDifficulties() end,
+      disabled = function(m) return m.db.loot == 0 end, set = function(m, v)
+          ns.DB:Set(m, "lootDifficulty", v)
+          ns.Events:Fire("VUI_SIM_CHANGED")
+      end },
     { type = "custom", label = "SIM_PICK", fullWidth = true, height = 340, get = function() return true end,
       build = function(row) return buildPicker(row) end },
     { type = "custom", label = "SIM_RUN", fullWidth = true, height = 128, get = function() return true end,
@@ -424,6 +435,10 @@ ns:RegisterOptions("Sim", {
     { type = "range", key = "fight.length", label = "SIM_LENGTH", unit = "s", desc = "SIM_LENGTH_DESC", min = 60, max = 600, step = 30 },
     { type = "select", key = "rotation", label = "SIM_ROTATION", desc = "SIM_ROTATION_DESC", values = rotations,
       keywords = "apl action priority list assisted highlight one button single rotation simc" },
+    { type = "toggle", key = "raidBuffs", label = "SIM_RAIDBUFFS", desc = "SIM_RAIDBUFFS_DESC",
+      keywords = "raid buffs optimal intellect fortitude" },
+    { type = "toggle", key = "consumables", label = "SIM_CONSUMABLES", desc = "SIM_CONSUMABLES_DESC",
+      keywords = "food flask phial potion rune oil weapon" },
     { type = "button", label = "SIM_TEST", desc = "SIM_TEST_DESC", button = "SIM_TEST_BUTTON", icon = "test",
       func = function(m)
           m.test = not m.test

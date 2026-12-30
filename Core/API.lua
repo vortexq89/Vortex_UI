@@ -187,7 +187,7 @@ ns.Events:Listen("VUI_MODULE_STATE", blocks, function(_, _, key) if key == "Data
 
 ---------------------------------------------------------------- themes (1.3)
 -- A theme of its own beside Vortex's nine. key: "Vendor_Name"; def = { name, desc, primary, secondary, glow = "RRGGBB", corners = 0-11,
--- shape = "ROUND" | "CUT" | "SCOOP", texture = a Vortex bar texture, border = a border style }. Register while your addon loads.
+-- shape = "ROUND" | "CUT" | "SCOOP" | "BLADE", texture = a Vortex bar texture, border = a border style }. Register while your addon loads.
 local HEX = "^%x%x%x%x%x%x$"
 function api:RegisterTheme(key, def)
     check(type(key) == "string" and key:match("^[%w]+_[%w_]+$"), "theme key must be Vendor_Name")
@@ -195,7 +195,7 @@ function api:RegisterTheme(key, def)
     for _, c in ipairs({ "primary", "secondary", "glow" }) do
         check(type(def[c]) == "string" and def[c]:match(HEX), "theme colour " .. c .. " must be RRGGBB")
     end
-    check(def.shape == nil or def.shape == "ROUND" or def.shape == "CUT" or def.shape == "SCOOP", "theme shape")
+    check(def.shape == nil or def.shape == "ROUND" or def.shape == "CUT" or def.shape == "SCOOP" or def.shape == "BLADE", "theme shape")
     local presets = ns.Theme.presets
     for _, p in ipairs(presets) do check(p.key ~= key, "theme key already used: " .. key) end
     table.insert(presets, #presets - 1, { key = key, label = def.name, desc = def.desc or "", plugin = true, primary = def.primary,

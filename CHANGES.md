@@ -2,6 +2,28 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.11.0 (30 Dec 2026)
+
+### New
+- **Move several frames at once** (30 Dec): in Layout mode, Shift+click adds boxes to the one you chose. They move together, line up by an edge or their middle, and take the same gap between them. One Undo takes it all back.
+- **Short moments** (30 Dec): light runs over your cast bar when a cast is done, the bar shakes when it is interrupted, a ring opens around a cooldown that is back, a new class point lights up, and a new target and the start of a fight show for a blink. Each has a switch under Appearance > Glows and effects. Raid frames and nameplates stay calm.
+- **Potion ready** (30 Dec): one more alert, with a sound if you like: it says when you can drink the next potion.
+- **Distance to your target** (30 Dec): a number under your character, red when none of your spells reaches. Quality of Life > Combat.
+- **Restock at merchants** (30 Dec): Alt+click an item at a merchant, give a number and press "Always have this many". From then on every merchant who sells it fills your bags up to it.
+- **Loot rolls in one stack** (30 Dec): name, item level, time left and the dice in Vortex's look, in place of the game's four windows. Off at first: Quality of Life > Loot.
+- **Every enemy cast around you** (30 Dec): the bars for casts on you can show all of them, whoever they are aimed at (Cast Bars > Target, behind the cog).
+- **Sim: compare your talent builds, and what drops** (30 Dec): all builds you saved for your spec against each other, the loot of any dungeon or raid of the season beside your own gear before you go there, and switches for raid buffs and for food, flask and potions. The Vortex app does the calculating, so these wait for its next version.
+- **Eight alert sounds of our own** (30 Dec): Crystal, Bell, Ready, Warning, Alarm, Pop, Whoosh and Gong, in every sound picker.
+- **Blade corners and a raised border** (30 Dec): a shape that cuts two opposite corners, which the Vivid theme wears now, and a border with light on its upper edge.
+
+### Changed
+- **See through the world map** (30 Dec): Minimap > Extras has an opacity for it.
+- Point at your gold in the bags to see what they are worth at the auction house.
+- The tab Loot feed is called Loot; it holds the rolls too.
+
+### Fixed
+- A look shared from an older version could miss settings that came later.
+
 ## 2.10.0 (30 Dec 2026)
 
 ### New

@@ -308,6 +308,7 @@ function M:ShowCast(f, keepHold)
     f:Show()
 end
 
+local MOMENTS = { player = true, target = true, focus = true } -- whose casts end with a short effect (UI/Moments.lua)
 -- Ends the shown cast: "interrupted" and "success" flash the bar in their colour; the bar then holds and fades.
 function M:EndCast(f, how)
     if f.sample then return end
@@ -331,6 +332,9 @@ function M:EndCast(f, how)
         f.Spark:Hide()
     end
     if (b.hold or 0) <= 0 then f:Hide(); return end
+    if MOMENTS[f.key] then
+        if how == "success" then ns.Moments:Play("cast", f.Bar) elseif how == "interrupted" then ns.Moments:Play("stop", f) end
+    end
     f.hideAt = GetTime() + b.hold
 end
 
