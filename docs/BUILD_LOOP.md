@@ -489,6 +489,8 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   builds, buffs and drops (wait for the app 1.3.0). Victonator's strip stands under crafting orders and the window where orders are
   placed, and a tracked recipe says its cost on its tooltip.
   **Found by looking in the game**: a row that was measured beside a tall neighbour kept that height; loot rolls lay over the alerts.
-  **Found by the full test**: a text naming powers Forever lacks, and a version note without a title.
+  The recipe strip covered the Crafting Orders tab, and the quest list's fold buttons could hardly be seen.
+  **Found by the full test**: a text naming powers Forever lacks, a version note without a title, and the first mend of the row height
+  cut the colour grids: a row now remembers its own height only while it is stretched beside a taller one. The README is new.
   **Setup**: potion, distance and loot rolls are choices there. **Website**: `tools/site_features.py <checkout>` writes the list of
   settings, `tools/screen.py --theme X --scene dungeon --game 1920x1080@0.71` draws the pictures of the seven themes.

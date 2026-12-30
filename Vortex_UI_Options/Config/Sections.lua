@@ -80,7 +80,10 @@ local function layoutRows(c, width)
             rule(r, i == 1 or rows[i - 1].isSubhead)
             h = math.max(h, r:GetHeight())
         end
-        for _, r in ipairs(line) do r:SetHeight(h) end
+        for _, r in ipairs(line) do
+            if r:GetHeight() < h then r.ownHeight = r.ownHeight or r:GetHeight() end
+            r:SetHeight(h)
+        end
         y, i = y + h, i + #line
     end
     return y, #rows > 0 or c.gateRow ~= nil or c.collapsed

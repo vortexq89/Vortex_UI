@@ -361,6 +361,7 @@ local function placeFullWidth(row, c, width)
     if c.natural then
         c:SetPoint("TOPRIGHT", -16, topY)
         row:SetHeight(math.max(item.height or 0, math.floor(-topY + c:GetHeight() + 12 + 0.5)))
+        row.ownHeight = nil
     else
         c:SetPoint("BOTTOMRIGHT", -16, 12)
     end
@@ -449,10 +450,8 @@ end
 function Row:Measure()
     local item, c = self.item, self.control
     if self.mode == "gate" then return end
-    if not (self.desc and self.desc:IsShown()) then
-        if item.type ~= "custom" then self:SetHeight(item.height or ROW_H) end -- (it may have stood beside a taller one before)
-        return
-    end
+    if self.ownHeight then self:SetHeight(self.ownHeight); self.ownHeight = nil end -- (it stood beside a taller one before)
+    if not (self.desc and self.desc:IsShown()) then return end
     local base = item.height or ROW_H_DESC
     local top = 9 + self.label:GetStringHeight() + 4 + self.desc:GetStringHeight()
     if not (item.fullWidth and c) then
@@ -611,6 +610,7 @@ function Page.Row(holder, page, m, item)
     row.compact = COMPACT[item.type] and not item.fullWidth and not item.gate and true or false
     local hasDesc = item.desc ~= nil and not row.compact and not named
     row:SetHeight(item.height or (hasDesc and ROW_H_DESC or ROW_H))
+    row.ownHeight = nil
     row.hl = W.Texture(row, "BACKGROUND", 2)
     row.hl:SetAllPoints()
     -- the flash only exists while it plays: a hidden texture can never tint a row by accident

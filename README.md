@@ -13,6 +13,8 @@
   <a href="https://vq8s.com/vortex-ui">🌐 Website</a> ·
   <a href="https://www.curseforge.com/projects/1912782">📦 CurseForge</a> ·
   <a href="https://addons.wago.io/addons/vortex-ui">📦 Wago</a> ·
+  <a href="https://vq8s.com/vortex-ui/docs">📖 Guide</a> ·
+  <a href="https://github.com/vortexq89/Vortex_UI/releases">⬇️ Download</a> ·
   <a href="CHANGES.md">📜 Changes</a>
 </p>
 
@@ -20,35 +22,62 @@
 
 ## ✨ Why Vortex
 
-- 🎨 **One design.** Every bar burns brightest at its live edge, every corner and icon is drawn pixel for pixel, and seven themes
-  change the shape as well as the colour.
-- 🛡️ **A layout for your role.** Damage, tank or healer: bars in one block, everything you read in a fight in one place under your
-  character, your group where your role looks.
-- 🧭 **Easy to set up.** The setup shows every part of the interface, large and live, and you choose. Every settings page opens on a live preview: click a part of it and its settings open.
-- 🧱 **Nothing overlaps.** A fresh install is a finished layout on every screen from 1366 x 768 up. Move anything in Layout mode.
-- 🪶 **Pay for what you use.** Each system is its own small addon that loads only while it is on.
-- 🔒 **Made for today's game.** Built for the secret values of 12.x, no combat log, no taint, no libraries you have to install.
-- 🧪 **Tested before you get it.** Every release is played through offline for both games, drawn on the screen and checked.
+- 🎨 **One design.** Seven themes change colour, shape, font and the **moving edge** of everything at once: blue flames, sparks, ice,
+  lightning, vines, thorns or mist.
+- 🧭 **A setup that asks, then shows.** Pick a theme, say what you play, and choose part by part what Vortex takes over: ours, the
+  game's own in our look, or left alone. Nothing closes before you are done, and Cancel puts everything back.
+- 🛡️ **A layout for your role.** Damage, tank or healer: bars in one block, chat in both corners, meters over the right one, and your
+  group where your role looks. A fresh install is finished on every screen from 1366 x 768 up.
+- 🖱️ **Point at it, change it.** Settings open on a live sample. Click a part, drag it, turn the wheel, and undo the last 15 changes.
+- 🧩 **Everything moves.** Layout mode takes any frame, yours or the game's. Shift+click several, line them up, space them evenly.
+- 🪶 **Light in a fight.** The edges rest while you fight, each system loads only while it is on, and `/vortex perf` names whatever
+  made the game stutter.
+- 🔒 **Made for today's game.** Built for the secret values of 12.x: no combat log, no taint, no libraries you have to install.
+- 🧪 **Tested before you get it.** Every release is played through offline for both games, drawn on the screen and looked at live.
+
+## 🎨 Seven themes
+
+![The same fight in all seven themes](docs/pictures/themes.jpg)
+
+| Theme | Look | Edge |
+|---|---|---|
+| 🌀 **Vortex** | bright aqua over deep violet | blue flames |
+| 🔥 **Phoenix** | warm orange, cut corners | sparks |
+| ❄️ **Clean** | cool blue, flat and crisp | ice |
+| ⚡ **Vivid** | arcane violet, blade corners | lightning |
+| 🌿 **Grove** | forest green, very round | vines |
+| 🌹 **Crimson** | deep red, tight corners | thorns |
+| 🌙 **Moonlight** | silver on graphite | mist and stars |
+
+Every place can have another edge, a still line of light, or none.
 
 ## 🖼️ How it looks
 
-| 🏠 Settings | 🎯 In a raid |
+| 🧭 The setup | 🏠 The settings |
 |---|---|
-| ![Home page of the settings](docs/pictures/home.jpg) | ![Raid frames, meter and cast bars](docs/pictures/raid.jpg) |
-| 🧩 **Unit frames page** | 🎒 **Bags and tooltip** |
-| ![Unit frames settings with a live preview](docs/pictures/unitframes.jpg) | ![Bags sorted by category](docs/pictures/town.jpg) |
+| ![The setup's theme page](docs/pictures/setup.jpg) | ![Home page of the settings](docs/pictures/home.jpg) |
+| 🧩 **A page with its live sample** | 🎯 **A healer in a raid** |
+| ![Unit frames settings with a live sample](docs/pictures/unitframes.jpg) | ![Raid frames under the character](docs/pictures/raid.jpg) |
 
-![Seven themes](docs/pictures/themes.jpg)
+![Bags sorted by category, with a tooltip](docs/pictures/town.jpg)
+
+<sub>Drawn by the addon itself outside the game, with a plain landscape and stand-in icons.</sub>
 
 ## 🧰 What is inside
+
+31 modules, more than 1,700 settings, one search for all of them.
 
 | | |
 |---|---|
 | ❤️ **Frames** | Player, target, focus, pet, boss and arena frames, class resources, totems; party, raid, tank and pet frames; nameplates; cast bars with ticks, kick marker and swing timer; buffs and debuffs |
-| ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows |
-| ⚔️ **Combat** | Cooldown Manager with your own bars and reminders, boss timers and warnings, damage meter with breakdowns, Vortex Scrolling Text (areas you place, any font, a sample of every event), cooldown numbers, threat (Forever), your character as text for Raidbots and SimulationCraft (Retail) |
-| 🗺️ **World** | Minimap and button bin, quest tracker, arrow and map pins, group finder filters, Mythic+ timer and keystones (Retail) |
-| 💬 **Every day** | Chat, bags and bank, tooltip, item levels, data bar, automation, AFK screen, 24 game windows in the Vortex look |
+| 🧼 **Vcursive** | A square for everybody in your group that lights up when you can remove something, and one click removes it |
+| ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows; Cooldown Manager with your own bars and reminders |
+| ⏱️ **VigWigs and LittleVigs** | Boss timers and warnings for raids and dungeons, every boss and its abilities in one browser, pull and break timers, a countdown voice. On WoW Forever the timers learn from your own pulls |
+| ⚔️ **Combat** | Damage meter with breakdowns, **Vortex Scrolling Text** (areas you place, any font, a sample of every event), potion and range helpers, threat (Forever) |
+| 💰 **Victonator** | Auction prices on every item, cost and profit under every recipe and crafting order, shopping lists, selling and cancelling |
+| 📈 **Sim** | Your character as text for Raidbots and SimulationCraft (Retail) |
+| 🗺️ **World** | Minimap and one button for all addon buttons, quest list, arrow and map pins, group finder filters, Mythic+ timer and keystones (Retail) |
+| 💬 **Every day** | Chat, bags and bank, tooltip, item levels, data bar, repair, selling junk and restocking, loot rolls, AFK screen, the game's windows in the Vortex look |
 | 🐞 **Care** | Catches errors from every addon, profiles per character and specialization, sharing by code in chat, undo |
 
 Whatever WoW Forever does not have is left out there instead of shown broken.
@@ -65,6 +94,18 @@ Whatever WoW Forever does not have is left out there instead of shown broken.
 
 Open the settings with `/vortex`, from the Esc menu or from the minimap button.
 
+## ⌨️ Commands
+
+| | |
+|---|---|
+| `/vortex` or `/vui` | open the settings |
+| `/vortex layout` | Layout mode: move and size everything |
+| `/vortex install` | run the setup again |
+| `/vortex <words>` | find a page or a setting, for example `/vortex raid health` |
+| `/vortex profile <name>` | switch the profile |
+| `/vortex bugs`, `/vortex perf` | errors, and what made the game stutter |
+| `/vortex help` | every command |
+
 ## 🐞 Something wrong?
 
 Vortex writes errors down by itself: the **Bugs** page shows them, ready to copy. With the
@@ -76,8 +117,8 @@ one switch turns it off. What is stored and sent: [docs/BUG_REPORTS.md](docs/BUG
 ```bash
 python3 tools/test.py               # everything, for both games, on this machine (--quick while working)
 python3 tools/screen.py retail --out pictures   # the game screen as pictures, without the game
-python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.4.1)
-python3 tools/stores.py --tag v2.4.1 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
+python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.11.0)
+python3 tools/stores.py --tag v2.11.0 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
 python3 tools/test.py --only simc    # the Sim export against the SimulationCraft addon's own code (tools/sync/)
 tools/install_hooks.sh              # once per clone: only a commit that passed can be pushed
 ```
