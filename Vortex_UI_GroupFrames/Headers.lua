@@ -247,15 +247,21 @@ local function occupied()
     end
     return used
 end
+-- How far over the frames it stands: clear of a target marker that sits on their top edge.
+function M.LabelGap(p)
+    local icons = p.icons
+    local marker = icons and icons.marker ~= false and tostring(icons.markerAnchor):find("^TOP") and tonumber(icons.markerSize) or 0
+    return 2 + math.ceil(marker / 2)
+end
 local function groupLabel(h, i, want, used)
     h.vuiLabelWanted = want and true or false
     local show = want and used[i]
     if not h.vuiLabel then
         if not show then return end
         h.vuiLabel = h:CreateFontString(nil, "OVERLAY")
-        h.vuiLabel:SetPoint("BOTTOM", h, "TOP", 0, 2)
         ns.Skin:Text(h.vuiLabel, "small", "text.secondary")
     end
+    h.vuiLabel:SetPoint("BOTTOM", h, "TOP", 0, h.vuiLabelGap or 2)
     h.vuiLabel:SetText(ns.L.GF_GROUP_LABEL:format(i))
     h.vuiLabel:SetShown(show and true or false)
 end
@@ -320,6 +326,7 @@ local function layoutNow()
             h:SetPoint(c, headers["g" .. (i - 1)], from, shift[3] * rp.groupSpacing, shift[4] * rp.groupSpacing)
         end
         applyHeader(h, rp, M.HeaderAttributes(rp, "group", i, groups), split and i <= groups)
+        h.vuiLabelGap = M.LabelGap(rp)
         groupLabel(h, i, rp.groupLabels and split and i <= groups, used)
     end
     local rh = headers.raid

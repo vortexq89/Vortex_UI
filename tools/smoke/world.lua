@@ -232,7 +232,16 @@ local function minimap(c)
     local mm = c.env.CreateFrame("Frame", nil, c.UI)
     mm:SetSize(198, 198); mm:SetPoint("TOPRIGHT", c.UI, "TOPRIGHT", -28, -34)
     local t = mm:CreateTexture(nil, "BACKGROUND")
-    t:SetAllPoints(mm); t:SetTexture("PICTURE:MINIMAP")
+    t:SetAllPoints(mm)
+    local M = c.ns:Loaded("Minimap")
+    if M and M:IsEnabled() and M:Shape() ~= "ROUND" then
+        t:SetTexture("PICTURE:MINIMAP_SQUARE")
+        local edge = c.env.CreateFrame("Frame", nil, mm)
+        edge:SetAllPoints(mm)
+        c.ns.Skin:BorderSpec(edge, M.db.border, "border.black")
+        return mm
+    end
+    t:SetTexture("PICTURE:MINIMAP")
     local ring, out = mm:CreateTexture(nil, "OVERLAY"), 198 * (256 / 224 - 1) / 2
     ring:SetTexture(c.ns.Media.textures.MAP_RING); ring:SetPoint("TOPLEFT", -out, out); ring:SetPoint("BOTTOMRIGHT", out, -out)
     return mm

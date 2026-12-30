@@ -50,8 +50,8 @@ def icon(path, n=64):
     return img
 
 
-def minimap(n=256):
-    """A round map: land, a river, paths."""
+def minimap(n=256, square_one=False):
+    """A map, round or square: land, a river, paths."""
     if 'map' not in _icons:
         rng = np.random.default_rng(3)
         small = Image.fromarray((rng.random((9, 9)) * 255).astype(np.uint8)).resize((n, n), Image.BICUBIC)
@@ -65,7 +65,9 @@ def minimap(n=256):
         ImageDraw.Draw(big).ellipse((0, 0, n * 4 - 1, n * 4 - 1), fill=255)
         img.putalpha(big.resize((n, n), Image.BOX))
         _icons['map'] = img
-    return _icons['map']
+        square = img.copy(); square.putalpha(255)
+        _icons['map square'] = square
+    return _icons['map square' if square_one else 'map']
 
 
 def _ridge(w, h, rng, base, rough, y0):
@@ -153,5 +155,5 @@ def marks():
 
 def stand_in(name):
     """The picture behind a PICTURE: name of tools/smoke/world.lua, or None."""
-    make = {'PICTURE:MINIMAP': minimap, 'PICTURE:PORTRAIT': portrait, 'PICTURE:MARKS': marks}.get(name)
+    make = {'PICTURE:MINIMAP': minimap, 'PICTURE:MINIMAP_SQUARE': lambda: minimap(square_one=True), 'PICTURE:PORTRAIT': portrait, 'PICTURE:MARKS': marks}.get(name)
     return make() if make else None

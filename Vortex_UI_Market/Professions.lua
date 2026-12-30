@@ -91,28 +91,50 @@ local function tip(self)
     GameTooltip:Show()
 end
 
-local function build(frame)
-    card = CreateFrame("Frame", "VortexUI_MarketCraft", frame)
-    card:SetSize(656, 50)
-    card:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -6, -4)
-    card:SetClampedToScreen(true)
-    card:EnableMouse(true)
-    Skin:Register(card, function(self) Skin:Panel(self, "raised", { border = "border.strong" }) end)
-    card.icon = W.Icon(card, "gold", 20, "accent.primary")
-    card.icon:SetPoint("LEFT", 10, 0)
-    card.cells = {}
+-- The strip with its five numbers (the one under the window, and the sample in the settings).
+function M.CraftCard(parent, name)
+    local strip = CreateFrame("Frame", name, parent)
+    strip:SetSize(656, 50)
+    Skin:Register(strip, function(self) Skin:Panel(self, "raised", { border = "border.strong" }) end)
+    strip.icon = W.Icon(strip, "gold", 20, "accent.primary")
+    strip.icon:SetPoint("LEFT", 10, 0)
+    strip.cells = {}
     local w = (620 - 44) / #CELLS
     for i, key in ipairs(CELLS) do
-        local c = { name = W.Text(card, "small", "text.secondary"), value = W.Text(card, "number", "text.primary") }
+        local c = { name = W.Text(strip, "small", "text.secondary"), value = W.Text(strip, "number", "text.primary") }
         c.name:SetPoint("TOPLEFT", 40 + (i - 1) * w, -8)
         c.name:SetWidth(w - 6); c.name:SetWordWrap(false)
         c.name:SetText(NAME[key])
         c.value:SetPoint("TOPLEFT", c.name, "BOTTOMLEFT", 0, -4)
         c.value:SetWidth(w - 6); c.value:SetWordWrap(false)
-        card.cells[key] = c
+        strip.cells[key] = c
     end
-    card.add = W:IconButton(card, "add", 28, L.MARKET_CRAFT_ADD, L.MARKET_CRAFT_ADD_DESC)
-    card.add:SetPoint("RIGHT", -10, 0)
+    strip.add = W:IconButton(strip, "add", 28, L.MARKET_CRAFT_ADD, L.MARKET_CRAFT_ADD_DESC)
+    strip.add:SetPoint("RIGHT", -10, 0)
+    return strip
+end
+
+-- r: what M.RecipeCost works out, with sells and profit where they are known
+function M.FillCraft(strip, r)
+    W.SetEnabledState(strip.add, #r.missing > 0)
+    local none = Theme:Wrap("–", "text.muted")
+    local function money(v) return v and M.Money(v) or none end
+    local known = r.cheap > 0
+    strip.cells.cheap.value:SetText(known and money(r.cheap) .. (r.unknown > 0 and " +" or "") or none)
+    strip.cells.best.value:SetText(known and money(r.best) .. (r.unknown > 0 and " +" or "") or none)
+    strip.cells.buy.value:SetText(#r.missing == 0 and Theme:Wrap(L.MARKET_CRAFT_NOTHING, "state.success")
+        or r.buy > 0 and money(r.buy) or none)
+    strip.cells.sells.value:SetText(money(r.sells))
+    strip.cells.profit.value:SetText(not r.profit and none
+        or r.profit >= 0 and Theme:Wrap("+", "state.success") .. money(r.profit)
+        or Theme:Wrap("−", "state.danger") .. money(-r.profit))
+end
+
+local function build(frame)
+    card = M.CraftCard(frame, "VortexUI_MarketCraft")
+    card:SetPoint("TOPRIGHT", frame, "BOTTOMRIGHT", -6, -4)
+    card:SetClampedToScreen(true)
+    card:EnableMouse(true)
     card.add.onClick = function() if card.recipe then M.AddRecipe(card.recipe.missing) end end
     ns.Script(card, "OnEnter", tip)
     ns.Script(card, "OnLeave", function() GameTooltip:Hide() end)
@@ -123,19 +145,7 @@ local function paint()
     local r = M:IsEnabled() and M.db.crafting and current and M.Recipe(current)
     card.recipe = r or nil
     card:SetShown(r and true or false)
-    if not r then return end
-    card.add:SetEnabledState(#r.missing > 0)
-    local none = Theme:Wrap("–", "text.muted")
-    local function money(v) return v and M.Money(v) or none end
-    local known = r.cheap > 0
-    card.cells.cheap.value:SetText(known and money(r.cheap) .. (r.unknown > 0 and " +" or "") or none)
-    card.cells.best.value:SetText(known and money(r.best) .. (r.unknown > 0 and " +" or "") or none)
-    card.cells.buy.value:SetText(#r.missing == 0 and Theme:Wrap(L.MARKET_CRAFT_NOTHING, "state.success")
-        or r.buy > 0 and money(r.buy) or none)
-    card.cells.sells.value:SetText(money(r.sells))
-    card.cells.profit.value:SetText(not r.profit and none
-        or r.profit >= 0 and Theme:Wrap("+", "state.success") .. money(r.profit)
-        or Theme:Wrap("−", "state.danger") .. money(-r.profit))
+    if r then M.FillCraft(card, r) end
 end
 M.PaintRecipe = paint
 

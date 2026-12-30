@@ -181,10 +181,22 @@ local mt = {}
 -- (the catch-all below used to hand back a callable stub; turn 31 shipped a page:Refresh() called too early)
 local PAGE_METHODS = { BuildParts = true, Focus = true, FocusKey = true, MarkEditing = true, OnTab = true, Refresh = true,
     RefreshRows = true, SelectUnit = true, SetScopeGroup = true, SetTab = true, Targets = true, Units = true, Layout = true }
+-- A frame the addon made without a template has the game's methods and those the addon gave it, and no others: anything else is
+-- nil as in the game. (The strip under a recipe called one its button does not have; every stand-in used to answer it, and the
+-- strip stayed empty in the game for two versions: 30 Dec 2026.)
+local METHODS = {}
+do
+    local file = assert(io.open(((arg and arg[1]) or ".") .. "/tools/smoke/widget_methods.txt"))
+    for name in file:lines() do METHODS[name] = true end
+    file:close()
+end
+local function unknown(self, k)
+    return owned[self] and rawget(self, "__plain") and type(k) == "string" and k:find("^%u%l") and not METHODS[k]
+end
 mt.__index = function(self, k)
     local real = rawget(self, "__real") -- a window of Blizzard's own (tools/smoke/blizzard.lua): what it does not have is nil
     if real then return real(self, k, defaults) end
-    if PAGE_METHODS[k] then return nil end
+    if PAGE_METHODS[k] or unknown(self, k) then return nil end
     if regions[self] and FRAME_ONLY[k] then return nil end
     if regions[self] and regionMethods[k] then return regionMethods[k] end
     if frameMethods[k] then return frameMethods[k] end
@@ -224,6 +236,7 @@ local function CreateFrame(kind, name, parent, template)
     local f = newMagic()
     owned[f] = true
     rawset(f, "__type", tostring(kind))
+    rawset(f, "__plain", template == nil)
     if type(parent) == "table" then Geo.Adopt(f, parent) end
     if Journey then Journey.Created(f, name, template) end
     frames[#frames + 1] = f
@@ -9514,7 +9527,8 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     now = now + day
     M.Learn({ ["2589"] = 170 })
     assert(M.Price(2589).average == 110, "the average follows: " .. M.Price(2589).average)
-    assert(M.PriceLine(M.Price(2589)):find("▲"), "no arrow for a dear one")
+    local dear = M.PriceLine(M.Price(2589))
+    assert(dear:find(ns.Icons:Markup("arrow-up", 12, "state.danger"), 1, true), "no arrow for a dear one")
     -- a full scan: the lowest price for one, once in 15 minutes, and nothing learned from half of it
     local rows = { { 2589, 20, 1000 }, { 2589, 1, 40 }, { 777, 5, 0 }, { 19019, 1, 4000000 } }
     local asked, size = 0, #rows
@@ -9558,6 +9572,9 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     local r = M.Recipe(1)
     assert(r.cheap == 200 and r.best == 275 and r.buy == 80 and r.missing[1].count == 2, "costs: " .. r.cheap .. " " .. r.best .. " " .. r.buy)
     assert(r.sells == 8000000 and math.floor(r.profit) == 7599800, "profit: " .. tostring(r.profit))
+    local strip = M.CraftCard(env.UIParent)
+    M.FillCraft(strip, r)
+    assert(strip.cells.sells.value:GetText() == M.Money(r.sells) and not strip.add.disabled, "the strip under the recipe is empty")
     env.VortexUIPricesDB.vendor[2589] = 10
     assert(M.Recipe(1).cheap == 50, "a merchant sells it for less")
     now = now + 90 * day
@@ -9565,6 +9582,19 @@ try("victonator: the book, a full scan, what you look at, tooltips and recipes",
     assert(not M.Price(2589), "a price of three months ago")
     for _, n in ipairs(names) do rawset(env, n, had[n]) end
     env.VortexUIPricesDB = keep
+end)
+try("the Layout bar offers its tools with a frame, headings stand clear of markers", function()
+    local Mv, G = ns.modules.Movers, ns:Loaded("GroupFrames")
+    local get, bar = rawget(Mv, "GetSelected"), Mv:BuildToolbar()
+    Mv.GetSelected = function() end
+    bar:Update()
+    assert(bar.hint:IsShown() and not bar.scale:IsShown() and not bar.reset:IsShown(), "tools without a frame")
+    Mv.GetSelected = function() return Mv:GetEntries()[1] end
+    bar:Update()
+    assert(not bar.hint:IsShown() and bar.scale:IsShown() and bar.settings:IsShown(), "no tools for a frame")
+    Mv.GetSelected = get
+    assert(G.LabelGap({ icons = { marker = true, markerAnchor = "TOP", markerSize = 14 } }) == 9, "a heading under the marker")
+    assert(G.LabelGap({ icons = { marker = true, markerAnchor = "CENTER", markerSize = 14 } }) == 2, "a heading too high")
 end)
 try("victonator's panel: lists, what to buy next, what bags are worth, auctions undercut", function()
     local M = ns:Loaded("Market")

@@ -103,4 +103,23 @@ for path in sorted((ROOT / "Locales").glob("*.lua")):
         print(f"{path.stem}: {b}")
     problems += len(bad)
     print(f"{path.stem}: {len(have)}/{len(defined)} keys")
+
+# Every letter and sign must be in Vortex's own font (or the one that stands in for Cyrillic): what it lacks is an empty box on the
+# screen. The East Asian languages are written in the game's fonts.
+try:
+    from fontTools.ttLib import TTFont
+except ImportError:
+    print("fontTools is not installed: signs the font lacks are not looked for")
+else:
+    glyphs = set()
+    for name in ("VortexFont-Regular", "PTSansNarrow-Regular"):
+        glyphs |= set(TTFont(ROOT / "Media" / "Fonts" / f"{name}.ttf", lazy=True).getBestCmap())
+    latin = [p for p in (ROOT / "Locales").glob("*.lua") if p.stem not in ("koKR", "zhCN", "zhTW")]
+    for path in latin + SRC:
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            for s in re.findall(r'"(?:[^"\\]|\\.)*"', re.sub(r"--.*", "", line)):
+                lacking = {c for c in s if ord(c) > 126 and ord(c) not in glyphs}
+                if lacking:
+                    print(f"{path.relative_to(ROOT)}:{n}: the font has no {' '.join(sorted(lacking))}")
+                    problems += 1
 sys.exit(1 if missing or unused or dupes or problems or jargon else 0)

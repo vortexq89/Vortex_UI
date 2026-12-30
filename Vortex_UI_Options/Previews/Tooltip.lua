@@ -12,16 +12,21 @@ local function newTip(stage)
     tt.header = P.Text(tt)
     tt.header:SetPoint("TOPLEFT", 10, -10)
     tt.lines = {}
+    tt.right = {}
     for i = 1, LINES do
+        tt.right[i] = P.Text(tt)
+        tt.right[i]:SetJustifyH("RIGHT")
         tt.lines[i] = P.Text(tt)
         tt.lines[i]:SetPoint("TOPLEFT", i == 1 and tt.header or tt.lines[i - 1], "BOTTOMLEFT", 0, -3)
+        tt.right[i]:SetPoint("TOP", tt.lines[i]); tt.right[i]:SetPoint("RIGHT", tt, -10, 0)
     end
     return tt
 end
 
--- lines = { { text, colour token } | false, … }; title and edge: { r, g, b }, edge nil: the border's own colour
+-- m: the Tooltip module, nil while it is off.
+-- lines = { { text, colour token, text at the right } | false, … }; title and edge: { r, g, b }, edge nil: the border's own colour
 local function drawTip(tt, m, title, color, edge, lines)
-    local db = m.db
+    local db = m and m.db or {}
     tt:SetScale(P.ClampScale(db.scale)) -- (first: its border is measured in it)
     if db.skin then
         m:StyleFrame(tt)
@@ -31,10 +36,10 @@ local function drawTip(tt, m, title, color, edge, lines)
         Skin:BorderSpec(tt, { style = "solid", size = 1, shadow = "none" }, "border.strong")
     end
     if db.fonts then
-        m:StyleLines(tt.header, tt.lines)
+        m:StyleLines(tt.header, tt.lines); m:StyleLines(tt.header, tt.right)
     else
         Skin:Text(tt.header, "body", nil, 14)
-        for _, fs in ipairs(tt.lines) do Skin:Text(fs, "desc", nil, 12) end
+        for i, fs in ipairs(tt.lines) do Skin:Text(fs, "desc", nil, 12); Skin:Text(tt.right[i], "desc", nil, 12) end
     end
     tt.header:SetText(title)
     tt.header:SetTextColor(color[1], color[2], color[3])
@@ -46,12 +51,16 @@ local function drawTip(tt, m, title, color, edge, lines)
             fs:SetText(line[1])
             fs:SetTextColor(Theme:Color(line[2] or "text.primary"))
             fs:Show()
+            tt.right[shown]:SetText(line[3] or "")
+            tt.right[shown]:SetShown(line[3] ~= nil)
             height = height + fs:GetStringHeight() + 3
         end
     end
-    for i = shown + 1, LINES do tt.lines[i]:Hide() end
+    for i = shown + 1, LINES do tt.lines[i]:Hide(); tt.right[i]:Hide() end
     tt:SetHeight(height)
 end
+
+P.NewTip, P.DrawTip = newTip, drawTip
 
 local function idLine(m, kind, id) return m.db.ids and m.db.idKinds[kind] and { m.IDLine(kind, id), "text.muted" } or false end
 local function white() return { Theme:Color("text.primary") } end

@@ -181,7 +181,6 @@ local function labels(parent, p, slots, corner, n)
         if not parent.labels[i] then
             local over = CreateFrame("Frame", nil, parent)
             over.text = over:CreateFontString(nil, "OVERLAY")
-            over.text:SetPoint("BOTTOM", over, "TOP", 0, 2)
             Skin:Text(over.text, "small", "text.secondary")
             parent.labels[i] = over
         end
@@ -191,6 +190,7 @@ local function labels(parent, p, slots, corner, n)
             over:SetSize(w, h)
             over:ClearAllPoints()
             over:SetPoint(corner, first[1], first[2])
+            over.text:SetPoint("BOTTOM", over, "TOP", 0, M.LabelGap(p))
             over.text:SetText(L.GF_GROUP_LABEL:format(i))
         end
     end

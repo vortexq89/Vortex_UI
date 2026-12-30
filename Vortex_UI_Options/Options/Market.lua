@@ -21,6 +21,7 @@ local function readout(row)
 end
 
 ns:RegisterOptions("Market", {
+    { type = "preview", kind = "market" },
     { type = "header", label = "MARKET_PRICES", icon = "gold" },
     { type = "description", text = "MARKET_TEXT" },
     { type = "custom", label = "MARKET_BOOK", height = 30, get = state, build = readout,

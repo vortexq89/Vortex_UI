@@ -929,10 +929,7 @@ function M:SetUnlocked(on)
         if M.ShownGroup() == "all" then self:ShowGameParts() else self:HideGameParts() end -- GameParts.lua
         toolbar = toolbar or self:BuildToolbar() -- Toolbar.lua
         toolbar:Show()
-        if not (selected and usable(selected) and M.InGroup(selected)) then
-            selected = nil
-            for _, e in ipairs(entries) do if usable(e) and M.InGroup(e) then selected = e; break end end
-        end
+        if not (selected and usable(selected) and M.InGroup(selected)) then selected = nil end -- (the bar asks for one)
         selectEntry(selected)
     else
         if grid then grid:Hide() end

@@ -2,6 +2,22 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.9.2 (30 Dec 2026)
+
+### New
+- **Victonator shows what it does** (30 Dec): its page has a live sample of an item's tooltip and of the strip under a recipe, and both follow the settings.
+
+### Changed
+- **The Layout bar says what to do** (30 Dec): it asks for a frame instead of choosing one for you; the tools come with the frame, and scale and opacity are named.
+- **What's new tells new from improved** (30 Dec): the full changelog has a part of its own for what got better.
+- Victonator: "Auction undercut" is called "Price just under the lowest offer", which is what it does.
+
+### Fixed
+- **Cost and profit under a recipe were missing** (30 Dec): the strip under the profession window stayed empty since 2.9.0.
+- **The arrow for a dear or cheap price was an empty box** (30 Dec) in most fonts; it is a picture now.
+- **Group headings lay under the target marker** (30 Dec) of the first raid frame.
+- "East Asian" number style showed two empty boxes in its name in most languages.
+
 ## 2.9.1 (30 Dec 2026)
 
 ### Changed

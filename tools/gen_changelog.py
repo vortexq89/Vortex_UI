@@ -16,8 +16,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "Core" / "Changelog.lua"
 INTERNAL = re.compile(r"^(build loop|audit|polishing sweep|bug watch|plan|test|harness|lint|docs|repository|review|wave)\b", re.I)
 NOTES = re.compile(r"\s*\((?:owner|T\d|t\d|[^)]*(?:\bC_[A-Z]|OnUpdate|UI uses|\.md\b))[^)]*\)")
-MOST = [{"new": 20, "fixed": 14}, {"new": 12}, {"new": 12}]  # of each version, the newest first
-GROUP = {"New": "new", "Changed": "new", "Fixed": "fixed"}
+MOST = [{"new": 20, "better": 12, "fixed": 14}, {"new": 12, "better": 6}, {"new": 12, "better": 6}]  # of each version, the newest first
+GROUP = {"New": "new", "Changed": "better", "Fixed": "fixed"}
 WIDTH = 220
 
 
@@ -48,7 +48,7 @@ def build():
     text = (ROOT / "CHANGES.md").read_text(encoding="utf-8")
     for line in re.sub(r"\n {2,}(?=[^\s*-])", " ", text).splitlines():  # (an item may run over several lines)
         if line.startswith("## "):
-            versions.append((re.sub(r"\s*\(.*\)$", "", line[3:].strip()), {"new": [], "fixed": []}))
+            versions.append((re.sub(r"\s*\(.*\)$", "", line[3:].strip()), {"new": [], "better": [], "fixed": []}))
         elif line.startswith("### "):
             group = GROUP.get(line[4:].strip())
         m = re.match(r"^- \*\*(.+?)\*\*\s*(\([^)]*\))?:?\s*(.*)", line)

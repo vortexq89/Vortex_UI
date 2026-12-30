@@ -27,8 +27,8 @@ function M.PriceLine(e, count)
     local out = M.Money(e.price * (count or 1))
     if db.trend and e.average > 0 and not e.rough then
         local off = e.price / e.average - 1
-        if off >= FAR then out = Theme:Wrap("▲ ", "state.danger") .. out
-        elseif off <= -FAR then out = Theme:Wrap("▼ ", "state.success") .. out end
+        if off >= FAR then out = ns.Icons:Markup("arrow-up", 12, "state.danger") .. " " .. out
+        elseif off <= -FAR then out = ns.Icons:Markup("arrow-down", 12, "state.success") .. " " .. out end
     end
     if e.rough then out = L.MARKET_FROM:format(out) end
     if db.age then out = out .. "  " .. Theme:Wrap(M.Age(e.days), M.AgeToken(e.days)) end

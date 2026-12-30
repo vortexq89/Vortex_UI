@@ -16,6 +16,10 @@ local QUIET = {
         { "strata$", why = "which of two windows lies on top" },
         { "[sS]mooth$", why = "in motion only" },
     },
+    Market = {
+        { "^auto$", why = "when a scan starts" }, { "^panel$", why = "a window beside the auction house" },
+        { "^undercut$", why = "the number the game's own field starts with" },
+    },
     ActionBars = {
         { "^paging%.", why = "which spells are on the bar, and when" }, { "^mode$", why = "whose bars they are, after a reload" },
         { "^bars%.@%.enabled$", why = "when it is there at all" },

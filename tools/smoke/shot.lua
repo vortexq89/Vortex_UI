@@ -783,7 +783,13 @@ function S.Run(ctx)
         local news = ns.ShowWhatsNew(); scene("news", news); news:Hide()
         local log = ns.ShowChangelog(); scene("changelog", log); log:Hide()
         local bar = ns.modules.Movers and ns.modules.Movers:BuildToolbar()
-        if bar then bar:Show(); if bar.Update then bar:Update() end; scene("layout", bar); bar:Hide() end
+        if bar then
+            local Mv, get = ns.modules.Movers, ns.modules.Movers.GetSelected
+            bar:Show(); bar:Update(); scene("layout", bar)
+            Mv.GetSelected = function() return Mv:GetEntry("uf.player") end
+            bar:Update(); scene("layout_chosen", bar)
+            Mv.GetSelected = get; bar:Hide()
+        end
         local E, stack = ns.Errors, "[Core/Fonts.lua]:113: in function 'Face'\n[Vortex_UI_Skins/Dress.lua]:41: in function <Dress.lua:38>"
         E:Record("error", "Core/Fonts.lua:113: FontString:SetFont(): Invalid font height (0.000000): height must be > 0", stack, "size = 0")
         E:Record("taint", "Interface action failed because of an AddOn", stack, "", "Vortex_UI_Skins", 12)

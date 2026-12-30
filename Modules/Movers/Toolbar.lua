@@ -79,6 +79,7 @@ function M:BuildToolbar()
     t.prev.onClick = function() cycle(-1) end
     -- the selected frame, and every other one to pick from, by group and with a search
     t.name = W:Dropdown(t, function() return M:Choices() end, nil, 270)
+    t.name.placeholder = L.MOVERS_CHOOSE
     t.name:SetPoint("LEFT", t.prev, "RIGHT", 4, 0)
     t.name.onChange = function(_, key)
         local e = M:GetEntry(key)
@@ -153,7 +154,9 @@ function M:BuildToolbar()
         arrows[i] = b
     end
     t.arrows = arrows
-    t.scaleIcon = W.Icon(t, "resize", 12, "text.secondary")
+    t.tools = { arrows[1], arrows[2], arrows[3], arrows[4] } -- what needs a frame to work on
+    t.scaleName = W.Text(t, "desc", "text.secondary")
+    t.scaleName:SetText(L.SCALE)
     local last = arrows[4]
     for i, b in ipairs({ { "center", L.MOVERS_MIDDLE_X, function(e) M.ToMiddle(e, true) end, L.MOVERS_MIDDLE_X_DESC },
         { "middle", L.MOVERS_MIDDLE_Y, function(e) M.ToMiddle(e, false) end, L.MOVERS_MIDDLE_Y_DESC },
@@ -162,17 +165,19 @@ function M:BuildToolbar()
         k:SetPoint("LEFT", last, "RIGHT", i == 1 and 14 or 2, 0)
         k.onClick = function() local e = M:GetSelected(); if e then b[3](e) end end
         last = k
+        t.tools[#t.tools + 1] = k
     end
-    t.scaleIcon:SetPoint("LEFT", last, "RIGHT", 16, 0)
+    t.scaleName:SetPoint("LEFT", last, "RIGHT", 16, 0)
     t.scale = W:Slider(t, 0.5, 2, 0.05, true)
     t.scale:SetWidth(170)
-    t.scale:SetPoint("LEFT", t.scaleIcon, "RIGHT", 8, 0)
+    t.scale:SetPoint("LEFT", t.scaleName, "RIGHT", 8, 0)
     t.scale.onChange = function(_, v) local e = M:GetSelected(); if e then M.SetFrameScale(e, v) end end
-    t.alphaIcon = W.Icon(t, "opacity", 12, "text.secondary")
-    t.alphaIcon:SetPoint("LEFT", t.scale, "RIGHT", 16, 0)
+    t.alphaName = W.Text(t, "desc", "text.secondary")
+    t.alphaName:SetText(L.MOVERS_OPACITY)
+    t.alphaName:SetPoint("LEFT", t.scale, "RIGHT", 16, 0)
     t.alpha = W:Slider(t, 0.2, 1, 0.05, true)
     t.alpha:SetWidth(150)
-    t.alpha:SetPoint("LEFT", t.alphaIcon, "RIGHT", 8, 0)
+    t.alpha:SetPoint("LEFT", t.alphaName, "RIGHT", 8, 0)
     t.alpha.onChange = function(_, v) local e = M:GetSelected(); if e then M.SetFrameAlpha(e, v) end end
     W.AttachTooltip(t.scale.bar, L.SCALE, L.MOVERS_OVERLAY_TIP)
     W.AttachTooltip(t.alpha.bar, L.MOVERS_OPACITY, L.MOVERS_OVERLAY_TIP)
@@ -183,6 +188,11 @@ function M:BuildToolbar()
     t.settings = W:Button(t, L.MOVERS_SETTINGS, "secondary", "cog", 110)
     t.settings:SetPoint("RIGHT", t.reset, "LEFT", -8, 0)
     t.settings.onClick = function() M.OpenSettings(M:GetSelected()) end
+    for _, part in ipairs({ t.scaleName, t.scale, t.alphaName, t.alpha, t.reset, t.settings }) do t.tools[#t.tools + 1] = part end
+    -- in their place while no frame is chosen
+    t.hint = W.Text(t, "desc", "text.secondary")
+    t.hint:SetPoint("BOTTOMLEFT", 16, 18)
+    t.hint:SetText(L.MOVERS_HINT)
 
     Skin:Register(t, function(self)
         Skin:Panel(self, "raised", { border = "border.strong", round = W.Metrics.radius.card, shadow = 18 })
@@ -190,6 +200,7 @@ function M:BuildToolbar()
         Skin:Gradient(self.accent, "HORIZONTAL", "accent.primary", "accent.secondary")
         Skin:Text(self.title, "heading", "text.primary", W.TITLE_SIZE)
         Skin:Text(self.pos, "number", "text.muted")
+        for _, fs in ipairs({ self.scaleName, self.alphaName, self.hint }) do Skin:Text(fs, "desc", "text.secondary") end
     end)
 
     function t:Update()
@@ -198,7 +209,9 @@ function M:BuildToolbar()
         self.name:SetValue(e and e.key or "")
         self.groups:SetValue(M.ShownGroup())
         local s = e and M.db.frames[e.key]
-        self.pos:SetText(s and s.point and ("%s %d, %d"):format(s.point, s.x, s.y) or L.MOVERS_DEFAULT_POS)
+        self.pos:SetText(not e and "" or s and s.point and ("%s %d, %d"):format(s.point, s.x, s.y) or L.MOVERS_DEFAULT_POS)
+        for _, part in ipairs(self.tools) do part:SetShown(e ~= nil) end
+        self.hint:SetShown(e == nil)
         self.grid.active, self.snap.active = M.db.grid, M.db.snap
         ns.Icons:SetState(self.grid.icon, M.db.grid and "active" or nil)
         ns.Icons:SetState(self.snap.icon, M.db.snap and "active" or nil)

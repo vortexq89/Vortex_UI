@@ -3,7 +3,7 @@
 ## Notes: Vortex UI plugin: NamePlates. Turn it on or off in /vortex > Plugins.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.9.1
+## Version: 2.9.2
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@

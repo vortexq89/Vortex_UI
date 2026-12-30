@@ -46,7 +46,8 @@ function ns.WhatsNewDue(g)
 end
 
 local WIDTH, INDENT = 556, 18
-local GROUPS = { { list = "new", label = "CHANGELOG_NEW" }, { list = "fixed", label = "CHANGELOG_FIXED" } }
+local GROUPS = { { list = "new", label = "CHANGELOG_NEW" }, { list = "better", label = "CHANGELOG_BETTER" },
+    { list = "fixed", label = "CHANGELOG_FIXED" } }
 
 -- The log as one column: a version, what is new and what is fixed in it, each with a title, a sentence and its day.
 local function write(sheet, log)
