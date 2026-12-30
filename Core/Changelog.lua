@@ -6,7 +6,7 @@ ns.CHANGELOG = {
             { "30 Dec", "Move several frames at once", "In Layout mode, Shift+click adds boxes to the one you chose" },
             { "30 Dec", "Short moments", "Light runs over your cast bar when a cast is done, the bar shakes when it is interrupted, a ring opens around a cooldown that is back, a new class point lights up" },
             { "30 Dec", "Potion ready", "One more alert, with a sound if you like: it says when you can drink the next potion" },
-            { "30 Dec", "Distance to your target", "A number under your character, red when none of your spells reaches" },
+            { "30 Dec", "Distance to your target", "A number beside your character, red when none of your spells reaches" },
             { "30 Dec", "Restock at merchants", "Alt+click an item at a merchant, give a number and press \"Always have this many\"" },
             { "30 Dec", "Loot rolls in one stack", "Name, item level, time left and the dice in Vortex's look, in place of the game's four windows" },
             { "30 Dec", "Every enemy cast around you", "The bars for casts on you can show all of them, whoever they are aimed at (Cast Bars > Target, behind the cog)" },

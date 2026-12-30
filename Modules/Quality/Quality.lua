@@ -33,7 +33,7 @@ local M = ns:NewModule("Quality", {
             speed = false, dodge = false, parry = false, block = false, labels = true, colors = true, side = "LEFT",
             text = Style.Text(13), spacing = 3, point = "BOTTOMLEFT", x = 24, y = 252 }, -- (over the chat's tabs, under the party)
         -- how far away the target is (Distance.lua)
-        distance = { enabled = false, text = Style.Text(18, { outline = "OUTLINE" }), point = "CENTER", x = 0, y = -46 },
+        distance = { enabled = false, text = Style.Text(18, { outline = "OUTLINE" }), point = "CENTER", x = 110, y = -14 },
         -- loot rolls in one stack instead of the game's windows (LootRolls.lua)
         rolls = { enabled = false, width = 340, grow = "down", point = "TOP", x = 330, y = -255 },
         crosshair = { enabled = false, style = "cross", size = 22, width = 2, gap = 5, color = false, alpha = 0.9, outline = true,

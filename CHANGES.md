@@ -8,7 +8,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Move several frames at once** (30 Dec): in Layout mode, Shift+click adds boxes to the one you chose. They move together, line up by an edge or their middle, and take the same gap between them. One Undo takes it all back.
 - **Short moments** (30 Dec): light runs over your cast bar when a cast is done, the bar shakes when it is interrupted, a ring opens around a cooldown that is back, a new class point lights up, and a new target and the start of a fight show for a blink. Each has a switch under Appearance > Glows and effects. Raid frames and nameplates stay calm.
 - **Potion ready** (30 Dec): one more alert, with a sound if you like: it says when you can drink the next potion.
-- **Distance to your target** (30 Dec): a number under your character, red when none of your spells reaches. Quality of Life > Combat.
+- **Distance to your target** (30 Dec): a number beside your character, red when none of your spells reaches. Quality of Life > Combat.
 - **Restock at merchants** (30 Dec): Alt+click an item at a merchant, give a number and press "Always have this many". From then on every merchant who sells it fills your bags up to it.
 - **Loot rolls in one stack** (30 Dec): name, item level, time left and the dice in Vortex's look, in place of the game's four windows. Off at first: Quality of Life > Loot.
 - **Every enemy cast around you** (30 Dec): the bars for casts on you can show all of them, whoever they are aimed at (Cast Bars > Target, behind the cog).

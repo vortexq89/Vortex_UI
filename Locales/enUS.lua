@@ -563,7 +563,7 @@ ns.RegisterLocale("enUS", {
     QUALITY_ROLLS = "Vortex loot rolls",
     QUALITY_DISTANCE_OVER = "over %d",
     QUALITY_DISTANCE_SPAN = "%d - %d",
-    QUALITY_DISTANCE_DESC = "A number under your character: how far away your target is, as exactly as the ranges of your spells tell. Red when none of them reaches.",
+    QUALITY_DISTANCE_DESC = "A number beside your character: how far away your target is, as exactly as the ranges of your spells tell. Red when none of them reaches.",
     QUALITY_DISTANCE = "Distance to your target",
     QUALITY_ALERTS_POTION_DESC = "Says when you can drink the next potion.",
     QUALITY_ALERTS_POTION = "Potion ready",
