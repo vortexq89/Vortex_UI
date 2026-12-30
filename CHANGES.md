@@ -2,6 +2,14 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.12.1 (30 Dec 2026)
+
+### New
+- **The performance log looks inside long steps** (30 Dec): a report says which part of the login and of the first opening of the settings took how long.
+
+### Fixed
+- **A shorter login** (30 Dec): Vortex UI builds what you see first. Boss, arena and target frames, their cast bars, and action bars that are switched off get their looks in the moments after, and each action button is dressed once instead of several times.
+
 ## 2.12.0 (30 Dec 2026)
 
 ### New

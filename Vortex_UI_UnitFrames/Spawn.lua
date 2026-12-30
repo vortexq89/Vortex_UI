@@ -196,9 +196,9 @@ end
 -- because the inside of a secure frame is not laid out in one.
 local waiting = {}
 local function finish(f)
-    if not waiting[f] then return end
+    if not waiting[f] or InCombatLockdown() then return end
     waiting[f] = nil
-    if not f.layoutDone and not InCombatLockdown() then M:Layout(f) end
+    if not f.layoutDone then M:Layout(f) end
 end
 ns.Events:On("PLAYER_REGEN_DISABLED", waiting, function() for f in pairs(waiting) do finish(f) end end)
 local function layoutLater(f, u)

@@ -117,8 +117,8 @@ one switch turns it off. What is stored and sent: [docs/BUG_REPORTS.md](docs/BUG
 ```bash
 python3 tools/test.py               # everything, for both games, on this machine (--quick while working)
 python3 tools/screen.py retail --out pictures   # the game screen as pictures, without the game
-python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.12.0)
-python3 tools/stores.py --tag v2.12.0 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
+python3 tools/package.py --out dist  # the two zips players download, from the last commit (or --ref v2.12.1)
+python3 tools/stores.py --tag v2.12.1 --dry-run   # what would go to CurseForge and Wago; without --dry-run it is sent
 python3 tools/test.py --only simc    # the Sim export against the SimulationCraft addon's own code (tools/sync/)
 tools/install_hooks.sh              # once per clone: only a commit that passed can be pushed
 ```
