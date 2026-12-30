@@ -6,7 +6,7 @@ ns.CHANGELOG = {
             { "30 Dec", "Reports that explain themselves", "An error now remembers what happened just before it, such as a setting you changed or a fight that began" },
             { "30 Dec", "The performance log helps too", "With the Vortex app, what made your game stutter reaches the author as well" },
             { "30 Dec", "See what became of your reports", "The Bugs page says when they were last sent, how many are confirmed and how many wait" },
-            { "30 Dec", "Crashes of the game", "When the game itself crashes, the Vortex app 1.5.1 reads which addon and which line it was in, and nothing else" },
+            { "30 Dec", "Crashes of the game", "When the game itself crashes, the Vortex app 1.5.1 reads from the game's crash file what kind of crash it was, the addon and line it was in, the versions and the loaded addons" },
             { "30 Dec", "A half-copied update is noticed", "If some of Vortex UI's folders are from another version, it tells you to install it again" },
         },
         better = {
