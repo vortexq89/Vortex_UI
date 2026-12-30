@@ -1,0 +1,5 @@
+The Vortex app 1.4.0 for Windows is out
+It now also sends error reports of WoW Forever, if you left that switch on
+Reports are kept on your PC until the website confirms them, so being offline loses none
+It tells you when a newer version of the app is out
+Download: vq8s.com/vortex-ui, under Install

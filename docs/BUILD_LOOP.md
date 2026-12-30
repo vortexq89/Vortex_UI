@@ -503,3 +503,16 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   place). The ingest key was lost, so a new one was made on Cloudflare (owner, 10:37): the PC's `.env` keeps it as `PHOENIX_INGEST_KEY`,
   never on GitHub. All nine kinds of sim ran through the app with a real engine built from SimulationCraft's source (12.1.7), and the
   exe ran on the owner's PC and sent its reports. Not seen: a sim started in the game, with the app's own download of the engine.
+- **30 Dec 2026, turn 105 (reports that arrive for certain; app 1.4.0, owner)**: he asked for a better way and a guarantee for the
+  reports. Reading addon, app and website side by side showed five faults: the app only ever looked into `_retail_`, so no report of
+  WoW Forever was ever sent; one report the server refused held up all others for half an hour, again and again; "sent" meant "the
+  server answered", not "it is stored"; clearing the list in the game while offline lost what had not gone out; and
+  `POST /phoenix/api/release` took the key that is in every copy of the app, so anyone could have set the download links of the status
+  page. **App**: `outbox.go` (kept on the disk until the receipt names it), halving down to the one bad report, waits of 1 to 30
+  minutes, a foreign sign-in page is no delivery, `news.go` (once a day, a tray item for a newer version, no self-update).
+  **Website**: `stored` in the answer is read back from the database after the upload, `app.latest`, the release route wants the owner's
+  token. **Guarantee**: from the moment the game has saved the file; what a crash of the game takes with it, no addon can save.
+  GitHub's front page now shows `feat/phoenix-colors` (owner's yes). `PhoenixUploader.exe` is gone from the PC (owner's yes).
+  **Ideas, not built**: send the performance log too (it widens what leaves a player's PC, so the owner decides); "delivered" on the
+  Bugs page through a small file the app writes. A new app version: `config.go`, `APP.latest` in the website's `worker/phoenix/api.mjs`,
+  `VUI_APP` in `components/vortex-ui/data.ts`, the link in its `docs/guide.md`.
