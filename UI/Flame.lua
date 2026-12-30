@@ -63,20 +63,23 @@ local function color(part, rec)
     return Theme:Color(part == 1 and "accent.primary" or "accent.glow")
 end
 
--- What stands on the edges: the player's pick, else the theme's own.
-function F.Look(preset)
-    local own = Theme.settings.flame.look
-    if F.LOOKS[own] then return own end
+-- What stands on the edges: the player's pick for this part, else the one for all, else the theme's own. "line": only the line and
+-- its light; "none": nothing. preset: a theme card, which shows what its theme has.
+function F.Look(part, preset)
+    local set = Theme.settings.flame
+    local own = set.own and set.own[part]
+    local look = own and own ~= "" and own or set.look
+    if not preset and (F.LOOKS[look] or look == "line" or look == "none") then return look end
     local edge = Theme:EdgeOf(preset or F.lent or Theme.settings.preset) -- (lent: the theme being looked at, Config/Fade.lua)
     return F.LOOKS[edge] and edge or "flame"
 end
 
 -- nil: switched off; false: the line and its light; true: with what moves
 local function wanted(rec)
-    local level = ns.Effects.Level()
-    local on = Theme.settings.flame
-    if not (on and on[rec.part]) then return nil end
-    return level ~= "off" and (level == "full" or rec.opts.always or not fighting)
+    local level, on = ns.Effects.Level(), Theme.settings.flame
+    local look = F.Look(rec.part, rec.opts.preset)
+    if look == "none" or not (rec.opts.preset or on[rec.part]) then return nil end
+    return look ~= "line" and level ~= "off" and (level == "full" or rec.opts.always or not fighting)
 end
 
 local function tile(side)
@@ -175,7 +178,7 @@ local function layout(frame)
     local closed = rec.opts.neighbours and F.Against(frame, rec.opts.neighbours(), full) or {}
     h.closed = closed
     drawLine(h, style, closed, r, g, b)
-    local kind = F.Look(rec.opts.preset)
+    local kind = F.Look(rec.part, rec.opts.preset)
     -- only its colour has changed (a theme that fades in, a roster that stays as large): what moves goes on as it is
     local as = ("%s %.1f %.1f %.1f %s %s%s%s%s"):format(kind, w, tall, full, tostring(h.moving), tostring(closed[1]), tostring(closed[2]),
         tostring(closed[3]), tostring(closed[4]))

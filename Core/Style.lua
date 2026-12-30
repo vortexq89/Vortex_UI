@@ -243,7 +243,10 @@ Opt.EDGES = {
     { value = "embers", label = "GEN_EDGE_EMBERS" }, { value = "frost", label = "GEN_EDGE_FROST" },
     { value = "arcs", label = "GEN_EDGE_ARCS" }, { value = "wisps", label = "GEN_EDGE_WISPS" },
     { value = "thorns", label = "GEN_EDGE_THORNS" }, { value = "mist", label = "GEN_EDGE_MIST" },
+    { value = "line", label = "GEN_EDGE_LINE" }, { value = "none", label = "GEN_EDGE_NONE" },
 }
+Opt.EDGES_HERE = { { value = "", label = "GEN_EDGE_SAME" } } -- for one part of the screen (its switch hides it)
+for _, e in ipairs(Opt.EDGES) do if e.value ~= "none" then Opt.EDGES_HERE[#Opt.EDGES_HERE + 1] = e end end
 Opt.FLAMES = {
     { value = "theme", label = "GEN_FLAME_THEME" }, { value = "class", label = "GEN_FLAME_CLASS" },
     { value = "vortex", label = "GEN_FLAME_VORTEX" }, { value = "phoenix", label = "GEN_FLAME_PHOENIX" },

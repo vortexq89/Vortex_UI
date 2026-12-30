@@ -110,7 +110,7 @@ T.settings = {
     icons = "color", -- how Vortex's own icons are drawn: color | relief | flat (Core/Icons.lua)
     effects = "subtle", -- what moves on the screen (UI/Effects.lua)
     flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true, window = true,
-        color = "theme", look = "theme" }, -- the theme's edge: where it stands (UI/Flame.lua)
+        color = "theme", look = "theme", own = {} }, -- the theme's edge: where it stands (UI/Flame.lua)
 }
 
 local function lighten(r, g, b, f) return r + (1 - r) * f, g + (1 - g) * f, b + (1 - b) * f end

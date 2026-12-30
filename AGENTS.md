@@ -136,9 +136,11 @@ Then add `<Script file="Example\Example.lua"/>` to `Modules/Modules.xml` (in its
    helper one in `I.HELPERS`, a setting that decides how something looks or works a row on its part's page, a new place one in the
    layouts and the miniature. Name the pages and features in `Config.SETUP_NEW` for the version line, so the setup marks them. Then look
    at the setup's pictures (`tools/pages.py retail --pages setup`). The test "the setup knows every module" fails on a module it lacks.
-8. Audit and polish what you touched, at the highest level: words, places, both games, all sizes.
-9. Update `docs/ARCHITECTURE.md` if you changed a contract. Add an entry to `CHANGES.md`.
-10. Does it exist on WoW Forever? If not, tag the module or option rows with `feature = "…"` (`ns.FEATURES` in
+8. **Always remove the leftovers** (owner's rule, 30 December 2026): old files, settings, texts, pictures and transfer packages that
+   nothing needs any more go with the same change.
+9. Audit and polish what you touched, at the highest level: words, places, both games, all sizes.
+10. Update `docs/ARCHITECTURE.md` if you changed a contract. Add an entry to `CHANGES.md`.
+11. Does it exist on WoW Forever? If not, tag the module or option rows with `feature = "…"` (`ns.FEATURES` in
    `Core/Flavor.lua`) so Forever hides it, and run `python3 tools/test.py`. After any TOC edit run
    `python3 tools/gen_tocs.py`; never edit a `_Forever.toc` by hand.
 

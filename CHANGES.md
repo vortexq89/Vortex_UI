@@ -6,7 +6,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 
 ### New
 - **Every theme has an edge of its own** (30 Dec): Vortex burns in blue flames, Phoenix throws sparks, Clean grows ice, Vivid crackles with lightning, Grove sways with vines, Crimson has thorns, and Moonlight drifts in mist and stars. The theme cards and the setup show it.
-- **The theme's edge goes all around the screen** (30 Dec): besides action bars, minimap and cast bar it now frames your player, target and focus, party and raid, chat, damage meter, micro menu, game menu and the settings window. Each has its own switch under Appearance > Glows and effects, and you can pick any edge for any theme.
+- **The theme's edge goes all around the screen** (30 Dec): besides action bars, minimap and cast bar it now frames your player, target and focus, party and raid, chat, damage meter, micro menu, game menu and the settings window. Appearance > Glows and effects has a switch for each, and behind its cog another edge for that place alone. You can pick any edge for any theme, only a still line of light, or none at all.
 - **Victonator shows what it does** (30 Dec): its page has a live sample of an item's tooltip and of the strip under a recipe, and both follow the settings.
 
 ### Changed

@@ -30,7 +30,8 @@ local M = ns:NewModule("General", {
             vision = "none", contrast = false,
             icons = "color", effects = "subtle",
             flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true,
-                window = true, color = "theme", look = "theme" },
+                window = true, color = "theme", look = "theme",
+                own = { bars = "", minimap = "", cast = "", units = "", group = "", chat = "", meter = "", menu = "", window = "" } },
         },
         -- (6 Dec: re-fonting ~50 Blizzard font objects changed every menu and cut text: off by default)
         blizzardFonts = false, mute = "",

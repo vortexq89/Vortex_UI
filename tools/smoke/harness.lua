@@ -9855,9 +9855,18 @@ try("effects: a flame burns along the edges, rests in a fight when subtle, and n
         end
     end
     T.settings.preset = "vortex"
-    assert(F.Look() == "flame" and F.Look("azure") == "frost", "Vortex burns, Clean freezes")
+    assert(F.Look("bars") == "flame" and F.Look("window", "azure") == "frost", "Vortex burns, Clean freezes")
     T.settings.flame.look = "mist"
-    assert(F.Look() == "mist" and F.Look("azure") == "mist", "a picked edge")
+    assert(F.Look("bars") == "mist" and F.Look("window", "azure") == "frost", "a picked edge, and a card that shows its theme's")
+    -- one place with an edge of its own, one with the line alone, and all of them hidden
+    T.settings.flame.own = { bars = "arcs", cast = "line" }
+    F:Attach(bar, "bars"); F:Attach(cast, "cast", { always = true })
+    assert(F.Look("bars") == "arcs" and F.Look("chat") == "mist" and F:IsLit(bar), "an edge for one place")
+    assert(not F:IsLit(cast) and F.HolderOf(cast):IsShown(), "only the line")
+    T.settings.flame.look, T.settings.flame.own = "none", nil
+    F:Refresh()
+    assert(not F.HolderOf(bar):IsShown() and not F.HolderOf(cast):IsShown(), "none hides them all")
+    F:Detach(bar); F:Detach(cast)
     T.settings.preset, T.settings.flame.look = preset, nil
     -- the game's own menus: beside them, never among their children; and nothing around a group nobody is in
     local menu = env.CreateFrame("Frame"); menu:SetSize(200, 40); menu:Show()

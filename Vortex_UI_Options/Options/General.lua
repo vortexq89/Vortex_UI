@@ -86,6 +86,15 @@ local function dispelColors()
       desc = "GEN_DISPEL_COLORS_DESC", keywords = "dispel debuff colour color magic curse poison disease bleed" }
 end
 
+-- One place of the theme's edge (UI/Flame.lua): its switch, and behind the cog an edge of its own.
+local function noEdge() return ns.Theme.settings.flame.look == "none" end
+local function edgeRow(o)
+    return { type = "toggle", key = "theme.flame." .. o.part, label = o.label, desc = o.desc, disabled = noEdge,
+        keywords = "theme edge border flame fire frost light hide " .. o.words,
+        cog = { { type = "select", key = "theme.flame.own." .. o.part, label = "GEN_EDGE_HERE", desc = "GEN_EDGE_HERE_DESC",
+            values = Opt.EDGES_HERE, disabled = noEdge } } }
+end
+
 -- The global rows of Vortex › Colors, Fonts and Textures. They stay General's settings
 -- (module = "General"), so profiles, reset and presets keep working; the pages are built in Config/Appearance.lua.
 local function owned(list)
@@ -164,24 +173,15 @@ ns.GlobalRows = {
       keywords = "theme edge border flame fire sparks embers frost ice lightning vines thorns mist stars" },
     { type = "select", key = "theme.flame.color", label = "GEN_FLAME_COLOR", desc = "GEN_FLAME_COLOR_DESC", values = Opt.FLAMES,
       keywords = "flame fire colour color red blue class phoenix vortex fel arcane holy edge border" },
-    { type = "toggle", key = "theme.flame.bars", label = "GEN_FLAME_BARS", desc = "GEN_FLAME_BARS_DESC",
-      keywords = "theme edge border flame fire frost light action bar" },
-    { type = "toggle", key = "theme.flame.units", label = "GEN_FLAME_UNITS",
-      keywords = "theme edge border flame fire frost light player target focus unit frame" },
-    { type = "toggle", key = "theme.flame.group", label = "GEN_FLAME_GROUP", desc = "GEN_FLAME_GROUP_DESC",
-      keywords = "theme edge border flame fire frost light party raid" },
-    { type = "toggle", key = "theme.flame.cast", label = "GEN_FLAME_CAST", desc = "GEN_FLAME_CAST_DESC",
-      keywords = "theme edge border flame fire frost light cast bar" },
-    { type = "toggle", key = "theme.flame.minimap", label = "GEN_FLAME_MINIMAP", desc = "GEN_FLAME_MINIMAP_DESC",
-      keywords = "theme edge border flame fire frost light minimap map" },
-    { type = "toggle", key = "theme.flame.chat", label = "GEN_FLAME_CHAT",
-      keywords = "theme edge border flame fire frost light chat" },
-    { type = "toggle", key = "theme.flame.meter", label = "GEN_FLAME_METER",
-      keywords = "theme edge border flame fire frost light damage meter healing" },
-    { type = "toggle", key = "theme.flame.menu", label = "GEN_FLAME_MENU",
-      keywords = "theme edge border flame fire frost light micro menu game menu escape" },
-    { type = "toggle", key = "theme.flame.window", label = "GEN_FLAME_WINDOW",
-      keywords = "theme edge border flame fire frost light settings window gui" },
+    edgeRow({ part = "bars", label = "GEN_FLAME_BARS", desc = "GEN_FLAME_BARS_DESC", words = "action bar" }),
+    edgeRow({ part = "units", label = "GEN_FLAME_UNITS", words = "player target focus unit frame" }),
+    edgeRow({ part = "group", label = "GEN_FLAME_GROUP", desc = "GEN_FLAME_GROUP_DESC", words = "party raid" }),
+    edgeRow({ part = "cast", label = "GEN_FLAME_CAST", desc = "GEN_FLAME_CAST_DESC", words = "cast bar" }),
+    edgeRow({ part = "minimap", label = "GEN_FLAME_MINIMAP", desc = "GEN_FLAME_MINIMAP_DESC", words = "minimap map" }),
+    edgeRow({ part = "chat", label = "GEN_FLAME_CHAT", words = "chat" }),
+    edgeRow({ part = "meter", label = "GEN_FLAME_METER", words = "damage meter healing" }),
+    edgeRow({ part = "menu", label = "GEN_FLAME_MENU", words = "micro menu game menu escape" }),
+    edgeRow({ part = "window", label = "GEN_FLAME_WINDOW", words = "settings window gui" }),
     }),
 }
 
