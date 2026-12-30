@@ -236,7 +236,8 @@ local function CreateFrame(kind, name, parent, template)
     local f = newMagic()
     owned[f] = true
     rawset(f, "__type", tostring(kind))
-    rawset(f, "__plain", template == nil)
+    -- (a frame a test puts up stands for one of the game's, with whatever that has)
+    rawset(f, "__plain", template == nil and not debug.getinfo(2, "S").source:find("smoke", 1, true))
     if type(parent) == "table" then Geo.Adopt(f, parent) end
     if Journey then Journey.Created(f, name, template) end
     frames[#frames + 1] = f

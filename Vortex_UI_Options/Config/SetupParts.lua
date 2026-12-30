@@ -61,6 +61,7 @@ Config.SETUP_PARTS = {
     "New" for whoever finished the setup of an earlier version, until the page has been opened. Every release fills this in (AGENTS.md,
     section 6); lines older than the last few can go. ]]
 Config.SETUP_NEW = {
+    ["2.10"] = { "theme", "Market" },
     ["2.9"] = { "theme", "GroupFrames", "DamageMeter", "Minimap", "Chat", "DataTexts", "features", "places", "Market", "CombatText",
         "Encounters" },
 }

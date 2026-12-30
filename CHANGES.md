@@ -7,16 +7,10 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ### New
 - **Every theme has an edge of its own** (30 Dec): Vortex burns in blue flames, Phoenix throws sparks, Clean grows ice, Vivid crackles with lightning, Grove sways with vines, Crimson has thorns, and Moonlight drifts in mist and stars. The theme cards and the setup show it.
 - **The theme's edge goes all around the screen** (30 Dec): besides action bars, minimap and cast bar it now frames your player, target and focus, party and raid, chat, damage meter, micro menu, game menu and the settings window. Each has its own switch under Appearance > Glows and effects, and you can pick any edge for any theme.
-
-### Changed
-- In a fight, and with Effects off, the edge stays as a still line of light instead of going out.
-
-## 2.9.2 (30 Dec 2026)
-
-### New
 - **Victonator shows what it does** (30 Dec): its page has a live sample of an item's tooltip and of the strip under a recipe, and both follow the settings.
 
 ### Changed
+- In a fight, and with Effects off, the edge stays as a still line of light instead of going out.
 - **The Layout bar says what to do** (30 Dec): it asks for a frame instead of choosing one for you; the tools come with the frame, and scale and opacity are named.
 - **What's new tells new from improved** (30 Dec): the full changelog has a part of its own for what got better.
 - Victonator: "Auction undercut" is called "Price just under the lowest offer", which is what it does.

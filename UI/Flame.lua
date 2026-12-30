@@ -25,8 +25,10 @@ F.STYLE = {
     meter = { size = 0.6, line = "round" }, menu = { size = 0.8, line = "round" }, window = { size = 1, line = "round" },
 }
 local Media = ns.Media
-F.LOOKS = { flame = Media.textures.FX_FLAME, embers = Media.textures.FX_EMBERS, frost = Media.textures.FX_FROST, arcs = Media.textures.FX_ARCS, wisps = Media.textures.FX_WISPS,
-    thorns = Media.textures.FX_THORNS, mist = Media.textures.FX_MIST }
+F.LOOKS = {
+    flame = Media.textures.FX_FLAME, embers = Media.textures.FX_EMBERS, frost = Media.textures.FX_FROST, arcs = Media.textures.FX_ARCS,
+    wisps = Media.textures.FX_WISPS, thorns = Media.textures.FX_THORNS, mist = Media.textures.FX_MIST,
+}
 F.PACE = { frost = 2.6, wisps = 2.2, thorns = 1.7, mist = 4, embers = 1.5 } -- how much slower than fire each goes by
 local CELL_W, CELL_H, COLS, ROWS, FRAMES = 256, 32, 2, 16, 32 -- the sheet (tools/media/gen_effects.py)
 local LOOK = {
