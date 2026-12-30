@@ -111,7 +111,13 @@ func main() {
 		return
 	}
 	if !singleInstance() {
-		return // already running in the tray
+		if !takeOver(log) {
+			return // already running in the tray
+		}
+		app.state, app.out = LoadState(app.dataDir), LoadOutbox(app.dataDir) // what the old one saved last
+	}
+	if app.state.Startup && startupEnabled() {
+		_ = setStartup(true) // this file, wherever it lies now
 	}
 	if !app.state.Startup && runtime.GOOS == "windows" {
 		// First background run: start with Windows from now on (the tray menu turns it off).

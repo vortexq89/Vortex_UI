@@ -509,7 +509,8 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   server answered", not "it is stored"; clearing the list in the game while offline lost what had not gone out; and
   `POST /phoenix/api/release` took the key that is in every copy of the app, so anyone could have set the download links of the status
   page. **App**: `outbox.go` (kept on the disk until the receipt names it), halving down to the one bad report, waits of 1 to 30
-  minutes, a foreign sign-in page is no delivery, `news.go` (once a day, a tray item for a newer version, no self-update).
+  minutes, a foreign sign-in page is no delivery, `news.go` (once a day, a tray item for a newer version, no self-update),
+  `takeover_windows.go` (a newer exe used to do nothing while an older one ran; now it takes its place).
   **Website**: `stored` in the answer is read back from the database after the upload, `app.latest`, the release route wants the owner's
   token. **Guarantee**: from the moment the game has saved the file; what a crash of the game takes with it, no addon can save.
   GitHub's front page now shows `feat/phoenix-colors` (owner's yes). `PhoenixUploader.exe` is gone from the PC (owner's yes).

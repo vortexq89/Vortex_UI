@@ -4,8 +4,9 @@ package main
 
 import "errors"
 
-func attachConsole()       {}
-func singleInstance() bool { return true }
+func attachConsole()        {}
+func singleInstance() bool  { return true }
+func takeOver(*Logger) bool { return false }
 func setStartup(bool) error {
 	return errors.New("start-up registration is only available on Windows")
 }

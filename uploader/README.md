@@ -36,6 +36,7 @@ and POSTs reports it has not sent yet.
   key (403) keeps every report, says that a newer app is needed and tries again after 30 minutes (Upload now: at once).
 - **Says when it is out of date** (1.4.0): once a day it reads the newest version number from the public status page. The
   tray menu then shows "Get the new version", which opens vq8s.com/vortex-ui. It never downloads or replaces itself.
+  A newer exe that you start takes over from an older one beside the clock, and Windows starts the new one from then on.
 - **Logs** to `uploader.log` (rotated at 1 MB) in the data folder: `%LOCALAPPDATA%\Vortex UI Uploader`.
 
 What travels: the report fields of the shared contract (id, hash, kind, message, stack, locals, count, first/last
