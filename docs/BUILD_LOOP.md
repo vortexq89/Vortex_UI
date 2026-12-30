@@ -555,3 +555,7 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   every slot it painted, writes it, so the game took the click for the addon's own. Proven without using an item:
   `issecurevariable(button, "isExtended")` said false before and true after. The bag no longer calls `Initialize` or `UpdateExtended`
   (test in "bags window"). "Exceeded execution limit" (2.1.0, during the self-test) stays open: its cause is not proven.
+  Offline, three stand-ins of the item button only learned their bag through `Initialize` (two full tests failed on it, 30 Dec); they
+  take `SetBagID` and `SetID` now, as the game does.
+  **Out as 2.12.1** on 31 Dec, 01:52 (tag on `9f8c307`; full test 3583 s; GitHub with both zips by SHA-256, both game folders, Discord;
+  CurseForge 10752818 and 10752821 and Wago with `--hold`). **Owner**: at CurseForge release only 2.12.1.
