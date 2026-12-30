@@ -547,5 +547,11 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   code; the untouched group frames 20 to 48 ms at the same time). Measured against those: the login step is about 15 % shorter, the chat half,
   unit frames a quarter, action bars a tenth. The whole loading frame is 1.3 to 2 s, most of it the game's own. More is not worth
   the risk: it happens behind the loading screen.
-  **Lesson**: two builds are compared by turns and against a module that did not change, never by one reading. Before the next game is
-  opened, look that the last one is really gone: Forever was still logging out, and a typed /reload went into its password field.
+  **Lesson**: two builds are compared by turns and against a module that did not change, never by one reading. "Open the application Wow"
+  starts a second game when both are allowed (it took the Forever one, and what was typed for Retail went into its password field):
+  games are only ever started from Battle.net, and nothing is typed before a picture shows the world.
+  **The old reports, one by one** (33 open): most causes are gone from the code since 2.0.0. One was not: **UseContainerItem forbidden**
+  (3 Nov, 26 Dec). The game's click on an item asks `self.isExtended` first (Retail), and `UpdateExtended`, which our bag called for
+  every slot it painted, writes it, so the game took the click for the addon's own. Proven without using an item:
+  `issecurevariable(button, "isExtended")` said false before and true after. The bag no longer calls `Initialize` or `UpdateExtended`
+  (test in "bags window"). "Exceeded execution limit" (2.1.0, during the self-test) stays open: its cause is not proven.

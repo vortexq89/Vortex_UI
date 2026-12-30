@@ -13036,7 +13036,18 @@ try("bags window (S13b)", function()
     -- the layout runs when combat ends, and a closed window is warmed out of combat.
     do
         local made, realCreate, realCombat = 0, env.CreateFrame, env.InCombatLockdown
-        env.CreateFrame = function(kind, ...) if kind == "ItemButton" then made = made + 1 end return realCreate(kind, ...) end
+        -- the game asks a button these before it uses the item, and refuses when an addon wrote the answer (taint, 26 Dec)
+        local function never() error("this writes what the click on an item reads") end
+        local bagOf = {}
+        env.CreateFrame = function(kind, ...)
+            local b = realCreate(kind, ...)
+            if kind == "ItemButton" then
+                made = made + 1
+                b.UpdateExtended, b.SetIsExtended, b.Initialize = never, never, never
+                b.SetBagID = function(self, id) bagOf[self] = id end
+            end
+            return b
+        end
         local slots = 30 -- (more than any test before had: a slot seen once has its button)
         env.C_Container.GetContainerNumSlots = function(bag) return bag == 0 and slots or (bag == 5 and 2 or 0) end
         env.C_Container.GetContainerItemInfo = function(_, slot) -- every slot holds an item (free slots collapse to one)
@@ -13057,6 +13068,8 @@ try("bags window (S13b)", function()
         assert(made == 0, "a closed window lays out only when asked")
         B:Layout(true)
         assert(made == 2, "the closed window was not warmed: " .. made)
+        for b in pairs(bagOf) do assert(rawget(b, "isExtended") == nil and rawget(b, "bagID") == nil, "nothing the click reads is ours") end
+        assert(next(bagOf), "the bag goes in with SetBagID")
         env.CreateFrame = realCreate
     end
     B.SyncWindow()

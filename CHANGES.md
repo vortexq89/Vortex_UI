@@ -8,6 +8,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **The performance log looks inside long steps** (30 Dec): a report says which part of the login and of the first opening of the settings took how long.
 
 ### Fixed
+- **Using items from the bags** (30 Dec): in Retail the game could refuse a right-click on a potion, hearthstone or other usable item in Vortex UI's bags, with a message that an addon was blocked. It no longer does.
 - **A slightly shorter login** (30 Dec): Vortex UI builds what you see first. Boss, arena and target frames, cast bars and chat windows behind other tabs get their looks in the moments after, and each action button is drawn once instead of several times.
 
 ## 2.12.0 (30 Dec 2026)

@@ -6,7 +6,10 @@ local M = ns:GetModule("Bags")
 
     Safety: item buttons are ours, built from Blizzard's ContainerFrameItemButtonTemplate on frames that carry the bag ID, so
     clicks, drags, tooltips and item use run Blizzard's own item-button code. They are protected: in combat none is made, sized,
-    moved, shown or hidden, each only repaints what its own slot holds, and the real layout runs when the fight is over. ]]
+    moved, shown or hidden, each only repaints what its own slot holds, and the real layout runs when the fight is over.
+    Nothing the click reads may be written by us, or the game refuses to use the item ("UseContainerItem", 26 Dec): its first
+    question is self.isExtended, which UpdateExtended (and Initialize through it) writes every time. So neither is called, and
+    the bag goes in with SetBagID, which the game passes on through an attribute for this very reason. ]]
 local Grid = {}
 Grid.__index = Grid
 local HEAD_H = 20
@@ -39,8 +42,10 @@ local function buttonFor(self, bag, slot)
         b = self.o.tile(self.content)
     else
         b = CreateFrame("ItemButton", nil, holderFor(self, bag), "ContainerFrameItemButtonTemplate")
-        -- 12.1.7 and Forever 1.60.1: Initialize(containerFrame, bag, slot) (the old (bag, slot) set the slot to nil)
-        b:Initialize(holderFor(self, bag), bag, slot)
+        b.containerFrame = holderFor(self, bag)
+        b:SetBagID(bag)
+        b:SetID(slot)
+        b:Show()
     end
     self.buttons[bag][slot] = b
     return b
@@ -74,7 +79,6 @@ local function updateButton(b, rec)
         b.Count:SetShown(n > 1)
     end
     if b.icon then b.icon:SetDesaturated(info and info.isLocked or false) end
-    b:UpdateExtended()
     local q = rec.quest or {}
     b:UpdateQuestItem(q.isQuestItem, q.questID, q.isActive)
     b:UpdateNewItem(info and info.quality)

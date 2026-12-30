@@ -8,6 +8,7 @@ ns.CHANGELOG = {
         better = {
         },
         fixed = {
+            { "30 Dec", "Using items from the bags", "In Retail the game could refuse a right-click on a potion, hearthstone or other usable item in Vortex UI's bags, with a message that an addon was blocked" },
             { "30 Dec", "A slightly shorter login", "Vortex UI builds what you see first" },
         },
     },
