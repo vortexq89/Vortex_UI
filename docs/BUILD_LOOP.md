@@ -536,3 +536,16 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   **Out** on 30 Dec, 14:22: 2.12.0 (tag on `ce62869`, full test 2827 s, GitHub with both zips by SHA-256, both game folders, website,
   Discord; CurseForge 10735638 and 10735640 and Wago with `--hold`) and the Vortex app 1.5.1 (`app-v1.5.1`). Seen in Retail and WoW
   Forever with 0 bugs; the last build (search and memory count) was not opened in the game again. **Owner**: at CurseForge release only 2.12.0.
+- **30 Dec 2026, turn 107 (login time, 2.12.1)**: the performance log's own numbers led it. **App**: 1.5.1 sent its first sessions within
+  a minute (sessions under 60 s without an error are left out on purpose, `SHORT` in `Core/Health.lua`).
+  **Where the time went** (steps inside `ab.adopt` have names now): 60 of 84 ms ran in the secure layout snippet, because the game
+  updates a button it can see at every attribute, parent and Show(). A bar is hidden until its buttons stand, and only attributes that
+  differ are written. Boss, arena and target frames, cast bars and chat windows behind other tabs get their looks after the login.
+  Noticed while reading it again: after a /reload in a fight an empty target frame would have stayed for the whole fight, so nothing
+  waits then (test: "after a reload in a fight no unit frame waits for its inside").
+  **Measured, old and new code in turn, 3 + 3 + 3 reloads in WoW Forever**: single readings are worth little (182 to 340 ms with the same
+  code; the untouched group frames 20 to 48 ms at the same time). Measured against those: the login step is about 15 % shorter, the chat half,
+  unit frames a quarter, action bars a tenth. The whole loading frame is 1.3 to 2 s, most of it the game's own. More is not worth
+  the risk: it happens behind the loading screen.
+  **Lesson**: two builds are compared by turns and against a module that did not change, never by one reading. Before the next game is
+  opened, look that the last one is really gone: Forever was still logging out, and a typed /reload went into its password field.

@@ -8,7 +8,7 @@ ns.CHANGELOG = {
         better = {
         },
         fixed = {
-            { "30 Dec", "A shorter login", "Vortex UI builds what you see first" },
+            { "30 Dec", "A slightly shorter login", "Vortex UI builds what you see first" },
         },
     },
     { version = "2.12.0",
