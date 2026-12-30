@@ -85,5 +85,10 @@ func (s *Scrubber) locals(t string) string {
 // Report returns a copy that is safe to send.
 func (s *Scrubber) Report(r Report) Report {
 	r.Message, r.Stack, r.Locals = s.text(r.Message), s.text(r.Stack), s.locals(r.Locals)
+	r.Addons = s.values(r.Addons)
+	if r.Context != nil {
+		c, _ := s.values(r.Context).(map[string]any)
+		r.Context = fit(c)
+	}
 	return r
 }

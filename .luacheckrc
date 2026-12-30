@@ -23,6 +23,7 @@ globals = {
   "VortexUIPricesDB", -- auction prices by realm (Vortex_UI_Market)
   "VortexUISimDB", -- sim requests and results (account-wide; read by the Vortex app)
   "VortexUISimResults", -- written by the Vortex app into Sim/Results.lua; imported and cleared at login
+  "VortexUIDelivery", -- written by the Vortex app into Sim/Delivery.lua; read and cleared at login
   "VortexUI_QuestData", -- the load-on-demand Vortex_UI_Data addon's tables (Vortex_UI_Data/Data.lua)
   "VortexUI", -- the public plugin API (Core/API.lua, docs/PLUGIN_API.md)
   "VortexUI_Bridge", -- set only during Vortex_UI's LoadAddOn("Vortex_UI_Options") call (UI/Launcher.lua)

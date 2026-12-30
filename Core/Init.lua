@@ -130,7 +130,11 @@ ns.Events:On("ADDON_LOADED", Init, function(_, _, name)
     ns.DB:Init()
     ns.Plugins:Boot()
     ns:InitializeModules()
-    local function timed(msg) ns.Perf.Call(nil, "/vortex " .. (msg or ""):match("^%s*(%S*)"), slash, msg) end
+    local function timed(msg)
+        local command = "/vortex " .. (msg or ""):match("^%s*(%S*)")
+        ns.Health.Note(command)
+        ns.Perf.Call(nil, command, slash, msg)
+    end
     RegisterNewSlashCommand(timed, "vortex", "vui")
     RegisterNewSlashCommand(timed, "pui", "phoenix") -- (the old name's commands)
     Init.inherited = inherited
@@ -138,6 +142,7 @@ end)
 
 ns.Events:On("PLAYER_LOGIN", Init, function()
     ns.Perf:Start()
+    ns.Health:Start()
     ns:EnableModules()
     ns.SafeCall(ns.Config.RegisterBlizzard, ns.Config)
     if Init.inherited then ns:Print(L.INHERITED) end

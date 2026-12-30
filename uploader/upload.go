@@ -14,7 +14,8 @@ import (
 const (
 	batchReports = 100
 	batchBytes   = 600 << 10
-	schema       = 1
+	schema       = 1 // of VortexUIBugsDB
+	uploadSchema = 2 // of an upload: errors, sessions and crashes with their context
 )
 
 type uploadBody struct {
@@ -22,17 +23,20 @@ type uploadBody struct {
 	InstallID string   `json:"installId"`
 	Uploader  string   `json:"uploader"`
 	Reports   []Report `json:"reports"`
+	Session   int64    `json:"session,omitempty"`
+	Addons    any      `json:"addons,omitempty"`
 }
 
 // UploadResult is the server's answer.
 type UploadResult struct {
-	OK         bool             `json:"ok"`
-	Accepted   int              `json:"accepted"`
-	Updated    int              `json:"updated"`
-	Duplicates int              `json:"duplicates"`
-	Error      string           `json:"error"`
-	Stored     map[string]int64 `json:"stored"` // the receipt: report id -> the count the server's database holds now
-	App        AppNews          `json:"app"`
+	OK         bool              `json:"ok"`
+	Accepted   int               `json:"accepted"`
+	Updated    int               `json:"updated"`
+	Duplicates int               `json:"duplicates"`
+	Error      string            `json:"error"`
+	Stored     map[string]int64  `json:"stored"` // the receipt: report id -> the count the server's database holds now
+	App        AppNews           `json:"app"`
+	Fixed      map[string]string `json:"fixed"` // errors of this account that a version has fixed: hash -> version
 	Rejected   []struct {
 		ID     string `json:"id"`
 		Reason string `json:"reason"`
@@ -90,7 +94,12 @@ func Batches(rs []Report) [][]Report {
 
 // Send posts one batch for one install.
 func (u *Uploader) Send(installID string, rs []Report) (*UploadResult, error) {
-	body, err := json.Marshal(uploadBody{Schema: schema, InstallID: installID, Uploader: version, Reports: rs})
+	addons, session := addonsOf(rs)
+	rs = append([]Report(nil), rs...)
+	for i := range rs {
+		rs[i].Addons = nil
+	}
+	body, err := json.Marshal(uploadBody{Schema: uploadSchema, InstallID: installID, Uploader: version, Reports: rs, Session: session, Addons: addons})
 	if err != nil {
 		return nil, &FatalError{Err: err}
 	}

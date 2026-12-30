@@ -484,11 +484,19 @@ ns.RegisterLocale("enUS", {
     BUGS_POPUP_DESC = "Blizzard's own Lua error popup (the scriptErrors setting). Turn it off to stay uninterrupted and read errors here. Blizzard's blocked-action dialog cannot be hidden safely.",
     BUGS_UPLOAD_HEADER = "Upload reports to VQ8S.com",
     BUGS_SHARE = "Send error reports to the author",
-    BUGS_SHARE_DESC = "Sends the error text, call stack, local variables, addon and game version and client language to VQ8S.com. Character names, realms, chat and account details are removed first. Needs Vortex Uploader running; a change reaches it at your next /reload or logout.",
+    BUGS_SHARE_DESC = "Sends errors with their call stack, local variables and what happened just before, a short record of each session (length, class, specialization, zone, addons in use), and crashes of the game, to VQ8S.com. Character names, realms, chat and account details are removed first. Needs the Vortex app running; a change reaches it at your next /reload or logout.",
     BUGS_SHARE_ON = "Error reports will be sent to the author while Vortex Uploader runs (from your next /reload or logout).",
     BUGS_SUMMARY = "Bugs this session: %d (%d occurrences). Saved in total: %d.",
     BUGS_SHARE_OFF = "Error reports stay on this PC. Vortex Uploader skips this account from your next /reload or logout.",
-    BUGS_SHARE_NOTICE = "Error reports are sent to the author when Vortex Uploader is running. Character names, realms and chat are never included. You can turn this off on the Bugs page of the Vortex settings.",
+    BUGS_SHARE_NOTICE = "While the Vortex app runs, it sends errors, session records and what made the game stutter to the author of Vortex UI. Character names, realms and chat are never included. Switch it off with /vortex bugs share off, or only the performance part with /vortex bugs perf off.",
+    BUGS_FIXED_IN = "Fixed in %s: update Vortex UI",
+    BUGS_DELIVERY_NONE = "The Vortex app has not sent anything since the last update of the addon.",
+    BUGS_DELIVERY_WAITING = "%d still waiting.",
+    BUGS_DELIVERY = "Last sent %s: %d confirmed in all. Vortex app %s.",
+    BUGS_PERF_OFF = "The performance log stays on this PC (from your next /reload or logout).",
+    BUGS_PERF_ON = "The performance log will be sent with your error reports (from your next /reload or logout).",
+    BUGS_PERF_DESC = "Sends what made the game stutter: frames per second, long frames with the zone, the slowest steps of Vortex UI, and how much time each addon takes. It helps to find lag that only happens on some computers.",
+    BUGS_PERF = "Send the performance log too",
     BUGS_UPLOAD_TEXT = "Addons cannot reach the internet, so reports are only saved to your PC (WTF\\Account\\<account>\\SavedVariables\\Vortex_UI.lua) when you log out or /reload. The Vortex Uploader app for Windows reads that file and sends new reports to VQ8S.com, where they help fix Vortex UI and the addons you use. Nothing is uploaded unless you run the app. Download it from the page below.",
     BUGS_WEBSITE = "Vortex UI on VQ8S.com",
     BUGS_INSTALL_ID = "Install ID",
@@ -675,7 +683,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_BETTER = "Improved",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.\n- Every theme has an edge of its own, all around the screen: blue flames for Vortex, sparks for Phoenix, and ice, lightning, vines, thorns or mist for the others. Appearance > Glows and effects says where.\n- A new default layout: chat in both bottom corners, damage and healing meters over the right one, everything else clear of them. Open the setup to use it.\n- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.\n- VigWigs and LittleVigs: every boss and its abilities in one browser, with your own names for them. On WoW Forever the timers learn from your own pulls.", -- (written for 2.11.0)
+    WHATS_NEW_BODY = "- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.\n- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.\n- Every theme has an edge of its own, all around the screen: blue flames for Vortex, sparks for Phoenix, and ice, lightning, vines, thorns or mist for the others. Appearance > Glows and effects says where.\n- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.\n- VigWigs and LittleVigs: every boss and its abilities in one browser, with your own names for them. On WoW Forever the timers learn from your own pulls.", -- (written for 2.12.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text

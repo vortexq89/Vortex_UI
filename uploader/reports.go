@@ -5,28 +5,33 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strings"
 )
 
 // Report is one entry of VortexUIBugsDB.reports, in the shape the website expects (contract v1).
 type Report struct {
-	ID           string `json:"id"`
-	Hash         string `json:"hash"`
-	Kind         string `json:"kind"`
-	Message      string `json:"message"`
-	Stack        string `json:"stack"`
-	Locals       string `json:"locals"`
-	Count        int64  `json:"count"`
-	FirstSeen    int64  `json:"firstSeen"`
-	LastSeen     int64  `json:"lastSeen"`
-	Session      int64  `json:"session"`
-	AddonVersion string `json:"addonVersion"`
-	Interface    int64  `json:"interface"`
-	Build        string `json:"build"`
-	Locale       string `json:"locale"`
-	Source       string `json:"source"`
-	Flavor       string `json:"flavor,omitempty"`
+	ID           string         `json:"id"`
+	Hash         string         `json:"hash"`
+	Kind         string         `json:"kind"`
+	Message      string         `json:"message"`
+	Stack        string         `json:"stack"`
+	Locals       string         `json:"locals"`
+	Count        int64          `json:"count"`
+	FirstSeen    int64          `json:"firstSeen"`
+	LastSeen     int64          `json:"lastSeen"`
+	Session      int64          `json:"session"`
+	AddonVersion string         `json:"addonVersion"`
+	Interface    int64          `json:"interface"`
+	Build        string         `json:"build"`
+	Locale       string         `json:"locale"`
+	Source       string         `json:"source"`
+	Flavor       string         `json:"flavor,omitempty"`
+	Module       string         `json:"module,omitempty"`
+	Severity     string         `json:"severity,omitempty"`
+	Context      map[string]any `json:"context,omitempty"` // what else was going on, or the numbers of a session
+	Addons       any            `json:"addons,omitempty"`  // of a session: the other addons; an upload names those of its newest one
 }
 
 // BugsDB is what one account's SavedVariables file holds.
@@ -35,9 +40,9 @@ type BugsDB struct {
 	Account   string
 	Schema    int64
 	InstallID string
-	Share     bool // "Send error reports to the author" in the addon; only an explicit false turns it off
-	Reports   []Report
-	Skipped   int // entries that were not usable reports
+	Share     bool     // "Send error reports to the author" in the addon; only an explicit false turns it off
+	Reports   []Report // errors and sessions
+	Skipped   int      // entries that were not usable reports
 }
 
 const savedVariable = "VortexUIBugsDB"
@@ -113,6 +118,19 @@ func ReadBugsDB(path string) (*BugsDB, error) {
 			FirstSeen: integer(t, "firstSeen"), LastSeen: integer(t, "lastSeen"), Session: integer(t, "session"),
 			AddonVersion: str(t, "addonVersion"), Interface: integer(t, "interface"), Build: str(t, "build"),
 			Locale: str(t, "locale"), Source: str(t, "source"), Flavor: str(t, "flavor"),
+			Context: contextOf(t, "context"),
+		}
+		if r.Context == nil {
+			r.Context = map[string]any{}
+		}
+		if z := str(t, "zone"); z != "" {
+			r.Context["zone"] = z
+		}
+		if v, ok := t.Get("combat"); ok {
+			r.Context["combat"] = v == true
+		}
+		if m := reModule.FindStringSubmatch(r.Message + "\n" + r.Stack); m != nil && r.Source == "Vortex_UI" {
+			r.Module = m[1]
 		}
 		if r.ID == "" || r.Hash == "" || r.Message == "" {
 			db.Skipped++
@@ -123,5 +141,13 @@ func ReadBugsDB(path string) (*BugsDB, error) {
 		}
 		db.Reports = append(db.Reports, r)
 	}
+	perf := true
+	if v, ok := root.Get("sharePerf"); ok {
+		perf = v != false
+	}
+	db.Reports = append(db.Reports, readSessions(root, perf)...)
 	return db, nil
 }
+
+// reModule finds the folder of Vortex UI an error came from: "Skins" of Vortex_UI_Skins, "" for the addon's core.
+var reModule = regexp.MustCompile(`AddOns[/\\]Vortex_UI_([A-Za-z]+)[/\\]`)

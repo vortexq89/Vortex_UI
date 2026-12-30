@@ -15,7 +15,8 @@ VortexUIBugsDB = {
     installId = "3f9a0c17be42d905",   -- random 16 hex, created once, no personal data
     session = 42,                     -- +1 on every login and /reload
     share = true,                     -- "Send error reports to the author"; the uploader skips the account when false
-    shareNotice = true,               -- the one-time chat notice about share has been shown
+    sharePerf = true,                 -- "Send the performance log too"; counts only together with share
+    shareNotice = 2,                  -- which wording of the chat notice was shown; it counts up when more is sent
     reports = {                       -- newest last, capped (default 500)
         {
             id = "3f9a0c17be42d905-42-1",  -- <installId>-<session>-<n>
@@ -27,13 +28,25 @@ VortexUIBugsDB = {
             count = 3, firstSeen = 1792000000, lastSeen = 1792000420, session = 42,
             addonVersion = "2.0.0", interface = 120105, build = "12.1.5.70448", locale = "enUS",
             flavor = "retail", zone = "Dornogal", combat = false,
+            context = { class = "MONK", spec = 270, level = 90, group = 5, instance = "party", difficulty = 8, encounter = nil,
+                scale = 0.71, uptime = 840, trail = { "12 s: setting Chat.fontSize 14", "839 s: fight begins" } },
             source = "Foo",                 -- "Vortex_UI" | "<addon folder>" | "Blizzard" | "Unknown"
             uploaded = false,
             reported = true,                -- optional: the player marked it in the viewer; not sent, ignore
         },
     },
+    sessions = {                      -- newest first, 30 at most; written at logout and /reload (Core/Health.lua)
+        { id = "3f9a0c17be42d905-42-0", session = 42, time = 1792000420, length = 840, errors = 1, others = 0, dropped = 0,
+          catcher = "own",            -- "own" | "buggrabber" | "lost" (another addon took the error handler over)
+          modules = { "Bugs", ... }, addons = { { name = "Details", version = "1.2", loaded = true } },
+          -- class, spec, level, group, instance, scale, versions as above
+          perf = { frames = 84000, ms = 840000, worst = 80, over = { 9, 4, 0, 0 }, -- frames over 33, 50, 100, 250 ms
+              stutters = { vortex = 2, addon = 1, loading = 0, game = 0 }, steps = { ... }, long = { ... }, cpu = { ... } } },
+    },
 }
 ```
+
+A session under a minute without an error is not written. `perf` is missing while sharePerf is off.
 
 ## Field notes
 
@@ -71,8 +84,17 @@ reports to `https://vq8s.com/phoenix/api/ingest`. Download it from <https://vq8s
 *Bugs → Upload reports to VQ8S.com* holds the **Send error reports to the author** switch and shows the install ID
 so players can quote it. `/vortex bugs share` toggles the switch, `/vortex bugs share on|off` sets it.
 
+An upload has schema 2: errors with their `context`, each session as `kind = "heartbeat"`, and crashes of the game as `kind = "crash"`
+(`uploader/crash.go` reads only named lines of the game's own `Errors/*_Crash_*.txt`; none is sent when an account of that game has
+`share = false`). The receipt also names the errors of this install that a version has fixed, and the app writes both into
+`Interface/AddOns/Vortex_UI/Sim/Delivery.lua` (`VortexUIDelivery`), which the addon reads at login. On the website: Performance and
+Health in the admin, a line on the owner's Discord for a crash, a new error of the newest version or one that came back
+(`worker/phoenix/alerts.mjs`, six an hour at most), sessions deleted after 90 days, one install deletable whole. What is sent is
+listed for players on <https://vq8s.com/vortex-ui/sentinel>: change that page together with this.
+
 ## What is guaranteed, and what is not
 
 From the moment the game has written the file, a report arrives: the uploader (1.4.0+) keeps it on the PC until the server's
 receipt names it. Before that moment nobody can help: an addon cannot write to the disk, the game does it at `/reload`, logout
-and exit. When the game itself crashes, what was caught since the last save is gone.
+and exit. When the game itself crashes, what was caught since the last save is gone;
+the app then reads from the game's crash file which addon, function and lines it was in.

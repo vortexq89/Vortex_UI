@@ -248,7 +248,7 @@ end
 ---------------------------------------------------------------- environment
 -- Globals that must start out nil (libraries create them; SavedVariables start empty).
 local NIL = { PhoenixUIDB = true, PhoenixUIBugsDB = true, PhoenixUIDevDB = true, PhoenixUISimDB = true, VortexUIDB = true, VortexUIBugsDB = true, Phoenix_UIDB = true, Phoenix_UIPerCharDB = true, BugGrabber = true,
-    VortexUISimDB = true, VortexUISimResults = true, SimulationcraftAPI = true }
+    VortexUISimDB = true, VortexUISimResults = true, VortexUIDelivery = true, SimulationcraftAPI = true }
 local postCalls = {} -- TooltipDataProcessor.AddTooltipPostCall registrations
 local fakeClock = { precise = 0 } -- what GetTimePreciseSec and (when set) GetTime say; a test moves them
 local env_cbor -- last payload given to the CBOR stub, so export -> decode round-trips
@@ -1000,7 +1000,23 @@ end)
 try("bugs share", function()
     local E, db, bugs = ns.Errors, env.VortexUIBugsDB, ns.modules.Bugs
     assert(db.share == true and E:GetShare(), "share must default to true")
-    assert(db.shareNotice == true and not E:TakeShareNotice(), "the share notice must show exactly once")
+    assert(db.shareNotice == 2 and not E:TakeShareNotice(), "the share notice must show exactly once")
+    db.shareNotice = true -- told before more was sent than errors: told once more
+    assert(E:TakeShareNotice() and not E:TakeShareNotice(), "who knew the old notice is told again, once")
+    assert(db.sharePerf == true and E:GetSharePerf(), "the performance log is on by default")
+    bugs:OnSlash("perf off")
+    assert(db.sharePerf == false and not E:GetSharePerf() and E:GetShare(), "/vortex bugs perf off")
+    bugs:OnSlash("perf")
+    assert(E:GetSharePerf(), "/vortex bugs perf toggles back on")
+    db.share = false
+    assert(not E:GetSharePerf(), "no performance log from an account that sends nothing")
+    db.shareNotice = nil
+    assert(not E:TakeShareNotice(), "who switched it off is not told that it is on")
+    -- the setup's suggestions never switch it on again
+    for _, h in ipairs(ns.Config.Setup and ns.Config.Setup.HELPERS or {}) do
+        if h.key == "reports" or h.key == "perflog" then assert(h.personal and not h.want, h.key .. " can be suggested") end
+    end
+    db.share = true
     bugs:OnSlash("share off")
     assert(db.share == false and not E:GetShare(), "/vortex bugs share off")
     bugs:OnSlash("share")
@@ -1016,6 +1032,68 @@ try("bugs share", function()
     db.share = nil -- an install from before the setting: missing means on
     assert(E:GetShare(), "a missing flag reads as on")
     db.share = true
+end)
+-- what led to an error, how the session went, files of two versions, and what the app answered (Core/Health.lua)
+try("health of a session", function()
+    local E, H, db, bugs = ns.Errors, ns.Health, env.VortexUIBugsDB, ns.modules.Bugs
+    local keep = { clock = fakeClock.game, addons = rawget(env, "C_AddOns"), sessions = db.sessions }
+    E:Clear("all")
+    db.sessions = nil
+    for i = 1, 40 do H.Note("step " .. i) end
+    ns.Events:Fire("VUI_SETTING_CHANGED", "Chat", "fontSize", 14)
+    ns.Events:Fire("VUI_SETTING_CHANGED", "Chat", "note", "Tester's secret text")
+    local r = E:Record("error", "Interface/AddOns/Vortex_UI/Core/X.lua:1: broke", "", "")
+    local c = r.context
+    assert(#c.trail == 15 and c.trail[14]:find("setting Chat.fontSize 14", 1, true) and c.trail[15]:find("setting Chat.note changed", 1, true),
+        "the trail: " .. table.concat(c.trail, " | "))
+    assert(c.class and c.uptime >= 0, "class and time")
+    H.Note("later")
+    assert(#c.trail == 15 and not c.trail[15]:find("later", 1, true), "a report keeps the trail of its moment")
+    -- the session: written with an error however short, and a quiet one only after a minute
+    H:Save()
+    local s = db.sessions[1]
+    assert(#db.sessions == 1 and s.id == ("%s-%d-0"):format(db.installId, db.session) and s.errors == 1 and s.others == 0, "session record")
+    assert(#s.modules > 5 and s.perf and s.perf.stutters and s.catcher == "own", "modules, performance, catcher")
+    db.sharePerf = false
+    H:Save()
+    assert(db.sessions[1].perf == nil and db.sessions[1].modules, "no performance numbers once that is off")
+    db.sharePerf = true
+    for _ = 1, 40 do H:Save() end
+    assert(#db.sessions == 30, "sessions pile up")
+    E:Clear("all")
+    -- nobody's name anywhere in it
+    local function walk(t) for k, v in pairs(t) do
+        if type(v) == "table" then walk(v) else assert(not tostring(v):find("Tester", 1, true), "a name in the session: " .. tostring(k)) end
+    end end
+    walk(db.sessions)
+    -- a flood of another addon does not push out Vortex's own errors
+    local cap = E.cap
+    E.cap = 5
+    E:Record("error", "Interface/AddOns/Vortex_UI/Core/Y.lua:1: ours", "", "")
+    for i = 1, 9 do E:Record("error", "Interface/AddOns/Loud/L.lua:1: " .. ("z"):rep(i), "", "") end
+    assert(#db.reports == 5 and db.reports[1].source == "Vortex_UI", "Vortex's own error was dropped first")
+    E.cap = cap
+    E:Clear("all")
+    -- files of two versions
+    local version = { Vortex_UI = ns.version, Vortex_UI_Skins = ns.version, Vortex_UI_Chat = "1.0.0", Other = "7" }
+    local names = { "Vortex_UI", "Vortex_UI_Skins", "Vortex_UI_Chat", "Other" }
+    rawset(env, "C_AddOns", { GetNumAddOns = function() return #names end, GetAddOnInfo = function(i) return names[i] end,
+        IsAddOnLoaded = function() return true end, GetAddOnMetadata = function(n) return version[n] end })
+    assert(not H:CheckFiles() and db.reports[1].message:find("Vortex_UI_Chat 1.0.0 beside", 1, true), "files of two versions")
+    version.Vortex_UI_Chat = ns.version
+    assert(H:CheckFiles(), "files of one version")
+    H:Save()
+    local list = db.sessions[1].addons
+    assert(#list == 1 and list[1].name == "Other" and list[1].version == "7", "the other addons with their versions")
+    rawset(env, "C_AddOns", keep.addons)
+    -- the app's answer
+    assert(bugs:DeliveryText() == ns.L.BUGS_DELIVERY_NONE, "nothing sent yet")
+    env.VortexUIDelivery = { app = "1.5.0", installs = { [db.installId] = { at = 1798600000, sent = 12, waiting = 2, fixed = { [r.hash] = "9.9.9" } } } }
+    H.ReadAnswer()
+    assert(env.VortexUIDelivery == nil and bugs:DeliveryText():find("1.5.0", 1, true) and bugs:DeliveryText():find("12", 1, true), "delivery line")
+    assert(H:FixedIn(r) == "9.9.9" and H:FixedIn({ hash = "0" }) == nil and H:FixedIn({ hash = r.hash, addonVersion = "9.9.9" }) == nil, "fixed in")
+    E:Clear("all")
+    db.sessions = keep.sessions
 end)
 -- privacy: what is stored (and so what the uploader can send) carries no identity
 try("bugs scrub", function()

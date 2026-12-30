@@ -37,6 +37,7 @@
     <Script file="ShareLink.lua"/>
     <Script file="Weekly.lua"/>
     <Script file="Teleports.lua"/>
+    <Script file="Health.lua"/>
     <Script file="Diag.lua"/>
     <Script file="DevDiag.lua"/>
     <Script file="API.lua"/>

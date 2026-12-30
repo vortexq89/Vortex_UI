@@ -1,0 +1,33 @@
+================================================================================
+World of Warcraft: Retail Build (build 71586)
+
+Exe:      D:\Games\World of Warcraft\_retail_\Wow.exe
+Command:  "D:\Games\World of Warcraft\_retail_\Wow.exe" -launcherlogin -uid wow
+Time:     Dec 27, 2026  8:26:47.658 AM
+--------------------------------------------------------------------------------
+Exception: 0xC00000FD (STACK_OVERFLOW) at 00007ff6b83852ad 0x0000000000000001 0x00000054c1ae3fd8
+ProcessID: 34368
+<ExceptionType> Crash
+<Version> 12.1.7.71586
+--------------------
+    Lua Stack
+--------------------
+#1 [C]: in function 'SetFontObject'
+ (*temporary)=<table> Sometester
+#2 Interface/AddOns/Vortex_UI/Core/Skin.lua:625: in function <Interface/AddOns/Vortex_UI/Core/Skin.lua:622>
+ secret="Sometester"
+#3 Interface/AddOns/Vortex_UI_Skins/Dress.lua:257: in function 'Undress' for Sometester
+<Config> Retail
+<Locale.Text> enUS
+<Addons.Current> Vortex_UI
+<Addons.Current.Function> EditBox:SetFontObject
+<Set.Addons.All.Loaded> Vortex_UI 2.1.0
+<Set.Addons.All.Loaded> Vortex_UI_Skins 2.1.0
+<Set.Addons.All.Loaded> Details 1.2
+<Set.Addons.All.Unloaded> BigWigs
+<UIReloads> 0
+<LuaErrors> 3
+<Realm.Name> Somerealm
+<Realm.IP> 37.244.29.251:0
+<Character.Info.Class> Monk
+<CVar.accountName> someone

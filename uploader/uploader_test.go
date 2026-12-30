@@ -163,7 +163,7 @@ func TestCycleEndToEnd(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s := app.Cycle(true); s.Err != nil || s.Accepted != 5 || len(got) != 1 || got[0].InstallID != "7f3a9c2e5b1d4e60" || got[0].Schema != 1 {
+	if s := app.Cycle(true); s.Err != nil || s.Accepted != 5 || len(got) != 1 || got[0].InstallID != "7f3a9c2e5b1d4e60" || got[0].Schema != 2 {
 		t.Fatalf("first: %+v %d", s, len(got))
 	}
 	if s := app.Cycle(true); s.Pending != 0 || len(got) != 1 {

@@ -1,0 +1,6 @@
+Errors now remember what happened just before them, so they can be fixed faster
+The Bugs page says what was sent, what still waits, and which errors a newer version has fixed
+With the Vortex app, what makes your game stutter helps too: on by default, with its own switch on the Bugs page and in the setup
+If the game itself crashes, the Vortex app 1.5.0 reports which addon and line it was in, nothing about your character
+A half-copied update of Vortex UI is noticed and says so
+What is sent, and what never is: vq8s.com/vortex-ui/sentinel

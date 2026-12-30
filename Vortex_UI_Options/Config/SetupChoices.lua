@@ -309,6 +309,13 @@ I.HELPERS = {
       desc = "QUALITY_FEED_DESC", want = function(_, p) return p.quests end },
     { key = "sky", icon = "skyriding", module = "Quality", path = "skyriding.enabled", label = "QUALITY_SKYRIDING",
       desc = "QUALITY_SKYRIDING_DESC", feature = "skyriding", want = function(_, p) return p.quests end },
+    -- what is sent to the author: only the player's own click changes it, never a suggestion
+    { key = "reports", icon = "upload", module = "Bugs", label = "BUGS_SHARE", desc = "BUGS_SHARE_DESC", personal = true,
+      has = function() return true end,
+      get = function() return ns.Errors:GetShare() end, set = function(on) ns.modules.Bugs:SetShare(on) end },
+    { key = "perflog", icon = "fps", module = "Bugs", label = "BUGS_PERF", desc = "BUGS_PERF_DESC", personal = true,
+      has = function() return ns.Errors:GetShare() end,
+      get = function() return ns.Errors:GetSharePerf() end, set = function(on) ns.modules.Bugs:SetSharePerf(on) end },
 }
 
 -- The windows beyond what the screen has room for stay closed.
@@ -348,7 +355,7 @@ function I:Suggest()
     if busy() then return false end
     st.played = true
     for _, h in ipairs(self.HELPERS) do
-        if self:Offers(h) then
+        if not h.personal and self:Offers(h) then
             local own = st.helpers[h.key]
             if own == nil then own = h.want(self:Role(), st.play) and true or false end
             put(h, own)

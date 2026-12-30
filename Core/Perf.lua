@@ -417,6 +417,38 @@ function P:Lines(brief)
     return out
 end
 
+-- The same as numbers, for the session record (Core/Health.lua): the worst steps and stutters, whatever else runs, no text to read.
+function P:Numbers(maxSteps, maxStutters)
+    local function round(v) return math.floor((v or 0) * 100 + 0.5) / 100 end
+    local by = self:Counts()
+    local out = { frames = frames.n, ms = math.floor(frames.ms), worst = round(frames.worst), over = CopyTable(frames.over), stutters = by,
+        steps = {}, long = {}, cpu = {}, others = {} }
+    local list = {}
+    for text, s in pairs(steps) do list[#list + 1] = { text = text, s = s, worst = s.worst } end
+    sorted(list, "worst")
+    for i = 1, math.min(maxSteps, #list) do
+        local s = list[i].s
+        out.steps[i] = { text = list[i].text:sub(1, 160), n = s.n, ms = round(s.ms), worst = round(s.worst), fights = s.fights,
+            loading = s.loading }
+    end
+    list = {}
+    for i, s in ipairs(stutters) do list[i] = s end
+    sorted(list, "ms")
+    for i = 1, math.min(maxStutters, #list) do
+        local s = list[i]
+        out.long[i] = { ms = math.floor(s.ms), usual = math.floor(s.usual or 0), who = s.who, vortex = round(s.vortex),
+            other = s.other and s.other.name, otherMs = s.other and round(s.other.v), step = s.step and s.step:sub(1, 160),
+            zone = s.zone, group = s.group, combat = s.combat }
+    end
+    local average = metric("SessionAverageTime")
+    if average and C_AddOnProfiler then
+        local _, mine = own(average)
+        for _, x in ipairs(mine) do out.cpu[x.name] = math.floor(x.v * 10000 + 0.5) / 10000 end
+        for i, x in ipairs(others(average, 5)) do out.others[i] = { name = x.name, ms = math.floor(x.v * 10000 + 0.5) / 10000 } end
+    end
+    return out
+end
+
 function P:Reset()
     wipe(steps); wipe(stutters)
     stepCount = 0

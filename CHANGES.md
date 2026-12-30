@@ -2,6 +2,19 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.12.0 (30 Dec 2026)
+
+### New
+- **Reports that explain themselves** (30 Dec): an error now remembers what happened just before it, such as a setting you changed or a fight that began. Each session leaves a short record too, so an error that is rare can be told from one that is common.
+- **The performance log helps too** (30 Dec): with the Vortex app, what made your game stutter reaches the author as well. It is on by default and has its own switch: Bugs > Send the performance log too, or `/vortex bugs perf off`.
+- **See what became of your reports** (30 Dec): the Bugs page says when they were last sent, how many are confirmed and how many wait. An error that a newer version has fixed says so in the list.
+- **Crashes of the game** (30 Dec): when the game itself crashes, the Vortex app 1.5.0 reads which addon and which line it was in, and nothing else.
+- **A half-copied update is noticed** (30 Dec): if some of Vortex UI's folders are from another version, it tells you to install it again.
+
+### Changed
+- An addon that fails all the time can no longer push Vortex UI's own errors out of the list.
+- The setup asks about both kinds of reports.
+
 ## 2.11.0 (30 Dec 2026)
 
 ### New

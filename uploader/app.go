@@ -29,6 +29,10 @@ type App struct {
 	status    string
 	sims      *SimService // nil with --no-sim / --dry-run
 	out       *Outbox
+	seenIn    map[string]map[string]bool // game folder -> its accounts that send reports
+	badReads  map[string]int             // file -> how often in a row it could not be read
+	accounts  map[string]string          // file -> its install id, "" when it sends nothing
+	optedOut  map[string]bool
 	misses    int       // uploads in a row that did not get through
 	update    string    // a newer version of this app
 	asked     time.Time // when we last looked for one
@@ -36,8 +40,8 @@ type App struct {
 
 // Summary of one cycle.
 type Summary struct {
-	Folders, Files, Reports, Pending, Accepted, Updated, Duplicates, Rejected, OptedOut, Confirmed int
-	Err                                                                                            error
+	Folders, Files, Reports, Pending, Accepted, Updated, Duplicates, Rejected, OptedOut, Confirmed, Unread int
+	Err                                                                                                    error
 }
 
 func (s Summary) String() string {
@@ -65,7 +69,7 @@ func NewApp(dataDir string, log *Logger, extraWow []string, endpoint, key string
 	}
 	WriteTemplate(dataDir)
 	return &App{cfg: cfg, cfgPath: path, dataDir: dataDir, log: log, state: LoadState(dataDir), out: LoadOutbox(dataDir), up: NewUploader(cfg.Endpoint, cfg.IngestKey),
-		extraWow: append(extraWow, cfg.WowPaths...), dryRun: dry, done: map[string]time.Time{}, status: "Starting"}, nil
+		extraWow: append(extraWow, cfg.WowPaths...), dryRun: dry, done: map[string]time.Time{}, seenIn: map[string]map[string]bool{}, badReads: map[string]int{}, accounts: map[string]string{}, optedOut: map[string]bool{}, status: "Starting"}, nil
 }
 
 func (a *App) Status() string     { a.mu.Lock(); defer a.mu.Unlock(); return a.status }
@@ -100,6 +104,8 @@ func (a *App) Cycle(force bool) Summary {
 	folders := a.folders(force)
 	s.Folders = len(folders)
 	for _, r := range folders {
+		newest, newestFile, quiet := "", "", false // the account played last, and whether one of them sends nothing
+		var newestAt time.Time
 		for _, f := range SavedVariablesFiles(r) {
 			s.Files++
 			st, err := os.Stat(f)
@@ -107,18 +113,32 @@ func (a *App) Cycle(force bool) Summary {
 				continue
 			}
 			if !force && a.done[f].Equal(st.ModTime()) {
+				if id := a.accounts[f]; id == "" {
+					quiet = quiet || a.optedOut[f]
+				} else if st.ModTime().After(newestAt) {
+					newest, newestFile, newestAt = id, f, st.ModTime()
+				}
 				continue
 			}
-			ok := a.file(f, &s)
+			ok := a.file(r, f, &s)
 			if ok {
 				a.done[f] = st.ModTime()
 			}
+			if id := a.accounts[f]; id == "" {
+				quiet = quiet || a.optedOut[f]
+			} else if st.ModTime().After(newestAt) {
+				newest, newestFile, newestAt = id, f, st.ModTime()
+			}
+		}
+		if newest != "" && !quiet { // a crash file does not say whose it is: with one account that said no, none is sent
+			a.crashes(r, newest, newestFile, &s)
 		}
 	}
 	a.saveOutbox() // on the disk before anything goes out
 	if !a.dryRun && !a.cfg.Disabled {
 		a.deliver(&s)
 		a.saveOutbox()
+		a.writeDelivery()
 	}
 	if err := a.state.Save(); err != nil {
 		a.log.Printf("could not save state: %v", err)
@@ -129,6 +149,8 @@ func (a *App) Cycle(force bool) Summary {
 		a.setStatus(fmt.Sprintf("%d report(s) kept until they get through: %v", waiting, s.Err))
 	case s.Err != nil:
 		a.setStatus("Waiting: " + s.Err.Error())
+	case s.Unread > 0:
+		a.setStatus(fmt.Sprintf("%d file(s) of the game could not be read, see the log", s.Unread))
 	case refused > 0:
 		a.setStatus(fmt.Sprintf("Delivered, %d kept for a newer version of this app", refused))
 	case s.Confirmed > 0:
@@ -213,6 +235,7 @@ func (a *App) send(install string, b []Report, s *Summary) error {
 		}
 	}
 	a.state.MarkSent(sure)
+	a.state.Confirm(install, len(sure), res.Fixed)
 	s.Accepted += res.Accepted
 	s.Updated += res.Updated
 	s.Duplicates += res.Duplicates
@@ -227,12 +250,19 @@ func (a *App) send(install string, b []Report, s *Summary) error {
 }
 
 // file reads one SavedVariables file and puts what is new into the outbox; true when nothing in it is left to pick up.
-func (a *App) file(path string, s *Summary) bool {
+func (a *App) file(game, path string, s *Summary) bool {
 	db, err := ReadBugsDB(path)
 	if err != nil {
+		// WoW may be half-way through writing it: look again for a while, then only when it changes
+		a.badReads[path]++
+		if a.badReads[path] <= 3 {
+			return false
+		}
 		a.log.Printf("skipping %s: %v", path, err)
-		return true // a file WoW is half-way through writing parses next time; nothing to retry until it changes
+		s.Unread++
+		return true
 	}
+	a.badReads[path], a.accounts[path], a.optedOut[path] = 0, "", false
 	if db == nil {
 		return true
 	}
@@ -255,9 +285,15 @@ func (a *App) file(path string, s *Summary) bool {
 			a.log.Printf("forgot %d report(s) that waited for this account", n)
 		}
 		s.OptedOut++
+		a.optedOut[path] = true
 		a.log.Printf("skipping %s (account %s): \"Send error reports to the author\" is off in Vortex UI", path, db.Account)
 		return true
 	}
+	a.accounts[path] = db.InstallID
+	if a.seenIn[game] == nil {
+		a.seenIn[game] = map[string]bool{}
+	}
+	a.seenIn[game][db.InstallID] = true
 	pending := a.state.Pending(db.Reports)
 	s.Pending += len(pending)
 	if len(pending) == 0 {
@@ -280,6 +316,24 @@ func (a *App) file(path string, s *Summary) bool {
 	}
 	a.out.Put(db.InstallID, pending)
 	return true
+}
+
+// crashes puts new crash files of one game into the outbox, under the account that played last.
+func (a *App) crashes(game, install, file string, s *Summary) {
+	list := Crashes(game)
+	for i := range list {
+		list[i].ID = install + "-" + list[i].ID
+	}
+	pending := a.state.Pending(list)
+	s.Pending += len(pending)
+	scrub := NewScrubber(file)
+	for i, r := range pending {
+		a.log.Printf("crash of the game found: %s", firstLine(r.Message))
+		pending[i] = scrub.Report(r)
+	}
+	if !a.dryRun && !a.cfg.Disabled {
+		a.out.Put(install, pending)
+	}
 }
 
 func firstLine(s string) string {

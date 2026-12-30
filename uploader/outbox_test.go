@@ -20,6 +20,7 @@ type fakeServer struct {
 	status int
 	raw    string // answered as it is
 	calls  int
+	bodies []uploadBody
 }
 
 func newFake(t *testing.T) *fakeServer {
@@ -38,6 +39,7 @@ func newFake(t *testing.T) *fakeServer {
 		var b uploadBody
 		raw, _ := io.ReadAll(r.Body)
 		_ = json.Unmarshal(raw, &b)
+		f.bodies = append(f.bodies, b)
 		stored := map[string]int64{}
 		for _, x := range b.Reports {
 			if x.ID == f.poison {
@@ -51,7 +53,8 @@ func newFake(t *testing.T) *fakeServer {
 				f.db[x.ID], stored[x.ID] = x.Count, x.Count
 			}
 		}
-		out, _ := json.Marshal(map[string]any{"ok": true, "accepted": len(b.Reports), "stored": stored})
+		out, _ := json.Marshal(map[string]any{"ok": true, "accepted": len(b.Reports), "stored": stored,
+			"fixed": map[string]string{"a1b2c3d4e5f60718": "2.13.0", "evil\"]=x": "1", "a1b2c3d4e5f60719": "evil\"} x("}})
 		_, _ = w.Write(out)
 	}))
 	t.Cleanup(f.Close)

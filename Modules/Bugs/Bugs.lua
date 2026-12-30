@@ -62,6 +62,13 @@ function M:OnSlash(rest)
         self:SetShare(on)
         return ns:Print(on and L.BUGS_SHARE_ON or L.BUGS_SHARE_OFF)
     end
+    local perf = rest:match("^perf%s*(%a*)$")
+    if perf then
+        local on = Errors:GetSharePerf()
+        if perf == "" then on = not on elseif perf == "on" then on = true elseif perf == "off" then on = false end
+        self:SetSharePerf(on)
+        return ns:Print(Errors:GetSharePerf() and L.BUGS_PERF_ON or L.BUGS_PERF_OFF)
+    end
     if rest == "count" then
         local unique, total = Errors:CountSession()
         return ns:Print(L.BUGS_SUMMARY:format(unique, total, #Errors:GetReports()))
@@ -77,6 +84,20 @@ end
 function M:SetShare(on)
     Errors:SetShare(on)
     ns.Events:Fire("VUI_SETTING_CHANGED", self.key, "share", Errors:GetShare())
+end
+
+function M:SetSharePerf(on)
+    Errors:SetSharePerf(on)
+    ns.Events:Fire("VUI_SETTING_CHANGED", self.key, "sharePerf", Errors:GetSharePerf())
+end
+
+-- What the Vortex app has done for this account, as one line for the settings and the list of errors.
+function M:DeliveryText()
+    if not Errors:GetShare() then return L.BUGS_SHARE_OFF end
+    local a = ns.Health:Delivery()
+    if not a or not a.at then return L.BUGS_DELIVERY_NONE end
+    local text = L.BUGS_DELIVERY:format(date("%Y-%m-%d %H:%M", a.at), a.sent, a.app)
+    return a.waiting > 0 and text .. " " .. L.BUGS_DELIVERY_WAITING:format(a.waiting) or text
 end
 
 ---------------------------------------------------------------- minimap indicator

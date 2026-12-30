@@ -87,6 +87,19 @@ func (o *Outbox) Waiting() map[string][]Report {
 	return out
 }
 
+// For counts what still waits for one account.
+func (o *Outbox) For(install string) int {
+	o.mu.Lock()
+	defer o.mu.Unlock()
+	n := 0
+	for _, it := range o.Items {
+		if it.Install == install && it.By != version {
+			n++
+		}
+	}
+	return n
+}
+
 func (o *Outbox) Len() (waiting, refused int) {
 	o.mu.Lock()
 	defer o.mu.Unlock()

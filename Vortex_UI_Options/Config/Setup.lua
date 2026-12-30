@@ -293,7 +293,7 @@ step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY
     text(body, "desc", "text.secondary", 0, -428, WIDTH, L.INST_HELPERS_DESC)
     body.rows = {}
     for _, h in ipairs(I.HELPERS) do
-        if I:Offers(h) or h.key == "meters" then
+        if I:Offers(h) or h.key == "meters" or h.personal then
             local n = #body.rows
             local r = switchCard(body, w, 38, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
             W.AttachTooltip(r, L[h.label], L[h.desc])

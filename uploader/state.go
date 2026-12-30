@@ -13,14 +13,15 @@ import (
 type State struct {
 	mu         sync.Mutex
 	path       string
-	Version    int                  `json:"version"`
-	Sent       map[string]SentEntry `json:"sent"`
-	LastUpload int64                `json:"lastUpload"`
-	LastError  string               `json:"lastError,omitempty"`
-	Startup    bool                 `json:"startupOffered"`
-	Sims       map[string]int64     `json:"sims,omitempty"`        // sim request id -> when it was answered
-	SimAnswer  string               `json:"simcConsent,omitempty"` // "yes" / "no": the SimulationCraft download question
-	SimVersion string               `json:"simcConsentVersion,omitempty"`
+	Version    int                   `json:"version"`
+	Sent       map[string]SentEntry  `json:"sent"`
+	LastUpload int64                 `json:"lastUpload"`
+	LastError  string                `json:"lastError,omitempty"`
+	Startup    bool                  `json:"startupOffered"`
+	Sims       map[string]int64      `json:"sims,omitempty"`        // sim request id -> when it was answered
+	SimAnswer  string                `json:"simcConsent,omitempty"` // "yes" / "no": the SimulationCraft download question
+	SimVersion string                `json:"simcConsentVersion,omitempty"`
+	Delivered  map[string]*Delivered `json:"delivered,omitempty"` // account -> what the game is told
 }
 
 // SentEntry is one delivered report: its count when sent, and when we last saw it in a file.

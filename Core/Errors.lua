@@ -198,6 +198,8 @@ local function build()
     E.client = { interface = interface, build = version .. "." .. buildNumber, locale = GetLocale() }
 end
 
+E.Client = build
+
 local function notify(r, isNew)
     if not listener then return end
     queued[#queued + 1] = { r, isNew }
@@ -219,7 +221,10 @@ local function place(r)
     local list = db.reports
     list[#list + 1] = r
     while #list > E.cap do
-        local old = table.remove(list, 1)
+        -- another addon that fails all the time must not push Vortex's own errors out
+        local at = 1
+        for i, x in ipairs(list) do if x.source ~= ADDON then at = i break end end
+        local old = table.remove(list, at)
         if bySession[old.hash] == old then bySession[old.hash] = nil end
     end
 end
@@ -240,6 +245,14 @@ local function context()
     local okCombat, combat = pcall(InCombatLockdown)
     return okZone and readable(zone, 100) or "", okCombat and combat == true
 end
+E.Zone = function() return (context()) end
+
+-- What else was going on (Core/Health.lua, loaded after this file). It must never cost the report.
+local function circumstances()
+    if not ns.Health then return nil end
+    local ok, c = pcall(ns.Health.Context, ns.Health)
+    return ok and c or nil
+end
 
 local function add(kind, h, message, stack, locals, source, count)
     if not E.client then build() end
@@ -250,7 +263,7 @@ local function add(kind, h, message, stack, locals, source, count)
         count = count or 1, firstSeen = t, lastSeen = t, session = 0,
         addonVersion = ns.version, interface = E.client.interface, build = E.client.build, locale = E.client.locale,
         source = source or E.Source(message, stack), uploaded = false,
-        flavor = ns.flavor, zone = zone, combat = combat,
+        flavor = ns.flavor, zone = zone, combat = combat, context = circumstances(),
     }
     bySession[h] = r
     if db then place(r) else buffer[#buffer + 1] = r end
@@ -448,6 +461,8 @@ function E:Open(enabled)
     -- share: may VortexUploader send this account's reports to the author? On unless the player said no;
     -- installs from before the setting existed get it too. The uploader treats a missing value as true.
     if type(sv.share) ~= "boolean" then sv.share = true end
+    -- sharePerf: what cost time goes along with it. On too, but only ever together with share.
+    if type(sv.sharePerf) ~= "boolean" then sv.sharePerf = true end
     sv.session = (tonumber(sv.session) or 0) + 1
     VortexUIBugsDB = sv
     db = sv
@@ -469,11 +484,15 @@ function E:GetSession() return db and db.session or 0 end
 function E:GetInstallId() return db and db.installId or "" end
 function E:GetShare() return not db or db.share ~= false end
 function E:SetShare(on) if db then db.share = on and true or false end end
--- The one-time "reports are on by default" notice: true the first time it is asked for, then never again.
+function E:GetSharePerf() return self:GetShare() and (not db or db.sharePerf ~= false) end
+function E:SetSharePerf(on) if db then db.sharePerf = on and true or false end end
+function E:Store() return db end
+-- The one-time notice about what is sent by default. It counts up when more is sent than before, so everyone is told again.
+local NOTICE = 2
 function E:TakeShareNotice()
-    if not db or db.shareNotice then return false end
-    db.shareNotice = true
-    return true
+    if not db or db.shareNotice == NOTICE then return false end
+    db.shareNotice = NOTICE
+    return db.share ~= false
 end
 
 function E:GetReports()

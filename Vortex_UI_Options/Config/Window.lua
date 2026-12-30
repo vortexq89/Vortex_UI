@@ -799,6 +799,7 @@ function Config:Show(key)
     local f = self:Build()
     key = key or self.current or "home"
     if not self:EntryExists(key) then key = "home" end
+    ns.Health.Note("settings, page " .. key)
     if self.current and self.pages[self.current] then
         local old = self.pages[self.current]
         old:Hide()

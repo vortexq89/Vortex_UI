@@ -519,3 +519,11 @@ Turns 1 to 74 are in `docs/BUILD_LOG_2026.md`.
   `VUI_APP` in `components/vortex-ui/data.ts`, the link in its `docs/guide.md`.
   **Out** on 30 Dec, 12:02 (GitHub `app-v1.4.0` on `9fb845f`, full test 2793 s, exe checked by SHA-256; website). On the owner's PC the
   new exe took the place of the running 1.3.0 by itself, and the first five reports of WoW Forever reached the database.
+- **30 Dec 2026, turn 106 (logs and reports without gaps; 2.12.0, app 1.5.0, owner)**: "on by default" for the performance log, and
+  everything else the chain missed. The website had tables for sessions, performance and addon lists since autumn; nothing filled them.
+  **Addon**: `Core/Health.lua` (trail of the last 15 things that happened in every report; one record per session, error-free ones too;
+  folders of two versions are noticed; the app's answer), `Perf:Numbers`, `sharePerf`, another addon's flood no longer pushes out our
+  errors, a new notice for whoever knew the old one, both switches in the setup (only the player's own click changes them).
+  **App**: `sessions.go`, `crash.go` (kind, addon, Lua stack from the game's crash text), `delivery.go`, a file that cannot be read is
+  tried again and then named. **Website**: Performance page, crashes on Health, `alerts.mjs`, one player's data deletable whole ("all"
+  used to leave sessions behind), sessions gone after 90 days, the privacy page rewritten. The contract stands in `docs/BUG_REPORTS.md`.
