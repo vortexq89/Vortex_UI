@@ -272,7 +272,7 @@ end
 local function bags(c)
     local B = c.ns.modules.Bags
     local make = c.ctx.frameMethods
-    make.Initialize = function(self)
+    make.SetBagID = function(self)
         World.region(self, "icon", "tex", "BORDER"):SetAllPoints(self)
         World.region(self, "Count", "text", "OVERLAY"):SetPoint("BOTTOMRIGHT", -2, 2)
         World.region(self, "IconBorder", "tex", "OVERLAY"):Hide()
