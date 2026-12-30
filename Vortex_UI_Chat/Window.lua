@@ -146,6 +146,16 @@ function M.WakeGround(cf)
 end
 
 ---------------------------------------------------------------- window
+-- How many lines the window keeps: another number empties it, so it is set before the first messages come.
+-- (its own fading, time visible and line count are kept the first time so Restore gives them back)
+function M.WindowLines(cf)
+    local lines, s = M.db.maxLines or 0, st(cf)
+    if not s.was then
+        s.was = { fading = cf:GetFading(), time = cf:GetTimeVisible(), lines = cf:GetMaxLines() }
+    end
+    if lines > 0 and cf:GetMaxLines() ~= lines then cf:SetMaxLines(lines) end
+end
+
 function M:StyleWindow(cf)
     if not (cf and cf.GetName) then return end
     local db, s = self.db, st(cf)
@@ -167,13 +177,9 @@ function M:StyleWindow(cf)
         if s.bg then s.bg:Hide(); ns.Flame:Detach(s.bg) end
         windowTextures(cf, true)
     end
-    -- the window's own fading, time visible and line count are kept the first time so Restore gives them back
-    if not s.was then
-        s.was = { fading = cf:GetFading(), time = cf:GetTimeVisible(), lines = cf:GetMaxLines() }
-    end
+    M.WindowLines(cf)
     cf:SetFading(db.fade)
     cf:SetTimeVisible(math.max(5, db.fadeAfter or 120))
-    if (db.maxLines or 0) > 0 and cf:GetMaxLines() ~= db.maxLines then cf:SetMaxLines(db.maxLines) end
     tuck(cf.buttonFrame, db.sideButtons)
     jumpButton(cf, s)
     tuck(cf.ScrollToBottomButton, not db.scrollButton)

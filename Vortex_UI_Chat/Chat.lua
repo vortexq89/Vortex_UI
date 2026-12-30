@@ -278,7 +278,7 @@ local function onLink(_, link)
 end
 
 function M:OnEnable()
-    self:EnableMessages()
+    ns.Perf.Call("Chat/Chat.lua", "chat messages", self.EnableMessages, self)
     EventRegistry:RegisterCallback("SetItemRef", onLink, self)
     if not self.menuHooks and Menu and Menu.ModifyMenu then
         self.menuHooks = true -- hooks stay for the session; addArmory checks the setting each time
@@ -292,10 +292,10 @@ function M:OnEnable()
         ns.Hook("FCF_OpenTemporaryWindow", onNewWindow)
         ns.Hook("FCFTab_UpdateColors", tabState)
         ns.Hook("FCF_StartAlertFlash", onAlert)
-        self:HookWindows()
+        ns.Perf.Call("Chat/Chat.lua", "chat windows", self.HookWindows, self)
         if self.HookPills then self:HookPills() end
     end
-    self:Refresh()
+    ns.Perf.Call("Chat/Chat.lua", "chat look", self.Refresh, self, true)
 end
 
 function M:OnDisable()
@@ -313,23 +313,40 @@ function M:OnDisable()
     self:ApplyBubbles()
 end
 
-function M:Refresh()
+-- At the login a window behind another tab (or one nobody opened: the game has ten) gets its looks in the frames after, or
+-- when its tab is chosen first.
+local waiting = {}
+local function dressWindow(chatFrame)
+    waiting[chatFrame] = false
+    if not M:IsEnabled() then return end
+    copyButton(chatFrame):SetShown(M.db.copyButton)
+    setupEditBox(chatFrame)
+    M:StyleMessages(chatFrame)
+    if not wheelHooked[chatFrame] then
+        wheelHooked[chatFrame] = true
+        ns.HookScript(chatFrame, "OnMouseWheel", onWheel)
+        ns.HookScript(chatFrame, "OnHyperlinkEnter", onLinkEnter)
+        ns.HookScript(chatFrame, "OnHyperlinkLeave", onLinkLeave)
+    end
+    M:StyleWindow(chatFrame)
+end
+local function dressWaiting(chatFrame) if waiting[chatFrame] then dressWindow(chatFrame) end end
+
+function M:Refresh(first)
     self:ApplyBubbles()
     self:ApplyTimestampColor()
     ChatFrameUtil.ForEachChatFrame(function(chatFrame)
-        copyButton(chatFrame):SetShown(self.db.copyButton)
-        setupEditBox(chatFrame)
-        self:StyleMessages(chatFrame)
         local tab = _G[chatFrame:GetName() .. "Tab"]
         self:StyleTab(tab and tab.Text)
         tabState(tab)
-        if not wheelHooked[chatFrame] then
-            wheelHooked[chatFrame] = true
-            ns.HookScript(chatFrame, "OnMouseWheel", onWheel)
-            ns.HookScript(chatFrame, "OnHyperlinkEnter", onLinkEnter)
-            ns.HookScript(chatFrame, "OnHyperlinkLeave", onLinkLeave)
+        if first == true and not chatFrame:IsShown() then
+            M.WindowLines(chatFrame)
+            if not wheelHooked[chatFrame] and waiting[chatFrame] == nil then ns.HookScript(chatFrame, "OnShow", dressWaiting) end
+            waiting[chatFrame] = true
+            ns.Spread(dressWaiting, chatFrame)
+        else
+            dressWindow(chatFrame)
         end
-        self:StyleWindow(chatFrame)
     end)
     self:RefreshMessages()
     if self.RefreshPills then self:RefreshPills() end

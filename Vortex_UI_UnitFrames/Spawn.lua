@@ -193,14 +193,18 @@ end
 
 -- At the login a frame whose unit is not there (five bosses, five arena enemies, a target ...) gets its size and place, and its
 -- inside in the frames after: UpdateAll does it when the unit comes first, and what still waits is done before a fight begins,
--- because the inside of a secure frame is not laid out in one.
+-- because the inside of a secure frame is not laid out in one. After a /reload in a fight nothing waits: the game allows it only
+-- while the world loads, and an empty target frame would stay for the rest of the fight.
 local waiting = {}
 local function finish(f)
     if not waiting[f] or InCombatLockdown() then return end
     waiting[f] = nil
     if not f.layoutDone then M:Layout(f) end
 end
-ns.Events:On("PLAYER_REGEN_DISABLED", waiting, function() for f in pairs(waiting) do finish(f) end end)
+local function finishAll() for f in pairs(waiting) do finish(f) end end
+ns.Events:On("PLAYER_REGEN_DISABLED", waiting, finishAll)
+local function fighting() return UnitAffectingCombat("player") and true or false end
+ns.Events:On("PLAYER_ENTERING_WORLD", waiting, function() if fighting() then finishAll() end end)
 local function layoutLater(f, u)
     f:SetSize(u.width, u.height)
     M:LayoutCastAnchor(f, u)
@@ -225,6 +229,7 @@ local function placeNow(key, first)
     holder:ClearAllPoints()
     holder:SetPoint(u.point, UIParent, u.point, u.x / scale, u.y / scale)
     M.ApplyVisibility(key)
+    first = first and not fighting()
     for i, f in ipairs(list) do
         local later = first and M.plain(UnitExists(f.token)) and not UnitExists(f.token)
         if later then layoutLater(f, u) else M:Layout(f) end
@@ -251,6 +256,8 @@ local function placeNow(key, first)
     -- Vortex cast bars re-fit the anchors
     ns.Events:Fire("VUI_UF_LAYOUT", key)
 end
+
+function M.PlaceFirst(key) placeNow(key, true) end
 
 -- The holder's show/hide driver: off while test frames show, so they are always seen.
 function M.ApplyVisibility(key)
@@ -453,7 +460,7 @@ local function spawn()
     parkBlizzard()
     for _, key in ipairs(M.UNITS) do spawnKey(key) end
     -- arena pets anchor to the arena frames: those are placed first
-    for _, key in ipairs(M.UNITS) do placeNow(key, true) end
+    for _, key in ipairs(M.UNITS) do M.PlaceFirst(key) end
     lendSpellbars()
     adoptTotems()
     M:SetupArena()     -- Arena.lua: the game's DR trays and trinkets on our arena frames

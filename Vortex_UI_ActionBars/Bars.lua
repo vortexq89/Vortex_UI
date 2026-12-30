@@ -17,12 +17,16 @@ local M = ns:GetModule("ActionBars")
 local B = {}
 M.BarsEngine = B
 
+-- A part of the layout with a name of its own in /vortex perf: all bars together are the longest step of the login.
+local function timed(what, fn, ...) return ns.Perf.Call("ActionBars/Bars.lua", what, fn, ...) end
+
 -- Show empty slots: the snippet sets bit 1024 of the button's showgrid mask (Blizzard uses 1, 2 and 4).
 local headers, parking = {}, nil
 function M.GetHeader(key) return headers[key] end
 
 -- Pass 1 sets attributes on every button (each one makes Blizzard re-run its bar's UpdateShownButtons), pass 2
--- places and shows them, so the visibility we set last is the one that stays.
+-- places and shows them, so the visibility we set last is the one that stays. Every attribute written makes the game look at
+-- the button again (Show() without "true" writes one as well), so only what differs is.
 local LAYOUT = [[
     local total = self:GetAttribute("pb-total") or 0
     local shown = self:GetAttribute("pb-shown") or 0
@@ -48,8 +52,8 @@ local LAYOUT = [[
         local b = self:GetFrameRef("b" .. i)
         if b then
             b:SetParent(self)
-            if page then b:SetAttribute("actionpage", page) end
-            if flyout then b:SetAttribute("flyoutDirection", flyout) end
+            if page and b:GetAttribute("actionpage") ~= page then b:SetAttribute("actionpage", page) end
+            if flyout and b:GetAttribute("flyoutDirection") ~= flyout then b:SetAttribute("flyoutDirection", flyout) end
             local g = b:GetAttribute("showgrid") or 0
             local has = floor(g / 1024) % 2 == 1
             if empty and not has then b:SetAttribute("showgrid", g + 1024)
@@ -78,13 +82,15 @@ local LAYOUT = [[
                 local p = b:GetAttribute("actionpage") or self:GetAttribute("actionpage") or GetActionBarPage()
                 local action = b:GetID() + (p - 1) * 12
                 if empty or HasAction(action) then
-                    b:Show()
+                    b:Show(true)
+                    if b:GetAttribute("statehidden") then b:SetAttribute("statehidden", nil) end
                 else
                     b:SetAttribute("statehidden", nil)
                     b:Hide(true)
                 end
             else
-                b:Show()
+                b:Show(true)
+                if b:GetAttribute("statehidden") then b:SetAttribute("statehidden", nil) end
             end
         end
     end
@@ -277,6 +283,10 @@ local function layoutNow(key)
     local points, W, H, w, hh = M.Layout(b, n)
     local pad = b.backdrop.show and b.backdrop.padding or 0
     local scale = b.scale > 0 and b.scale or 1
+    -- The first time the bar is hidden until its buttons stand: the game updates a button it can see at every step of the
+    -- way, a hidden one once, when the bar shows (60 of the 230 ms of a login, 30 Dec). The driver below shows it.
+    local first = not h.stands
+    if first then h.stands = true; h:Hide() end
     h:SetScale(scale)
     h:SetFrameStrata(b.strata)
     h:SetSize(math.max(1, W + pad * 2), math.max(1, H + pad * 2))
@@ -301,11 +311,16 @@ local function layoutNow(key)
         h:SetAttribute("pb-through", b.clickThrough or nil)
         h:SetAttribute("pb-flyout", B.Flyout(b, cx, cy, UIParent:GetWidth(), UIParent:GetHeight()))
         if def.page then h:SetAttribute("pb-page", def.page) end
-        SecureHandlerExecute(h, LAYOUT)
+        timed("bar slots", SecureHandlerExecute, h, LAYOUT)
     end
-    dress(h, def, b)
-    RegisterStateDriver(h, "visibility", M.VisibilityDriver(b, def.kind))
-    if key == "bar1" then B.Paging() end
+    timed("bar look", dress, h, def, b)
+    if key == "bar1" then timed("bar pages", B.Paging) end
+    local when = M.VisibilityDriver(b, def.kind)
+    timed("bar shows", RegisterStateDriver, h, "visibility", when)
+    if first then
+        local said = SecureCmdOptionParse(when)
+        if said ~= "show" and said ~= "hide" then h:Show() end -- (a condition of the player's own that says neither)
+    end
     B.Fade(h, true)
 end
 
@@ -524,9 +539,10 @@ end
 ---------------------------------------------------------------- lifecycle
 local function adopt()
     B.FollowGame()
-    park()
+    timed("game bars away", park)
     for _, def in ipairs(M.BARS) do
-        local h = header(def)
+        timed("bar frame", header, def)
+        local h = headers[def.key]
         local movers = ns:GetModule("Movers")
         if movers then movers:Register("ab." .. def.key, h, L[def.label], store(def)) end
         layoutNow(def.key)

@@ -596,6 +596,8 @@ fire("ADDON_LOADED", NAME)
 -- (nobody is there at a login but you: what waits for its unit is looked at in "the login leaves what nobody sees for later")
 local boot, unitExists = { layouts = {} }, rawget(env, "UnitExists") or env.UnitExists
 rawset(env, "UnitExists", function(unit) return unit == "player" end)
+boot.fighting = rawget(env, "UnitAffectingCombat")
+rawset(env, "UnitAffectingCombat", function() return false end)
 do
     local cb, uf = ns:Loaded("CastBars"), ns:Loaded("UnitFrames")
     for _, m in ipairs({ cb or false, uf or false }) do
@@ -614,6 +616,7 @@ fire("PLAYER_ENTERING_WORLD", true, false)
 ns.SpreadAll()
 for _, back in ipairs(boot) do back() end
 rawset(env, "UnitExists", unitExists)
+rawset(env, "UnitAffectingCombat", boot.fighting)
 -- Nothing is visible to the stubs, and most tests look at what is not on a screen: a new look reaches everything at once here.
 -- "a new look reaches the screen first" tests the real thing.
 -- The same for what modules do one after the other ("a change reaches the modules in turn").
@@ -1597,6 +1600,75 @@ try("buttons of the bars are dressed once, after the bars stand", function()
     local ab = ns:Loaded("ActionBars")
     if not ab then return end
     for _, b in ipairs(ab:Buttons()) do assert(ab.IsDressed(b), "a button without its look: " .. tostring(b:GetName())) end
+end)
+try("after a reload in a fight no unit frame waits for its inside", function()
+    local uf = ns:Loaded("UnitFrames")
+    if not (uf and uf:IsVortex()) then return end
+    local target = uf.frames.target[1]
+    assert(target, "the target frame")
+    local exists, combat = rawget(env, "UnitExists"), rawget(env, "UnitAffectingCombat")
+    local laid, real = 0, uf.Layout
+    uf.Layout = function(self, f, ...) if f == target then laid = laid + 1 end return real(self, f, ...) end
+    rawset(env, "UnitExists", function(unit) return unit == "player" end)
+    local fight = false
+    rawset(env, "UnitAffectingCombat", function() return fight end)
+    target.layoutDone = nil
+    uf.PlaceFirst("target")
+    assert(laid == 0, "out of a fight it waits")
+    fight = true; fire("PLAYER_ENTERING_WORLD", false, true)
+    assert(laid == 1, "a fight that is noticed a moment later finishes it: " .. laid)
+    target.layoutDone = nil; laid = 0
+    uf.PlaceFirst("target")
+    assert(laid == 1, "in a fight it is laid out at once: " .. laid)
+    uf.Layout = real
+    rawset(env, "UnitExists", exists); rawset(env, "UnitAffectingCombat", combat)
+    ns.SpreadAll()
+end)
+try("a bar is hidden until its buttons stand", function()
+    local ab = ns:Loaded("ActionBars")
+    if not (ab and ab:IsVortex()) then return end
+    local h = ab.GetHeader("bar2")
+    local keep = { run = rawget(env, "SecureHandlerExecute"), parse = rawget(env, "SecureCmdOptionParse"), driver = rawget(env, "RegisterStateDriver") }
+    local during, said
+    rawset(env, "SecureHandlerExecute", function(f) if f == h then during = f:IsShown() and true or false end end)
+    rawset(env, "SecureCmdOptionParse", function() return said end)
+    rawset(env, "RegisterStateDriver", function(f, state) if f == h and state == "visibility" and said == "show" then f:Show() end end)
+    local function go(first, answer)
+        if first then h.stands = nil end
+        during, said = nil, answer
+        h:Show(); ab:RefreshBar("bar2")
+        return during, h:IsShown() and true or false
+    end
+    local was, now = go(true, "show")
+    assert(was == false and now, "the first time it is hidden meanwhile and the condition shows it")
+    was, now = go(false, "show")
+    assert(was == true and now, "later it stays on the screen")
+    was, now = go(true, "hide")
+    assert(was == false and not now, "a condition that says hide leaves it hidden")
+    was, now = go(true, nil)
+    assert(was == false and now, "a condition that says neither shows it as before")
+    rawset(env, "SecureHandlerExecute", keep.run); rawset(env, "SecureCmdOptionParse", keep.parse); rawset(env, "RegisterStateDriver", keep.driver)
+    ab:RefreshBar("bar2")
+end)
+try("a chat window behind another tab waits for its looks", function()
+    local chat = ns:Loaded("Chat")
+    if not chat or not env.ChatFrameUtil then return end
+    local styled, real, some = {}, chat.StyleWindow, nil
+    chat.StyleWindow = function(self, cf) styled[cf] = (styled[cf] or 0) + 1; return real(self, cf) end
+    ns.SpreadAll()
+    env.ChatFrameUtil.ForEachChatFrame(function(cf) some = some or cf end)
+    local shown = some and some.IsShown
+    if some then
+        some.IsShown = function() return false end
+        chat:Refresh(true)
+        assert(not styled[some], "it waits")
+        ns.SpreadAll()
+        assert(styled[some] == 1, "it gets its looks once: " .. tostring(styled[some]))
+        chat:Refresh()
+        assert(styled[some] == 2, "a change of the settings reaches it at once")
+        some.IsShown = shown
+    end
+    chat.StyleWindow = real
 end)
 try("a new look reaches the screen first", function()
     ns.SpreadAll()
