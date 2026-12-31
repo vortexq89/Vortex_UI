@@ -412,7 +412,7 @@ local function layoutPower(self, f, u, g, key)
         f.CostPred:SetAlpha(0.45)
         f.FiveSec:SetHeight(math.max(2, math.floor(g.power[4] * 0.25 + 0.5)))
         f.FiveSec:SetStatusBarTexture(Media.textures.WHITE)
-        f.FiveSec:SetStatusBarColor(ns.Theme:Color("state.warning"))
+        f.FiveSec:SetStatusBarColor(1, 1, 1, 0.9) -- (white: the health bar right above may have any colour)
     end
     f.AltPower:ClearAllPoints() -- (along the lower edge of the health bar: under the frame hangs the cast bar)
     f.AltPower:SetPoint("BOTTOMLEFT", f.Health, "BOTTOMLEFT")
