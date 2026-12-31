@@ -8273,8 +8273,13 @@ try("preview drag: goes on until the button is up, and is one step of undo", fun
     C.undo = {}
     page.preview.onHot = function() clicks = clicks + 1 end
     local ok, err = pcall(function()
+        cx = -30
+        hot:GetScript("OnMouseDown")(hot)
+        cx = 0
         hot:GetScript("OnDragStart")(hot)
         assert(D:Active(), "the name cannot be dragged")
+        ticks[#ticks]()
+        assert(not ns.Util.Equal(u.name, was.name), "the way from the press to the start of the drag is lost")
         for i = 1, 6 do
             cx, cy = 4 * i, -i
             ticks[#ticks]()

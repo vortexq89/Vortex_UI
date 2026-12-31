@@ -286,6 +286,7 @@ function D:Begin(page, m, frame, mode, prefix, hot)
         if pick[axis] then start[axis] = tonumber(get(page, m, pick[axis])) or pick[axis].min or 0 end
     end
     local cx, cy = cursor(frame)
+    if hot == frame and hot.pressed then cx, cy = unpack(hot.pressed) end -- (the game tells of a drag some way after the press)
     local last = {}
     local drag = { page = page, m = m, pick = pick, mode = mode, start = start, hot = hot }
     -- a sample drawn larger or smaller than life: the part keeps up with the pointer
@@ -510,6 +511,7 @@ function D:AttachHot(hot, page, m, peek)
     ns.Script(hot, "OnMouseWheel", function(self, delta) D.WheelSize(page, m, self.key, delta, self.quick) end)
     -- the body: a press that turns into a drag moves the part; a press that does not stays a click
     hot:RegisterForDrag("LeftButton")
+    ns.Script(hot, "OnMouseDown", function(self) self.pressed = { cursor(self) } end)
     ns.Script(hot, "OnDragStart", function(self)
         self.drag = D:Begin(page, m, self, "move", D.PlaceOf(self.key or "", self.quick), self)
     end)
