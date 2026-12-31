@@ -560,7 +560,7 @@ local function drawBanner(row, r, w, size)
 end
 
 -- (room for two lines under each icon, a word like Healthstone in one)
-local function gapOf(r) return r.labels ~= false and math.max(38, math.floor(r.size * 0.55)) or 6 end
+local function gapOf(r) return r.labels ~= false and math.max(46, math.floor(r.size * 0.55)) or 6 end
 
 -- Icon i of a row, its picture and its label.
 local function dress(f, i, parent, tex, label)
