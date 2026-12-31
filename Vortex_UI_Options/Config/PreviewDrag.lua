@@ -360,10 +360,10 @@ function D:Attach(stage, page, m)
     if stage.vuiGrips then return stage.vuiGrips end
     local size = grip(stage, "resize", ns.L.PREVIEW_DRAG_SIZE, ns.L.PREVIEW_DRAG_SIZE_DESC)
     size:SetPoint("BOTTOMRIGHT", -4, 4)
-    size:SetFrameLevel(stage:GetFrameLevel() + 40)
+    size:SetFrameLevel(stage:GetFrameLevel() + 200)
     local move = grip(stage, "movers", ns.L.PREVIEW_DRAG_MOVE, ns.L.PREVIEW_DRAG_MOVE_DESC)
     move:SetPoint("RIGHT", size, "LEFT", -4, 0)
-    move:SetFrameLevel(stage:GetFrameLevel() + 40)
+    move:SetFrameLevel(stage:GetFrameLevel() + 200)
     wire(size, page, m, "size")
     wire(move, page, m, "move")
     stage.vuiGrips = { size = size, move = move }
@@ -478,7 +478,7 @@ function D:AttachHot(hot, page, m, peek)
     local function prefix(b) return split((b.hot or hot).key or "") end
     local function edge(mode, a1, a2, w, h)
         local e = CreateFrame("Button", nil, hot)
-        e:SetFrameLevel(hot:GetFrameLevel() + 2)
+        e:SetFrameLevel(hot:GetFrameLevel() + 1)
         e:SetPoint(a1); e:SetPoint(a2)
         if w then e:SetWidth(w) end
         if h then e:SetHeight(h) end
@@ -499,7 +499,7 @@ function D:AttachHot(hot, page, m, peek)
     }
     local c = edge("size", "BOTTOMRIGHT", "BOTTOMRIGHT", 10, 10)
     hot.vuiEdges.corner = c
-    c:SetFrameLevel(hot:GetFrameLevel() + 3)
+    c:SetFrameLevel(hot:GetFrameLevel() + 2)
     -- a small icon has no room for them: it is there to be dragged, and the wheel sizes it
     local function room(_, w, h)
         w, h = w or 0, h or 0

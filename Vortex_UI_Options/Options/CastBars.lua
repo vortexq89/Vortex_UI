@@ -18,6 +18,7 @@ local function notGroup(_, unit) return unit ~= "boss" and unit ~= "arena" end
 local function notPlayer(_, unit) return (unit or "player") ~= "player" end
 local function isPlayer(_, unit) return (unit or "player") == "player" end
 local function notMine(_, unit) local u = unit or "player"; return u ~= "player" and u ~= "pet" end
+local function mine(...) return not notMine(...) end -- (rows about enemy casts)
 local function noIcon(m, unit) return off(m, unit) or bar(m, unit).icon == "off" end
 local function playerOff(m) return blizzard(m) or not m.db.bars.player.enabled end
 local function unstyled(m) return not m.db.style end
@@ -127,22 +128,22 @@ ns:RegisterOptions("CastBars", {
     px({ type = "range", key = "bars.@.nameLength", label = "CB_NAME_LENGTH", desc = "CB_NAME_LENGTH_DESC", min = 0, max = 40,
       step = 1, zero = "OFF" }),
     ------------------------------------------------------------ behaviour
-    { type = "tab", label = "TAB_BEHAVIOUR", preview = false },
+    { type = "tab", label = "TAB_BEHAVIOUR" },
     { type = "header", label = "CB_END", icon = "error" },
     px({ type = "range", key = "bars.@.hold", label = "CB_HOLD", unit = "s", desc = "CB_HOLD_DESC", min = 0, max = 3, step = 0.1 }),
     px({ type = "toggle", key = "bars.@.flash", label = "CB_FLASH", desc = "CB_FLASH_DESC", keywords = "interrupted flash success" }),
-    { type = "header", label = "CB_ENEMY", icon = "interrupt", hidden = notMine },
-    px({ type = "toggle", key = "bars.@.kick", label = "CB_KICK", desc = "CB_KICK_DESC", hidden = notMine,
+    { type = "header", label = "CB_ENEMY", icon = "interrupt", hidden = mine },
+    px({ type = "toggle", key = "bars.@.kick", label = "CB_KICK", desc = "CB_KICK_DESC", hidden = mine,
       keywords = "interrupt kick ready tick cooldown",
       cog = { { type = "color", key = "colors.kick", label = "CB_KICK_COLOR", token = "state.success", reset = true } } }),
-    px({ type = "toggle", key = "bars.@.important", label = "CB_IMPORTANT", desc = "CB_IMPORTANT_DESC", hidden = notMine,
+    px({ type = "toggle", key = "bars.@.important", label = "CB_IMPORTANT", desc = "CB_IMPORTANT_DESC", hidden = mine,
       keywords = "important dangerous highlight announce littlewigs trash warning",
       cog = { { type = "toggle", key = "bars.@.importantAnnounce", label = "CB_IMPORTANT_ANNOUNCE",
                 desc = "CB_IMPORTANT_ANNOUNCE_DESC" } } }),
-    px({ type = "toggle", key = "bars.@.importantFill", label = "CB_IMPORTANT_FILL", desc = "CB_IMPORTANT_FILL_DESC", hidden = notMine,
+    px({ type = "toggle", key = "bars.@.importantFill", label = "CB_IMPORTANT_FILL", desc = "CB_IMPORTANT_FILL_DESC", hidden = mine,
       keywords = "important dangerous cast colour",
-      cog = { { type = "color", key = "bars.@.colors.important", label = "TEXT_COLOR", token = "state.warning", reset = true } } }),
-    px({ type = "toggle", key = "bars.@.targeted", label = "CB_TARGETED", desc = "CB_TARGETED_DESC", hidden = notMine,
+      cog = { { type = "color", key = "bars.@.colors.important", label = "TEXT_COLOR", token = "state.important", reset = true } } }),
+    px({ type = "toggle", key = "bars.@.targeted", label = "CB_TARGETED", desc = "CB_TARGETED_DESC", hidden = mine,
       keywords = "targeted at me spell target highlight" }),
     { type = "toggle", key = "bars.onme.enabled", label = "CB_ONME", desc = "CB_ONME_DESC",
       hidden = function(_, unit) return unit ~= "target" end,

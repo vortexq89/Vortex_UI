@@ -10718,6 +10718,27 @@ try("unit frames depth (S8)", function()
 end)
 
 -- cast bars (S9): pure helpers, Vortex bars and parking, anchors, test casts, live cast events, depth
+-- seen in the game on 31 Dec: the settings about enemy casts stood on the player's page and were missing on the target's
+try("cast bars: enemy settings on enemy bars, and each state its own colour", function()
+    local C, CB = ns.Config, ns.modules.CastBars
+    local page = C:Show("CastBars")
+    for _, unit in ipairs({ "player", "pet", "target", "focus", "boss" }) do
+        page:SelectUnit(unit)
+        local enemy = unit ~= "player" and unit ~= "pet"
+        for _, leaf in ipairs({ "kick", "important", "importantFill", "targeted" }) do
+            assert((C.ItemFor(page, CB, "bars.@." .. leaf) ~= nil) == enemy, leaf .. (enemy and " is missing for " or " has nothing to do with ") .. unit)
+        end
+        assert((C.ItemFor(page, CB, "latency") ~= nil) == (unit == "player"), "latency on " .. unit)
+    end
+    page:SelectUnit("player")
+    local seen = {}
+    for _, state in ipairs({ "cast", "channel", "locked", "notReady", "interrupted", "important" }) do
+        local r, g, b = CB:StateColor("target", state)
+        local id = ("%.2f %.2f %.2f"):format(r, g, b)
+        assert(not seen[id], state .. " looks like " .. tostring(seen[id]))
+        seen[id] = state
+    end
+end)
 try("cast bar helpers", function()
     local M = ns.modules.CastBars
     assert(M.FormatTime("remaining", 1, 1.25, 3) == "1.2" or M.FormatTime("remaining", 1, 1.25, 3) == "1.3", "remaining")

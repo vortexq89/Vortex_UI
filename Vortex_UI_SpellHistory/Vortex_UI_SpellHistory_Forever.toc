@@ -4,7 +4,7 @@
 ## Notes: Vortex UI plugin: SpellHistory. Turn it on or off in /vortex > Plugins.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.13.0
+## Version: 2.13.1
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@

@@ -171,7 +171,7 @@ function M:LayoutBar(f, w, h)
     f.Kick.tick:SetVertexColor(self:Color("kick"))
     f.Kick.tick:SetHeight(g.bar[4])
     local round = Skin:CornerOf(b.border)
-    Skin:BorderSpec(f.Glow.important, { style = "glow", size = 2, color = false, round = round }, "state.warning")
+    Skin:BorderSpec(f.Glow.important, { style = "glow", size = 2, color = b.colors.important or false, round = round }, "state.important")
     Skin:BorderSpec(f.Glow.targeted, { style = "pixel", size = 1, color = false, round = round }, "state.danger")
     for _, t in ipairs(f.Ticks) do t:Hide() end
     for _, t in ipairs(f.Stages) do t:Hide() end

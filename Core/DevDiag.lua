@@ -256,7 +256,7 @@ local function auditPreviews()
             local sl, sb, sw, sh = rect(stage)
             if sl then
                 for _, c in ipairs({ stage:GetChildren() }) do
-                    if yes(c:IsVisible()) then
+                    if yes(c:IsVisible()) and not c.vuiGrip then
                         local l, b, w, h = rect(c)
                         if l and w > 1 and h > 1 and (l < sl - 2 or b < sb - 2 or l + w > sl + sw + 2 or b + h > sb + sh + 2) then
                             issue(3, "preview-fit", (stage.kind or "?") .. " " .. nameOf(c),

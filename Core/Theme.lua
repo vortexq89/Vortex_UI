@@ -32,6 +32,7 @@ T.base = {
     ["state.warning"] = c("FFC24B", 1),
     ["state.danger"]  = c("FF4D5E", 1),
     ["state.info"]    = c("4DA3FF", 1),
+    ["state.important"] = c("C24DFF", 1),            -- a cast that matters: no other state is violet
 }
 
 --[[ Colours that say something (good, careful, bad, what a debuff is, friend or foe) for eyes that see some of them alike:
@@ -40,7 +41,8 @@ T.base = {
     the player picked himself is never changed. ]]
 local function vision(good, careful, bad, info, magic, curse, disease, poison, bleed)
     return {
-        states = { ["state.success"] = c(good), ["state.warning"] = c(careful), ["state.danger"] = c(bad), ["state.info"] = c(info) },
+        states = { ["state.success"] = c(good), ["state.warning"] = c(careful), ["state.danger"] = c(bad), ["state.info"] = c(info),
+            ["state.important"] = c(curse) },
         dispel = { Magic = c(magic), Curse = c(curse), Disease = c(disease), Poison = c(poison), Bleed = c(bleed) },
     }
 end

@@ -34,7 +34,9 @@ local QUIET = {
     },
     CastBars = {
         { "%.attach$", why = "what it hangs on" }, { "colors%.success$", why = "a flash as a cast ends" },
-        { "^bars%.@%.enabled$", why = "when it is there at all" },
+        { "^bars%.@%.enabled$", why = "when it is there at all" }, { "%.hold$", why = "how long it stays" },
+        { "%.importantAnnounce$", why = "a line on the boss warnings" }, { "^bars%.onme%.", why = "bars of their own on the screen" },
+        { "^swing%.rangeCue$", why = "goes by how far the target is" },
     },
     CombatText = {
         { "scroll%.areas%.@%.duration$", why = "in motion only" }, { "scroll%.subs$", why = "goes by the spells' names" }, { "FCT_AREA_NEW$", why = "a button makes it" },
@@ -294,6 +296,7 @@ function F.Run(c)
     }
     -- Settings that count only beside another one: a pattern of the key, the other one's key, and what that one is set to meanwhile.
     local WITH = {
+        CastBars = { { "^gcd%.width$", "gcd.attach", "free" } },
         ActionBars = {
             { "^bars%.@%.height$", "bars.@.square", false }, { "^bars%.@%.square$", "bars.@.height", 64 },
             { "^bars%.@%.wrap$", "bars.@.rows", 2 }, { "^bars%.@%.vis%.oocAlpha$", "bars.@.vis.mouseover", false },

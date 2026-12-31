@@ -2,6 +2,16 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.13.1 (31 Dec 2026)
+
+### New
+- **The last tab of Cast Bars shows its sample too** (31 Dec): latency, ticks, the swing timer and everything about enemy casts change in front of you.
+
+### Fixed
+- **Settings for enemy casts** (31 Dec) were on your own cast bar's page and missing on Target, Focus and Boss: the interrupt tick, the glow and colour of important casts, and casts at you. They are where they belong now.
+- **Important casts are violet** (31 Dec) on cast bars and nameplates. They had the same gold as "your interrupt is not ready". A colour you picked yourself stays.
+- **The power bar in a sample** (31 Dec) can be clicked and dragged: the frame's lower edge was in the way.
+
 ## 2.13.0 (31 Dec 2026)
 
 ### New

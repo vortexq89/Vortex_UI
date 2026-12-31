@@ -228,7 +228,7 @@ local schema = {
       labels = { "CB_COLOR_NOT_READY", "CB_COLOR_INTERRUPTED", "CB_COLOR_SUCCESS" } }),
     cx({ type = "toggle", key = "styles.@.cast.importantFill", label = "CB_IMPORTANT_FILL", desc = "CB_IMPORTANT_FILL_DESC",
       keywords = "important dangerous cast colour",
-      cog = { { type = "color", key = "styles.@.cast.colors.important", label = "TEXT_COLOR", token = "state.warning",
+      cog = { { type = "color", key = "styles.@.cast.colors.important", label = "TEXT_COLOR", token = "state.important",
                 reset = true } } }),
     cx({ type = "toggle", key = "styles.@.cast.important", label = "CB_IMPORTANT", desc = "CB_IMPORTANT_DESC" }),
     cx({ type = "toggle", key = "styles.@.cast.kick", label = "CB_KICK", desc = "CB_KICK_DESC", keywords = "interrupt kick ready" }),

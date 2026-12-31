@@ -107,7 +107,6 @@ local function drawExtras(stage, m, built, first, bottom)
     local y = bottom
     x.gcd:SetShown(g.enabled and ns:Supports("gcdBar") and first ~= nil)
     if x.gcd:IsShown() then
-        m:StyleGCDSample(x.gcd)
         x.gcd:ClearAllPoints()
         if g.attach == "free" then
             x.gcd:SetSize(math.min(g.width, MAX_W), g.height)
@@ -118,6 +117,7 @@ local function drawExtras(stage, m, built, first, bottom)
             x.gcd:SetPoint("TOPRIGHT", first.Bar, "BOTTOMRIGHT", 0, -g.gap)
             x.gcd:SetHeight(g.height)
         end
+        m:StyleGCDSample(x.gcd) -- (last: its shadow goes by its size)
     end
     local s = x.swing
     if not s then return end

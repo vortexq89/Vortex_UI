@@ -128,7 +128,7 @@ local TOKEN = {
     cast = "accent.primary", channel = "state.info", locked = "text.muted", notReady = "state.warning",
     interrupted = "state.danger", success = "state.success",
     latency = "state.danger", tick = "text.primary", stage = "text.primary", kick = "state.success",
-    gcd = "text.secondary", swing = "accent.primary", glow = "state.warning", important = "state.warning",
+    gcd = "text.secondary", swing = "accent.primary", glow = "state.warning", important = "state.important",
 }
 M.COLOR_TOKENS = TOKEN
 

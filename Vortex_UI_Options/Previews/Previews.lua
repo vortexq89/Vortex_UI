@@ -379,9 +379,11 @@ function P.Hot(stage, part, key, tip, quick)
     hot.on, hot.first, hot.inset = nil, nil, nil -- (P.HotIndicator)
     hot.unitKey = stage.hotUnit -- a part of the dimmed partner frame: a click switches the page to that unit
     if fresh then hot:ClearAllPoints(); hot:SetAllPoints(part) end
-    -- a text or texture part sits on its parent frame's level, one above so it wins over a hot spot on that frame
+    -- a part lies over the frame it is on, that frame's sizing edges included (a power bar is no higher than its frame's lower
+    -- edge): four levels for each of the sample's, the edges take two of them (PreviewDrag), a text or texture the one between
     local host = part.GetFrameLevel and part or part:GetParent()
-    hot:SetFrameLevel((host and host:GetFrameLevel() or 1) + (host == part and 20 or 21))
+    local base = stage:GetFrameLevel()
+    hot:SetFrameLevel(base + 20 + 4 * math.max(0, (host and host:GetFrameLevel() or base) - base) + (host == part and 0 or 3))
     hot:SetShown(part:IsShown())
     return hot
 end
