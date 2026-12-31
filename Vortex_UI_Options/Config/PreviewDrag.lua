@@ -502,6 +502,7 @@ function D:AttachHot(hot, page, m, peek)
     c:SetFrameLevel(hot:GetFrameLevel() + 3)
     -- a small icon has no room for them: it is there to be dragged, and the wheel sizes it
     local function room(_, w, h)
+        w, h = w or 0, h or 0
         hot.vuiEdges.w:SetShown(w >= 30); hot.vuiEdges.h:SetShown(h >= 20); c:SetShown(w >= 30 and h >= 20)
     end
     ns.HookScript(hot, "OnSizeChanged", room)
