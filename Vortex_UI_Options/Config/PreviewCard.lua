@@ -153,8 +153,14 @@ local function placeTools(card, inner, open)
         card.world:ClearAllPoints(); card.world:SetPoint("RIGHT", anchor, "LEFT", -6, 0)
         if open then anchor = card.world end
     end
-    if card.size then card.size:ClearAllPoints(); card.size:SetPoint("RIGHT", anchor, "LEFT", -6, 0) end
-    if not card.states then return y + TOOL_ROW_H end
+    -- (the bar's size and the moments it can be in say nothing on a tab about something else)
+    local alone = card.pane.alone
+    if card.size then
+        card.size:SetShown(not alone)
+        card.size:ClearAllPoints(); card.size:SetPoint("RIGHT", anchor, "LEFT", -6, 0)
+    end
+    if card.states and alone then card.states:Hide() end
+    if not card.states or alone then return y + TOOL_ROW_H end
     card.states:SetShown(open)
     card.states:ClearAllPoints(); card.states:SetPoint("TOPLEFT", SIDE, -y)
     card.states:SetWidth(math.max(120, inner - 360))

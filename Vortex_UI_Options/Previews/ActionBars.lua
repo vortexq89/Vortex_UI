@@ -227,6 +227,7 @@ P:Register("actionbar", {
         P.ScaleLabel(stage)
         local note = ns.Widgets.Text(stage, "small", "text.muted", "CENTER")
         note:SetText(ns.L.AB_PREVIEW_SAMPLE)
+        local extras = P.ExtraBars(stage, m)
         -- one bar into one holder: its real layout and dress; returns the holder's size
         local function drawBar(self, holder, bar)
             local db = m.db
@@ -271,6 +272,13 @@ P:Register("actionbar", {
         end
         -- the picked bar, or every edited bar under each other (up to MAX), as large as on the screen
         return function(self, bar, targets)
+            local beside = self.close == "extras" -- (the tab about what stands beside the bars)
+            extras(self, beside)
+            if beside then
+                for _, holder in ipairs(holders) do holder:Hide() end
+                note:Hide()
+                return
+            end
             local list = {}
             for _, key in ipairs(type(targets) == "table" and #targets > 1 and targets or { bar or "bar1" }) do
                 if #list < MAX and m.db.bars[key] then list[#list + 1] = key end

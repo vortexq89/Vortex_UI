@@ -2,6 +2,12 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.12.2 (31 Dec 2026)
+
+### New
+- **See your extra bars while you set them up** (31 Dec): Action Bars > Extra bars shows the extra button, the vehicle exit, the item bar and the quick ring side by side at their real size. Click one to change it.
+- **All links in one place** (31 Dec): the About page has the website, the Wiki and the page to report a bug, beside CurseForge, Wago and GitHub.
+
 ## 2.12.1 (30 Dec 2026)
 
 ### New

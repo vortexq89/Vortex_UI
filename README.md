@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://vq8s.com/vortex-ui">🌐 Website</a> ·
-  <a href="https://www.curseforge.com/projects/1912782">📦 CurseForge</a> ·
+  <a href="https://www.curseforge.com/wow/addons/vortex-ui-suite">📦 CurseForge</a> ·
   <a href="https://addons.wago.io/addons/vortex-ui">📦 Wago</a> ·
   <a href="https://github.com/vortexq89/Vortex_UI/wiki">📖 Wiki</a> ·
   <a href="https://github.com/vortexq89/Vortex_UI/releases">⬇️ Download</a> ·

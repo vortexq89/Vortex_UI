@@ -56,6 +56,8 @@ local function lookOf(e)
     if ok and info then return info.iconID, info.name, info.spellID end
 end
 
+M.RingLook = lookOf
+
 -- The spells' cooldowns, read each time the ring opens (a duration object: the game draws it, also in combat).
 local function cooldowns()
     for _, b in ipairs(buttons) do

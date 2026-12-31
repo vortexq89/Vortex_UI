@@ -26,10 +26,14 @@ function Config.TurnOffVortex()
     return n
 end
 
+local REPO = "https://github.com/vortexq89/Vortex_UI"
 local LINKS = {
-    { label = "LINK_CURSEFORGE", url = "https://www.curseforge.com/projects/1912782", icon = "web" },
-    { label = "LINK_WAGO",       url = "https://addons.wago.io/addons/vortex-ui",       icon = "link" },
-    { label = "LINK_GITHUB",     url = "https://github.com/vortexq89/Vortex_UI",      icon = "github" },
+    { label = "LINK_WEBSITE",    url = "https://vq8s.com/vortex-ui",                               icon = "web" },
+    { label = "LINK_CURSEFORGE", url = "https://www.curseforge.com/wow/addons/vortex-ui-suite",     icon = "link" },
+    { label = "LINK_WAGO",       url = "https://addons.wago.io/addons/vortex-ui",                  icon = "link" },
+    { label = "LINK_WIKI",       url = REPO .. "/wiki",                                            icon = "question" },
+    { label = "LINK_ISSUES",     url = REPO .. "/issues",                                          icon = "bugs" },
+    { label = "LINK_GITHUB",     url = REPO,                                                       icon = "github" },
 }
 
 local function linkBox(row, link)

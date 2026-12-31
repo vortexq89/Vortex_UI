@@ -28,6 +28,8 @@ local QUIET = {
           "^bars%.@%.vis%.hideVehicle$", "^bars%.@%.vis%.macro$", why = "when the bar is there, not how it looks" },
         { "^bars%.@%.clickThrough$", "AB_LOCK$", why = "what a click or a drag does" }, { "^feedback%.hideTooltips$", why = "a tooltip" },
         { "^feedback%.bling$", "^feedback%.hideCast$", why = "in motion only" },
+        { "^micro$", "^bags$", why = "when the game's own buttons are there" }, { "^uprank$", why = "changes the spell, not the look" },
+        { "^ring%.mode$", "^ring%.atCursor$", why = "how and where it opens" },
     },
     Auras = {
         { "^cancel$", "^tooltips$", why = "what a click or the pointer does" }, { "^sounds%.", why = "heard, not seen" },

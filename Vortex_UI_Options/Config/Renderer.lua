@@ -293,6 +293,7 @@ local function placePreview(page, top, width)
     local tab = page.tabList[page.tab]
     if tab and tab.noPreview then card:Hide(); return top end
     -- a tab about details (auras, texts) asks the sample to come closer
+    card.pane.alone = tab and tab.alone
     if card.pane.close ~= (tab and tab.close) then
         card.pane.close = tab and tab.close
         card.pane:Redraw()

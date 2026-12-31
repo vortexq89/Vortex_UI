@@ -169,7 +169,7 @@ ns:RegisterOptions("ActionBars", {
       zero = "ZERO_AUTO" },
     { type = "toggle", key = "cooldown.charges", label = "AB_CD_CHARGES", desc = "AB_CD_CHARGES_DESC" },
     ------------------------------------------------------------ extra bars
-    { type = "tab", label = "AB_TAB_EXTRA", preview = false }, -- (none of these is on a bar)
+    { type = "tab", label = "AB_TAB_EXTRA", close = "extras", alone = true }, -- (none of these is on a bar)
     { type = "header", label = "AB_EXTRA", icon = "bolt" },
     { type = "toggle", key = "extra.skin", label = "AB_EXTRA_SKIN", desc = "AB_EXTRA_SKIN_DESC", disabled = unstyled },
     { type = "range", key = "extra.scale", label = "AB_EXTRA_SCALE", min = 0.5, max = 2, step = 0.05, percent = true, combat = true },

@@ -203,6 +203,9 @@
   "Interface\\DialogFrame\\UI-Dialog-Icon-AlertNew": {
    "fileDataID": 357854
   },
+  "Interface\\ExtraButton\\Default": {
+   "fileDataID": 629199
+  },
   "Interface\\Icons\\Ability_Druid_FlightForm": {
    "fileDataID": 132128
   },
@@ -377,6 +380,9 @@
   "Interface\\Icons\\INV_Potion_100": {
    "fileDataID": 134722
   },
+  "Interface\\Icons\\INV_Potion_54": {
+   "fileDataID": 134834
+  },
   "Interface\\Icons\\INV_Potion_76": {
    "fileDataID": 134856
   },
@@ -493,6 +499,9 @@
   },
   "Interface\\TargetingFrame\\UI-RaidTargetingIcons": {
    "fileDataID": 137009
+  },
+  "Interface\\Vehicles\\UI-Vehicles-Button-Exit-Up": {
+   "fileDataID": 237700
   }
  },
  "soundkits": {

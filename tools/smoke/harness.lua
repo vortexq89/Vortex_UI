@@ -3615,6 +3615,25 @@ try("previews", function()
         assert(T:Viewer("custom1").list == "100, 200, 300", "Undo did not restore the entry")
         ns.DB:Set(T, "viewers.custom1.list", keep)
     end
+    -- Action Bars > Extra bars shows what stands beside the bars instead of a bar, and without the bars' own tools
+    do
+        local A = ns.modules.ActionBars
+        local page = ns.Config:Show("ActionBars")
+        local extra
+        for i, tab in ipairs(page.tabList) do if tab.close == "extras" then extra = i end end
+        assert(extra, "Action Bars has no tab for what stands beside the bars")
+        local open = page.tab
+        page.tab = extra; page:Layout()
+        assert(page.pinned:IsShown() and page.preview.close == "extras", "the Extra bars tab has no sample")
+        assert(not (page.pinned.states and page.pinned.states:IsShown()), "a bar's moments are offered for the extra bars")
+        assert(#A.RingPoints(3, 90) == 3 and type(A.RingLook) == "function", "the ring's sample cannot be drawn")
+        local keep = A.db.ring.list
+        ns.DB:Set(A, "ring.list", "133, item:5512")
+        ns.DB:Set(A, "ring.list", keep)
+        page.tab = open; page:Layout()
+        assert(page.preview.close == nil, "the bar's sample did not come back")
+        assert(not page.pinned.states or page.pinned.states:IsShown(), "the bar's moments did not come back")
+    end
     -- a tab that styles nothing on the sample hides the band
     local np = ns.Config:Show("NamePlates")
     np.tab = #np.tabList; np:Layout()
