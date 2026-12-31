@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "내보내기 문자열",
     EXPORT_READY = "내보내기 문자열 준비 완료 – Ctrl+A, Ctrl+C를 누르세요.",
     IMPORT = "가져오기",
-    IMPORT_DESC = "Vortex UI 프로필 문자열을 붙여 넣으세요.",
+    IMPORT_DESC = "Vortex UI 프로필이나 스타일을 붙여넣으세요.",
     IMPORT_STRING = "가져오기 문자열",
     IMPORT_AS = "다음 이름으로 가져오기",
     IMPORT_DONE = "%s 프로필을 가져왔습니다.",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "웹사이트",
     LINK_WIKI = "위키",
+    LINK_LOOKS = "복사할 수 있는 스타일",
+    LINK_LOOKS_DESC = "그림과 함께 준비된 스타일입니다. 하나를 복사해 아래에 붙여넣으세요.",
     LINK_ISSUES = "버그 신고",
     SLASH_HELP_TEXT = "/vortex – 설정 열기\n/vortex edit – 배치\n/vortex editmode – 편집 모드\n/vortex bugs – 오류 뷰어 (/vortex bugs clear, /vortex bugs options)\n/vortex profile <이름> – 프로필 전환\n/vortex reset – 창 위치 초기화\n/vortex <모듈> – 모듈로 이동\n/gg – 투기장 항복 (PvP 모듈)",
     ABOUT_TOOLS = "도구",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "사용하려면 “%s”을(를) 켜세요.",
     TIP_RELOAD_APPLY = "블리자드 창 전체를 넘겨받으며, 게임은 이를 불러올 때만 허용합니다. 변경하면 이름 옆에 \"재시작 필요\" 버튼이 나타납니다.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – 이 목록\n/vortex settings – 게임 애드온 설정의 Vortex\n/vortex diag – 텍스처, 아이콘, 글꼴 점검\n/vortex bugs share on|off – 제작자에게 오류 보고 전송\n/vortex pin – 대상을 따로 모은 파티에 고정 (파티 프레임)\n/vortex debug – 디버그 출력 켜기/끄기",
+    SLASH_HELP_MORE = "/vortex help – 이 목록\n/vortex settings – 게임 애드온 설정의 Vortex\n/vortex import – 프로필이나 스타일 붙여넣기\n/vortex diag – 텍스처, 아이콘, 글꼴 점검\n/vortex bugs share on|off – 제작자에게 오류 보고 전송\n/vortex pin – 대상을 따로 모은 파티에 고정 (파티 프레임)\n/vortex debug – 디버그 출력 켜기/끄기",
     SLASH_UNKNOWN = "알 수 없는 명령 \"%s\". 전체 목록은 /vortex help 를 입력하세요.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "설정 창 버전은 %s이지만 Vortex UI는 %s입니다. 두 폴더를 같은 다운로드에서 설치하세요.",

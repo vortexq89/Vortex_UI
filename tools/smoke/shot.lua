@@ -841,6 +841,7 @@ function S.Run(ctx)
     -- VUI_SHOT_HUD=1: the game screen itself, every part in its test state (needs VUI_SHOT_GAME)
     if os.getenv("VUI_SHOT_HUD") then
         if os.getenv("VUI_SHOT_THEME") then C:ApplyPreset(os.getenv("VUI_SHOT_THEME")) end
+        if os.getenv("VUI_SHOT_LUA") then assert(loadstring("local ns, env = ...; " .. os.getenv("VUI_SHOT_LUA")))(ns, env) end
         if os.getenv("VUI_SHOT_LAYOUT") then
             local G, D = ns.modules.General, ns.modules.DamageMeter
             local name = os.getenv("VUI_SHOT_LAYOUT")

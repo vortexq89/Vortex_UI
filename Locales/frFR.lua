@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "Chaîne d'export",
     EXPORT_READY = "Chaîne d'export prête – appuyez sur Ctrl+A, Ctrl+C.",
     IMPORT = "Importer",
-    IMPORT_DESC = "Collez une chaîne de profil Vortex UI.",
+    IMPORT_DESC = "Collez un profil ou un style de Vortex UI.",
     IMPORT_STRING = "Chaîne d'import",
     IMPORT_AS = "Importer sous",
     IMPORT_DONE = "Profil %s importé.",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "Site web",
     LINK_WIKI = "Wiki",
+    LINK_LOOKS = "Styles à copier",
+    LINK_LOOKS_DESC = "Des styles prêts à l'emploi, chacun avec une image. Copiez-en un et collez-le ci-dessous.",
     LINK_ISSUES = "Signaler un bug",
     SLASH_HELP_TEXT = "/vortex – ouvrir les options\n/vortex edit – Disposition\n/vortex editmode – Mode Édition\n/vortex bugs – liste des erreurs (/vortex bugs clear, /vortex bugs options)\n/vortex profile <nom> – changer de profil\n/vortex reset – réinitialiser la position de la fenêtre\n/vortex <module> – aller à un module\n/gg – abandonner une arène (module JcJ)",
     ABOUT_TOOLS = "Outils",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "Activez « %s » pour utiliser ce réglage.",
     TIP_RELOAD_APPLY = "Ceci reprend des cadres Blizzard entiers, ce que le jeu n'autorise qu'au chargement : après une modification, un bouton « Rechargement requis » apparaît à côté du nom.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – cette liste\n/vortex settings – Vortex dans les options d'addons du jeu\n/vortex diag – vérifier textures, icônes et polices\n/vortex bugs share on|off – rapports d'erreurs à l'auteur\n/vortex pin – épingle votre cible dans son propre groupe (cadres de groupe)\n/vortex debug – sortie de débogage activée ou non",
+    SLASH_HELP_MORE = "/vortex help – cette liste\n/vortex settings – Vortex dans les options d'addons du jeu\n/vortex import – coller un profil ou un style\n/vortex diag – vérifier textures, icônes et polices\n/vortex bugs share on|off – rapports d'erreurs à l'auteur\n/vortex pin – épingle votre cible dans son propre groupe (cadres de groupe)\n/vortex debug – sortie de débogage activée ou non",
     SLASH_UNKNOWN = "Commande inconnue « %s ». Tapez /vortex help pour la liste complète.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "La fenêtre des options est en version %s mais Vortex UI en %s. Installez les deux dossiers du même téléchargement.",

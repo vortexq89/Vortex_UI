@@ -8253,6 +8253,60 @@ try("preview drag: a part goes to the side it is dragged to", function()
     m:Refresh()
     assert(ok, err)
 end)
+-- seen in the game on 31 Dec: the sample is drawn again with each step, the game calls that the end of the drag, and it stood still
+try("preview drag: goes on until the button is up, and is one step of undo", function()
+    local C, D, m = ns.Config, ns.PreviewDrag, ns.modules.UnitFrames
+    local page = C:Show("UnitFrames")
+    page:SelectUnit("player")
+    page.tabs.onChange(page.tabs, 1)
+    local hot, frame
+    for _, h in ipairs(page.preview.hots) do
+        if h.key == "units.@.tags.name" then hot = h elseif h.key == "units.@.width" then frame = h end
+    end
+    local u, ticks, down, cx, cy, clicks, onHot = m.db.units.player, {}, true, 0, 0, 0, page.preview.onHot
+    local was = ns.Util.DeepCopy(u)
+    local old = { rawget(env, "C_Timer"), rawget(env, "GetCursorPosition"), rawget(env, "IsMouseButtonDown") }
+    rawset(env, "C_Timer", setmetatable({ NewTicker = function(_, fn) ticks[#ticks + 1] = fn; return { Cancel = function() end } end }, { __index = old[1] }))
+    rawset(env, "GetCursorPosition", function() return cx, cy end)
+    rawset(env, "IsMouseButtonDown", function() return down end)
+    local undo = C.undo
+    C.undo = {}
+    page.preview.onHot = function() clicks = clicks + 1 end
+    local ok, err = pcall(function()
+        hot:GetScript("OnDragStart")(hot)
+        assert(D:Active(), "the name cannot be dragged")
+        for i = 1, 6 do
+            cx, cy = 4 * i, -i
+            ticks[#ticks]()
+            hot:GetScript("OnDragStop")(hot) -- (the game, for a frame that was drawn again)
+            assert(D:Active(), "the drag ended at step " .. i .. " with the button still down")
+        end
+        assert(not ns.Util.Equal(u.name, was.name), "nothing moved")
+        assert(#C.undo == 1, "one drag, " .. #C.undo .. " steps of undo")
+        down = false
+        hot:GetScript("OnDragStop")(hot)
+        assert(not D:Active(), "the drag went on after the button was up")
+        hot:GetScript("OnClick")(hot)
+        assert(clicks == 0, "the drag counted as a click too")
+        C:Undo()
+        assert(ns.Util.Equal(u.name, was.name), "one undo does not take the drag back")
+        hot.draggedAt = nil
+        hot:GetScript("OnClick")(hot)
+        assert(clicks == 1, "a click is not a click any more")
+        -- a small icon has no edges to size it by: they lay over most of it
+        local size = hot:GetScript("OnSizeChanged")
+        size(hot, 14, 14)
+        assert(not hot.vuiEdges.w:IsShown() and not hot.vuiEdges.corner:IsShown(), "a small icon cannot be grabbed")
+        size(hot, 200, 40)
+        assert(hot.vuiEdges.w:IsShown() and hot.vuiEdges.h:IsShown() and hot.vuiEdges.corner:IsShown() and frame.vuiEdges, "a frame has no edges")
+    end)
+    D:Stop()
+    page.preview.onHot, C.undo = onHot, undo
+    rawset(env, "C_Timer", old[1]); rawset(env, "GetCursorPosition", old[2]); rawset(env, "IsMouseButtonDown", old[3])
+    for k, v in pairs(was) do u[k] = v end
+    m:Refresh()
+    assert(ok, err)
+end)
 try("a look brings its usual place along", function()
     local C, m = ns.Config, ns.modules.NamePlates
     local page, ind = C:Show("NamePlates"), m:Style("enemy").indicators[1]

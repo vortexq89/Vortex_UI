@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "导出字符串",
     EXPORT_READY = "导出字符串已就绪——按 Ctrl+A、Ctrl+C。",
     IMPORT = "导入",
-    IMPORT_DESC = "粘贴 Vortex UI 配置文件字符串。",
+    IMPORT_DESC = "粘贴 Vortex UI 的配置或外观。",
     IMPORT_STRING = "导入字符串",
     IMPORT_AS = "导入为",
     IMPORT_DONE = "已导入配置文件 %s。",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "网站",
     LINK_WIKI = "维基",
+    LINK_LOOKS = "可复制的外观",
+    LINK_LOOKS_DESC = "现成的外观，每个都有图片。在那里复制一个，粘贴到下方。",
     LINK_ISSUES = "报告错误",
     SLASH_HELP_TEXT = "/vortex – 打开设置\n/vortex edit – 布局\n/vortex editmode – 编辑模式\n/vortex bugs – 错误查看器（/vortex bugs clear、/vortex bugs options）\n/vortex profile <名称> – 切换配置文件\n/vortex reset – 重置窗口位置\n/vortex <模块> – 跳转到模块\n/gg – 竞技场投降（PvP 模块）",
     ABOUT_TOOLS = "工具",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "启用“%s”后可用。",
     TIP_RELOAD_APPLY = "这会接管整个暴雪框体，游戏只允许在加载时这样做：更改后名称旁会出现“需要重载”按钮。",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – 本列表\n/vortex settings – 游戏插件设置中的 Vortex\n/vortex diag – 检查材质、图标与字体\n/vortex bugs share on|off – 向作者发送错误报告\n/vortex pin – 将你的目标固定到单独的小队（团队框体）\n/vortex debug – 开关调试输出",
+    SLASH_HELP_MORE = "/vortex help – 本列表\n/vortex settings – 游戏插件设置中的 Vortex\n/vortex import – 粘贴配置或外观\n/vortex diag – 检查材质、图标与字体\n/vortex bugs share on|off – 向作者发送错误报告\n/vortex pin – 将你的目标固定到单独的小队（团队框体）\n/vortex debug – 开关调试输出",
     SLASH_UNKNOWN = "未知命令“%s”。输入 /vortex help 查看完整列表。",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "设置窗口版本为 %s，而 Vortex UI 为 %s。请从同一下载中安装两个文件夹。",

@@ -348,8 +348,9 @@ end
 -- the sliders that share the key's prefix (Config.QuickEdit)
 function P.Hot(stage, part, key, tip, quick)
     if not (stage and part) then return end
-    local hot = part.vuiHot
+    local hot, fresh = part.vuiHot, false
     if not hot then
+        fresh = true
         hot = CreateFrame("Button", nil, stage)
         hot:RegisterForClicks("LeftButtonUp")
         hot.edge = CreateFrame("Frame", nil, hot)
@@ -360,7 +361,9 @@ function P.Hot(stage, part, key, tip, quick)
             if self.tip then W.ShowTooltip(self, self.tip, self.Hint and self:Hint() or ns.L.PREVIEW_PART_EDIT) end
         end)
         ns.Script(hot, "OnLeave", function(self) self.edge:Hide(); W.HideTooltip() end)
-        ns.Script(hot, "OnClick", function(self) if stage.onHot then stage.onHot(self.key, self) end end)
+        ns.Script(hot, "OnClick", function(self)
+            if stage.onHot and not ns.PreviewDrag.Dragged(self) then stage.onHot(self.key, self) end
+        end)
         Skin:Register(hot.edge, function(e) Skin:Border(e, "accent.primary") end)
         part.vuiHot = hot
         -- a hidden part takes its hot spot with it (an invisible spot over nothing could still be clicked)
@@ -375,8 +378,7 @@ function P.Hot(stage, part, key, tip, quick)
     hot.key, hot.tip, hot.quick, hot.part = key, tip, quick, part
     hot.on, hot.first, hot.inset = nil, nil, nil -- (P.HotIndicator)
     hot.unitKey = stage.hotUnit -- a part of the dimmed partner frame: a click switches the page to that unit
-    hot:ClearAllPoints()
-    hot:SetAllPoints(part)
+    if fresh then hot:ClearAllPoints(); hot:SetAllPoints(part) end
     -- a text or texture part sits on its parent frame's level, one above so it wins over a hot spot on that frame
     local host = part.GetFrameLevel and part or part:GetParent()
     hot:SetFrameLevel((host and host:GetFrameLevel() or 1) + (host == part and 20 or 21))

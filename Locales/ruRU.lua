@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "Строка экспорта",
     EXPORT_READY = "Строка экспорта готова – нажмите Ctrl+A, Ctrl+C.",
     IMPORT = "Импорт",
-    IMPORT_DESC = "Вставьте строку профиля Vortex UI.",
+    IMPORT_DESC = "Вставьте профиль или оформление Vortex UI.",
     IMPORT_STRING = "Строка импорта",
     IMPORT_AS = "Импортировать как",
     IMPORT_DONE = "Профиль %s импортирован.",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "Сайт",
     LINK_WIKI = "Вики",
+    LINK_LOOKS = "Готовые оформления",
+    LINK_LOOKS_DESC = "У каждого есть картинка. Скопируйте одно и вставьте его ниже.",
     LINK_ISSUES = "Сообщить об ошибке",
     SLASH_HELP_TEXT = "/vortex – открыть настройки\n/vortex edit – Расстановка\n/vortex editmode – режим редактирования\n/vortex bugs – просмотр ошибок (/vortex bugs clear, /vortex bugs options)\n/vortex profile <имя> – сменить профиль\n/vortex reset – сбросить положение окна\n/vortex <модуль> – перейти к модулю\n/gg – сдаться на арене (модуль PvP)",
     ABOUT_TOOLS = "Инструменты",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "Чтобы настроить это, включите «%s».",
     TIP_RELOAD_APPLY = "Это передаёт целые окна Blizzard, что игра разрешает только при загрузке: после изменения рядом с названием появится кнопка «Нужна перезагрузка».",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – этот список\n/vortex settings – Vortex в настройках модификаций игры\n/vortex diag – проверить текстуры, значки и шрифты\n/vortex bugs share on|off – отчёты об ошибках автору\n/vortex pin – закрепить цель в отдельной группе (рамки группы)\n/vortex debug – отладочный вывод вкл./выкл.",
+    SLASH_HELP_MORE = "/vortex help – этот список\n/vortex settings – Vortex в настройках модификаций игры\n/vortex import – вставить профиль или оформление\n/vortex diag – проверить текстуры, значки и шрифты\n/vortex bugs share on|off – отчёты об ошибках автору\n/vortex pin – закрепить цель в отдельной группе (рамки группы)\n/vortex debug – отладочный вывод вкл./выкл.",
     SLASH_UNKNOWN = "Неизвестная команда «%s». Введите /vortex help для полного списка.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "Окно настроек версии %s, а Vortex UI — %s. Установите обе папки из одной загрузки.",

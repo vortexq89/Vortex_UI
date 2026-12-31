@@ -1123,7 +1123,7 @@ ns.RegisterLocale("enUS", {
     EXPORT_STRING = "Export string",
     EXPORT_READY = "Export string ready – press Ctrl+A, Ctrl+C.",
     IMPORT = "Import",
-    IMPORT_DESC = "Paste a Vortex UI profile string.",
+    IMPORT_DESC = "Paste a profile or a look of Vortex UI.",
     IMPORT_STRING = "Import string",
     IMPORT_AS = "Import as",
     IMPORT_DONE = "Imported profile %s.",
@@ -1143,6 +1143,8 @@ ns.RegisterLocale("enUS", {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "Website",
     LINK_WIKI = "Wiki",
+    LINK_LOOKS = "Looks to copy",
+    LINK_LOOKS_DESC = "Ready-made looks, each with a picture. Copy one there and paste it below.",
     LINK_ISSUES = "Report a bug",
     SLASH_HELP_TEXT = "/vortex – open settings\n/vortex edit – Layout\n/vortex editmode – Edit Mode\n/vortex bugs – bug viewer (/vortex bugs clear, /vortex bugs options)\n/vortex profile <name> – switch profile\n/vortex reset – reset window position\n/vortex <module> – jump to a module\n/gg – surrender an arena (PvP module)",
     ABOUT_TOOLS = "Tools",
@@ -2424,7 +2426,7 @@ ns.RegisterLocale("enUS", {
     TIP_TURN_ON = "Turn on “%s” to use this.",
     TIP_RELOAD_APPLY = "This hands whole Blizzard frames over, which the game only allows at load: after you change it, a \"Reload needed\" button appears next to the name.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – this list\n/vortex settings – Vortex in the game's AddOns settings\n/vortex diag – check textures, icons and fonts\n/vortex bugs share on|off – error reports to the author\n/vortex pin – pin your target in its own group (Group Frames)\n/vortex debug – debug output on or off",
+    SLASH_HELP_MORE = "/vortex help – this list\n/vortex settings – Vortex in the game's AddOns settings\n/vortex import – paste a profile or a look\n/vortex diag – check textures, icons and fonts\n/vortex bugs share on|off – error reports to the author\n/vortex pin – pin your target in its own group (Group Frames)\n/vortex debug – debug output on or off",
     SLASH_UNKNOWN = "Unknown command \"%s\". Type /vortex help for the full list.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "The settings window is version %s but Vortex UI is %s. Install both folders from the same download.",

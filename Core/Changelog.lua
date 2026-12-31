@@ -5,12 +5,15 @@ ns.CHANGELOG = {
         new = {
             { "31 Dec", "Drag icons where you want them", "In the samples of Unit Frames and Group Frames, drag the leader's crown and the role icon to any spot on the frame" },
             { "31 Dec", "Drag to the other side", "Drag the raid marker, the portrait, the power bar or a cast bar's icon in a sample, and it goes to the side you drag it to" },
+            { "31 Dec", "Looks to copy", "Vq8s.com/vortex-ui/looks has ready-made looks with pictures" },
         },
         better = {
         },
         fixed = {
+            { "31 Dec", "Dragging in the samples", "Stopped after the first step: a text or icon now follows the pointer until you let go, and one Undo takes the whole move back" },
             { "31 Dec", "The hint on a part of a sample", "Offers dragging and the mouse wheel only where they do something" },
-            { "31 Dec", "Small icons in the samples", "Can be clicked right to their edge" },
+            { "31 Dec", "Small icons in the samples", "Can be clicked and dragged anywhere on them" },
+            { "31 Dec", "The box to paste a profile into", "Takes the cursor wherever you click in it" },
             { "31 Dec", "The mouse wheel in the samples", "Sizes debuffs that are set to be as big as buffs, and the damage meter's bars" },
         },
     },

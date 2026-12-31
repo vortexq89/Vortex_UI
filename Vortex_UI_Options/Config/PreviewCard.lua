@@ -204,8 +204,6 @@ end
 
 -- a click on a part of the sample
 local function partClicked(page, m, key, hot)
-    -- a press that became a drag (moving the part) is not also a click
-    if hot and hot.suppress then hot.suppress = nil; return end
     -- a part of the dimmed partner frame (Target beside Player) switches the page to that frame first
     if hot and hot.unitKey and page.SelectUnit and page.scope.unit ~= hot.unitKey then page:SelectUnit(hot.unitKey) end
     if page.FocusKey then page:FocusKey(key) end

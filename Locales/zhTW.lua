@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "匯出字串",
     EXPORT_READY = "匯出字串已就緒——按 Ctrl+A、Ctrl+C。",
     IMPORT = "匯入",
-    IMPORT_DESC = "貼上 Vortex UI 設定檔字串。",
+    IMPORT_DESC = "貼上 Vortex UI 的設定檔或外觀。",
     IMPORT_STRING = "匯入字串",
     IMPORT_AS = "匯入為",
     IMPORT_DONE = "已匯入設定檔 %s。",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "網站",
     LINK_WIKI = "維基",
+    LINK_LOOKS = "可複製的外觀",
+    LINK_LOOKS_DESC = "現成的外觀，每個都有圖片。在那裡複製一個，貼到下方。",
     LINK_ISSUES = "回報錯誤",
     SLASH_HELP_TEXT = "/vortex – 開啟設定\n/vortex edit – 版面\n/vortex editmode – 編輯模式\n/vortex bugs – 錯誤檢視器（/vortex bugs clear、/vortex bugs options）\n/vortex profile <名稱> – 切換設定檔\n/vortex reset – 重置視窗位置\n/vortex <模組> – 跳轉到模組\n/gg – 競技場投降（PvP 模組）",
     ABOUT_TOOLS = "工具",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "啟用「%s」後可用。",
     TIP_RELOAD_APPLY = "這會接管整個暴雪框架，遊戲只允許在載入時這麼做：變更後名稱旁會出現「需要重載」按鈕。",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – 本列表\n/vortex settings – 遊戲插件設定中的 Vortex\n/vortex diag – 檢查材質、圖示與字型\n/vortex bugs share on|off – 向作者傳送錯誤報告\n/vortex pin – 將你的目標固定到單獨的小隊（團隊框架）\n/vortex debug – 開關除錯輸出",
+    SLASH_HELP_MORE = "/vortex help – 本列表\n/vortex settings – 遊戲插件設定中的 Vortex\n/vortex import – 貼上設定檔或外觀\n/vortex diag – 檢查材質、圖示與字型\n/vortex bugs share on|off – 向作者傳送錯誤報告\n/vortex pin – 將你的目標固定到單獨的小隊（團隊框架）\n/vortex debug – 開關除錯輸出",
     SLASH_UNKNOWN = "未知指令「%s」。輸入 /vortex help 查看完整列表。",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "設定視窗版本為 %s，而 Vortex UI 為 %s。請從同一下載安裝兩個資料夾。",

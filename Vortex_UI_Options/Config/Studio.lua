@@ -229,7 +229,6 @@ local function stageFor(page, set, unit)
     })
     s.states = set.states and set.states:GetValue() or s.states
     s.onHot = function(_, hot)
-        if hot.suppress then hot.suppress = nil; return end -- (it was dragged)
         Studio.Select(page, unit, idOf(set, hot), hot)
     end
     s.attachHot = function(hot)

@@ -83,6 +83,7 @@ local COMMANDS = {
         ns:Print(L.SLASH_PERF_MORE)
     end,
     install = function() ns.Config:ShowSetup(1) end,
+    import = function() ns.Config:ShowImport() end,
     whatsnew = function() ns.ShowWhatsNew() end,
     -- the character as text for Raidbots and SimulationCraft (item links keep their capitals, so this is not m:OnSlash)
     simc = function(rest)

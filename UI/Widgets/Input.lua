@@ -109,6 +109,8 @@ function W:TextArea(parent, width, height)
     end)
     holder:EnableMouse(true)
     ns.Script(holder, "OnMouseDown", function() e:SetFocus() end)
+    scroll:EnableMouse(true) -- (it lies over the holder: below the last line a click went nowhere)
+    ns.Script(scroll, "OnMouseDown", function() e:SetFocus() end)
     ns.Script(holder, "OnSizeChanged", function(_, w) e:SetWidth(math.max(40, w - 28)) end)
     holder.edit = e
     Skin:Register(holder, function(self)

@@ -17,6 +17,9 @@ local W, Skin = ns.Widgets, ns.Skin
     bar's icon) goes to the side it is dragged to (D.Sides).
     What works on a part is what its tooltip offers (D.Hint).
 
+    A drag ends when the mouse button is up, whatever the frame under it says: the sample is drawn again with every step, and
+    the game takes that for the end of the drag (OnDragStop, OnMouseUp). All its steps are one step of undo.
+
     No OnUpdate: while a button is held a C_Timer ticker samples the cursor and stops itself on release. ]]
 local D = {}
 ns.PreviewDrag = D
@@ -248,7 +251,24 @@ function D:Stop()
     if active.ticker then active.ticker:Cancel() end
     local a = active
     active = nil
-    if a.done then a.done() end
+    ns.Config.undoStep = nil
+    if a.hot and a.moved then a.hot.draggedAt = GetTime() end
+end
+-- The game says the drag is over: is it?
+local function released(frame)
+    if frame.drag and not IsMouseButtonDown("LeftButton") then
+        if active == frame.drag then D:Stop() end
+        frame.drag = nil
+    end
+end
+-- A press that moved or sized the part is not also a click on it (the click comes with the release, before or after we hear of it).
+function D.Dragged(hot)
+    if active and active.hot == hot then
+        local moved = active.moved
+        D:Stop()
+        if moved then return true end
+    end
+    return hot.draggedAt ~= nil and GetTime() - hot.draggedAt < 0.2
 end
 
 -- Begins a drag on `frame` (the grip) for `page`; `prefix` narrows it to one element, `hot` is the part it belongs to.
@@ -267,7 +287,7 @@ function D:Begin(page, m, frame, mode, prefix, hot)
     end
     local cx, cy = cursor(frame)
     local last = {}
-    local drag = { page = page, m = m, pick = pick, mode = mode, start = start }
+    local drag = { page = page, m = m, pick = pick, mode = mode, start = start, hot = hot }
     -- a sample drawn larger or smaller than life: the part keeps up with the pointer
     local part = hot and hot.part
     local zoom = part and part.GetEffectiveScale and part:GetEffectiveScale() / frame:GetEffectiveScale() or 1
@@ -294,6 +314,7 @@ function D:Begin(page, m, frame, mode, prefix, hot)
         drag.Move(cursor(frame))
     end)
     active = drag
+    ns.Config.undoStep = drag
     return drag
 end
 function D:Active() return active end
@@ -329,8 +350,7 @@ local function wire(b, page, m, mode, prefix)
         self.drag = D:Begin(page, m, self, mode, prefix and prefix(self), self.hot)
     end)
     ns.Script(b, "OnMouseUp", function(self)
-        if self.drag and active == self.drag then D:Stop() end
-        self.drag = nil
+        released(self)
     end)
 end
 
@@ -463,14 +483,12 @@ function D:AttachHot(hot, page, m, peek)
         if h then e:SetHeight(h) end
         e.hot = hot
         wire(e, page, m, mode, prefix)
-        -- on a small icon the edges are most of it: they light it up and pass a click on, as its middle does
+        -- (they light the part up and pass a click on, as its middle does)
         ns.Script(e, "OnEnter", function() hot:GetScript("OnEnter")(hot) end)
         ns.Script(e, "OnLeave", function() hot:GetScript("OnLeave")(hot) end)
         ns.Script(e, "OnMouseUp", function(self, button)
-            local moved = self.drag and self.drag.moved
-            if self.drag and active == self.drag then D:Stop() end
-            self.drag = nil
-            if button == "LeftButton" and not moved and self:IsMouseOver() then hot:GetScript("OnClick")(hot) end
+            released(self)
+            if button == "LeftButton" and not IsMouseButtonDown("LeftButton") and self:IsMouseOver() then hot:GetScript("OnClick")(hot) end
         end)
         return e
     end
@@ -481,6 +499,12 @@ function D:AttachHot(hot, page, m, peek)
     local c = edge("size", "BOTTOMRIGHT", "BOTTOMRIGHT", 10, 10)
     hot.vuiEdges.corner = c
     c:SetFrameLevel(hot:GetFrameLevel() + 3)
+    -- a small icon has no room for them: it is there to be dragged, and the wheel sizes it
+    local function room(_, w, h)
+        hot.vuiEdges.w:SetShown(w >= 30); hot.vuiEdges.h:SetShown(h >= 20); c:SetShown(w >= 30 and h >= 20)
+    end
+    ns.HookScript(hot, "OnSizeChanged", room)
+    room(hot, hot:GetSize())
     -- the mouse wheel over a part sizes it (a text's font size, the auras' icon size, a frame's scale)
     hot:EnableMouseWheel(true)
     ns.Script(hot, "OnMouseWheel", function(self, delta) D.WheelSize(page, m, self.key, delta, self.quick) end)
@@ -490,9 +514,7 @@ function D:AttachHot(hot, page, m, peek)
         self.drag = D:Begin(page, m, self, "move", D.PlaceOf(self.key or "", self.quick), self)
     end)
     ns.Script(hot, "OnDragStop", function(self)
-        if self.drag and active == self.drag then D:Stop() end
-        self.suppress = self.drag and self.drag.moved
-        self.drag = nil
+        released(self)
     end)
 end
 

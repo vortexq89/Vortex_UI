@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "Exporttext",
     EXPORT_READY = "Exporttext bereit – drücke Strg+A, Strg+C.",
     IMPORT = "Importieren",
-    IMPORT_DESC = "Füge einen Vortex-UI-Profiltext ein.",
+    IMPORT_DESC = "Füge ein Profil oder ein Aussehen von Vortex UI ein.",
     IMPORT_STRING = "Importtext",
     IMPORT_AS = "Importieren als",
     IMPORT_DONE = "Profil %s importiert.",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "Webseite",
     LINK_WIKI = "Wiki",
+    LINK_LOOKS = "Aussehen zum Kopieren",
+    LINK_LOOKS_DESC = "Fertig gestaltet, jedes mit Bild. Kopiere dort eines und füge es unten ein.",
     LINK_ISSUES = "Fehler melden",
     SLASH_HELP_TEXT = "/vortex – Einstellungen öffnen\n/vortex edit – Anordnen\n/vortex editmode – Bearbeitungsmodus\n/vortex bugs – Fehleranzeige (/vortex bugs clear, /vortex bugs options)\n/vortex profile <Name> – Profil wechseln\n/vortex reset – Fensterposition zurücksetzen\n/vortex <Modul> – zu einem Modul springen\n/gg – Arena aufgeben (Modul PvP)",
     ABOUT_TOOLS = "Werkzeuge",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "Schalte „%s“ ein, um dies zu nutzen.",
     TIP_RELOAD_APPLY = "Dies übergibt ganze Blizzard-Fenster, was das Spiel nur beim Laden erlaubt: Nach einer Änderung erscheint neben dem Namen eine Schaltfläche „Neu laden nötig“.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – diese Liste\n/vortex settings – Vortex in den AddOn-Einstellungen des Spiels\n/vortex diag – Texturen, Symbole und Schriften prüfen\n/vortex bugs share on|off – Fehlerberichte an den Autor\n/vortex pin – dein Ziel in seine eigene Gruppe heften (Gruppenfenster)\n/vortex debug – Debug-Ausgabe an oder aus",
+    SLASH_HELP_MORE = "/vortex help – diese Liste\n/vortex settings – Vortex in den AddOn-Einstellungen des Spiels\n/vortex import – ein Profil oder ein Aussehen einfügen\n/vortex diag – Texturen, Symbole und Schriften prüfen\n/vortex bugs share on|off – Fehlerberichte an den Autor\n/vortex pin – dein Ziel in seine eigene Gruppe heften (Gruppenfenster)\n/vortex debug – Debug-Ausgabe an oder aus",
     SLASH_UNKNOWN = "Unbekannter Befehl „%s“. /vortex help zeigt alle Befehle.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "Das Einstellungsfenster hat Version %s, Vortex UI aber %s. Installiere beide Ordner aus demselben Download.",

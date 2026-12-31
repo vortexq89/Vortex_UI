@@ -62,7 +62,9 @@ Config.undo = Config.undo or {}
 function Config.RecordUndo(m, path, nowKey)
     local stack, now = Config.undo, GetTime()
     local top = stack[#stack]
-    if top and top.key == nowKey and now - top.at < UNDO_MERGE then
+    local whole = Config.undoStep -- (a drag in the preview: all it changes is one step, however long it takes)
+    nowKey = whole or nowKey
+    if top and top.key == nowKey and (whole or now - top.at < UNDO_MERGE) then
         top.at = now
         for _, e in ipairs(top) do if e.m == m and e.path == path then return end end
     else
@@ -77,6 +79,7 @@ end
 local function nameUndo(undoKey, item)
     local top = Config.undo[#Config.undo]
     if top and top.key == undoKey and item.label then top.label = text(item.label) end
+    if top and top.key == Config.undoStep and item.label then top.label = top.label or text(item.label) end
     if Config.UpdateUndo then Config:UpdateUndo() end
 end
 

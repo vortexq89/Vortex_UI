@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "Texto de exportação",
     EXPORT_READY = "Texto de exportação pronto – pressione Ctrl+A, Ctrl+C.",
     IMPORT = "Importar",
-    IMPORT_DESC = "Cole um texto de perfil do Vortex UI.",
+    IMPORT_DESC = "Cole um perfil ou um visual do Vortex UI.",
     IMPORT_STRING = "Texto de importação",
     IMPORT_AS = "Importar como",
     IMPORT_DONE = "Perfil %s importado.",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "Site",
     LINK_WIKI = "Wiki",
+    LINK_LOOKS = "Visuais para copiar",
+    LINK_LOOKS_DESC = "Visuais prontos, cada um com uma imagem. Copie um lá e cole abaixo.",
     LINK_ISSUES = "Relatar um erro",
     SLASH_HELP_TEXT = "/vortex – abrir opções\n/vortex edit – Layout\n/vortex editmode – Modo de Edição\n/vortex bugs – visualizador de erros (/vortex bugs clear, /vortex bugs options)\n/vortex profile <nome> – trocar de perfil\n/vortex reset – redefinir a posição da janela\n/vortex <módulo> – ir para um módulo\n/gg – render-se numa arena (módulo JxJ)",
     ABOUT_TOOLS = "Ferramentas",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "Ligue “%s” para usar isto.",
     TIP_RELOAD_APPLY = "Isto assume quadros inteiros da Blizzard, o que o jogo só permite ao carregar: depois de mudar, aparece um botão \"Recarregar necessário\" ao lado do nome.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – esta lista\n/vortex settings – Vortex nas configurações de addons do jogo\n/vortex diag – verificar texturas, ícones e fontes\n/vortex bugs share on|off – relatórios de erro ao autor\n/vortex pin – fixa seu alvo em um grupo próprio (quadros de grupo)\n/vortex debug – saída de depuração ligada ou desligada",
+    SLASH_HELP_MORE = "/vortex help – esta lista\n/vortex settings – Vortex nas configurações de addons do jogo\n/vortex import – colar um perfil ou um visual\n/vortex diag – verificar texturas, ícones e fontes\n/vortex bugs share on|off – relatórios de erro ao autor\n/vortex pin – fixa seu alvo em um grupo próprio (quadros de grupo)\n/vortex debug – saída de depuração ligada ou desligada",
     SLASH_UNKNOWN = "Comando desconhecido \"%s\". Digite /vortex help para a lista completa.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "A janela de opções é a versão %s, mas o Vortex UI é %s. Instale as duas pastas do mesmo download.",

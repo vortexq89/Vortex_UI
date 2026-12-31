@@ -150,7 +150,7 @@ end
 
 local function nothingPending() return pending == nil end
 
-local importRow -- the row Config.Import.Open jumps to
+local importRow, pasteRow -- the rows Config.Import.Open and Config:ShowImport jump to
 -- Somebody's profile from the share window, laid out to pick parts of it.
 Config.Import = {}
 function Config.Import.Open(payload)
@@ -161,6 +161,13 @@ function Config.Import.Open(payload)
     if type(payload.title or payload.name) == "string" then importName:SetValue(payload.title or payload.name) end
     refreshImport()
     pg:Focus(importRow)
+end
+
+-- /vortex import: the box, ready to paste into.
+function Config:ShowImport()
+    local pg = self:Show("profiles")
+    pg:Focus(pasteRow)
+    importBox.edit:SetFocus()
 end
 
 local function sharedNow()
@@ -453,13 +460,15 @@ local function buildSchema()
             return exportBox
         end },
         { type = "header", label = "IMPORT", icon = "import" },
+        { type = "custom", label = "LINK_LOOKS", desc = "LINK_LOOKS_DESC", keywords = "website gallery theme share",
+          build = function(row) return W:CopyField(row, "https://vq8s.com/vortex-ui/looks", "web") end },
         { type = "custom", label = "IMPORT_STRING", desc = "IMPORT_DESC", fullWidth = true, height = 160, build = function(row)
             importBox = W:TextArea(row, 600, 90)
             ns.HookScript(importBox.edit, "OnTextChanged", function(_, user)
                 if not user then return end
                 local payload, err = Profiles:Decode(importBox:GetValue())
                 if payload and payload.look then -- a look goes over yours as a whole: the window of shared links shows it
-                    importBox:SetValue("")
+                    clearImport()
                     return Config:ShowShare({ step = "ready", payload = payload, code = payload.code,
                         author = ns.ShareLink.CleanTitle(payload.author or "?") })
                 end
@@ -540,7 +549,7 @@ local function buildSchema()
     }
     for _, item in ipairs(rest) do
         schema[#schema + 1] = item
-        if item.label == "IMPORT_PICK" then importRow = item end
+        if item.label == "IMPORT_PICK" then importRow = item elseif item.label == "IMPORT_STRING" then pasteRow = item end
     end
     return schema
 end

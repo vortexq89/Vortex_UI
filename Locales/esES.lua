@@ -1101,7 +1101,7 @@ local T = {
     EXPORT_STRING = "Cadena de exportación",
     EXPORT_READY = "Cadena de exportación lista – pulsa Ctrl+A, Ctrl+C.",
     IMPORT = "Importar",
-    IMPORT_DESC = "Pega una cadena de perfil de Vortex UI.",
+    IMPORT_DESC = "Pega un perfil o un aspecto de Vortex UI.",
     IMPORT_STRING = "Cadena de importación",
     IMPORT_AS = "Importar como",
     IMPORT_DONE = "Perfil %s importado.",
@@ -1120,6 +1120,8 @@ local T = {
     LINK_GITHUB = "GitHub",
     LINK_WEBSITE = "Sitio web",
     LINK_WIKI = "Wiki",
+    LINK_LOOKS = "Aspectos para copiar",
+    LINK_LOOKS_DESC = "Aspectos listos, cada uno con una imagen. Copia uno allí y pégalo abajo.",
     LINK_ISSUES = "Informar de un error",
     SLASH_HELP_TEXT = "/vortex – abrir opciones\n/vortex edit – Disposición\n/vortex editmode – Modo Edición\n/vortex bugs – visor de errores (/vortex bugs clear, /vortex bugs options)\n/vortex profile <nombre> – cambiar de perfil\n/vortex reset – restablecer la posición de la ventana\n/vortex <módulo> – ir a un módulo\n/gg – rendirse en una arena (módulo JcJ)",
     ABOUT_TOOLS = "Herramientas",
@@ -2398,7 +2400,7 @@ local T = {
     TIP_TURN_ON = "Activa «%s» para usar esto.",
     TIP_RELOAD_APPLY = "Esto cede marcos completos de Blizzard, algo que el juego solo permite al cargar: tras cambiarlo aparece un botón «Hace falta recargar» junto al nombre.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – esta lista\n/vortex settings – Vortex en las opciones de accesorios del juego\n/vortex diag – comprobar texturas, iconos y fuentes\n/vortex bugs share on|off – informes de errores al autor\n/vortex pin – fija a tu objetivo en su propio grupo (marcos de grupo)\n/vortex debug – activar o desactivar la depuración",
+    SLASH_HELP_MORE = "/vortex help – esta lista\n/vortex settings – Vortex en las opciones de accesorios del juego\n/vortex import – pegar un perfil o un aspecto\n/vortex diag – comprobar texturas, iconos y fuentes\n/vortex bugs share on|off – informes de errores al autor\n/vortex pin – fija a tu objetivo en su propio grupo (marcos de grupo)\n/vortex debug – activar o desactivar la depuración",
     SLASH_UNKNOWN = "Comando desconocido «%s». Escribe /vortex help para ver la lista.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "La ventana de opciones es la versión %s, pero Vortex UI es la %s. Instala ambas carpetas de la misma descarga.",
