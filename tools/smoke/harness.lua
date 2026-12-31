@@ -7335,11 +7335,16 @@ try("the action bar's sample: a fight, and the moment of the setting in hand", f
     local db, fb = M.db, M.db.feedback
     local page = C:Show("ActionBars")
     local P = ns.Previews
-    assert(page.tabList[#page.tabList].noPreview, "the tab of the extra buttons shows a bar they are not on")
+    local last = page.tabList[#page.tabList]
+    assert(last.close == "extras" and last.alone, "the tab of the extra buttons offers the bars they are not on")
     local b, icon = {}, P.Icon
     P.Icon = function(...) b[#b + 1] = icon(...); return b[#b] end
     local stage = P:Create("actionbar", CreateFrame("Frame", nil, env.UIParent), M, {})
     P.Icon = icon
+    stage.close = "extras"; stage:Redraw()
+    assert(not b[1]:GetParent():IsShown(), "the tab of the extra buttons shows a bar they are not on")
+    stage.close = nil; stage:Redraw()
+    assert(b[1]:GetParent():IsShown(), "the bar did not come back after the extra buttons")
     local keep = { db.cooldown.size, db.cooldown.charges, db.equippedBorder, db.qualityBorder, fb.gcd, fb.highlight, fb.unusable,
         rawget(env, "C_Item") }
     rawset(env, "C_Item", setmetatable({ GetItemQualityColor = function(q) return q / 10, 0.2, 0.9 end }, { __index = env.C_Item }))
