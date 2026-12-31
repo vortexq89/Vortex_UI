@@ -73,7 +73,7 @@ Every place can have another edge, a still line of light, or none.
 | 🧼 **Vcursive** | A square for everybody in your group that lights up when you can remove something, and one click removes it |
 | ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows; Cooldown Manager with your own bars and reminders |
 | ⏱️ **VigWigs and LittleVigs** | Boss timers and warnings for raids and dungeons, every boss and its abilities in one browser, pull and break timers, a countdown voice. On WoW Forever the timers learn from your own pulls |
-| ⚔️ **Combat** | Damage meter with breakdowns, **Vortex Scrolling Text** (areas you place, any font, a sample of every event), potion and range helpers, threat (Forever) |
+| ⚔️ **Combat** | Damage meter with breakdowns, **Vortex Scrolling Text** (areas you place, any font, a sample of every event), **death journal** with every hit that led to it, potion and range helpers, threat and five-second rule (Forever) |
 | 💰 **Victonator** | Auction prices on every item, cost and profit under every recipe and crafting order, shopping lists, selling and cancelling |
 | 📈 **Sim** | Your character as text for Raidbots and SimulationCraft (Retail) |
 | 🗺️ **World** | Minimap and one button for all addon buttons, quest list, arrow and map pins, group finder filters, Mythic+ timer and keystones (Retail) |

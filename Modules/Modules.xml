@@ -26,6 +26,7 @@
     <Script file="Quality\LootFeed.lua"/>
     <Script file="Quality\Cursor.lua"/>
     <Script file="Quality\Alerts.lua"/>
+    <Script file="Quality\Deaths.lua"/>
     <Script file="Quality\RaidCooldowns.lua"/>
     <Script file="Quality\Stats.lua"/>
     <Script file="Quality\Crosshair.lua"/>

@@ -5,7 +5,7 @@ local L, Style = ns.L, ns.Style
     * hide zone text and the boss kill banner: their own events are unregistered (as UIErrorsFrame's error
       event already is in combat) and registered back when the option goes off; nothing else is touched;
     * helpers on the screen, a file each: cursor ring, alerts, raid cooldowns, stats, crosshair, target distance, skyriding bar,
-      flight timer, loot feed and loot rolls;
+      flight timer, loot feed, loot rolls and the death journal;
     * an "already known" tint on merchant items (tooltip data line ITEM_SPELL_KNOWN), icon vertex colour only.
     Camera distance and the safe CVars live on the page as CVar rows (account settings). ]]
 local M = ns:NewModule("Quality", {
@@ -25,6 +25,7 @@ local M = ns:NewModule("Quality", {
             deaths = false, deathSound = "", durability = false, durabilityAt = 25, whisper = false, whisperSound = "",
             potion = false, potionSound = "",
             duration = 2.5, text = Style.Text(22, { outline = "OUTLINE" }), point = "TOP", x = 0, y = -312 },
+        deaths = { keep = true, open = false, count = 50 }, -- the death journal (Deaths.lua)
         -- the group's battle resurrections and Bloodlust (RaidCooldowns.lua)
         raid = { battleRes = false, lust = false, where = "instances", size = 38, spacing = 6,
             text = Style.Text(15, { outline = "OUTLINE" }), border = Style.Border(), point = "TOP", x = -230, y = -40 },
@@ -50,7 +51,8 @@ local M = ns:NewModule("Quality", {
     -- learned flight times per route and the learned flight speed (Flight.lua), shared by every character
     -- soundLedger: the sound CVars a boss fight turned off (restored at the end, or at the next login after a
     -- disconnect or crash mid-fight)
-    globalDefaults = { flight = { times = {} }, soundLedger = {} },
+    -- deaths: the death journal, the newest first (Deaths.lua)
+    globalDefaults = { flight = { times = {} }, soundLedger = {}, deaths = {} },
 })
 
 -- Quiet scope (BigWigs BossBlock idea): the hide switches below (talking heads, zone text, boss banner, boss emotes)
@@ -215,6 +217,7 @@ function M:ApplyHelpers()
     self:ApplyRing()       -- Cursor.lua
     self:ApplyAlerts()     -- Alerts.lua
     self:ListenAlerts()
+    self:ListenDeaths()    -- Deaths.lua
     self:ApplyRaid()       -- RaidCooldowns.lua
     self:ApplyStats()      -- Stats.lua
     self:ApplyCrosshair()  -- Crosshair.lua

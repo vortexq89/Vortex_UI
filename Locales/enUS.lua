@@ -683,7 +683,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_BETTER = "Improved",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- The Studio does action bars and cast bars now: click the key on a button, a spell's icon or the timer, and change only that part. Vcursive and the reminders show a sample while you set them up.\n- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.\n- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.\n- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.\n- Every theme has an edge of its own, all around the screen: blue flames for Vortex, sparks for Phoenix, and ice, lightning, vines, thorns or mist for the others. Appearance > Glows and effects says where.", -- (written for 2.14.0)
+    WHATS_NEW_BODY = "- A death journal (/vortex deaths): every hit that led to each of your deaths, how much health you had left, and whether it could have been avoided. On WoW Forever, a thin line on your mana bar shows the five-second rule.\n- The Studio does action bars and cast bars now: click the key on a button, a spell's icon or the timer, and change only that part. Vcursive and the reminders show a sample while you set them up.\n- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.\n- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.\n- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.", -- (written for 2.15.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -2426,7 +2426,7 @@ ns.RegisterLocale("enUS", {
     TIP_TURN_ON = "Turn on “%s” to use this.",
     TIP_RELOAD_APPLY = "This hands whole Blizzard frames over, which the game only allows at load: after you change it, a \"Reload needed\" button appears next to the name.",
     ---------------------------------------------------------------- Slash help
-    SLASH_HELP_MORE = "/vortex help – this list\n/vortex settings – Vortex in the game's AddOns settings\n/vortex import – paste a profile or a look\n/vortex diag – check textures, icons and fonts\n/vortex bugs share on|off – error reports to the author\n/vortex pin – pin your target in its own group (Group Frames)\n/vortex debug – debug output on or off",
+    SLASH_HELP_MORE = "/vortex help – this list\n/vortex settings – Vortex in the game's AddOns settings\n/vortex import – paste a profile or a look\n/vortex diag – check textures, icons and fonts\n/vortex bugs share on|off – error reports to the author\n/vortex deaths – your death journal\n/vortex pin – pin your target in its own group (Group Frames)\n/vortex debug – debug output on or off",
     SLASH_UNKNOWN = "Unknown command \"%s\". Type /vortex help for the full list.",
     ---------------------------------------------------------------- Settings addon version
     OPTIONS_VERSION_MISMATCH = "The settings window is version %s but Vortex UI is %s. Install both folders from the same download.",
@@ -5161,6 +5161,26 @@ ns.RegisterLocale("enUS", {
     QUALITY_ALERT_WHISPER = "%s whispers",
     QUALITY_ALERT_REPAIR = "Repair soon: %d%%",
     QUALITY_ALERT_DIED = "%s died",
+    DEATHS = "Death journal",
+    DEATHS_KEEP = "Keep your deaths",
+    DEATHS_KEEP_DESC = "Notes every hit that led to your death: who did it, how much, how long before the end, and whether it could have been avoided. For all your characters.",
+    DEATHS_OPEN = "Open it when you die",
+    DEATHS_OPEN_DESC = "Shows the journal once the fight is over.",
+    DEATHS_COUNT = "Deaths to keep",
+    DEATHS_SHOW = "Journal",
+    DEATHS_SHOW_DESC = "Also with /vortex deaths, or a click on yourself in the damage meter's list of deaths.",
+    DEATHS_SHOW_BUTTON = "Open the journal",
+    DEATHS_EMPTY = "No death yet. The next one is noted here, with every hit that led to it.",
+    DEATHS_SUMS = "Damage %s  ·  %s seconds  ·  Attackers: %d",
+    DEATHS_AVOIDABLE = "avoidable",
+    DEATHS_WORST = "Kills you most: %s (%d)",
+    DEATHS_HEALTH = "Health",
+    DEATHS_FORGET = "Forget all",
+    DEATHS_FORGET_ASK = "All noted deaths of all your characters are deleted.",
+    DEATHS_LATER = "The death journal opens after the fight.",
+    DEATHS_UNKNOWN = "Unknown",
+    UF_FIVESEC = "Five-second rule",
+    UF_FIVESEC_DESC = "A thin line on your mana bar counts down the five seconds after a spell that costs mana. When it is gone, your full mana regeneration is back.",
     QUALITY_ALERTS_SOUND = "Sound",
     QUALITY_ALERTS_WHISPER_DESC = "Says who wrote to you, so no whisper gets lost.",
     QUALITY_ALERTS_WHISPER = "Whispers",

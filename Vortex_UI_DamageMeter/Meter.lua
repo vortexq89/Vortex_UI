@@ -903,7 +903,11 @@ function M:RowClick(win, r, button)
     if button == "RightButton" then if win.view then setView(win, nil) end return end
     if win.view then return end
     local mode = M.Mode(cfgOf(win.id).type)
-    if mode.deaths then return end
+    if mode.deaths then -- (your own death: the journal knows more about it)
+        local mine, helpers = r.src and r.src.isLocalPlayer, ns:GetModule("Quality")
+        if plain(mine) and mine and helpers and helpers:IsEnabled() then helpers:ShowDeaths() end
+        return
+    end
     local who = plainSource(r)
     if not who then tell(L.DM_BREAKDOWN_LATER) return end
     if IsControlKeyDown() then

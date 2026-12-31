@@ -805,6 +805,8 @@ function S.Run(ctx)
         E:Record("error", "Core/Fonts.lua:113: FontString:SetFont(): Invalid font height (0.000000): height must be > 0", stack, "size = 0")
         E:Record("taint", "Interface action failed because of an AddOn", stack, "", "Vortex_UI_Skins", 12)
         local bugs = ns.modules.Bugs:GetViewer(); bugs:Open(); scene("bugs", bugs); bugs:Hide()
+        local Q = ns.modules.Quality
+        local deaths = Q:ShowDeaths(Q.SampleDeaths()); scene("deaths", deaths); deaths:Hide()
         -- the windows of a key: what happened in it, and this season's dungeons
         local K = ns.flavor == "retail" and ns.modules.MythicPlus
         if K then

@@ -487,7 +487,32 @@ function M:UpdatePower(f, src)
     M.PowerGradient(f.Power, pb.gradient, br, bg, bb)
     f.Power.bg:SetVertexColor(r * 0.25, g * 0.25, b * 0.25, 0.9)
     self:UpdateCost(f, src, kind)
+    self:UpdateFiveSec(f, kind)
     self:UpdateAltPower(f, src)
+end
+
+-- The five-second rule (WoW Forever): a spell that costs mana holds back the regeneration from spirit for five seconds. The
+-- line shows on a mana bar only, and the game empties it by itself.
+local MANA, RULE = PT.Mana or 0, 5
+local function hasRule(self, f) return f.unitKey == "player" and self:Unit(f.unitKey).powerBar.fiveSec and ns:Supports("fiveSecond") end
+function M:UpdateFiveSec(f, kind)
+    f.FiveSec:SetAlpha(hasRule(self, f) and kind == MANA and 1 or 0)
+    if f.sample then f.FiveSec:SetValue(0.6) elseif f.FiveSec.mock then f.FiveSec:SetValue(0) end
+    f.FiveSec.mock = f.sample and true or nil
+end
+function M:StartFiveSec(f, spellID)
+    if unitOf(f) ~= "player" or f.sample or not hasRule(self, f) or not plain(spellID) then return end
+    local ok, costs = pcall(C_Spell.GetSpellPowerCost, spellID)
+    if not ok or not plain(costs) or type(costs) ~= "table" then return end
+    for _, c in ipairs(costs) do
+        if plain(c.type) and c.type == MANA and plain(c.cost) and (c.cost or 0) > 0 then
+            local d = f.FiveSec.time or C_DurationUtil.CreateDuration()
+            f.FiveSec.time = d
+            d:SetTimeFromStart(GetTime(), RULE)
+            f.FiveSec:SetTimerDuration(d, Enum.StatusBarInterpolation.Immediate, Enum.StatusBarTimerDirection.RemainingTime)
+            return
+        end
+    end
 end
 
 -- A power fill that darkens along its length ("horizontal") or height ("vertical"); "none" is flat.

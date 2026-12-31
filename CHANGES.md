@@ -2,6 +2,17 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.15.0 (31 Dec 2026)
+
+### New
+- **Death journal** (31 Dec): every hit that led to each of your deaths, who did it, how much health you had left, and whether it could have been avoided; and what kills you most. For all your characters. Open it with `/vortex deaths`, under Quality of Life, or with a click on yourself in the damage meter's list of deaths. If you like, it opens by itself after the fight.
+- **Five-second rule** (31 Dec, WoW Forever): a thin line on your mana bar counts down the five seconds after a spell that costs mana. When it is gone, your full regeneration is back.
+- **The Studio shows the settings of your own cast bar too** (31 Dec): latency, channel ticks and more.
+
+### Fixed
+- **Names under the reminders** (31 Dec) are not cut off any more.
+- **Vcursive's sample** (31 Dec) is easier to see while Vcursive is off.
+
 ## 2.14.0 (31 Dec 2026)
 
 ### New

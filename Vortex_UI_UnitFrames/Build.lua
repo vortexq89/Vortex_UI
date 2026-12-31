@@ -95,6 +95,11 @@ function M:Build(parent, key, opts)
     f.CostPred:SetPoint("TOPRIGHT", f.Power:GetStatusBarTexture(), "TOPRIGHT")
     f.CostPred:SetPoint("BOTTOMRIGHT", f.Power:GetStatusBarTexture(), "BOTTOMRIGHT")
     f.CostPred:Hide()
+    -- the five seconds after a spell that costs mana (WoW Forever), a line along the lower edge
+    f.FiveSec = statusBar(f.Power)
+    f.FiveSec:SetPoint("BOTTOMLEFT"); f.FiveSec:SetPoint("BOTTOMRIGHT")
+    f.FiveSec:SetMinMaxValues(0, 1)
+    f.FiveSec:SetValue(0)
     f.AltPower = statusBar(f, 1)
     f.AltPower.bg = texture(f.AltPower, "BACKGROUND")
     f.AltPower.bg:SetAllPoints()
@@ -323,7 +328,8 @@ local function shape(f, u)
     end
     for _, t in ipairs({ f.Health.bg, f.Shade, f.Highlight, f.Portrait, f.PortraitFade, f.BgTex }) do Skin:Clip(f, t) end
     local power = inside and f or f.Power -- a power bar outside the frame is a shape of its own
-    for _, t in ipairs({ f.Power:GetStatusBarTexture(), f.Power.bg, f.CostPred:GetStatusBarTexture() }) do Skin:Clip(power, t) end
+    for _, t in ipairs({ f.Power:GetStatusBarTexture(), f.Power.bg, f.CostPred:GetStatusBarTexture(),
+        f.FiveSec:GetStatusBarTexture() }) do Skin:Clip(power, t) end
     Skin:Clip(f.AltPower, f.AltPower:GetStatusBarTexture())
     Skin:Clip(f.AltPower, f.AltPower.bg, true)
     Skin:Clip(f.Strip, f.Strip.bg, true)
@@ -404,6 +410,9 @@ local function layoutPower(self, f, u, g, key)
         f.CostPred:SetStatusBarTexture(self:BarTexture(key, "power"))
         f.CostPred:SetStatusBarColor(1, 1, 1)
         f.CostPred:SetAlpha(0.45)
+        f.FiveSec:SetHeight(math.max(2, math.floor(g.power[4] * 0.2 + 0.5)))
+        f.FiveSec:SetStatusBarTexture(Media.textures.WHITE)
+        f.FiveSec:SetStatusBarColor(ns.Theme:Color("state.warning"))
     end
     f.AltPower:ClearAllPoints() -- (along the lower edge of the health bar: under the frame hangs the cast bar)
     f.AltPower:SetPoint("BOTTOMLEFT", f.Health, "BOTTOMLEFT")

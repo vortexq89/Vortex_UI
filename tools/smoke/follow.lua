@@ -63,6 +63,7 @@ local QUIET = {
     },
     Quality = {
         { "^QUALITY_", "^hide", "^mute", "^filterErrors$", "^achievementScreenshot$", why = "the game's own frames and settings" },
+        { "^deaths%.", "^DEATHS_", why = "a window that opens when you ask for it" },
         { "^flight%.", "^feed%.", why = "stand on the screen when there is something to show" }, { "^ringTrail$", why = "in motion only" },
         { "^alerts%.scroll$", why = "a line in the scrolling text" },
         { "%.where$", "[cC]ombatOnly$", "%.hideGround$", "%.duration$", "%.durabilityAt$", why = "when it is there at all" },

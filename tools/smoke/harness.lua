@@ -432,7 +432,7 @@ local api = {
         BagSlotFlags = { DisableAutoSort = 1, ClassEquipment = 2, ClassConsumables = 4, ClassProfessionGoods = 8, ClassJunk = 16, ClassQuestItems = 32,
             ExcludeJunkSell = 64, ClassReagents = 128, ExpansionCurrent = 256, ExpansionLegacy = 512 },
     }, { __index = function() return setmetatable({}, { __index = function() return 0 end }) end }),
-    Constants = { EditModeConsts = { EditModeMaxLayoutsPerType = 5 } },
+    Constants = { DeathRecapConsts = { SWING_DAMAGE_SPELL_ID = 88163 }, EditModeConsts = { EditModeMaxLayoutsPerType = 5 } },
 }
 for k, v in pairs(api) do rawset(env, k, v) end
 -- the game menu as Blizzard_GameMenu makes it: its rows come from a pool and are made anew every time it opens
@@ -11398,6 +11398,57 @@ try("samples: Vcursive's squares, reminders, movement alert and aura bars", func
     T:DrawMobilitySample(a)
     T:DrawAuraBarSample(bars)
     assert(a:GetWidth() == T.db.mobility.size and bars:GetWidth() == T.db.auraBars.width, "at the size that is set")
+end)
+
+try("death journal: every hit, the killer first, and what kills you most", function()
+    local Q = ns.modules.Quality
+    local keep, recap, max = Q.global.deaths, env.C_DeathRecap, Q.db.deaths.count
+    Q.global.deaths = {}
+    local events = { { event = "SPELL_DAMAGE", spellId = 133, spellName = "Fireball", sourceName = "Ragnaros", amount = 900, overkill = 100,
+            currentHP = 800, timestamp = 50, avoidable = true },
+        { event = "SWING_DAMAGE", sourceName = "Imp", amount = 200, overkill = -1, currentHP = 1000, timestamp = 48.5 },
+        { event = "ENVIRONMENTAL_DAMAGE", environmentalType = "Lava", amount = 100, currentHP = 1100, timestamp = 47, hideCaster = true } }
+    env.C_DeathRecap = { HasRecapEvents = function() return events ~= nil end, GetRecapEvents = function() return events end,
+        GetRecapMaxHealth = function() return 2000 end }
+    local d = Q.KeepDeath()
+    assert(#Q.Deaths() == 1 and #d.hits == 3 and d.health == 2000, "a death with its hits")
+    local a, b, c = unpack(d.hits)
+    assert(a.by == "Ragnaros" and a.avoid and a.left == 40 and a.before == 0 and a.over == 100, "the blow that killed")
+    assert(b.before == 1.5 and b.over == nil and b.spell == env.Constants.DeathRecapConsts.SWING_DAMAGE_SPELL_ID, "a swing before it")
+    assert(c.by == nil and c.world == "spell_fire_fire", "lava has a picture and nobody behind it")
+    local total, by, long = Q.DeathSums(d)
+    assert(total == 1200 and by == 3 and long == 3, "the sums: " .. total .. ", " .. by .. ", " .. long)
+    Q.db.deaths.count = 10
+    for _ = 1, 12 do Q.KeepDeath() end
+    assert(#Q.Deaths() == 10, "no more than wanted are kept")
+    assert(Q.WorstKillers(Q.Deaths())[1].count == 10, "what kills you most")
+    local win = Q:ShowDeaths()
+    assert(win:IsShown() and win.hitRows[3]:IsShown() and win.listRows[10]:IsShown(), "the window shows them")
+    env.wipe(Q.Deaths())
+    Q.PaintDeaths()
+    assert(win.empty:IsShown() and not win.listRows[1]:IsShown(), "an empty journal says so")
+    events = nil
+    assert(Q.KeepDeath() == nil and #Q.Deaths() == 0, "nothing without a recap")
+    Q:ShowDeaths(Q.SampleDeaths()):Hide()
+    Q.global.deaths, env.C_DeathRecap, Q.db.deaths.count = keep, recap, max
+end)
+
+try("unit frames: the five-second rule (WoW Forever)", function()
+    local UF = ns.modules.UnitFrames
+    local f = UF.byToken.player
+    local bar, cost, ran = f.FiveSec, 30, 0
+    assert(bar, "the player's power bar has its line")
+    local unit = f.vuiUnit
+    f.vuiUnit = "player"
+    local was, timer = env.C_Spell.GetSpellPowerCost, rawget(bar, "SetTimerDuration")
+    env.C_Spell.GetSpellPowerCost = function() return { { type = env.Enum.PowerType.Mana or 0, cost = cost } } end
+    bar.SetTimerDuration = function() ran = ran + 1 end
+    UF:StartFiveSec(f, 133)
+    assert(ran == (RETAIL and 0 or 1), "a spell that costs mana starts it, on Forever only")
+    cost = 0
+    UF:StartFiveSec(f, 133)
+    assert(ran == (RETAIL and 0 or 1), "a free one does not")
+    env.C_Spell.GetSpellPowerCost, bar.SetTimerDuration, f.vuiUnit = was, timer, unit
 end)
 
 try("reminders: the banner style draws its plate", function()

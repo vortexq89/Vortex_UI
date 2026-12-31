@@ -6,6 +6,7 @@ local function noFlight(m) return not m.db.flight.enabled end
 local function noRolls(m) return not m.db.rolls.enabled end
 local function noFeed(m) return not m.db.feed.enabled end
 local function noRaid(m) return not (m.db.raid.battleRes or m.db.raid.lust) end
+local function noDeaths(m) return not m.db.deaths.keep end
 local function noStats(m) return not m.db.stats.enabled end
 local function noCross(m) return not m.db.crosshair.enabled end
 local function noAlerts(m)
@@ -87,6 +88,14 @@ ns:RegisterOptions("Quality", {
       keywords = "scrolling combat text notices" },
     { type = "range", key = "alerts.duration", label = "FCT_DURATION", unit = "s", min = 1, max = 8, step = 0.5, disabled = noAlerts },
     Opt.With(Opt.Text("alerts.text", "QUALITY_STATS_TEXT", { min = 12, max = 40, colorless = true }), { disabled = noAlerts }),
+
+    { type = "header", label = "DEATHS", icon = "deaths" },
+    { type = "toggle", key = "deaths.keep", label = "DEATHS_KEEP", desc = "DEATHS_KEEP_DESC", gate = true,
+      keywords = "death recap journal history killed what killed me" },
+    { type = "toggle", key = "deaths.open", label = "DEATHS_OPEN", desc = "DEATHS_OPEN_DESC", disabled = noDeaths },
+    { type = "range", key = "deaths.count", label = "DEATHS_COUNT", min = 10, max = 200, step = 10, disabled = noDeaths },
+    { type = "button", label = "DEATHS_SHOW", desc = "DEATHS_SHOW_DESC", button = "DEATHS_SHOW_BUTTON", icon = "deaths",
+      func = function(m) m:ShowDeaths() end },
 
     { type = "header", label = "QUALITY_STATS", icon = "stats" },
     { type = "toggle", key = "stats.enabled", label = "QUALITY_STATS", desc = "QUALITY_STATS_DESC", gate = true,

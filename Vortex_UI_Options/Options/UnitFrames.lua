@@ -321,6 +321,8 @@ ns:RegisterOptions("UnitFrames", arenaRows({
       keywords = "alternate power encounter bar" }),
     px({ type = "toggle", key = "units.@.powerBar.cost", label = "UF_COST", desc = "UF_COST_DESC", hidden = notPlayer,
       keywords = "spell cost prediction mana cost power" }),
+    px({ type = "toggle", key = "units.@.powerBar.fiveSec", label = "UF_FIVESEC", desc = "UF_FIVESEC_DESC", hidden = notPlayer,
+      feature = "fiveSecond", keywords = "five second rule 5sr fsr mana regeneration spirit tick" }),
     { type = "header", label = "UF_PORTRAIT", icon = "portrait" },
     px({ type = "select", key = "units.@.portrait", label = "GF_STYLE", desc = "UF_PORTRAIT_DESC2", values = PORTRAIT,
       keywords = "portrait class icon face 3d model" }),

@@ -311,6 +311,10 @@ local HANDLER = {
         M:UpdateCost(f, s, (s:PowerType(f)))
     end,
 }
+local function castDone(f, unit, guid, spellID)
+    HANDLER.cast(f, unit, guid, spellID)
+    M:StartFiveSec(f, spellID)
+end
 
 --[[ (Re)registers a frame's unit events for the unit it shows now (vehicles swap player and pet; group header
     buttons change units with the roster). f.ev is the frame's event owner; f.onUnitEvent(f, group, event), when
@@ -331,7 +335,7 @@ local function watchUnit(f, unit, extra)
     for group, list in pairs(UNIT_EVENTS) do
         -- casts: the player's (spell cost) and arena enemies' (a seen racial starts its cooldown)
         if group ~= "cast" or unit == "player" or unit:find("^arena%d$") then
-            for _, ev in ipairs(list) do add(group, ev, HANDLER[group]) end
+            for _, ev in ipairs(list) do add(group, ev, ev == "UNIT_SPELLCAST_SUCCEEDED" and castDone or HANDLER[group]) end
         end
     end
     for _, ev in ipairs(extra or {}) do add("extra", ev) end

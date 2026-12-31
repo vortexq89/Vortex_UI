@@ -3,7 +3,7 @@
 ## Notes: Vortex UI plugin: DamageMeter. Turn it on or off in /vortex > Plugins.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.14.0
+## Version: 2.15.0
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@

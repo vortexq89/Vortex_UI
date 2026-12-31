@@ -280,6 +280,8 @@ I.HELPERS = {
       desc = "QUALITY_RAID_LUST_DESC", feature = "raidCooldowns", want = function(_, p) return p.dungeons or p.raids end },
     { key = "deaths", icon = "deaths", module = "Quality", path = "alerts.deaths", label = "QUALITY_ALERTS_DEATH",
       desc = "QUALITY_ALERTS_DEATH_DESC", want = function(r, p) return r ~= "DAMAGER" and (p.dungeons or p.raids) end },
+    { key = "journal", icon = "deaths", module = "Quality", path = "deaths.open", label = "DEATHS_OPEN",
+      desc = "DEATHS_KEEP_DESC", want = function() return false end },
     { key = "ring", icon = "cursor", module = "Quality", path = "cursorRing", label = "QUALITY_RING",
       desc = "QUALITY_RING_DESC", want = function(r, p) return r == "HEALER" or p.pvp end },
     { key = "stats", icon = "stats", module = "Quality", path = "stats.enabled", label = "QUALITY_STATS",

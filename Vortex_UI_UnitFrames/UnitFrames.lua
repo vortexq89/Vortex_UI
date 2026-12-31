@@ -79,6 +79,7 @@ local function unit(o)
         powerBar = {
             show = o.power or "always", height = o.ph or 7, position = "inside", texture = "", smooth = true,
             color = "type", fixed = false, gap = 1, alt = o.alt ~= false, cost = o.cost or false,
+            fiveSec = true, -- (counts on your own mana bar on WoW Forever)
             width = 0, direction = "RIGHT", gradient = "none", alpha = 1,
         },
         tags = { name = o.nameTag or "[name]", health = o.healthTag or "[health:percent]",
