@@ -9742,7 +9742,7 @@ retailTry("sim", function()
     assert(#M:History() == 1, "delete")
     M:Cancel()
     assert(M:Status() == "idle", "cancel")
-    rawset(env, "time", nil)
+    rawset(env, "time", os.time)
     M.selected = {}
     -- how the sim plays: the request names it only when it is not SimulationCraft's own list, and the rotation
     -- comparison needs no ticked item
@@ -9783,7 +9783,7 @@ retailTry("sim", function()
     assert(#M:LootItems() == 0, "no place, no drops")
     J.Loot, env.C_Item.IsEquippableItem, env.C_Item.GetDetailedItemLevelInfo = loot, wearable, levelOf
     M:Cancel()
-    rawset(env, "time", nil)
+    rawset(env, "time", os.time)
     M.db.mode = "compare"
     -- its two sets are called what the game calls its rotation helps, an item keeps its name
     rawset(env, "ASSISTED_COMBAT_HIGHLIGHT_LABEL", "Assisted Highlight (the game's word)")
@@ -15767,7 +15767,7 @@ try("logout handlers see the settings before they are stripped", function()
         local r = D:Audit("pages")
         rawset(env, "time", function() return 1761130060 end)
         D:Audit("logout")
-        rawset(env, "time", nil)
+        rawset(env, "time", os.time)
         local runs = rawget(env, "VortexUIDevDB") and env.VortexUIDevDB.runs
         assert(runs and runs.pages and runs.logout and runs.pages.time == r.time, "the logout run replaced the page audit")
     end
