@@ -61,6 +61,7 @@ Config.SETUP_PARTS = {
     "New" for whoever finished the setup of an earlier version, until the page has been opened. Every release
     fills this in; lines older than the last few can go. ]]
 Config.SETUP_NEW = {
+    ["2.14"] = {}, -- (the Studio has two pages more: nothing to choose here)
     ["2.13"] = {}, -- (icons are placed by dragging them in their samples: nothing to choose here)
     ["2.12"] = { "play" },
     ["2.11"] = { "play", "theme", "features" },

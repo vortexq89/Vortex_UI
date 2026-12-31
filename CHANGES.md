@@ -2,9 +2,10 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
-## 2.13.2 (31 Dec 2026)
+## 2.14.0 (31 Dec 2026)
 
 ### New
+- **The Studio does action bars and cast bars** (31 Dec): click the key on a button, a count, a spell's icon or the timer, and only the settings of that part open beside the list of all parts.
 - **Vcursive has a sample** (31 Dec): a raid of twenty on its settings page shows size, order, roles and what lights up while you change it. "Show on screen" shows it in place too.
 - **Reminders have a sample** (31 Dec): every reminder you switched on, the movement alert and the aura bars, in the Cooldown Manager's settings.
 

@@ -3,14 +3,14 @@ local L, W, Skin = ns.L, ns.Widgets, ns.Skin
 local Config = ns.Config
 local Page = Config.Page
 
---[[ Vortex Studio: unit frames, nameplates and group frames as things you change by touching them, on one page
+--[[ Vortex Studio: unit frames, nameplates, group frames, cast bars and action bars as things you change by touching them, on one page
     with a tab for each. The samples are drawn by the real builders on a canvas across the page; Player and Target stand side by
     side as in the game. On the left is a list of the parts, on the right the settings of the chosen part and nothing else: an
     ordinary schema page built from the rows of the full page, for that one element. A part of the sample can be clicked too, and
     keeps an outline while it is chosen. Nothing here writes a setting itself; the rows do, with Undo, as on the full page.
 
     What a part is: on the Unit Frames page the settings of one part stand in several sections, so there a part is a hot spot of
-    the sample with every row whose key belongs to it (PrefixesFor, Matches). The other two pages have a section for each part. ]]
+    the sample with every row whose key belongs to it (PrefixesFor, Matches). The other pages have a section for each part. ]]
 local Studio = {}
 Config.Studio = Studio
 
@@ -20,6 +20,9 @@ local KINDS = {
     { module = "UnitFrames", preview = "unitframe", pair = { "player", "target" } },
     { module = "NamePlates", preview = "nameplate", sections = true },
     { module = "GroupFrames", preview = "groupframe", sections = true },
+    { module = "CastBars", preview = "castbar", sections = true },
+    -- (the look and the texts of the buttons are the same on every bar, so their sections count too)
+    { module = "ActionBars", preview = "actionbar", sections = true, all = true, skip = { GENERAL = true, AB_TAB_EXTRA = true } },
 }
 
 -- The kind of a module, if this client has it.
@@ -169,6 +172,14 @@ local function hotName(hot)
     return hot.tip or hot.key:match("[^.]+$")
 end
 
+-- Whether a section is a part here: it sets up the element (or its kind takes all), and the page shows it for this one.
+local function listed(set, section, unit)
+    local kind, header = set.kind, section.header
+    if not (section.own or kind.all) then return false end
+    if kind.skip and (kind.skip[header.label] or kind.skip[section.tab]) then return false end
+    return not (type(header.hidden) == "function" and header.hidden(set.m, unit))
+end
+
 -- The parts to choose from: { heading } or { id, unit, label, hot = where it is on the sample }.
 local function partsOf(set)
     local out, kind = {}, set.kind
@@ -176,15 +187,17 @@ local function partsOf(set)
         local unit, tab = set.view.units[1], nil
         local stage = set.stages[unit]
         for _, section in ipairs(sectionsOf(kind.module)) do
-            if section.own and section.tab ~= tab then
+            local on = listed(set, section, unit)
+            if on and section.tab ~= tab then
                 tab = section.tab
                 out[#out + 1] = { heading = L[tab] or tab }
             end
-            local part = { id = section.header.label, unit = unit, label = L[section.header.label] or section.header.label }
+            local part = { id = section.header.label, unit = unit, shared = not section.own,
+                label = L[section.header.label] or section.header.label }
             for _, hot in ipairs(stage and stage.hots or {}) do
                 if hot:IsShown() and hot.key and Studio.SectionOf(kind.module, hot.key) == part.id then part.hot = hot; break end
             end
-            if section.own then out[#out + 1] = part end
+            if on then out[#out + 1] = part end
         end
         return out
     end
@@ -360,10 +373,11 @@ local function outline(page, hot)
 end
 
 -- The settings of the chosen part as a schema page of their own; the same page for every frame that has this part.
-local function inspect(page, set, name)
+local function inspect(page, set, name, shared)
     local box, now = page.inspect, set.current
     for _, other in pairs(page.sets) do for _, p in pairs(other.pages) do p:Hide() end end
-    box.title:SetText(labelOf(set.kind.module, set.m, now.unit) .. "  \226\128\186  " .. name)
+    -- (what is the same on every element names none)
+    box.title:SetText((shared and "" or labelOf(set.kind.module, set.m, now.unit) .. "  \226\128\186  ") .. name)
     local p = set.pages[now.id]
     if not p then
         p = Config.BuildSchemaPage(box, set.m, Studio.Schema(set.kind.module, now.id), true)
@@ -381,14 +395,14 @@ end
 function Studio.Select(page, unit, id, hot)
     if not id then return end
     local set = page.set
-    local name = set.kind.sections and L[id] or id
+    local name, shared = set.kind.sections and L[id] or id, false
     set.current = { unit = unit, id = id }
     for _, part in ipairs(partsOf(set)) do
-        if part.id == id and part.unit == unit then name, hot = part.label, hot or part.hot end
+        if part.id == id and part.unit == unit then name, hot, shared = part.label, hot or part.hot, part.shared end
     end
     outline(page, hot)
     for _, r in ipairs(page.rowPool) do if r:IsShown() then r:Paint() end end
-    inspect(page, set, name)
+    inspect(page, set, name, shared)
 end
 
 ---------------------------------------------------------------- the page

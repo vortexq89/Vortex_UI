@@ -2963,10 +2963,11 @@ try("studio: unit frames", function()
     assert(C.current == "UnitFrames" and C.pages.UnitFrames.scope.unit == "focus", "All settings does not lead to the same frame")
     C.pages.UnitFrames:SelectUnit("player")
 end)
-try("studio: nameplates and group frames", function()
+try("studio: nameplates, group frames, cast bars and action bars", function()
     local C, S = ns.Config, ns.Config.Studio
     for _, case in ipairs({ { "NamePlates", "friendly", "styles.@.nameTag", "UF_TAG_NAME" },
-        { "GroupFrames", "raid", "profiles.@.powerBar.height", "UF_POWER_BAR" } }) do
+        { "GroupFrames", "raid", "profiles.@.powerBar.height", "UF_POWER_BAR" }, { "CastBars", "target", "bars.@.timeFormat", "CB_TIMER" },
+        { "ActionBars", "bar2", "hotkey.size", "AB_HOTKEYS_HEADER" } }) do
         local module, unit, key, section = unpack(case)
         C:Show(module)
         local h = C.pages[module].header
@@ -3307,8 +3308,8 @@ try("settings window performance budget", function()
         local n = 0
         for _, fr in ipairs(frames) do if under(fr, page) then n = n + 1 end end
         if n > worst then worst, worstKey = n, key end
-        -- (the Studio holds the parts of three pages, each made when it is first opened: here, by its test, all of them)
-        local budget = key == "studio" and 1.5 * FRAME_BUDGET or FRAME_BUDGET
+        -- (the Studio holds the parts of five pages, each made when it is first opened: here, by its test, all of them)
+        local budget = key == "studio" and 1.9 * FRAME_BUDGET or FRAME_BUDGET
         assert(n <= budget, ("%s owns %d frames (budget %d)"):format(key, n, budget))
         C:Show("home")
         local f1 = #frames
