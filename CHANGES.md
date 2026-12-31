@@ -12,6 +12,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ### Fixed
 - **Names under the reminders** (31 Dec) are not cut off any more.
 - **Vcursive's sample** (31 Dec) is easier to see while Vcursive is off.
+- **The search** (31 Dec) no longer lists a result without a name.
 
 ## 2.14.0 (31 Dec 2026)
 

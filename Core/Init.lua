@@ -75,9 +75,10 @@ local COMMANDS = {
         local keys = ns:GetModule("MythicPlus")
         if keys and keys.ToggleTeleports and keys:IsEnabled() then keys:ToggleTeleports() end
     end,
-    deaths = function() -- (Modules/Quality/Deaths.lua)
+    deaths = function(what) -- (Modules/Quality/Deaths.lua)
         local helpers = ns:GetModule("Quality")
-        if helpers and helpers:IsEnabled() then helpers:ShowDeaths() else ns.Config:Show("Quality") end
+        if helpers and helpers:IsEnabled() then helpers:ShowDeaths(what:lower() == "test" and helpers.SampleDeaths() or nil)
+        else ns.Config:Show("Quality") end
     end,
     testerror = function() ns.RaiseTestError() end,
     report = function(what) Init.Report(what:lower() == "full") end,

@@ -93,7 +93,7 @@ local function readPage(src)
     local mDesc = m.desc and L[m.desc] or ""
     out[1] = { key = src.key, icon = m.icon, label = mLabel, path = root,
         haystack = (mLabel .. " " .. mDesc .. " " .. rail):lower() }
-    local section = mLabel
+    local section, heading = mLabel, mLabel
     local tab
     local rows = ns.options[src.key]
     if src.own then -- (a page that puts its rows together when it is asked: a step of its own, with the frame before and after it)
@@ -105,6 +105,7 @@ local function readPage(src)
     eachItem(rows or {}, function(item, parent)
         local where = parent and (section .. "  ›  " .. (L[parent.label] or parent.label)) or section
         local label = L[item.label] or item.label
+        if label == "" then label = heading end -- (a row that needs no name of its own on its page: the boss browser)
         local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")
         out[#out + 1] = {
             key = src.key, icon = m.icon, item = item, label = label, path = trail(root .. "  ›  " .. where),
@@ -114,6 +115,7 @@ local function readPage(src)
     end, function(item)
         local label = L[item.label] or item.label
         if item.type == "tab" then tab = label end
+        heading = label
         section = tab and item.type == "header" and (tab .. "  ›  " .. label) or label
     end)
     return out

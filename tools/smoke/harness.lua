@@ -1813,7 +1813,10 @@ try("the search is read in pieces", function()
     local function size()
         for i = 1, 20 do
             local name, value = debug.getupvalue(C.InvalidateSearch, i)
-            if name == "index" then return value and #value or 0 end
+            if name == "index" then
+                for _, row in ipairs(value or {}) do assert(row.label ~= "", "a result without a name: " .. row.path) end
+                return value and #value or 0
+            end
         end
     end
     C:InvalidateSearch()
@@ -11429,7 +11432,9 @@ try("death journal: every hit, the killer first, and what kills you most", funct
     assert(win.empty:IsShown() and not win.listRows[1]:IsShown(), "an empty journal says so")
     events = nil
     assert(Q.KeepDeath() == nil and #Q.Deaths() == 0, "nothing without a recap")
-    Q:ShowDeaths(Q.SampleDeaths()):Hide()
+    ns.TestSlash("deaths test")
+    assert(win:IsShown() and win.listRows[2]:IsShown() and not win.forget:IsShown(), "made-up deaths, for a look at it")
+    win:Hide()
     Q.global.deaths, env.C_DeathRecap, Q.db.deaths.count = keep, recap, max
 end)
 

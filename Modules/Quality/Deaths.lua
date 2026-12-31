@@ -9,7 +9,7 @@ local M = ns.modules.Quality
         M.ReadDeath()          the last death out of the game's recap -> { hits, health } or nil
         M.Deaths()             the journal, the newest first (global.deaths)
         M.WorstKillers(list)   { { name, count }, … }, the most frequent first
-        M:ShowDeaths(sample)   the window (/vortex deaths) ]]
+        M:ShowDeaths(sample)   the window (/vortex deaths; /vortex deaths test shows made-up ones) ]]
 local OWNER = {}
 local SWING = Constants.DeathRecapConsts.SWING_DAMAGE_SPELL_ID
 local WORLD = { DROWNING = "spell_shadow_demonbreath", FALLING = "ability_rogue_quickrecovery", FIRE = "spell_fire_fire",
@@ -178,6 +178,7 @@ local function build()
     f.empty = W.Text(f, "body", "text.muted", "CENTER")
     f.empty:SetPoint("CENTER", 0, 10)
     f.empty:SetWidth(420)
+    f.empty:SetWordWrap(true)
     f.empty:SetText(L.DEATHS_EMPTY)
     f.worst = W.Text(f, "desc", "text.secondary")
     f.worst:SetPoint("BOTTOMLEFT", PAD, 20); f.worst:SetPoint("RIGHT", -190, 0)

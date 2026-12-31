@@ -12,6 +12,7 @@ ns.CHANGELOG = {
         fixed = {
             { "31 Dec", "Names under the reminders", "Are not cut off any more" },
             { "31 Dec", "Vcursive's sample", "Is easier to see while Vcursive is off" },
+            { "31 Dec", "The search", "No longer lists a result without a name" },
         },
     },
     { version = "2.14.0",
