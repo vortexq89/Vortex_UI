@@ -683,7 +683,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_BETTER = "Improved",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.\n- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.\n- Every theme has an edge of its own, all around the screen: blue flames for Vortex, sparks for Phoenix, and ice, lightning, vines, thorns or mist for the others. Appearance > Glows and effects says where.\n- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.\n- VigWigs and LittleVigs: every boss and its abilities in one browser, with your own names for them. On WoW Forever the timers learn from your own pulls.", -- (written for 2.12.0)
+    WHATS_NEW_BODY = "- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.\n- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.\n- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.\n- Every theme has an edge of its own, all around the screen: blue flames for Vortex, sparks for Phoenix, and ice, lightning, vines, thorns or mist for the others. Appearance > Glows and effects says where.\n- Victonator: auction prices on every item, cost and profit under every recipe, and a panel beside the auction house with shopping lists and what your bags are worth.", -- (written for 2.13.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -2255,7 +2255,9 @@ ns.RegisterLocale("enUS", {
     TRACKER_FAMILY_GAME = "Game's rows",
     TRACKER_FAMILY_CUSTOM = "Your bars",
     RELOAD_UI = "Reload UI",
-    PREVIEW_PART_HINT = "Click to edit · drag to move · scroll to resize",
+    PREVIEW_PART_EDIT = "Click to edit",
+    PREVIEW_PART_MOVE = "drag to move",
+    PREVIEW_PART_WHEEL = "scroll to resize",
     STUDIO_OPEN = "Open Studio",
     STUDIO_DESC = "Click any part of a frame to change just that part. Every change shows at once and can be undone.",
     STUDIO = "Studio",

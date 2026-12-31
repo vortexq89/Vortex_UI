@@ -269,6 +269,15 @@ local function indicator(region, parent, anchor, size, x, y)
     if region.SetSize then region:SetSize(size, size) end
 end
 
+-- The same for an icon with a place of its own: a point of the health bar, or "AUTO", the usual one; x and y move it from there.
+local function placed(region, f, at, size, parent, anchor, x, y)
+    local dx, dy = at.x or 0, at.y or 0
+    if (at.point or "AUTO") == "AUTO" then return indicator(region, parent, anchor, size, x + dx, y + dy) end
+    region:ClearAllPoints()
+    region:SetPoint(at.point, f.Health, at.point, dx, dy)
+    region:SetSize(size, size)
+end
+
 local function layoutBgTexture(f, u)
     local name = u.bgTexture or ""
     f.BgTex:SetShown(name ~= "")
@@ -504,11 +513,11 @@ local function layoutIndicators(f, u)
     local right = u.portraitPos == "right"
     indicator(f.Marker, f.Health, ic.markerAnchor, ic.markerSize, 0, 0)
     if f.box then -- (the right side is for your heals: Vortex_UI_GroupFrames/Spells.lua)
-        indicator(f.Role, f, "TOPLEFT", s, s / 2 + 2, -s / 2 - 2)
-        indicator(f.Leader, f, "TOPLEFT", s, s * 1.5 + 4, 0)
+        placed(f.Role, f, ic.rolePlace, s, f, "TOPLEFT", s / 2 + 2, -s / 2 - 2)
+        placed(f.Leader, f, ic.leaderPlace, s, f, "TOPLEFT", s * 1.5 + 4, 0)
     else
-        indicator(f.Leader, f, "TOPLEFT", s, 8, 0)
-        indicator(f.Role, f, "TOPRIGHT", s, -8, 0)
+        placed(f.Leader, f, ic.leaderPlace, s, f, "TOPLEFT", 8, 0)
+        placed(f.Role, f, ic.rolePlace, s, f, "TOPRIGHT", -8, 0)
     end
     indicator(f.Combat, f.Health, "CENTER", s + 4, 0, 0)
     f.Resting:ClearAllPoints()

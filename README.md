@@ -28,7 +28,7 @@
   game's own in our look, or left alone. Nothing closes before you are done, and Cancel puts everything back.
 - 🛡️ **A layout for your role.** Damage, tank or healer: bars in one block, chat in both corners, meters over the right one, and your
   group where your role looks. A fresh install is finished on every screen from 1366 x 768 up.
-- 🖱️ **Point at it, change it.** Settings open on a live sample. Click a part, drag it, turn the wheel, and undo the last 15 changes.
+- 🖱️ **Point at it, change it.** Settings open on a live sample. Click a part, drag it, turn the wheel, and undo the last 50 changes.
 - 🧩 **Everything moves.** Layout mode takes any frame, yours or the game's. Shift+click several, line them up, space them evenly.
 - 🪶 **Light in a fight.** The edges rest while you fight, each system loads only while it is on, and `/vortex perf` names whatever
   made the game stutter.

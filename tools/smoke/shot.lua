@@ -53,6 +53,11 @@ function S.Install(ctx)
         GetBottom = function(_, b) return b end, GetTop = function(_, b, _, h) return b + h end }) do
         fm[name] = side(of); rm[name] = fm[name]
     end
+    fm.GetPoint = function(self, i)
+        local at = (Geo.points[self] or {})[i or 1]
+        if at then return at.p, at.rel or Geo.parent[self], at.rp or at.p, at.x or 0, at.y or 0 end
+    end
+    rm.GetPoint = fm.GetPoint
     local function held(self, kind)
         local out = {}
         for _, o in ipairs(Geo.Children(self)) do if (rawget(o, "__kind") ~= nil) == kind then out[#out + 1] = o end end

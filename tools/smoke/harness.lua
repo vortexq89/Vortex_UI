@@ -8195,6 +8195,64 @@ try("preview drag: a text goes where it is dropped", function()
     m:Refresh()
     assert(ok, err)
 end)
+-- a part with a side instead of an x and y goes to the side it is dragged to, and a tooltip offers only what works
+try("preview drag: a part goes to the side it is dragged to", function()
+    local C, D, m, L = ns.Config, ns.PreviewDrag, ns.modules.UnitFrames, ns.L
+    local page = C:Show("UnitFrames")
+    page:SelectUnit("player")
+    local u, timer = m.db.units.player, rawget(env, "C_Timer")
+    local was = ns.Util.DeepCopy(u)
+    rawset(env, "C_Timer", setmetatable({ NewTicker = function() return { Cancel = function() end } end }, { __index = timer }))
+    local function box(l, b, w, h, on)
+        return { GetLeft = function() return l end, GetBottom = function() return b end, GetWidth = function() return w end,
+            GetHeight = function() return h end, GetEffectiveScale = function() return 1 end, GetPoint = function() return "CENTER", on end }
+    end
+    local ok, err = pcall(function()
+        local frame, grip = box(100, 100, 200, 40), box(0, 0, 10, 10)
+        local function drag(key, part, moves)
+            local d = assert(D:Begin(page, m, grip, "move", D.PlaceOf(key), { key = key, part = part }), key .. " cannot be dragged")
+            for _, step in ipairs(moves) do
+                d.Move(step[1], step[2])
+                local now = C.GetRowValue(page, m, D.Sides(page, m, key))
+                assert(now == step[3], ("%s dragged by %d %d is at %s, not %s"):format(key, step[1], step[2], tostring(now), step[3]))
+            end
+            assert(d.moved, "a drag that counts as a click")
+            D:Stop()
+        end
+        u.icons.marker, u.icons.markerAnchor = true, "TOP"
+        drag("units.@.icons.marker", box(192, 132, 16, 16, frame), { { 0, 0, "TOP" }, { -90, -10, "LEFT" }, { 80, -20, "RIGHT" }, { 5, -22, "CENTER" } })
+        u.powerBar.show, u.powerBar.position = "always", "inside"
+        local x, y = u.x, u.y
+        drag("units.@.powerBar", box(100, 100, 200, 8, frame), { { 0, 0, "inside" }, { 0, -9, "below" }, { 0, -2, "inside" } })
+        assert(u.x == x and u.y == y, "dragging the power bar moved the whole frame")
+        page.tabs.onChange(page.tabs, 1)
+        -- the wheel over debuffs that are as big as buffs starts from the size of the buffs
+        u.auras.debuffs, u.auras.size, u.auras.debuffSize = true, 22, 0
+        assert(D.WheelSize(page, m, "units.@.auras.debuffs", 1) and u.auras.debuffSize == 23, "the wheel over debuffs: " .. u.auras.debuffSize)
+        -- the crown has a place of its own: where it always was until it is dragged, then a point of the health bar
+        local crown = { key = "units.@.icons.leader", part = box(101, 124, 14, 14, frame), on = frame }
+        crown.quick = { "units.@.icons.leader", "units.@.icons.leaderPlace.x" }
+        local function is() local at = u.icons.leaderPlace return ("%s %d %d"):format(at.point, at.x, at.y) end
+        assert(is() == "AUTO 0 0", "the leader's crown moved for everybody: " .. is())
+        local d = assert(D:Begin(page, m, grip, "move", D.PlaceOf(crown.key, crown.quick), crown), "the crown cannot be dragged")
+        d.Move(3, 0)
+        assert(is() == "TOPLEFT 4 -2", is())
+        d.Move(184, -24)
+        assert(is() == "BOTTOMRIGHT -1 0", is())
+        D:Stop()
+        -- what the tooltip says
+        local function hint(p, mod, key) return D.Hint(p, mod, { key = key }) end
+        local all = table.concat({ L.PREVIEW_PART_EDIT, L.PREVIEW_PART_MOVE, L.PREVIEW_PART_WHEEL }, " · ")
+        assert(hint(page, m, "units.@.icons.marker") == all and hint(page, m, "units.@.tags.health") == all, hint(page, m, "units.@.tags.health"))
+        assert(hint(page, m, "classPower.height") == L.PREVIEW_PART_EDIT .. " · " .. L.PREVIEW_PART_WHEEL, hint(page, m, "classPower.height"))
+        assert(hint(nil, m, "units.@.width") == L.PREVIEW_PART_EDIT, "a part of the Studio nobody opened yet")
+    end)
+    D:Stop()
+    rawset(env, "C_Timer", timer)
+    for k, v in pairs(was) do u[k] = v end
+    m:Refresh()
+    assert(ok, err)
+end)
 try("a look brings its usual place along", function()
     local C, m = ns.Config, ns.modules.NamePlates
     local page, ind = C:Show("NamePlates"), m:Style("enemy").indicators[1]

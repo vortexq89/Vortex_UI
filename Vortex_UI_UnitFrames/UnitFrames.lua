@@ -100,6 +100,7 @@ local function unit(o)
             role = o.role or false, combat = o.combat or false, resting = o.resting or false,
             elite = o.elite or false, threat = o.threat or false, ready = o.ready ~= false, size = 14,
             happiness = true, -- Forever hunter pets only
+            leaderPlace = { point = "AUTO", x = 0, y = 0 }, rolePlace = { point = "AUTO", x = 0, y = 0 },
         },
         auras = {
             buffs = o.buffs or "off", debuffs = o.debuffs or "off", size = o.auraSize or 20, perRow = 8, max = o.auraMax or 8,

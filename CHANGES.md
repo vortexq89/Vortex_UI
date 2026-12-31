@@ -2,6 +2,17 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.13.0 (31 Dec 2026)
+
+### New
+- **Drag icons where you want them** (31 Dec): in the samples of Unit Frames and Group Frames, drag the leader's crown and the role icon to any spot on the frame. Their switches have a cog with the exact place.
+- **Drag to the other side** (31 Dec): drag the raid marker, the portrait, the power bar or a cast bar's icon in a sample, and it goes to the side you drag it to.
+
+### Fixed
+- **The hint on a part of a sample** (31 Dec) offers dragging and the mouse wheel only where they do something.
+- **Small icons in the samples** (31 Dec) can be clicked right to their edge.
+- **The mouse wheel in the samples** (31 Dec) sizes debuffs that are set to be as big as buffs, and the damage meter's bars.
+
 ## 2.12.3 (31 Dec 2026)
 
 ### New

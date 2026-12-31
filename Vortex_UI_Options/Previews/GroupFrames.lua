@@ -101,8 +101,10 @@ local PARTS = {
     { "Power", "powerBar.height", L.UF_POWER_BAR,
         { "powerBar.show", "powerBar.height", "powerBar.position", "powerBar.gap", "powerBar.smooth" } },
     { "Marker", "icons.marker", L.PREVIEW_STATE_MARKER, { "icons.marker", "icons.markerSize", "icons.markerAnchor" } },
-    { "Leader", "icons.leader", L.UF_ICON_LEADER, { "icons.leader", "icons.size" } },
-    { "Role", "icons.role", L.UF_ICON_ROLE, { "icons.role", "roleCombat", "icons.size" } },
+    { "Leader", "icons.leader", L.UF_ICON_LEADER,
+        { "icons.leader", "icons.leaderPlace.point", "icons.leaderPlace.x", "icons.leaderPlace.y", "icons.size" } },
+    { "Role", "icons.role", L.UF_ICON_ROLE,
+        { "icons.role", "roleCombat", "icons.rolePlace.point", "icons.rolePlace.x", "icons.rolePlace.y", "icons.size" } },
     { "Ready", "icons.ready", L.UF_ICON_READY, { "icons.ready", "icons.size" } },
     { "Phase", "icons.phase", L.GF_PHASE, { "icons.phase", "icons.size" } },
 }
@@ -113,6 +115,7 @@ end
 local function hotFrame(stage, f)
     P.Hot(stage, f, "profiles.@.width", L.UF_WIDTH)
     for _, d in ipairs(PARTS) do P.Hot(stage, f[d[1]], d[2], d[3], d[4]) end
+    P.HangOn(f.Health, f.Leader, f.Role)
 end
 
 ---------------------------------------------------------------- the closer look

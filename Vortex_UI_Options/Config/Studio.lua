@@ -232,7 +232,12 @@ local function stageFor(page, set, unit)
         if hot.suppress then hot.suppress = nil; return end -- (it was dragged)
         Studio.Select(page, unit, idOf(set, hot), hot)
     end
-    s.attachHot = function(hot) ns.PreviewDrag:AttachHot(hot, partPage(page, set, unit, hot), set.m) end
+    s.attachHot = function(hot)
+        ns.PreviewDrag:AttachHot(hot, partPage(page, set, unit, hot), set.m, function()
+            local now, id = set.current, idOf(set, hot)
+            return now and now.unit == unit and now.id == id and set.pages[id] or nil
+        end)
+    end
     for _, hot in ipairs(s.hots or {}) do s.attachHot(hot) end
     -- the parts follow the settings: a part switched off leaves the list, one switched on joins it
     local redraw = s.Redraw

@@ -357,7 +357,7 @@ function P.Hot(stage, part, key, tip, quick)
         hot.edge:Hide()
         ns.Script(hot, "OnEnter", function(self)
             self.edge:Show()
-            if self.tip then W.ShowTooltip(self, self.tip, ns.L.PREVIEW_PART_HINT) end
+            if self.tip then W.ShowTooltip(self, self.tip, self.Hint and self:Hint() or ns.L.PREVIEW_PART_EDIT) end
         end)
         ns.Script(hot, "OnLeave", function(self) self.edge:Hide(); W.HideTooltip() end)
         ns.Script(hot, "OnClick", function(self) if stage.onHot then stage.onHot(self.key, self) end end)
@@ -382,6 +382,14 @@ function P.Hot(stage, part, key, tip, quick)
     hot:SetFrameLevel((host and host:GetFrameLevel() or 1) + (host == part and 20 or 21))
     hot:SetShown(part:IsShown())
     return hot
+end
+
+-- Icons whose place is a point of that frame and how far from it (D.PlaceOf: by their quick bar).
+function P.HangOn(frame, ...)
+    for i = 1, select("#", ...) do
+        local part = select(i, ...)
+        if part and part.vuiHot then part.vuiHot.on = frame end
+    end
 end
 
 -- An icon of an indicator (Unit Frames' Picks.lua) leads to the settings of its slot, "<prefix><slot>.", and can be dragged to

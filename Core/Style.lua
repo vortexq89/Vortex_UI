@@ -37,6 +37,14 @@ Opt.ANCHOR = {
     { value = "BOTTOMLEFT", label = "ANCHOR_BOTTOMLEFT" }, { value = "BOTTOM", label = "ANCHOR_BOTTOM" },
     { value = "BOTTOMRIGHT", label = "ANCHOR_BOTTOMRIGHT" },
 }
+-- The rows of an icon's place ({ point, x, y }), for the cog of its switch. wrap: what the page puts around its rows.
+local PLACES = { { value = "AUTO", label = "ZERO_AUTO" }, unpack(Opt.ANCHOR) }
+function Opt.IconPlace(prefix, wrap)
+    wrap = wrap or function(row) return row end
+    return { wrap({ type = "select", key = prefix .. "point", label = "TEXT_POSITION", values = PLACES }),
+        wrap({ type = "range", key = prefix .. "x", label = "OFFSET_X", min = -150, max = 150, step = 1 }),
+        wrap({ type = "range", key = prefix .. "y", label = "OFFSET_Y", min = -100, max = 100, step = 1 }) }
+end
 -- The style library (ns.Skin:BorderSpec). Order is the picker's: follow Appearance first, then plain to loud.
 Opt.BORDER = {
     { value = "theme", label = "BORDER_THEME" }, { value = "vortex", label = "BORDER_VORTEX" }, { value = "none", label = "BORDER_NONE" },

@@ -216,6 +216,11 @@ local function drawPair(m, view, built, key, other, st, worn)
     drawOne(m, view, built, right, st, half - wide(right) / 2, right ~= key and other or nil, worn)
 end
 
+local ICON_QUICK = {}
+for _, icon in ipairs({ "leader", "role" }) do
+    local at = "units.@.icons." .. icon
+    ICON_QUICK[icon] = { at, at .. "Place.point", at .. "Place.x", at .. "Place.y", "units.@.icons.size" }
+end
 function partHots(view, f)
     local L = ns.L
     P.Hot(view, f.Health, "units.@.bar", L.STUDIO_HEALTH_BAR)
@@ -226,6 +231,9 @@ function partHots(view, f)
     P.Hot(view, f.InfoText, "units.@.tags.info", L.UF_TAG_INFO)
     P.Hot(view, f.PortraitHolder, "units.@.portrait", L.UF_TAB_PORTRAIT)
     P.Hot(view, f.Marker, "units.@.icons.marker", L.PREVIEW_STATE_MARKER)
+    P.Hot(view, f.Leader, "units.@.icons.leader", L.UF_ICON_LEADER, ICON_QUICK.leader)
+    P.Hot(view, f.Role, "units.@.icons.role", L.UF_ICON_ROLE, ICON_QUICK.role)
+    P.HangOn(f.Health, f.Leader, f.Role)
     -- the info strip and the class resource are parts too
     if f.Strip then
         P.Hot(view, f.Strip, "units.@.strip.height", L.UF_STRIP, { "units.@.strip.show", "units.@.strip.height",

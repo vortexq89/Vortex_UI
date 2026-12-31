@@ -13,6 +13,9 @@ local W, Skin = ns.Widgets, ns.Skin
 
     A part may hang on one of nine points of a frame (hot.on, with a "point" setting beside its x and y; a text, with its
     "anchor"): wherever it is dragged, it is measured from the nearest one, so it keeps its place when that frame gets another size.
+    A part that only knows sides (the raid marker, the portrait, the power bar, a cast
+    bar's icon) goes to the side it is dragged to (D.Sides).
+    What works on a part is what its tooltip offers (D.Hint).
 
     No OnUpdate: while a button is held a C_Timer ticker samples the cursor and stops itself on release. ]]
 local D = {}
@@ -152,6 +155,7 @@ end
 
 -- A text's box may be wider than its words: { left, bottom, width, height } of what is seen of a part.
 local function seen(part)
+    if not part then return nil end
     local left, bottom, w, h = part:GetLeft(), part:GetBottom(), part:GetWidth(), part:GetHeight()
     if left and part.GetStringWidth then
         local words, side = math.min(w, part:GetStringWidth()), part:GetJustifyH()
@@ -163,7 +167,7 @@ end
 local TEXT_INSET = 4 -- (Skin:Place)
 local function hanging(page, m, hot, prefix)
     if not hot or type(prefix) ~= "string" then return nil end
-    local isText = hot.part.GetStringWidth ~= nil
+    local isText = hot.part.GetStringWidth and true or false
     local on = hot.on or isText and select(2, hot.part:GetPoint(1))
     local point = on and beside(page, m, prefix, isText and "anchor" or "point")
     if not point then return nil end
@@ -192,6 +196,45 @@ local function hanging(page, m, hot, prefix)
     end
 end
 
+-- Parts that have a side instead of an x and y. Where each is on the frame the part hangs on: how far across, how far up, and
+-- how many of the part's own heights above that.
+local SIDES = { TOP = { 0.5, 1, 0 }, BOTTOM = { 0.5, 0, 0 }, LEFT = { 0, 0.5, 0 }, RIGHT = { 1, 0.5, 0 }, CENTER = { 0.5, 0.5, 0 },
+    INSIDE = { 0.5, 0, 0.5 }, BELOW = { 0.5, 0, -0.5 }, OVERLAY = { 0.5, 0.5, 0 } }
+-- The setting that says on which side a part is, or nil.
+function D.Sides(page, m, key)
+    if type(key) ~= "string" then return nil end
+    for _, k in ipairs({ key .. "Anchor", key .. "Pos", key .. ".position", (split(key)) .. "position",
+        (key:gsub("Size$", "")) }) do
+        local it = ns.Config.ItemFor(page, m, k)
+        if it and it.type == "select" and type(it.values) == "table" then
+            local known = 0
+            for _, v in ipairs(it.values) do if SIDES[tostring(v.value):upper()] then known = known + 1 end end
+            if known > 1 then return it end
+        end
+    end
+end
+
+-- Dragging such a part: the side nearest to where it is held.
+local function siding(page, m, hot)
+    local it = hot and D.Sides(page, m, hot.key)
+    local on = it and (select(2, hot.part:GetPoint(1)) or hot.part:GetParent())
+    local left, bottom, w, h = seen(hot and hot.part)
+    if not (on and on.GetLeft and left and bottom and on:GetLeft()) then return nil end
+    local cx, cy = left + w / 2 - on:GetLeft(), bottom + h / 2 - on:GetBottom()
+    local W_, H = on:GetWidth(), on:GetHeight()
+    return function(dx, dy)
+        local best, near
+        for _, v in ipairs(it.values) do
+            local at = SIDES[tostring(v.value):upper()]
+            if at then
+                local away = (cx + dx - at[1] * W_) ^ 2 + (cy + dy - at[2] * H - at[3] * h) ^ 2
+                if not near or away < near then best, near = v.value, away end
+            end
+        end
+        if ns.Config.GetRowValue(page, m, it) ~= best then ns.Config.SetRowValue(page, m, it, best) end
+    end
+end
+
 local function cursor(frame)
     local x, y = GetCursorPosition()
     local s = frame:GetEffectiveScale()
@@ -212,9 +255,10 @@ end
 -- Returns the drag or nil.
 function D:Begin(page, m, frame, mode, prefix, hot)
     self:Stop()
-    local pick = self.Pick(page, m, prefix)
+    local side = mode == "move" and siding(page, m, hot) or nil
+    local pick = side and {} or self.Pick(page, m, prefix)
     if not pick then return nil end
-    if mode == "move" and not (pick.x or pick.y) then return nil end
+    if mode == "move" and not (side or pick.x or pick.y) then return nil end
     if mode ~= "move" and not (pick.w or pick.h or pick.s) then return nil end
     local get, set = ns.Config.GetRowValue, ns.Config.SetRowValue
     local start = {}
@@ -231,6 +275,10 @@ function D:Begin(page, m, frame, mode, prefix, hot)
     local hang = mode == "move" and pick.x and pick.y and hanging(page, m, hot, prefix)
     function drag.Move(nx, ny)
         local dx, dy = (nx - cx) / zoom, (ny - cy) / zoom
+        if side then
+            drag.moved = drag.moved or nx ~= cx or ny ~= cy
+            return side(dx, dy)
+        end
         local vals = hang and hang(pick, dx, dy) or D.Step(pick, start, mode, dx, dy)
         for axis, v in pairs(vals) do
             if v ~= (last[axis] or start[axis]) then
@@ -318,8 +366,8 @@ local function sizeRank(k)
     if leaf == "size" then return 1 end
     if leaf:match("%lSize$") then return 2 end
     if leaf == "scale" or leaf:match("%lScale$") then return 3 end
-    if leaf == "height" or leaf == "barHeight" then return 4 end
-    if leaf == "width" or leaf == "barWidth" then return 5 end
+    if leaf == "height" or leaf:match("%lHeight$") then return 4 end
+    if leaf == "width" or leaf:match("%lWidth$") then return 5 end
 end
 
 -- The settings the wheel sizes for a part's key, in order: a text's font size (tags.health -> health.size), the
@@ -350,40 +398,62 @@ function D.WheelKey(key, quick)
     return out
 end
 
-function D.WheelSize(page, m, key, delta, quick)
+-- The setting the wheel sizes for a part, and its row on the page (none: it is in a cog).
+function D.WheelItem(page, m, key, quick)
     local want = D.WheelKey(key, quick)
-    if not (want and page and page.items) then return false end
+    if not (want and page and page.items) then return nil end
     for _, k in ipairs(want) do
         for _, entry in ipairs(page.items) do
             local it = entry.item
             if it.key == k and it.type == "range" and not ns.Config.Page.Hides(page, entry)
                 and not (it.disabled and it.disabled(m, page.scope and page.scope.unit)) then
-                local row = page:RowOf(entry)
-                local c = row.control
-                local step = it.step or 1
-                local v = (tonumber(c.value) or it.min or 0) + delta * step
-                v = math.max(it.min or v, math.min(it.max or v, v))
-                -- a debuff size of 0 means "as big as buffs": the wheel starts it from the buff size
-                if k:find("debuffSize", 1, true) and (tonumber(c.value) or 0) == 0 then return false end
-                c:SetValue(v)
-                if c.onChange then c.onChange(c, v) end
-                row:Flash()
-                return true
+                return it, entry
             end
         end
-        local it = ns.Config.ItemFor(page, m, k) -- (in a cog: no slider to move)
-        if it and it.type == "range" then
-            local v = tonumber(ns.Config.GetRowValue(page, m, it)) or it.min or 0
-            ns.Config.SetRowValue(page, m, it, snap(it, v + delta * (it.step or 1)))
-            return true
-        end
+        local it = ns.Config.ItemFor(page, m, k)
+        if it and it.type == "range" then return it end
     end
-    return false
+end
+
+function D.WheelSize(page, m, key, delta, quick)
+    local it, entry = D.WheelItem(page, m, key, quick)
+    if not it then return false end
+    local v = tonumber(ns.Config.GetRowValue(page, m, it)) or it.min or 0
+    -- a debuff size of 0 means "as big as buffs": the wheel starts from their size
+    if v == 0 and it.key:find("debuffSize$") then
+        local buffs = ns.Config.ItemFor(page, m, (it.key:gsub("debuffSize$", "size")))
+        v = buffs and tonumber(ns.Config.GetRowValue(page, m, buffs)) or v
+    end
+    v = snap(it, v + delta * (it.step or 1))
+    if not entry then ns.Config.SetRowValue(page, m, it, v); return true end
+    local row = page:RowOf(entry)
+    local c = row.control
+    c:SetValue(v)
+    if c.onChange then c.onChange(c, v) end
+    row:Flash()
+    return true
+end
+
+-- What a part's tooltip offers: a click always, dragging and the wheel only where they do something now.
+function D.Hint(page, m, hot)
+    local L = ns.L
+    local out = { L.PREVIEW_PART_EDIT }
+    if page then
+        local pick = not D.Sides(page, m, hot.key) and D.Pick(page, m, D.PlaceOf(hot.key or "", hot.quick))
+        if pick == false or pick and (pick.x or pick.y) then out[2] = L.PREVIEW_PART_MOVE end
+        if D.WheelItem(page, m, hot.key, hot.quick) then out[#out + 1] = L.PREVIEW_PART_WHEEL end
+    end
+    return table.concat(out, " · ")
 end
 
 -- Edge grips and a draggable body on one P.Hot part (hot.key like "bars.@.width" names the element).
-function D:AttachHot(hot, page, m)
+-- peek: the page as it is, for the tooltip, where asking `page` for anything opens it (the Studio)
+function D:AttachHot(hot, page, m, peek)
     if hot.vuiEdges then return end
+    function hot.Hint(part)
+        if peek then return D.Hint(peek(), m, part) end
+        return D.Hint(page, m, part)
+    end
     local function prefix(b) return split((b.hot or hot).key or "") end
     local function edge(mode, a1, a2, w, h)
         local e = CreateFrame("Button", nil, hot)
@@ -393,6 +463,15 @@ function D:AttachHot(hot, page, m)
         if h then e:SetHeight(h) end
         e.hot = hot
         wire(e, page, m, mode, prefix)
+        -- on a small icon the edges are most of it: they light it up and pass a click on, as its middle does
+        ns.Script(e, "OnEnter", function() hot:GetScript("OnEnter")(hot) end)
+        ns.Script(e, "OnLeave", function() hot:GetScript("OnLeave")(hot) end)
+        ns.Script(e, "OnMouseUp", function(self, button)
+            local moved = self.drag and self.drag.moved
+            if self.drag and active == self.drag then D:Stop() end
+            self.drag = nil
+            if button == "LeftButton" and not moved and self:IsMouseOver() then hot:GetScript("OnClick")(hot) end
+        end)
         return e
     end
     hot.vuiEdges = {
