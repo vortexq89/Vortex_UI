@@ -1957,7 +1957,7 @@ try("locales", function()
     local en = capture("Locales/enUS.lua", "enUS").enUS
     local function specs(v)
         local t = {}
-        for sp in v:gmatch("%%[-+ 0#]*%d*%.?%d*[sdifgxXc]") do t[#t + 1] = sp end
+        for sp in v:gsub("%%%%", ""):gmatch("%%[-+ 0#]*%d*%.?%d*[sdifgxXc]") do t[#t + 1] = sp end -- ("40% f…" is no format)
         table.sort(t)
         return table.concat(t, ",")
     end
@@ -3170,6 +3170,17 @@ try("search pages and groups", function()
     assert(e, "a rail group name does not find its pages")
     assert(find("hp", function(x) return x.item and (ns.L[x.item.label] or ""):lower():find("health") end),
         "the synonym hp does not find health options")
+    -- where a result is says no name twice in a row
+    for _, q in ipairs({ ns.L.PROFILES_TAB_SHARE:lower(), "profile", "tooltip", "size" }) do
+        local twice = find(q, function(x)
+            local last
+            for step in (x.path .. "  ›  "):gmatch("(.-)  ›  ") do
+                if step == last then return true end
+                last = step
+            end
+        end)
+        assert(not twice, "a result's place says one name twice: " .. tostring(twice and twice.path))
+    end
     -- typed words are highlighted in the results; arrows pick a result and Enter opens it
     local hl = C.SearchHighlight("Health text", { "hea", "ex" })
     assert(hl:find("|cff%x%x%x%x%x%xHea|r") and hl:find("|cff%x%x%x%x%x%xex|r"), "search words are not highlighted: " .. hl)
@@ -7328,6 +7339,56 @@ try("nothing takes the keyboard while it only stands there", function()
     movers:SetUnlocked(false)
     movers.db.showHidden = hidden
     assert(ok, err)
+end)
+
+try("a line under the action bar's sample says when it hides", function()
+    local M = ns.modules.ActionBars
+    local b = { enabled = true, vis = { alpha = 1, combat = true, ooc = true, oocAlpha = 0.4, macro = "" } }
+    -- what the line says stands for what the two rules do: { changes, the lines, the driver's end, alpha at rest }
+    local function check(name, set, want, driver, alpha)
+        local spec = { enabled = set.enabled ~= false, vis = {} }
+        for k, v in pairs(b.vis) do spec.vis[k] = v end
+        for k, v in pairs(set) do if k ~= "enabled" then spec.vis[k] = v end end
+        local said = {}
+        for i, w in ipairs(M.WhenHidden(spec)) do
+            said[i] = w[1]
+            assert(ns.L["AB_WHEN_" .. w[1]] ~= "AB_WHEN_" .. w[1] and (w[2] == "enabled" or spec.vis[w[2]:match("%.(.+)$")] ~= nil), name .. ": a line without words or setting")
+        end
+        assert(table.concat(said, " ") == want, name .. ": " .. table.concat(said, " "))
+        if driver then assert(M.VisibilityDriver(spec):sub(-#driver) == driver, name .. ": the bar does something else") end
+        if alpha then assert(math.abs(M.TargetAlpha(spec.vis, {}) - alpha) < 0.001, name .. ": the bar has another opacity") end
+    end
+    check("always", {}, "", "; show", 1)
+    check("off", { enabled = false, fade = true }, "OFF")
+    check("in combat", { ooc = false }, "COMBAT", "[combat] show; hide")
+    check("in peace", { combat = false }, "PEACE", "[combat] hide; show")
+    check("never", { combat = false, ooc = false, mouseover = true }, "NEVER", "; hide")
+    check("fading", { fade = true }, "FADE", "; show", 0.4)
+    check("fading, but only there in combat", { fade = true, ooc = false }, "COMBAT")
+    check("pointer", { mouseover = true, fade = true }, "HOVER", nil, 0)
+    check("linked", { linked = true }, "LINKED", nil, 0)
+    check("linked and fading", { linked = true, fade = true }, "FADE", nil, 0.4)
+    check("both", { ooc = false, mouseover = true }, "COMBAT HOVER", "[combat] show; hide", 0)
+    check("own macro", { macro = "[mod:alt] show; hide", ooc = false }, "MACRO", "[mod:alt] show; hide")
+    -- a click on it offers the settings of when the bar is there, not its size
+    local page = ns.Config:Show("ActionBars")
+    page.tab = 1; page:Layout()
+    local bar = M.db.bars[page.scope.unit]
+    local was = bar.vis.ooc
+    bar.vis.ooc = false
+    page.preview:Redraw()
+    local hot
+    for _, h in ipairs(page.preview.hots) do if h.key == "bars.@.vis.ooc" then hot = h end end
+    bar.vis.ooc = was
+    page.preview:Redraw()
+    assert(hot, "the line leads nowhere")
+    local seen = {}
+    for _, k in ipairs(hot.quick) do seen[k] = ns.Config.ItemFor(page, M, k) end
+    assert(seen["bars.@.vis.ooc"] and seen["bars.@.vis.mouseover"] and seen["bars.@.enabled"], "the line's quick settings are not on the page")
+    ns.Config:Show("home")
+    check("clear", { alpha = 0, mouseover = true }, "CLEAR", nil, 0)
+    assert(M.WhenHidden(b, "pet")[1][1] == "PET" and M.VisibilityDriver(b, "pet"):find("[nopet] hide", 1, true),
+        "the pet bar does not say that it needs a pet")
 end)
 
 try("the action bar's sample: a fight, and the moment of the setting in hand", function()

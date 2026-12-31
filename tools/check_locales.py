@@ -92,7 +92,7 @@ for path in sorted((ROOT / "Locales").glob("*.lua")):
             continue
         if v == ev and len(re.findall(r"[A-Za-z]{3,}", v)) > 2 and k not in NAMES:
             bad.append(f"{k}: still in English")
-        if sorted(SPEC.findall(ev)) != sorted(SPEC.findall(v)):
+        if sorted(SPEC.findall(ev.replace("%%", ""))) != sorted(SPEC.findall(v.replace("%%", ""))):
             bad.append(f"{k}: format specifiers differ from enUS")
         if "|4" in v and not re.search(r"%d[^%]*\|4[^:;|]+:[^;|]+;", v):
             bad.append(f"{k}: |4one:many; needs a number before it")

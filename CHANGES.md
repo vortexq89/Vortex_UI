@@ -2,6 +2,14 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.12.3 (31 Dec 2026)
+
+### New
+- **Why is my bar not there?** (31 Dec): under the sample on Action Bars, a line says when that bar hides or dims, such as "Shows only in combat." or "Hidden until you point at it." Click the line to change it.
+
+### Fixed
+- **Search results** (31 Dec) no longer say a name twice in the line that tells you where a setting is.
+
 ## 2.12.2 (31 Dec 2026)
 
 ### New

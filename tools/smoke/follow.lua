@@ -22,10 +22,8 @@ local QUIET = {
     },
     ActionBars = {
         { "^paging%.", why = "which spells are on the bar, and when" }, { "^mode$", why = "whose bars they are, after a reload" },
-        { "^bars%.@%.enabled$", why = "when it is there at all" },
-        { "^bars%.@%.vis%.combat$", "^bars%.@%.vis%.ooc$", "^bars%.@%.vis%.fade$", "^bars%.@%.vis%.oocAlpha$", "^bars%.@%.vis%.keepActive$",
-          "^bars%.@%.vis%.mouseover$", "^bars%.@%.vis%.linked$", "^bars%.@%.vis%.drag$", "^bars%.@%.vis%.spellbook$",
-          "^bars%.@%.vis%.hideVehicle$", "^bars%.@%.vis%.macro$", why = "when the bar is there, not how it looks" },
+        { "^bars%.@%.vis%.keepActive$", "^bars%.@%.vis%.drag$", "^bars%.@%.vis%.spellbook$", "^bars%.@%.vis%.hideVehicle$",
+          why = "an exception to when the bar is there" },
         { "^bars%.@%.clickThrough$", "AB_LOCK$", why = "what a click or a drag does" }, { "^feedback%.hideTooltips$", why = "a tooltip" },
         { "^feedback%.bling$", "^feedback%.hideCast$", why = "in motion only" },
         { "^micro$", "^bags$", why = "when the game's own buttons are there" }, { "^uprank$", why = "changes the spell, not the look" },
@@ -298,7 +296,7 @@ function F.Run(c)
     local WITH = {
         ActionBars = {
             { "^bars%.@%.height$", "bars.@.square", false }, { "^bars%.@%.square$", "bars.@.height", 64 },
-            { "^bars%.@%.wrap$", "bars.@.rows", 2 },
+            { "^bars%.@%.wrap$", "bars.@.rows", 2 }, { "^bars%.@%.vis%.oocAlpha$", "bars.@.vis.mouseover", false },
         },
     }
     local WAYS = { color = true, debuffs = true, buffs = true, threatRole = true, style = true, portrait = true, portraitShape = true, shape = true, show = true, position = true,

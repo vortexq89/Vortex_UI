@@ -220,6 +220,35 @@ function M.TargetAlpha(vis, s)
     return a
 end
 
+--[[ When a bar hides or dims, by the two rules above, for the line under its sample: { { text, setting, value }, … }, empty for a
+    bar that is always there. The text is AB_WHEN_<text>, the setting the one that makes it so (its key after "bars.<bar>."). ]]
+function M.WhenHidden(b, kind)
+    local vis, out = b.vis, {}
+    local function say(text, setting, value) out[#out + 1] = { text, setting, value } end
+    if not b.enabled then say("OFF", "enabled"); return out end
+    if vis.alpha <= 0 then say("CLEAR", "vis.alpha"); return out end
+    if kind == "pet" and (vis.combat or vis.ooc) then say("PET", "vis.combat") end
+    local own = (vis.macro or ""):find("%S") ~= nil
+    if own then
+        say("MACRO", "vis.macro")
+    elseif not vis.combat and not vis.ooc then
+        say("NEVER", "vis.combat")
+        return out
+    elseif not vis.ooc then
+        say("COMBAT", "vis.ooc")
+    elseif not vis.combat then
+        say("PEACE", "vis.combat")
+    end
+    if vis.linked and not vis.fade then
+        say("LINKED", "vis.linked")
+    elseif vis.mouseover then
+        say("HOVER", "vis.mouseover")
+    elseif vis.fade and vis.oocAlpha < 1 and (own or vis.ooc) then
+        say("FADE", "vis.fade", vis.oocAlpha)
+    end
+    return out
+end
+
 ---------------------------------------------------------------- short key labels (pure)
 -- "SHIFT-BUTTON4" -> "sM4": a small letter for the key held down, so "sC" is Shift and C, and it fits a button.
 -- Works on the binding key, not the localised text, so it is the same in every locale.

@@ -76,6 +76,14 @@ local function eachItem(schema, add, heading)
         end
     end
 end
+-- "Profiles › Share › Share" says it once: a tab, its first section and the page often have one name.
+local function trail(path)
+    local out = {}
+    for step in (path .. "  ›  "):gmatch("(.-)  ›  ") do
+        if step ~= out[#out] then out[#out + 1] = step end
+    end
+    return table.concat(out, "  ›  ")
+end
 -- A page of many settings is left in the middle (ns.Pause), so what it gives is put into the index only once it is whole.
 local function readPage(src)
     local m, out = src.object, {}
@@ -99,7 +107,7 @@ local function readPage(src)
         local label = L[item.label] or item.label
         local hay = table.concat({ label, item.desc and L[item.desc] or "", item.keywords or "", where, mLabel, rail }, " ")
         out[#out + 1] = {
-            key = src.key, icon = m.icon, item = item, label = label, path = root .. "  ›  " .. where,
+            key = src.key, icon = m.icon, item = item, label = label, path = trail(root .. "  ›  " .. where),
             haystack = hay:lower(),
         }
         ns.Pause()

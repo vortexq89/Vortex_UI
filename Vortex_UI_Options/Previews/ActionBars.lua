@@ -9,6 +9,9 @@ local P, Skin, Media = ns.Previews, ns.Skin, ns.Media
     key held down, a spell that is switched on, a proc glow and the assisted-combat highlight. A setting of a moment
     the bar is not in (the look of a pressed button, an item you wear) puts that moment on while it is changed. ]]
 local MAX, GAP = 4, 8 -- bars drawn at once when several are being edited, and the space between them
+local LINE = 18 -- the line under a bar that says when it hides
+local WHEN = { "bars.@.enabled", "bars.@.vis.combat", "bars.@.vis.ooc", "bars.@.vis.fade", "bars.@.vis.oocAlpha", "bars.@.vis.mouseover",
+    "bars.@.vis.linked", "bars.@.vis.alpha" } -- what a click on it offers
 local NONE = {}
 
 -- Retail has these in C_ActionBar, Forever as globals; looked up by name so both flavors lint clean.
@@ -222,6 +225,7 @@ P:Register("actionbar", {
             local holder = CreateFrame("Frame", nil, stage)
             holder.buttons = {}
             for i = 1, 12 do holder.buttons[i] = button(holder, i) end
+            holder.when = ns.Widgets.Text(stage, "small", "text.muted", "CENTER")
             holders[k] = holder
         end
         P.ScaleLabel(stage)
@@ -270,12 +274,27 @@ P:Register("actionbar", {
             hotTexts(stage, holder)
             return W + pad * 2, H + pad * 2
         end
+        -- "Shows only in combat." under the bar, and a click on it leads to the setting that makes it so; returns its height
+        local function sayWhen(holder, key, y)
+            local why = key and m:IsVortex() and m.WhenHidden(m.db.bars[key], m.BAR_BY_KEY[key].kind) or NONE
+            holder.when:SetShown(#why > 0)
+            if #why == 0 then return 0 end
+            local said = {}
+            for i, w in ipairs(why) do
+                said[i] = ns.L["AB_WHEN_" .. w[1]]
+                if w[3] then said[i] = said[i]:format(math.floor(w[3] * 100 + 0.5)) end
+            end
+            holder.when:SetText(table.concat(said, " "))
+            holder.when:SetPoint("TOP", stage, "TOP", 0, -y)
+            P.Hot(stage, holder.when, "bars.@." .. why[1][2], ns.L.AB_VISIBILITY, WHEN)
+            return LINE
+        end
         -- the picked bar, or every edited bar under each other (up to MAX), as large as on the screen
         return function(self, bar, targets)
             local beside = self.close == "extras" -- (the tab about what stands beside the bars)
             extras(self, beside)
             if beside then
-                for _, holder in ipairs(holders) do holder:Hide() end
+                for _, holder in ipairs(holders) do holder:Hide(); holder.when:Hide() end
                 note:Hide()
                 return
             end
@@ -296,6 +315,7 @@ P:Register("actionbar", {
                     holder:SetPoint("TOP", stage, "TOP", 0, -y / scale)
                     y = y + h * scale + GAP
                 end
+                y = y + sayWhen(holder, list[k], y)
             end
             note:SetPoint("TOP", stage, "TOP", 0, -y)
             note:SetShown(self.sampled and not self.portrait)
