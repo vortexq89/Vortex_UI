@@ -131,8 +131,9 @@ function M:SetupJunk()
     ns.Events:On("BAG_UPDATE_DELAYED", owner, function() M:UpdateJunk() end)
 end
 
--- /vortex automation junk
+-- /vortex automation junk | room
 function M:OnSlash(rest)
     if rest == "junk" then return self:ShowJunk() end
+    if rest == "room" then return self:ShowRoom() or ns:Print(L.ROOM_NONE) end
     ns.Config:Show(self.key)
 end

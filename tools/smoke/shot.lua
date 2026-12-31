@@ -807,6 +807,13 @@ function S.Run(ctx)
         local bugs = ns.modules.Bugs:GetViewer(); bugs:Open(); scene("bugs", bugs); bugs:Hide()
         local Q = ns.modules.Quality
         local deaths = Q:ShowDeaths(Q.SampleDeaths()); scene("deaths", deaths); deaths:Hide()
+        local A = ns.modules.Automation
+        local cheapest = A.RoomItem
+        A.RoomItem = function()
+            return { bag = 0, slot = 1, itemID = 4865, link = "|cff9d9d9d[Ruined Pelt]|r", icon = 134357, count = 7, value = 35 }
+        end
+        assert(A:ShowRoom()); scene("room", A:RoomWindow()); A:RoomWindow():Hide()
+        A.RoomItem = cheapest
         -- the windows of a key: what happened in it, and this season's dungeons
         local K = ns.flavor == "retail" and ns.modules.MythicPlus
         if K then

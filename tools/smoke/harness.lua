@@ -7882,6 +7882,58 @@ try("forever extras: stats, fishing, junk", function()
     A:ShowJunk()
 end)
 
+try("full bags: the cheapest grey stack, and only on a click", function()
+    local A, CC = ns.modules.Automation, env.C_Container
+    local bag, cursor, gone, now, fight = {}, nil, {}, 100, false
+    local grey = env.Enum.ItemQuality.Poor
+    local price = { a = 5, b = 1, c = 2, d = nil, e = 1 }
+    local function item(id, link, quality, n, extra)
+        local i = { itemID = id, hyperlink = link, quality = quality, stackCount = n, iconFileID = id }
+        for k, v in pairs(extra or {}) do i[k] = v end
+        return i
+    end
+    bag = { item(1, "a", grey, 1), item(2, "b", grey, 20), item(3, "c", grey, 2), item(4, "d", grey, 1), item(5, "e", 1, 1),
+        item(6, "e", grey, 1, { isLocked = true }), item(7, "e", grey, 1), item(8, "e", grey, 1, { hasNoValue = true }) }
+    local world = { InCombatLockdown = function() return fight end, GetTime = function() return now end, ERR_INV_FULL = "full",
+        ClearCursor = function() cursor = nil end, GetCursorInfo = function() if cursor then return "item", bag[cursor].itemID end end,
+        DeleteCursorItem = function() gone[#gone + 1] = bag[cursor].itemID; bag[cursor] = nil; cursor = nil end,
+        C_Item = setmetatable({ GetItemInfo = function(l) return l, l, 0, 0, 0, "", "", 1, "", 1, price[l] end }, { __index = env.C_Item }),
+        C_Container = setmetatable({ GetContainerNumSlots = function(b) return b == 0 and 8 or 0 end,
+            GetContainerItemInfo = function(b, slot) return b == 0 and bag[slot] or nil end,
+            GetContainerNumFreeSlots = function(b) local n = 0 for i = 1, 8 do if not bag[i] then n = n + 1 end end return b == 0 and n or 0, 0 end,
+            PickupContainerItem = function(_, slot) cursor = slot end }, { __index = CC }) }
+    local had = {}
+    for k, v in pairs(world) do had[k] = { rawget(env, k) }; rawset(env, k, v) end
+    ns.Marks:Set(7, "keep")
+    local ok, err = pcall(function()
+        assert(A.RoomItem().itemID == 3, "the stack worth least: no kept, locked, white or unpriced item")
+        fire("UI_ERROR_MESSAGE", 1, "something else")
+        assert(not (A:RoomWindow() and A:RoomWindow():IsShown()), "another message")
+        fight = true; fire("UI_ERROR_MESSAGE", 1, "full")
+        assert(not (A:RoomWindow() and A:RoomWindow():IsShown()), "in a fight")
+        fight = false; fire("PLAYER_REGEN_ENABLED")
+        local w = A:RoomWindow()
+        assert(w:IsShown() and w.entry.itemID == 3 and #gone == 0, "after the fight, and nothing gone yet")
+        w.ok.onClick(); assert(#gone == 0 and w:IsShown(), "a click in the first moment does nothing")
+        w.no.onClick(); fire("UI_ERROR_MESSAGE", 1, "full")
+        assert(not w:IsShown(), "Not now is quiet")
+        assert(A:ShowRoom()); now = now + 2
+        bag[3].stackCount = 5
+        w.ok.onClick(); assert(#gone == 0, "the stack changed: left alone")
+        assert(A:ShowRoom()); now = now + 2
+        local id = w.entry.itemID
+        w.ok.onClick()
+        assert(#gone == 1 and gone[1] == id and not w:IsShown(), "destroyed")
+        fire("BAG_UPDATE_DELAYED"); fire("UI_ERROR_MESSAGE", 1, "full")
+        assert(not w:IsShown(), "there is room")
+        bag = {}
+        assert(not A:ShowRoom(), "nothing grey")
+    end)
+    ns.Marks:Set(7, nil)
+    for k in pairs(world) do rawset(env, k, had[k][1]) end
+    assert(ok, err)
+end)
+
 try("reload rows: live skin switches and the reload button", function()
     local DM, TT, UF, C = ns.modules.DamageMeter, ns.modules.Tooltip, ns.modules.UnitFrames, ns.Config
     DM.db.skin = false; DM:Refresh()

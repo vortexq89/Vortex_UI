@@ -22,6 +22,7 @@ local M = ns:NewModule("Automation", {
         petSummon = false, petMode = "favorite", -- auto summon pet (PetSummon.lua)
         fishing = false, fishingQuiet = false, -- fishing helper (Fishing.lua); quiet mode (sound CVars) opt-in
         junkWindow = true, -- junk window at vendors (Junk.lua)
+        makeRoom = true, -- full bags: offers to destroy the cheapest grey stack (Room.lua)
         autoLog = false, autoLogMplus = true, autoLogRaid = true, autoLogDungeon = false, -- AutoLog.lua
         lootCouncil = false, lootCouncilOpen = true, lootCouncilRaidOnly = true, -- LootCouncil.lua
         loadoutsOn = false, loadoutsAuto = false, loadouts = {}, -- Loadouts.lua
@@ -140,6 +141,7 @@ function M:OnEnable()
     self:SetupPetSummon() -- PetSummon.lua
     self:SetupFishing() -- Fishing.lua
     self:SetupJunk() -- Junk.lua
+    self:SetupRoom() -- Room.lua
     self:SetupHearth() -- Hearth.lua
     self:SetupContainers() -- Containers.lua
     self:SetupTraining() -- Training.lua

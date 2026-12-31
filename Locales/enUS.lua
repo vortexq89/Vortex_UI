@@ -683,7 +683,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_BETTER = "Improved",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- The Cooldown Manager answers your keys: the icon of a spell lights up as you press it. The Data Bar counts your supplies, from arrows to reagents. New reminders say when supplies run low and, on WoW Forever, when your pet wants food or your class trainer has new spells.\n- A death journal (/vortex deaths): every hit that led to each of your deaths, how much health you had left, and whether it could have been avoided. On WoW Forever, a thin line on your mana bar shows the five-second rule.\n- The Studio does action bars and cast bars now: click the key on a button, a spell's icon or the timer, and change only that part. Vcursive and the reminders show a sample while you set them up.\n- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.\n- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.", -- (written for 2.16.0)
+    WHATS_NEW_BODY = "- Full bags while looting? A small window names the grey stack that is worth least and destroys it when you click. Nothing goes without your click. In nine languages, help texts and page names were read again and corrected.\n- The Cooldown Manager answers your keys: the icon of a spell lights up as you press it. The Data Bar counts your supplies, from arrows to reagents. New reminders say when supplies run low and, on WoW Forever, when your pet wants food or your class trainer has new spells.\n- A death journal (/vortex deaths): every hit that led to each of your deaths, how much health you had left, and whether it could have been avoided. On WoW Forever, a thin line on your mana bar shows the five-second rule.\n- The Studio does action bars and cast bars now: click the key on a button, a spell's icon or the timer, and change only that part. Vcursive and the reminders show a sample while you set them up.\n- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.", -- (written for 2.17.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -4033,6 +4033,14 @@ ns.RegisterLocale("enUS", {
     JUNK_WINDOW_DESC = "At a vendor, a Vortex window lists your grey items with their value: Sell all or click a row to sell it. Away from a vendor, clicking a row twice destroys it. Applies live.",
     JUNK_OPEN = "Junk window",
     JUNK_OPEN_BUTTON = "Open",
+    ROOM = "Your bags are full",
+    ROOM_ON = "Offer room when the bags are full",
+    ROOM_ON_DESC = "When something does not fit, a small window shows the grey stack that is worth least and destroys it if you click. Nothing goes without your click, and never an item you marked \"keep\". Any time: /vortex automation room.",
+    ROOM_DESTROY = "Destroy it",
+    ROOM_LATER = "Not now",
+    ROOM_VALUE = "Worth %s at a merchant",
+    ROOM_DONE = "Destroyed: %s",
+    ROOM_NONE = "No grey items in your bags.",
     AUTO_LOG = "Combat logging",
     AUTO_LOG_ON_LABEL = "Log combat automatically",
     AUTO_LOG_DESC = "Turns the combat log on in the content below and off when you leave. A log you started yourself is never stopped.",

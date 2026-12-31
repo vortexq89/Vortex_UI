@@ -23,6 +23,8 @@ ns:RegisterOptions("Automation", {
     { type = "toggle", key = "junkWindow", label = "JUNK_WINDOW", desc = "JUNK_WINDOW_DESC",
       keywords = "junk grey gray poor sell destroy vendor trash" },
     { type = "button", label = "JUNK_OPEN", button = "JUNK_OPEN_BUTTON", icon = "gold", func = function(m) m:ShowJunk() end },
+    { type = "toggle", key = "makeRoom", label = "ROOM_ON", desc = "ROOM_ON_DESC",
+      keywords = "bags full inventory space grey gray destroy delete cheapest room" },
     { type = "header", label = "AUTO_NPC", icon = "talk" },
     { type = "toggle", key = "gossip", label = "AUTO_GOSSIP", desc = "AUTO_GOSSIP_DESC", keywords = "gossip npc dialog talk" },
     { type = "button", label = "AUTO_QUESTS_LINK", desc = "AUTO_QUESTS_LINK_DESC", button = "AUTO_OPEN_PAGE", icon = "link",

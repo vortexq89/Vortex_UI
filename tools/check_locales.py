@@ -74,6 +74,9 @@ for k, word in jargon:
 NAMES = ("BUGS_FIELD_CLIENT", "COMBATTEXT", "FCT_SCROLL_ENABLE", "SKINS_PGF", "QUESTS_SLICE_MIDNIGHT",
          "QUESTS_SLICE_TWW")  # the same in every language
 xml = (ROOT / "Locales" / "Locales.xml").read_text(encoding="utf-8")
+PLUS = re.compile(r"\b(?:[Cc]lick|with) \+")
+PAGES = ("QUALITY", "UNITFRAMES", "GROUPFRAMES", "NAMEPLATES", "CASTBARS", "ACTIONBARS", "COMBATTEXT", "ITEMLEVEL", "DATATEXTS", "TRACKER",
+         "DAMAGEMETER", "AUTOMATION", "MINIMAP", "CHAT", "BAGS")
 problems = 0
 for path in sorted((ROOT / "Locales").glob("*.lua")):
     if path.name in ("Locales.lua", "enUS.lua"):
@@ -97,6 +100,11 @@ for path in sorted((ROOT / "Locales").glob("*.lua")):
         if "|4" in v and not re.search(r"%d[^%]*\|4[^:;|]+:[^;|]+;", v):
             bad.append(f"{k}: |4one:many; needs a number before it")
         bad += [f"{k}: {m!r} count differs from enUS" for m in MARKS if ev.count(m) != v.count(m)]
+        # help that points somewhere points there in every language: the + that adds a spell, a page by its own name
+        if PLUS.search(ev) and "+" not in v:
+            bad.append(f"{k}: enUS says to click +, this does not")
+        bad += [f"{k}: names {en_values[p]!r}, which is {have.get(p)!r} here" for p in PAGES
+                if re.search(re.escape(en_values[p]) + " [>›]", ev) and have.get(p, "").lower() not in v.lower()]
     if f'file="{path.name}"' not in xml:
         bad.append("not listed in Locales.xml")
     for b in bad:

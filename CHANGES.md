@@ -2,6 +2,14 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.0 (31 Dec 2026)
+
+### New
+- **Room in full bags** (31 Dec): when something does not fit, a small window names the grey stack that is worth least, and a click destroys it. Nothing goes without your click, and never an item you marked "keep". It waits until a fight is over. Switch it off under Automation; `/vortex automation room` opens it at any time.
+
+### Fixed
+- **Nine languages** (31 Dec): 13 help texts still told you to type spell numbers, although you pick spells with the + button; many names of pages and settings now match what stands on the screen.
+
 ## 2.16.0 (31 Dec 2026)
 
 ### New
