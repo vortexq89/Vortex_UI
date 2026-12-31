@@ -12,6 +12,7 @@ ns.CHANGELOG = {
             { "31 Dec", "The five-second line", "Is white, easy to see on every class colour" },
         },
         fixed = {
+            { "31 Dec", "Reminders", "Long names under the icons have more room, and \"Show on screen\" shows what you switched on, not Retail's flask and food on WoW Forever" },
         },
     },
     { version = "2.15.0",

@@ -11397,6 +11397,11 @@ try("samples: Vcursive's squares, reminders, movement alert and aura bars", func
     over = T:DrawReminderSample(g)
     assert(shown(g) == n - 1 and over > 0 and g.banner:IsShown(), "one less, on a plate")
     r.oil, r.style = true, "icons"
+    T:DrawReminderTest()
+    local seen = {}
+    for _, name in ipairs(T.ReminderSampleList()) do seen[name] = true end
+    assert(seen.supplies and (seen.flask or false) == RETAIL and (seen.petHappy or false) == not RETAIL, "on the screen: what this game has")
+    T:HideReminderTest()
     local a, bars = env.CreateFrame("Frame", nil, UIParent), env.CreateFrame("Frame", nil, UIParent)
     T:DrawMobilitySample(a)
     T:DrawAuraBarSample(bars)

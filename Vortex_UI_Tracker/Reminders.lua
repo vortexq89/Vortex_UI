@@ -560,7 +560,7 @@ local function drawBanner(row, r, w, size)
 end
 
 -- (room for two lines under each icon, a word like Healthstone in one)
-local function gapOf(r) return r.labels ~= false and math.max(28, math.floor(r.size * 0.55)) or 6 end
+local function gapOf(r) return r.labels ~= false and math.max(38, math.floor(r.size * 0.55)) or 6 end
 
 -- Icon i of a row, its picture and its label.
 local function dress(f, i, parent, tex, label)
@@ -615,16 +615,22 @@ local function draw(list)
     holder:SetShown(#list > 0)
 end
 
--- Everything that is switched on, as if all of it were missing, on a frame of the settings. Returns how far it reaches over
--- the icons and under them.
-function M:DrawReminderSample(f)
-    local r, list = self.db.reminders, {}
+-- Everything that is switched on and that this game has, as if all of it were missing.
+local function sampleList()
+    local r, list = M.db.reminders, {}
     local full = ns:Supports("cdmReminders")
     for _, name in ipairs(M.REMINDERS) do
         if r[name] and offered(name) then list[#list + 1] = name == "classBuff" and "class:shield" or name end
     end
     if full and r.groupBuffs then list[#list + 1] = "group:MAGE" end
     for _, e in ipairs(full and M.ParseCustomReminders(r.custom) or {}) do list[#list + 1] = "custom:" .. e.id end
+    return list
+end
+M.ReminderSampleList = sampleList
+
+-- All of it on a frame of the settings. Returns how far it reaches over the icons and under them.
+function M:DrawReminderSample(f)
+    local r, list = self.db.reminders, sampleList()
     f.pool = f.pool or {}
     local w = math.max(1, #list * (r.size + gapOf(r)) - gapOf(r))
     f:SetSize(w, r.size)
@@ -658,7 +664,7 @@ end
 function M:DrawReminderTest()
     if InCombatLockdown() then return end
     self.reminderTest = true
-    draw({ "flask", "food", "oil", "raidBuff", "group:MAGE", "custom:1459" })
+    draw(sampleList())
 end
 
 function M:HideReminderTest()

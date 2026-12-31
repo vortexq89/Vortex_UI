@@ -13,6 +13,9 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **The training planner** (31 Dec, WoW Forever) counts the levels you gained since your last visit to the trainer.
 - **The five-second line** (31 Dec, WoW Forever) is white, easy to see on every class colour.
 
+### Fixed
+- **Reminders** (31 Dec): long names under the icons have more room, and "Show on screen" shows what you switched on, not Retail's flask and food on WoW Forever.
+
 ## 2.15.0 (31 Dec 2026)
 
 ### New
