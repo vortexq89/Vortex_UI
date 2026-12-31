@@ -461,6 +461,7 @@ local function buildSchema()
         end },
         { type = "header", label = "IMPORT", icon = "import" },
         { type = "custom", label = "LINK_LOOKS", desc = "LINK_LOOKS_DESC", keywords = "website gallery theme share",
+          fullWidth = true, height = 84,
           build = function(row) return W:CopyField(row, "https://vq8s.com/vortex-ui/looks", "web") end },
         { type = "custom", label = "IMPORT_STRING", desc = "IMPORT_DESC", fullWidth = true, height = 160, build = function(row)
             importBox = W:TextArea(row, 600, 90)
