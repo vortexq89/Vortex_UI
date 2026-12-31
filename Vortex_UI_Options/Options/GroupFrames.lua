@@ -410,7 +410,7 @@ ns:RegisterOptions("GroupFrames", splice({
     px(Opt.Border(P .. "auras.border", "UF_AURA_BORDER")),
     px(Opt.Text(P .. "auras.duration", "UF_AURA_DURATION_FONT", { place = true, show = true, max = 20 })),
     px(Opt.Text(P .. "auras.count", "UF_AURA_COUNT_FONT", { place = true, max = 20 })),
-    { type = "tab", label = "VCURSIVE", preview = false },
+    { type = "tab", label = "VCURSIVE", close = "vcursive", alone = true },
     { type = "header", label = "VCURSIVE", icon = "dispel" },
     { type = "description", text = "VCURSIVE_TEXT" },
     { type = "toggle", key = "vcursive.enabled", label = "VCURSIVE_ENABLE", desc = "VCURSIVE_ENABLE_DESC", combat = true,

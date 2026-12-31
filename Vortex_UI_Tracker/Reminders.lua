@@ -433,11 +433,7 @@ local function postClick(self, button)
     if not InCombatLockdown() then M:RefreshReminders() end
 end
 
-local function iconFor(i)
-    local f = icons[i]
-    if f then return f end
-    f = CreateFrame("Button", "VortexUI_Reminder" .. i, holder, "SecureActionButtonTemplate")
-    f:RegisterForClicks("AnyUp")
+local function build(f)
     f.Icon = f:CreateTexture(nil, "ARTWORK")
     f.Icon:SetAllPoints()
     f.holder = CreateFrame("Frame", nil, f)
@@ -446,6 +442,14 @@ local function iconFor(i)
     f.Label:SetPoint("TOP", f, "BOTTOM", 0, -2)
     f.Count = f.holder:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     f.Count:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -1, 2)
+end
+
+local function iconFor(i)
+    local f = icons[i]
+    if f then return f end
+    f = CreateFrame("Button", "VortexUI_Reminder" .. i, holder, "SecureActionButtonTemplate")
+    f:RegisterForClicks("AnyUp")
+    build(f)
     ns.Script(f, "OnEnter", onEnter)
     ns.Script(f, "OnLeave", function() GameTooltip:Hide() end)
     f:SetScript("PostClick", postClick)
@@ -497,72 +501,109 @@ M.ReminderIconAndLabel = iconAndLabel
 
 -- Banner style: one dark plate behind the row, as tall as the icons and their labels.
 local LABELS_H = 28 -- two short lines under an icon
-local function drawBanner(r, w, size)
+local function drawBanner(row, r, w, size)
     if r.style ~= "banner" then
-        if holder.banner then holder.banner:Hide() end
+        if row.banner then row.banner:Hide() end
         return
     end
-    local b = holder.banner
+    local b = row.banner
     if not b then
-        b = CreateFrame("Frame", nil, holder)
-        b:SetFrameLevel(math.max(0, holder:GetFrameLevel() - 1))
-        holder.banner = b
+        b = CreateFrame("Frame", nil, row)
+        b:SetFrameLevel(math.max(0, row:GetFrameLevel() - 1))
+        row.banner = b
         Skin:Register(b, function(self)
             Skin:Panel(self, "base", { border = "border.subtle", round = 8, fillA = 0.82 })
             Skin:Shadow(self, 12, nil, 0.4)
         end)
     end
     b:ClearAllPoints()
-    b:SetPoint("TOPLEFT", holder, "TOPLEFT", -14, 10)
+    b:SetPoint("TOPLEFT", row, "TOPLEFT", -14, 10)
     b:SetSize(w + 28, size + 20 + (r.labels ~= false and LABELS_H or 0))
     b:Show()
+end
+
+-- (room for two short lines under each icon)
+local function gapOf(r) return r.labels ~= false and math.max(6, math.floor(r.size * 0.55)) or 6 end
+
+-- Icon i of a row, its picture and its label.
+local function dress(f, i, parent, tex, label)
+    local r = M.db.reminders
+    local size, gap = r.size, gapOf(r)
+    f:SetSize(size, size)
+    f:ClearAllPoints()
+    f:SetPoint("LEFT", parent, "LEFT", (i - 1) * (size + gap), 0)
+    f.Icon:SetTexture(tex)
+    M:StyleIcon("essential", f.Icon, f.holder)
+    if r.glow ~= "none" then
+        local gr, gg, gb = Skin:SpecColor(nil, "accent.glow")
+        ns.Glow:Show(f, r.glow, gr, gg, gb, 1, "reminder")
+    else
+        ns.Glow:Hide(f, "reminder")
+    end
+    Skin:TextSpec(f.Label, { size = 10, outline = "OUTLINE" }, "small", "text.primary")
+    f.Label:SetWidth(size + gap - 4)
+    f.Label:SetWordWrap(true)
+    f.Label:SetMaxLines(2)
+    f.Label:SetText(label or "")
+    f.Label:SetShown(r.labels ~= false)
+    f:Show()
 end
 
 local function draw(list)
     ensureHolder()
     local r = M.db.reminders
-    local size = r.size
-    local gap = r.labels ~= false and math.max(6, math.floor(size * 0.55)) or 6 -- (room for two short lines under each icon)
+    local size, gap = r.size, gapOf(r)
     holder:SetSize(math.max(1, #list * (size + gap) - gap), size)
     holder:ClearAllPoints()
     holder:SetPoint(r.point, UIParent, r.point, r.x, r.y)
     for i, name in ipairs(list) do
         local f = iconFor(i)
-        f:SetSize(size, size)
-        f:ClearAllPoints()
-        f:SetPoint("LEFT", holder, "LEFT", (i - 1) * (size + gap), 0)
         local tex, label = iconAndLabel(name)
         local act = (r.click and not M.reminderTest) and M:ReminderAction(name) or nil
         if act and act.item then tex = C_Item.GetItemIconByID(act.item) or tex end
         f.reminder, f.action, f.labelText = name, act, label
         arm(f, act)
-        f.Icon:SetTexture(tex)
+        dress(f, i, holder, tex, label)
         f.Icon:SetDesaturated(r.click and not M.reminderTest and ITEM_KIND[name] and not act or false)
         local n = act and act.item and tonumber(C_Item.GetItemCount(act.item)) or 0
         Skin:TextSpec(f.Count, { size = 10, outline = "OUTLINE" }, "number", "text.primary")
         f.Count:SetText(n > 1 and n or "")
-        M:StyleIcon("essential", f.Icon, f.holder)
-        if r.glow ~= "none" then
-            local gr, gg, gb = Skin:SpecColor(nil, "accent.glow")
-            ns.Glow:Show(f, r.glow, gr, gg, gb, 1, "reminder")
-        else
-            ns.Glow:Hide(f, "reminder")
-        end
-        Skin:TextSpec(f.Label, { size = 10, outline = "OUTLINE" }, "small", "text.primary")
-        f.Label:SetWidth(size + gap - 4)
-        f.Label:SetWordWrap(true)
-        f.Label:SetMaxLines(2)
-        f.Label:SetText(label or "")
-        f.Label:SetShown(r.labels ~= false)
-        f:Show()
     end
     for i = #list + 1, #icons do
         icons[i]:Hide()
         arm(icons[i], nil)
         icons[i].reminder, icons[i].action = nil, nil
     end
-    drawBanner(r, math.max(1, #list * (size + gap) - gap), size)
+    drawBanner(holder, r, math.max(1, #list * (size + gap) - gap), size)
     holder:SetShown(#list > 0)
+end
+
+-- Everything that is switched on, as if all of it were missing, on a frame of the settings. Returns how far it reaches over
+-- the icons and under them.
+function M:DrawReminderSample(f)
+    local r, list = self.db.reminders, {}
+    local full = ns:Supports("cdmReminders")
+    for _, name in ipairs(M.REMINDERS) do
+        if r[name] and (full or not SPELL_BASED[name]) then list[#list + 1] = name == "classBuff" and "class:shield" or name end
+    end
+    if full and r.groupBuffs then list[#list + 1] = "group:MAGE" end
+    for _, e in ipairs(full and M.ParseCustomReminders(r.custom) or {}) do list[#list + 1] = "custom:" .. e.id end
+    f.pool = f.pool or {}
+    local w = math.max(1, #list * (r.size + gapOf(r)) - gapOf(r))
+    f:SetSize(w, r.size)
+    for i, name in ipairs(list) do
+        local b = f.pool[i]
+        if not b then
+            b = CreateFrame("Frame", nil, f)
+            build(b)
+            f.pool[i] = b
+        end
+        dress(b, i, f, iconAndLabel(name))
+    end
+    for i = #list + 1, #f.pool do f.pool[i]:Hide() end
+    drawBanner(f, r, w, r.size)
+    local banner, labels = r.style == "banner", r.labels ~= false and LABELS_H or 0
+    return banner and 10 or 0, labels + (banner and 10 or 0)
 end
 
 local shown = {}

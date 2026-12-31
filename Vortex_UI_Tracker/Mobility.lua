@@ -45,18 +45,32 @@ local function store()
     }
 end
 
+local function build(f)
+    f.Icon = f:CreateTexture(nil, "ARTWORK")
+    f.Icon:SetAllPoints()
+    f.Cooldown = CreateFrame("Cooldown", nil, f, "CooldownFrameTemplate")
+    f.Cooldown:SetAllPoints()
+    f.Cooldown:SetDrawEdge(false)
+    f.holder = CreateFrame("Frame", nil, f)
+    f.holder:SetAllPoints()
+    f.holder:SetFrameLevel(f.Cooldown:GetFrameLevel() + 1)
+end
+
+local function dress(f, id)
+    f:SetSize(db().size, db().size)
+    f.Icon:SetTexture(C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id) or 134400)
+    M:StyleIcon("utility", f.Icon, f.holder)
+end
+
+local function anySpell() -- (of your class, for a sample)
+    local _, class = UnitClass("player")
+    return M.MobilitySpell(class) or (MOBILITY[class] or MOBILITY.WARRIOR)[1]
+end
+
 local function ensure()
     if holder then return holder end
     holder = CreateFrame("Frame", "VortexUI_CDM_mobility", UIParent)
-    holder:SetSize(40, 40)
-    holder.Icon = holder:CreateTexture(nil, "ARTWORK")
-    holder.Icon:SetAllPoints()
-    holder.Cooldown = CreateFrame("Cooldown", nil, holder, "CooldownFrameTemplate")
-    holder.Cooldown:SetAllPoints()
-    holder.Cooldown:SetDrawEdge(false)
-    holder.holder = CreateFrame("Frame", nil, holder)
-    holder.holder:SetAllPoints()
-    holder.holder:SetFrameLevel(holder.Cooldown:GetFrameLevel() + 1)
+    build(holder)
     local movers = ns:GetModule("Movers")
     if movers then movers:Register("cdm.mobility", holder, L.TRACKER_MOVE_ALERT, store()) end
     return holder
@@ -77,16 +91,22 @@ end
 function M:RefreshMobility(test)
     local p = db()
     local _, class = UnitClass("player")
-    local id = test and (MOBILITY[class] or MOBILITY.WARRIOR)[1] or (self:IsEnabled() and p.enabled and M.MobilitySpell(class))
+    local id = test and anySpell() or (self:IsEnabled() and p.enabled and M.MobilitySpell(class))
     if not id then if holder then holder:Hide() end return end
     ensure()
-    holder:SetSize(p.size, p.size)
     holder:ClearAllPoints()
     holder:SetPoint(p.point, UIParent, p.point, p.x, p.y)
-    holder.Icon:SetTexture(C_Spell and C_Spell.GetSpellTexture and C_Spell.GetSpellTexture(id) or 134400)
-    self:StyleIcon("utility", holder.Icon, holder.holder)
+    dress(holder, id)
     setCooldown(holder.Cooldown, id)
     holder:Show()
+end
+
+-- The same icon on a frame of the settings, its cooldown standing still.
+function M:DrawMobilitySample(f)
+    if not f.built then build(f); f.built = true end
+    dress(f, anySpell())
+    f.Cooldown:SetCooldown(GetTime() - 12, 20)
+    f.Cooldown:Pause()
 end
 
 local pending = false

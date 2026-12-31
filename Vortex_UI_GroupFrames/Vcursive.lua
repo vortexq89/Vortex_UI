@@ -1,5 +1,5 @@
 local _, ns = ...
-local L, Skin, W, Secret = ns.L, ns.Skin, ns.Widgets, ns.Secret
+local L, Skin, Secret = ns.L, ns.Skin, ns.Secret
 local M = ns.modules.GroupFrames
 
 --[[ Vcursive: a small square for everybody in your group. It lights up in the colour of a magic, curse, poison or disease you can
@@ -98,13 +98,16 @@ local function spots(v)
 end
 
 local look -- the spots of the settings in use: the same table again tells the set that nothing changed
-local function dress(b)
+local function dress(b, own)
     local v = M.db.vcursive
     b:SetSize(v.size, v.size)
     Skin:Backdrop(b, { alpha = v.idle, color = false, style = "solid" }, "bg.sunken")
     Skin:BorderSpec(b, { style = "solid", size = 1, color = false, shadow = "none", round = 2 }, "border.black")
-    look = look or spots(v)
-    b.Set:Layout(look, M:Profile("raid").auras)
+    if not own then
+        look = look or spots(v)
+        own = look
+    end
+    b.Set:Layout(own, M:Profile("raid").auras)
 end
 
 local function setUnit(b, unit)
@@ -262,11 +265,48 @@ end
 function C:Refresh()
     if M.db.vcursive.enabled then self:Watch() end
     self:Apply()
+    if M.testShown then self.store.preview(M.db.vcursive.enabled) end
+end
+
+---------------------------------------------------------------- a sample raid, for the settings and for Layout mode
+local CREW, RANK, ICON = {}, { TANK = 1, HEALER = 2, DAMAGER = 3 }, "Interface\\Icons\\"
+local CARRIES = { [1] = { icon = ICON .. "Spell_Shadow_ShadowWordPain", dispel = "Magic" },
+    [8] = { icon = ICON .. "Spell_Shadow_CurseOfTounges", dispel = "Curse" },
+    [14] = { icon = ICON .. "Ability_Rogue_DualWeild", dispel = "Poison" },
+    [19] = { icon = ICON .. "Spell_Holy_HarmUndeadAura", dispel = "Disease" } }
+for i = 1, 20 do
+    CREW[i] = { i = i, role = i % 10 == 1 and "TANK" or i % 5 == 3 and "HEALER" or "DAMAGER", group = (i - 1) % 4 + 1 }
+end
+
+-- Draws them on a frame of its own, sorted and picked as the header does it. Returns the room they take.
+function C.DrawSample(parent)
+    local v, list = M.db.vcursive, {}
+    local on = { TANK = v.tank, HEALER = v.healer, DAMAGER = v.damage }
+    for _, p in ipairs(CREW) do if on[p.role] then list[#list + 1] = p end end
+    local function by(p) return v.sort == "role" and RANK[p.role] or v.sort == "group" and p.group or 0 end
+    table.sort(list, function(a, b) if by(a) ~= by(b) then return by(a) < by(b) end return a.i < b.i end)
+    parent.pool = parent.pool or {}
+    local own, step = spots(v), v.size + v.spacing
+    for i, p in ipairs(list) do
+        local b = parent.pool[i]
+        if not b then
+            b = CreateFrame("Frame", nil, parent)
+            b.sample, b.Set = true, ns.AuraSet.New(b, b)
+            parent.pool[i] = b
+        end
+        dress(b, own)
+        b.Set:Samples({ CARRIES[p.i] })
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT", ((i - 1) % v.perRow) * step, -math.floor((i - 1) / v.perRow) * step)
+        b:Show()
+    end
+    for i = #list + 1, #parent.pool do parent.pool[i]:Hide() end
+    local across = math.min(#list, v.perRow)
+    return math.max(1, across * step - v.spacing), math.max(1, math.ceil(#list / v.perRow) * step - v.spacing)
 end
 
 ---------------------------------------------------------------- its box in Layout mode
 local sample
-local COLORS = { "dispel.Magic", "dispel.Curse", "dispel.Poison", "dispel.Disease" }
 local function preview(on)
     if not (holder and on) then
         if sample then sample:Hide() end
@@ -275,18 +315,8 @@ local function preview(on)
     if not sample then
         sample = CreateFrame("Frame", nil, holder)
         sample:SetAllPoints()
-        sample.list = {}
     end
-    local v = M.db.vcursive
-    for i = 1, 20 do
-        local t = sample.list[i] or W.Texture(sample, "ARTWORK")
-        sample.list[i] = t
-        t:SetSize(v.size, v.size)
-        t:ClearAllPoints()
-        t:SetPoint("TOPLEFT", ((i - 1) % v.perRow) * (v.size + v.spacing), -math.floor((i - 1) / v.perRow) * (v.size + v.spacing))
-        local lit = i % 6 == 2 and COLORS[math.floor(i / 6) % #COLORS + 1]
-        W.Color(t, lit or "bg.sunken", lit and 1 or math.max(0.3, v.idle))
-    end
+    C.DrawSample(sample)
     sample:Show()
 end
 

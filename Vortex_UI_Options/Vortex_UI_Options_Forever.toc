@@ -4,7 +4,7 @@
 ## Notes: The Vortex UI settings window. Loads only when you open it (/vortex).
 ## Author: VortexQ8
 #@debug@
-## Version: 2.13.1
+## Version: 2.13.2
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@
@@ -23,6 +23,7 @@ Previews\UnitFrames.lua
 Previews\GroupFrames.lua
 Previews\CastBars.lua
 Previews\ExtraBars.lua
+Previews\Reminders.lua
 Previews\ActionBars.lua
 Previews\Auras.lua
 Previews\DataTexts.lua

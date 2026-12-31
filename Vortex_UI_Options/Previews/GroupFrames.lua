@@ -194,6 +194,16 @@ local function smallGroups(stage, m, root)
     end
 end
 
+---------------------------------------------------------------- Vcursive
+-- Its squares for a raid of twenty, faint while it is off. It works beside any frames, so it has a sample in every mode.
+local function drawSquares(stage, m, holder)
+    holder:SetSize(m.Vcursive.DrawSample(holder))
+    holder:SetScale(P.ClampScale(ns.Util.SafeScale(m.db.vcursive.scale)))
+    holder:SetAlpha(m.db.vcursive.enabled and 1 or P.OFF)
+    P.Hot(stage, holder, "vcursive.size", L.VCURSIVE,
+        { "vcursive.look", "vcursive.size", "vcursive.spacing", "vcursive.perRow", "vcursive.idle" })
+end
+
 P:Register("groupframe", {
     module = "GroupFrames",
     width = VIEW_W,
@@ -209,10 +219,21 @@ P:Register("groupframe", {
         root.vuiSpread = true -- (names over the groups, and the small groups under them, count too)
         local pool = {}
         local drawSmall = smallGroups(stage, m, root)
-        local markers, drawMarkers
+        local markers, drawMarkers, squares
         return function(view, scope)
-            root:SetShown(m:IsVortex())
-            if row then row:SetShown(not m:IsVortex()) end
+            local alone = view.close == "vcursive"
+            if alone and not squares then
+                squares = CreateFrame("Frame", nil, stage)
+                squares:SetPoint("CENTER")
+            end
+            if squares then squares:SetShown(alone) end
+            root:SetShown(m:IsVortex() and not alone)
+            if row then row:SetShown(not m:IsVortex() and not alone) end
+            if alone then
+                if markers then markers:Hide() end
+                drawSquares(stage, m, squares)
+                return
+            end
             if not m:IsVortex() then
                 row = row or blizzardRow(stage)
                 drawBlizzard(row, m)

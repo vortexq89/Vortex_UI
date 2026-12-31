@@ -11368,6 +11368,37 @@ try("data bar: a hairline between shown segments only", function()
     for _, d in pairs(o.dividers) do assert(not d:IsShown(), "one segment has no divider") end
 end)
 
+try("samples: Vcursive's squares, reminders, movement alert and aura bars", function()
+    local V, v = ns.modules.GroupFrames.Vcursive, ns.modules.GroupFrames.db.vcursive
+    local keep = { v.tank, v.healer, v.damage, v.sort, v.perRow, v.size, v.spacing }
+    local function shown(f) local n = 0 for _, b in ipairs(f.pool) do if b:IsShown() then n = n + 1 end end return n end
+    local f = env.CreateFrame("Frame", nil, UIParent)
+    v.perRow, v.size, v.spacing = 10, 20, 2
+    local w, h = V.DrawSample(f)
+    assert(w == 218 and h == 42 and shown(f) == 20, "ten squares to a row: " .. w .. " x " .. h)
+    v.damage = false
+    V.DrawSample(f)
+    assert(shown(f) == 6, "without damage dealers two tanks and four healers are left: " .. shown(f))
+    v.tank, v.healer = false, false
+    w, h = V.DrawSample(f)
+    assert(w == 1 and h == 1 and shown(f) == 0, "nobody to look after")
+    v.tank, v.healer, v.damage, v.sort, v.perRow, v.size, v.spacing = unpack(keep)
+
+    local T = ns.modules.Tracker
+    local r, g = T.db.reminders, env.CreateFrame("Frame", nil, UIParent)
+    local over, under = T:DrawReminderSample(g)
+    local n = shown(g)
+    assert(n > 3 and over == 0 and under > 0, "the reminders that are on, with their labels")
+    r.oil, r.style = false, "banner"
+    over = T:DrawReminderSample(g)
+    assert(shown(g) == n - 1 and over > 0 and g.banner:IsShown(), "one less, on a plate")
+    r.oil, r.style = true, "icons"
+    local a, bars = env.CreateFrame("Frame", nil, UIParent), env.CreateFrame("Frame", nil, UIParent)
+    T:DrawMobilitySample(a)
+    T:DrawAuraBarSample(bars)
+    assert(a:GetWidth() == T.db.mobility.size and bars:GetWidth() == T.db.auraBars.width, "at the size that is set")
+end)
+
 try("reminders: the banner style draws its plate", function()
     local T = ns.modules.Tracker
     local r = T.db.reminders

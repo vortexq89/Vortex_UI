@@ -252,7 +252,7 @@ ns:RegisterOptions("Tracker", {
         hidden = function(_, key) return key == "buffs" or key == "bars" end } }),
     Opt.Text("viewers.@.name", "TRACKER_NAME_FONT", { max = 20, row = { disabled = unstyled, hidden = notBars } }),
     ------------------------------------------------------------ Reminders
-    { type = "tab", label = "TRACKER_TAB_REMINDERS", preview = false },
+    { type = "tab", label = "TRACKER_TAB_REMINDERS", close = "reminders", alone = true },
     { type = "header", label = "TRACKER_REMINDERS", icon = "bell" },
     { type = "toggle", gate = true, key = "reminders.enabled", label = "TRACKER_R_ENABLE", desc = "TRACKER_R_ENABLE_DESC",
       keywords = "reminder flask food rune oil buff pet healthstone missing" },

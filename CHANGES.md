@@ -2,6 +2,16 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.13.2 (31 Dec 2026)
+
+### New
+- **Vcursive has a sample** (31 Dec): a raid of twenty on its settings page shows size, order, roles and what lights up while you change it. "Show on screen" shows it in place too.
+- **Reminders have a sample** (31 Dec): every reminder you switched on, the movement alert and the aura bars, in the Cooldown Manager's settings.
+
+### Fixed
+- **The hint** (31 Dec) no longer covers the small window that opens when you click a part of a sample.
+- **Vcursive in Layout mode** (31 Dec) looks as it does in the game.
+
 ## 2.13.1 (31 Dec 2026)
 
 ### New

@@ -118,13 +118,9 @@ function M:RefreshAuraBars()
     set:SetUnit(on and "player" or nil, "player")
 end
 
--- Test frames: the auras of your list, or two examples.
+-- The auras of your list, or two examples, on a set of samples. -> how many
 local PICTURES = { 135932, 136078 }
-function M:DrawAuraBarTest()
-    self.auraBarTest = true
-    place()
-    holder.sample = true
-    holder:Show()
+local function examples(on)
     local spells = ns.SpellAuras.In(db().list)
     local yours = #spells > 0
     if not yours then spells = { 0, 0 } end
@@ -133,8 +129,24 @@ function M:DrawAuraBarTest()
         local spell = yours and ns.SpellAuras.Info(id) or { icon = PICTURES[i], name = L.TRACKER_AURABARS }
         lists[2 * i - 1] = { { icon = spell.icon, name = spell.name or "", duration = 30, elapsed = i * 7 % 30 } }
     end
-    set:Layout(NONE, nil, rows)
-    set:Samples(NONE, lists)
+    on:Layout(NONE, nil, rows)
+    on:Samples(NONE, lists)
+    return #spells
+end
+
+function M:DrawAuraBarTest()
+    self.auraBarTest = true
+    place()
+    holder.sample = true
+    holder:Show()
+    examples(set)
+end
+
+-- The same bars on a frame of the settings.
+function M:DrawAuraBarSample(f)
+    f.sample, f.set = true, f.set or ns.AuraSet.New(f, f)
+    local p, n = db(), examples(f.set)
+    f:SetSize(p.width, n * (p.height + p.spacing) - p.spacing)
 end
 
 function M:HideAuraBarTest()

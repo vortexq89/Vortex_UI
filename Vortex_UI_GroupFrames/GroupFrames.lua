@@ -327,6 +327,7 @@ function M:ShowTest(show, size)
     if show and InCombatLockdown() then return false end
     if size then self.db.testSize = size end
     self.testShown = show and true or nil
+    self.Vcursive.store.preview(show and self.db.vcursive.enabled)
     if not self:IsVortex() then return true end
     return self:ShowVortexTest(show) -- Update.lua
 end

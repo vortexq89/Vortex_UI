@@ -57,8 +57,9 @@ local QUIET = {
     GroupFrames = {
         { "^hideManager$", why = "a panel of the game's own" }, { "^testSize$", why = "the test group in the world" },
         { "tooltips?$", "%.highlight$", why = "what the pointer does" }, { "%.flash$", why = "in motion only" },
+        { "^vcursive%.left", "^vcursive%.right", "^vcursive%.middle", "^vcursive%.keys%.", why = "what a click or a key does" },
         { "indicators%.%d%.mine$", why = "goes by who cast it" },
-        { "%.showSolo$", "%.mythicGroups$", "^markers%.where$", why = "when it is there at all" }, { "%.roleCombat$", why = "in a fight only" },
+        { "%.showSolo$", "%.mythicGroups$", "^markers%.where$", "^vcursive%.solo$", why = "when it is there at all" }, { "%.roleCombat$", why = "in a fight only" },
     },
     Quality = {
         { "^QUALITY_", "^hide", "^mute", "^filterErrors$", "^achievementScreenshot$", why = "the game's own frames and settings" },
@@ -67,6 +68,8 @@ local QUIET = {
         { "%.where$", "[cC]ombatOnly$", "%.hideGround$", "%.duration$", "%.durabilityAt$", why = "when it is there at all" },
     },
     Tracker = {
+        { "^reminders%.instancesOnly$", "^reminders%.manaPercent$", why = "when it is there at all" },
+        { "^reminders%.click$", "^reminders%.dismiss$", why = "what a click does" }, { "^reminders%.sound$", why = "heard, not seen" },
         { "^viewers%.@%.enabled$", why = "when it is there at all" }, { "%.tooltips$", why = "what the pointer does" },
         { "%.readyText$", why = "a line in the scrolling text" }, { "%.hideGCD$", "%.readyTime$", why = "in motion only" }, { "%.position%.mode$", why = "a place on the screen" },
         { " ?COOLDOWN_MANAGER$", why = "the game's own switch" },

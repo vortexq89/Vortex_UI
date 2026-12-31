@@ -92,7 +92,11 @@ P:Register("tracker", {
             holder.pool = {}
         end
         stage.items = items
-        return function(_, unit)
+        local reminders = P.Reminders(stage, m)
+        return function(view, unit)
+            local alone = view.close == "reminders" -- (nothing on that tab is about a viewer)
+            reminders(view, alone)
+            if alone then items:Hide(); bars:Hide(); return end
             local key = m.KIND[unit] and unit or "essential"
             local holder, own = m.IsBars(key) and bars or items, ownItems(m, key)
             items:SetShown(holder == items); bars:SetShown(holder == bars)
