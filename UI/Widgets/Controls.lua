@@ -332,6 +332,7 @@ function W:Popover(owner, title, content, width, height)
     local p = getPopover()
     if p:IsShown() and p.owner == owner then p:Hide(); return end
     p:Hide()
+    W.HideTooltip() -- (the owner's hint would lie over what opens now)
     p.owner, p.content = owner, content
     content:SetParent(p)
     content:ClearAllPoints()

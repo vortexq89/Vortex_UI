@@ -343,6 +343,9 @@ local api = {
         if v >= 1e6 then return ("%.1fM"):format(v / 1e6) elseif v >= 1e3 then return ("%.0fK"):format(v / 1e3) end
         return tostring(math.floor(v))
     end,
+    DEBUFF_TYPE_MAGIC_COLOR = { r = 0.2, g = 0.6, b = 1 }, DEBUFF_TYPE_CURSE_COLOR = { r = 0.6, g = 0, b = 1 },
+    DEBUFF_TYPE_DISEASE_COLOR = { r = 0.6, g = 0.4, b = 0 }, DEBUFF_TYPE_POISON_COLOR = { r = 0, g = 0.6, b = 0 },
+    DEBUFF_TYPE_BLEED_COLOR = { r = 1, g = 0, b = 0 },
     GetLocale = function() return "enUS" end, GetTime = function() return fakeClock.game or os.clock() end,
     GetBuildInfo = RETAIL and function() return "12.1.7", "71263", "Dec 2026", 120107 end
         or function() return "1.60.1", "71139", "Nov 2026", 16001 end,
