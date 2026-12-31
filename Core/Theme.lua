@@ -111,7 +111,8 @@ T.settings = {
     vision = "none", contrast = false, -- easier to see: none | redgreen | blueyellow (T.VISION), and high contrast
     icons = "color", -- how Vortex's own icons are drawn: color | relief | flat (Core/Icons.lua)
     effects = "subtle", -- what moves on the screen (UI/Effects.lua)
-    moments = { cast = true, stop = true, ready = true, point = true, target = true, fight = true }, -- short answers (UI/Moments.lua)
+    -- short answers (UI/Moments.lua)
+    moments = { cast = true, stop = true, ready = true, point = true, target = true, fight = true, press = true },
     flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true, window = true,
         color = "theme", look = "theme", own = {} }, -- the theme's edge: where it stands (UI/Flame.lua)
 }

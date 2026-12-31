@@ -29,7 +29,7 @@ local M = ns:NewModule("General", {
             powerColors = POWER_DEFAULTS, dispelColors = DISPEL_DEFAULTS,
             vision = "none", contrast = false,
             icons = "color", effects = "subtle",
-            moments = { cast = true, stop = true, ready = true, point = true, target = true, fight = true },
+            moments = { cast = true, stop = true, ready = true, point = true, target = true, fight = true, press = true },
             flame = { bars = true, minimap = true, cast = true, units = true, group = true, chat = true, meter = true, menu = true,
                 window = true, color = "theme", look = "theme",
                 own = { bars = "", minimap = "", cast = "", units = "", group = "", chat = "", meter = "", menu = "", window = "" } },

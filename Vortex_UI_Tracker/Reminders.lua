@@ -12,6 +12,8 @@ local M = ns.modules.Tracker
       healthstone  when a warlock is in your group (or you are one) and you carry none
       mana       on a ready check, for a few seconds, when your mana is below the threshold
       talents    talent points not spent yet
+      supplies   ammunition, or something on the restock list, runs low (ns.Supplies); pet mood and new spells at the class
+                 trainer (from the Training planner's list) on WoW Forever: these three outside dungeons as well
       class      rogue poisons, shaman elemental shield, holy paladin beacon on a group member (retail)
     Icons are secure buttons of ours: a left click casts the buff or uses the best matching item from
     your bags (oils with "/use 16" for the main hand), a right click hides that reminder until the next zone.
@@ -47,14 +49,18 @@ local FELGUARD = 30146 -- spellIDs(retail): Summon Felguard
 -- pet classes: true = every spec, or the spec indices that use a pet
 local PET = { WARLOCK = true, HUNTER = { [1] = true, [3] = true }, DEATHKNIGHT = { [3] = true } }
 
-M.REMINDERS = { "flask", "food", "rune", "oil", "raidBuff", "classBuff", "pet", "healthstone", "readyMana", "talents" }
+M.REMINDERS = { "flask", "food", "rune", "oil", "raidBuff", "classBuff", "pet", "healthstone", "readyMana", "talents",
+    "supplies", "petHappy", "training" }
 M.REMINDER_ICONS = {
     flask = "Interface\\Icons\\INV_Potion_97", food = "Interface\\Icons\\INV_Misc_Food_15",
     rune = "Interface\\Icons\\INV_Misc_Rune_01", oil = "Interface\\Icons\\INV_Potion_100",
     raidBuff = "Interface\\Icons\\Spell_Holy_MagicalSentry", pet = "Interface\\Icons\\Ability_Hunter_BeastCall",
     healthstone = "Interface\\Icons\\INV_Stone_04", readyMana = "Interface\\Icons\\INV_Potion_76",
-    talents = "Interface\\Icons\\INV_Misc_Book_11",
+    talents = "Interface\\Icons\\INV_Misc_Book_11", supplies = "Interface\\Icons\\INV_Misc_Bag_10",
+    petHappy = "Interface\\Icons\\INV_Misc_Food_15", training = "Interface\\Icons\\INV_Misc_Book_09",
 }
+local ONLY = { petHappy = "petHappiness", training = "classTrainer" } -- (features of one game)
+local EVERYWHERE = { supplies = true, petHappy = true, training = true } -- (not only in dungeons and raids)
 local SPELL_BASED = { flask = true, food = true, rune = true, raidBuff = true, classBuff = true }
 
 local holder, icons = nil, {}
@@ -189,6 +195,23 @@ local function unspentTalents()
     return C_ClassTalents.HasUnspentTalentPoints() or C_ClassTalents.HasUnspentHeroTalentPoints()
 end
 
+-- 1 mad, 2 content, 3 happy; only then a hunter's pet does all of its damage.
+local function petUnhappy()
+    local _, hunters = HasPetUI()
+    local mood = hunters and C_PetInfo.GetPetHappiness() -- luacheck: ignore 143 (WoW Forever only)
+    return plain(mood) and mood ~= nil and mood ~= false and mood < 3
+end
+
+local function spellsToLearn()
+    local A = ns:Loaded("Automation")
+    return IsResting() and A ~= nil and A.TrainingReady ~= nil and A:TrainingReady() > 0
+end
+
+local function suppliesLow()
+    local e = ns.Supplies.Low()
+    return e and (e.id and "supply:" .. e.id or "supplies") or false
+end
+
 local CHECKS = {
     flask = function() return not hasAny(FLASKS) end,
     food = function() return not hasFood() end,
@@ -205,6 +228,7 @@ local CHECKS = {
     healthstone = needsHealthstone,
     readyMana = lowMana,
     talents = unspentTalents,
+    supplies = suppliesLow, petHappy = petUnhappy, training = spellsToLearn,
 }
 
 ---------------------------------------------------------------- custom rules and group buffs
@@ -266,18 +290,24 @@ function M:GroupBuffsMissing()
     return out
 end
 
+-- Whether this game has what the reminder is about.
+local function offered(name)
+    return (not SPELL_BASED[name] or ns:Supports("cdmReminders")) and (not ONLY[name] or ns:Supports(ONLY[name]))
+end
+
 M.dismissed = {} -- reminder key -> true until the next zone (right click on an icon)
 
 -- Which reminders apply right now (pure of frames: the smoke test calls it).
 function M:MissingReminders()
     local r, out = self.db.reminders, {}
     if not (self:IsEnabled() and r.enabled) or InCombatLockdown() then return out end
+    local outside = false
     if r.instancesOnly then
         local _, kind = IsInInstance()
-        if kind ~= "party" and kind ~= "raid" and kind ~= "scenario" then return out end
+        outside = kind ~= "party" and kind ~= "raid" and kind ~= "scenario"
     end
     for _, name in ipairs(M.REMINDERS) do
-        if r[name] and (not SPELL_BASED[name] or ns:Supports("cdmReminders")) then
+        if r[name] and offered(name) and (EVERYWHERE[name] or not outside) then
             local ok, missing = pcall(CHECKS[name], r)
             if ok and missing then
                 local key = type(missing) == "string" and missing or name
@@ -285,7 +315,7 @@ function M:MissingReminders()
             end
         end
     end
-    if ns:Supports("cdmReminders") then
+    if ns:Supports("cdmReminders") and not outside then
         if r.groupBuffs then
             local ok, list = pcall(self.GroupBuffsMissing, self)
             if ok then for _, n in ipairs(list) do if not M.dismissed[n] then out[#out + 1] = n end end end
@@ -471,8 +501,13 @@ end
 
 local LABELS = { flask = "TRACKER_R_FLASK", food = "TRACKER_R_FOOD", rune = "TRACKER_R_RUNE", oil = "TRACKER_R_OIL",
     raidBuff = "TRACKER_R_RAIDBUFF", pet = "TRACKER_R_PET", healthstone = "TRACKER_R_HEALTHSTONE",
-    readyMana = "TRACKER_R_MANA", talents = "TRACKER_R_TALENTS", classBuff = "TRACKER_R_CLASSBUFF" }
+    readyMana = "TRACKER_R_MANA", talents = "TRACKER_R_TALENTS", classBuff = "TRACKER_R_CLASSBUFF",
+    supplies = "TRACKER_R_SUPPLIES", petHappy = "TRACKER_R_PETHAPPY", training = "TRACKER_R_TRAINING" }
 local CLASS_ICON = { poison = POISON_LETHAL[2], poison2 = POISON_UTILITY[1], shield = SHIELDS[1], beacon = BEACONS[1] }
+
+local function supplyLabel(item)
+    return C_Item.GetItemIconByID(item) or M.REMINDER_ICONS.supplies, C_Item.GetItemNameByID(item) or L.TRACKER_R_SUPPLIES
+end
 
 local function iconAndLabel(name)
     local id = tonumber(name:match("^custom:(%d+)$") or "")
@@ -481,6 +516,8 @@ local function iconAndLabel(name)
         local nm = C_Spell and C_Spell.GetSpellName and C_Spell.GetSpellName(id)
         return tex or 134400, nm or tostring(id)
     end
+    local item = tonumber(name:match("^supply:(%d+)$") or "")
+    if item then return supplyLabel(item) end
     local cb = name:match("^class:(%w+)$")
     if cb then
         local sid = CLASS_ICON[cb]
@@ -584,7 +621,7 @@ function M:DrawReminderSample(f)
     local r, list = self.db.reminders, {}
     local full = ns:Supports("cdmReminders")
     for _, name in ipairs(M.REMINDERS) do
-        if r[name] and (full or not SPELL_BASED[name]) then list[#list + 1] = name == "classBuff" and "class:shield" or name end
+        if r[name] and offered(name) then list[#list + 1] = name == "classBuff" and "class:shield" or name end
     end
     if full and r.groupBuffs then list[#list + 1] = "group:MAGE" end
     for _, e in ipairs(full and M.ParseCustomReminders(r.custom) or {}) do list[#list + 1] = "custom:" .. e.id end
@@ -644,9 +681,11 @@ function M:EnableReminders()
     ensureHolder()
     for _, ev in ipairs({ "PLAYER_REGEN_ENABLED", "UNIT_PET", "GROUP_ROSTER_UPDATE",
         "BAG_UPDATE_DELAYED", "UNIT_INVENTORY_CHANGED", "PLAYER_MOUNT_DISPLAY_CHANGED", "SPELLS_CHANGED",
-        "PLAYER_ROLES_ASSIGNED" }) do
+        "PLAYER_ROLES_ASSIGNED", "PLAYER_UPDATE_RESTING", "PLAYER_LEVEL_UP" }) do
         self:On(ev, queue)
     end
+    if ns:Supports("petHappiness") then self:On("UNIT_HAPPINESS", queue) end
+    if ns:Supports("classTrainer") then self:On("TRAINER_CLOSED", queue) end
     for _, ev in ipairs({ "ZONE_CHANGED_NEW_AREA", "PLAYER_ENTERING_WORLD" }) do
         self:On(ev, function() wipe(M.dismissed); queue() end)
     end

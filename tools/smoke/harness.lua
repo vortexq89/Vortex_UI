@@ -12663,6 +12663,84 @@ try("training planner (NaowhForever)", function()
     A:TrainingWindow():Hide()
 end)
 
+try("the key press lights up the icons of that spell", function()
+    local T, Mo = ns.modules.Tracker, ns.Moments
+    local play, bars, wants, played = Mo.Play, T.customBars, Mo.Wants, {}
+    local names = { [100] = "Charge", [101] = "Charge", [200] = "Slam", [300] = "Slam II" }
+    local spells = rawget(env, "C_Spell")
+    rawset(env, "C_Spell", setmetatable({ GetSpellName = function(id) return names[id] end,
+        GetOverrideSpell = function(id) return id == 200 and 300 or id end }, { __index = spells }))
+    Mo.Wants = function() return true end
+    Mo.Play = function(_, kind, f) assert(kind == "press"); played[#played + 1] = f; return true end
+    local a, b, item = { entry = { kind = "spell", id = 100 } }, { entry = { kind = "spell", id = 200 } }, { entry = { kind = "item", id = 100 } }
+    T.customBars.lightTest = { icons = { a, b, item, {} } }
+    local ok, err = pcall(function()
+        assert(T.PressLight(100) == 1 and played[1] == a, "the spell itself, and no item of the same number")
+        assert(T.PressLight(101) == 1 and played[2] == a, "another rank")
+        assert(T.PressLight(300) == 1 and played[3] == b, "the talent's version")
+        assert(T.PressLight(999) == 0 and T.PressLight(nil) == 0, "a spell on no bar")
+        fire("UNIT_SPELLCAST_SENT", "player", "", "guid", 100)
+        assert(#played == 4, "the event")
+        fire("UNIT_SPELLCAST_SENT", "pet", "", "guid", 100)
+        assert(#played == 4, "the pet's cast")
+        Mo.Wants = function() return false end
+        assert(T.PressLight(100) == 0, "switched off")
+    end)
+    bars.lightTest, Mo.Play, Mo.Wants = nil, play, wants
+    rawset(env, "C_Spell", spells)
+    assert(ok, err)
+end)
+
+try("supplies: the list, the data bar and the reminders", function()
+    local A, D, T = ns.modules.Automation, ns.modules.DataTexts, ns.modules.Tracker
+    local keep, had = { A.db.restock, T.db.reminders.instancesOnly }, {}
+    local class, ammo, arrows, mood, resting = "HUNTER", 2512, 150, 2, true
+    local counts = { [17020] = 3, [17021] = 20 }
+    local world = {
+        UnitClass = function() return class, class, 3 end, UnitUsesAmmo = function() return true end, INVSLOT_AMMO = 0,
+        GetInventoryItemID = function(_, slot) if slot == 0 then return ammo end end,
+        GetInventoryItemCount = function() return arrows end, HasPetUI = function() return true, class == "HUNTER" end,
+        IsResting = function() return resting end, InCombatLockdown = function() return false end,
+        IsInInstance = function() return false, "none" end, UnitLevel = function() return 20 end,
+        C_PetInfo = setmetatable({ GetPetHappiness = function() return mood, 100, 0 end }, { __index = env.C_PetInfo }),
+        C_Item = setmetatable({ GetItemCount = function(id) return counts[id] or 0 end, GetItemIconByID = function(id) return id end,
+            GetItemNameByID = function(id) return "Item " .. id end }, { __index = env.C_Item }),
+    }
+    for k, v in pairs(world) do had[k] = { rawget(env, k) }; rawset(env, k, v) end
+    A.db.restock, T.db.reminders.instancesOnly = "17020=20, 17021=20", true
+    local s = A.TrainingStore("class")
+    local list, level = s.list, s.level
+    s.list, s.level = { { name = "Serpent Sting", state = "unavailable", level = 18, cost = 5 }, { name = "Late", state = "unavailable", level = 40 },
+        { name = "Quest", state = "unavailable", level = 10 }, { name = "Known", state = "used", level = 4 } }, 16
+    local function missing() local out = {} for _, n in ipairs(T:MissingReminders()) do out[n] = true end return out end
+    local ok, err = pcall(function()
+        local l = ns.Supplies.List()
+        assert(#l == (RETAIL and 2 or 3), "the list: " .. #l)
+        local text = D.SuppliesText(l)
+        assert(text:find("3", 1, true) and text:find("20", 1, true), text)
+        local first = ns.Supplies.Low()
+        assert(first and first.id == (RETAIL and 17020 or 2512), "what runs low first")
+        assert(A:TrainingReady() == 1, "a level gained since the visit: " .. A:TrainingReady())
+        local m = missing()
+        assert(m["supply:" .. first.id], "supplies, outside a dungeon too")
+        assert(not m.flask and not m.food, "the others stay in dungeons")
+        assert((m.petHappy or false) == not RETAIL and (m.training or false) == not RETAIL, "pet and trainer: WoW Forever only")
+        local _, label = T.ReminderIconAndLabel("supply:17020")
+        assert(label == "Item 17020", tostring(label))
+        mood, resting, arrows, counts[17020] = 3, false, 900, 18
+        m = missing()
+        assert(next(m) == nil, "all is well, and still a reminder: " .. tostring(next(m)))
+        class, arrows = "WARRIOR", 5
+        assert(not ns.Supplies.Low(), "a warrior's few arrows")
+        ammo = nil
+        assert(#ns.Supplies.List() == 2, "a warrior without a bow")
+    end)
+    s.list, s.level = list, level
+    A.db.restock, T.db.reminders.instancesOnly = keep[1], keep[2]
+    for k in pairs(world) do rawset(env, k, had[k][1]) end
+    assert(ok, err)
+end)
+
 try("turn Vortex off (EllesmereUI uninstall)", function()
     local C = ns.Config
     local hadA, hadUI = rawget(env, "C_AddOns"), rawget(env, "C_UI")

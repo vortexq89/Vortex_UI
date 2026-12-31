@@ -55,12 +55,13 @@ Config.SETUP_PARTS = {
       keys = { "titleStyle", "ownCharacter", "ownVault", "ownMerchant", "ownMail", "ownLoot", "ownGossip", "ownQuest", "worldMap",
           "microMenu", "microIcons", "microBorder.style" } },
     { module = "DataTexts", scale = 1.5, samples = { { "datatexts" } },
-      keys = { "clock", "gold", "fps", "durability", "spec", "keystone", "bags", "volume", "blocks" } },
+      keys = { "clock", "gold", "fps", "durability", "spec", "keystone", "bags", "supplies", "volume", "blocks" } },
 }
 --[[ What a version line brought, by page (its key: "theme", a part's module, "features", "places") and by feature. The setup marks it
     "New" for whoever finished the setup of an earlier version, until the page has been opened. Every release
     fills this in; lines older than the last few can go. ]]
 Config.SETUP_NEW = {
+    ["2.16"] = { "DataTexts" },
     ["2.15"] = { "play" },
     ["2.14"] = {}, -- (the Studio has two pages more: nothing to choose here)
     ["2.13"] = {}, -- (icons are placed by dragging them in their samples: nothing to choose here)

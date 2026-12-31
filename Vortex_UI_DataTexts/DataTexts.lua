@@ -19,11 +19,12 @@ local M = ns:NewModule("DataTexts", {
     defaults = {
         fps = true, latency = true, speed = false, durability = true, gold = false, clock = true, bugs = true,
         bags = false, itemlevel = false, friends = false, guild = false, mail = false,
-        spec = false, keystone = false, coords = false, volume = false, currency = false, events = false, eventsHolidays = true,
+        spec = false, keystone = false, coords = false, volume = false, currency = false,
+        events = false, eventsHolidays = true, supplies = false,
         blocks = {}, -- texts of other addons that are on: [key] = true (Blocks.lua)
         currency1 = 0, currency2 = 0, currency3 = 0,
         order = "fps,latency,speed,durability,gold,currency,bags,itemlevel,friends,guild,mail,spec,keystone,coords,volume,events,"
-            .. "clock,bugs",
+            .. "supplies,clock,bugs",
         order2 = "", panel2 = false, width = 0, justify = "LEFT", mouseover = false,
         clock24 = true, clockRealm = false, goldCopper = false, goldAccount = true, goldLedger = true, durabilityWarn = 25,
         tooltips = true, combatTips = true,
@@ -40,7 +41,7 @@ local M = ns:NewModule("DataTexts", {
 })
 
 local ORDER = { "fps", "latency", "speed", "durability", "gold", "currency", "bags", "itemlevel", "friends", "guild", "mail", "spec",
-    "keystone", "coords", "volume", "events", "clock", "bugs" }
+    "keystone", "coords", "volume", "events", "supplies", "clock", "bugs" }
 M.ORDER = ORDER
 local KNOWN = {}
 for i, key in ipairs(ORDER) do KNOWN[key] = i end
@@ -52,7 +53,7 @@ function M.KnowSegment(key)
 end
 -- Segment glyphs whose icon name differs from the key.
 local ICON = { bags = "items", spec = "spec", keystone = "mythicplus", coords = "maps", volume = "sound", currency = "gold",
-    events = "bell" }
+    events = "bell", supplies = "loot" }
 -- Segments that need a client feature (ns:Supports).
 local FEATURE = { keystone = "mythicplus" }
 M.FEATURE = FEATURE
@@ -198,7 +199,24 @@ local PROVIDERS = {
         return n, L.DT_EVENTS_UNIT, n > 0 and "accent.primary" or "text.muted"
     end,
     currency = function() return M:CurrencyText(), "" end,
+    supplies = function() return M.SuppliesText(ns.Supplies.List()), "" end,
 }
+
+-- Up to four of them, what runs low first and in red.
+local function picture(icon) return ("|T%s:12:12:0:0:64:64:5:59:5:59|t"):format(tostring(icon or 134400)) end
+function M.SuppliesText(list)
+    local parts = {}
+    for _, low in ipairs({ true, false }) do
+        for _, e in ipairs(list) do
+            if (e.low or false) == low and #parts < 4 then
+                local n = tostring(e.have)
+                local tex = e.tex or e.id and C_Item.GetItemIconByID(e.id)
+                parts[#parts + 1] = picture(tex) .. " " .. (low and Theme:Wrap(n, "state.danger") or n)
+            end
+        end
+    end
+    return #parts > 0 and table.concat(parts, "  ") or "—"
+end
 
 function M:CurrencyText()
     local parts = {}
@@ -274,11 +292,12 @@ local OPEN = {
     currency = function() ToggleCharacter("TokenFrame") end,
     coords = function() ToggleWorldMap() end,
     events = function() M:OpenEventMap() end,
+    supplies = function() ToggleAllBags() end,
 }
 local TIP = { fps = "DT_FPS", latency = "DT_LATENCY", speed = "DT_SPEED", durability = "DT_DURABILITY", gold = "DT_GOLD",
     clock = "DT_CLOCK", bags = "DT_BAGS", itemlevel = "DT_ITEMLEVEL", friends = "DT_FRIENDS", guild = "DT_GUILD",
     mail = "DT_MAIL", spec = "DT_SPEC", keystone = "DT_KEYSTONE", coords = "DT_COORDS", volume = "DT_VOLUME",
-    currency = "DT_CURRENCY", events = "DT_EVENTS" }
+    currency = "DT_CURRENCY", events = "DT_EVENTS", supplies = "DT_SUPPLIES" }
 M.TIP = TIP
 
 -- A segment is shown when enabled here, when its client feature exists and, for bugs, when Bugs is running.
@@ -463,6 +482,15 @@ local TIPS = {
         return sub ~= "" and sub ~= zone and (zone .. " · " .. sub) or zone
     end,
     volume = function() return L.DT_VOLUME_TIP end,
+    supplies = function()
+        local out = {}
+        for i, e in ipairs(ns.Supplies.List()) do
+            local name = e.id and C_Item.GetItemNameByID(e.id) or e.ammo and L.SUPPLIES_AMMO or "#" .. tostring(e.id)
+            local n = e.want and ("%d / %d"):format(e.have, e.want) or tostring(e.have)
+            if i <= MAX_LINES then out[i] = line(name, e.low and Theme:Wrap(n, "state.danger") or n) end
+        end
+        return #out > 0 and table.concat(out, "\n") or L.SUPPLIES_NONE
+    end,
     events = function()
         local list, holidays = M:EventList()
         local out = {}

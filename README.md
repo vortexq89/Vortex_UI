@@ -71,7 +71,7 @@ Every place can have another edge, a still line of light, or none.
 |---|---|
 | ❤️ **Frames** | Player, target, focus, pet, boss and arena frames, class resources, totems; party, raid, tank and pet frames; nameplates; cast bars with ticks, kick marker and swing timer; buffs and debuffs |
 | 🧼 **Vcursive** | A square for everybody in your group that lights up when you can remove something, and one click removes it |
-| ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows; Cooldown Manager with your own bars and reminders |
+| ⌨️ **Bars** | Eight action bars, stance and pet bar, item bar, quick ring, quick keybinds, range and power colours, glows; Cooldown Manager that lights up as you press, with your own bars and reminders (supplies, talents, on Forever pet food and trainer spells) |
 | ⏱️ **VigWigs and LittleVigs** | Boss timers and warnings for raids and dungeons, every boss and its abilities in one browser, pull and break timers, a countdown voice. On WoW Forever the timers learn from your own pulls |
 | ⚔️ **Combat** | Damage meter with breakdowns, **Vortex Scrolling Text** (areas you place, any font, a sample of every event), **death journal** with every hit that led to it, potion and range helpers, threat and five-second rule (Forever) |
 | 💰 **Victonator** | Auction prices on every item, cost and profit under every recipe and crafting order, shopping lists, selling and cancelling |

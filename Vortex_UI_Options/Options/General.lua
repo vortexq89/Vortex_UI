@@ -174,6 +174,8 @@ ns.GlobalRows = {
       keywords = "effects moments short animation cast done finish" },
     { type = "toggle", key = "theme.moments.stop", label = "GEN_MOMENT_STOP", desc = "GEN_MOMENT_STOP_DESC", disabled = stillScreen,
       keywords = "effects moments short animation interrupt kick shake" },
+    { type = "toggle", key = "theme.moments.press", label = "GEN_MOMENT_PRESS", desc = "GEN_MOMENT_PRESS_DESC", disabled = stillScreen,
+      keywords = "effects moments short animation key press cast flash cooldown manager" },
     { type = "toggle", key = "theme.moments.ready", label = "GEN_MOMENT_READY", desc = "GEN_MOMENT_READY_DESC", disabled = stillScreen,
       keywords = "effects moments short animation cooldown ready back" },
     { type = "toggle", key = "theme.moments.point", label = "GEN_MOMENT_POINT", desc = "GEN_MOMENT_POINT_DESC", disabled = stillScreen,

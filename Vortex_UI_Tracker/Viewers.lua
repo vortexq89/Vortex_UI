@@ -265,6 +265,26 @@ local function onDone(frame)
     readyTimers[frame] = C_Timer.NewTimer(v.readyTime, function() hideReady(frame) end)
 end
 
+-- You use a spell: every icon that stands for it lights up. In a dungeon's fight the game may keep the spell to itself.
+function M.PressLight(spellID)
+    if Secret.IsSecret(spellID) or not spellID or not ns.Moments.Wants("press") then return 0 end
+    local n, name = 0, C_Spell.GetSpellName(spellID)
+    local function light(frame)
+        if ns.Moments:Play("press", frame) then n = n + 1 end
+    end
+    for frame, key in pairs(itemKey) do
+        if not M.IsBars(key) and frame:IsVisible() and spellOf(frame) == spellID then light(frame) end
+    end
+    for _, bar in pairs(M.customBars) do
+        for _, f in ipairs(bar.icons) do
+            local e = f.entry -- (the list holds the spell itself; a talent's version or another rank of it lights up too)
+            if e and e.kind == "spell" and (e.id == spellID or name and C_Spell.GetSpellName(e.id) == name
+                or C_Spell.GetOverrideSpell and C_Spell.GetOverrideSpell(e.id) == spellID) then light(f) end
+        end
+    end
+    return n
+end
+
 local function hookMethod(frame, name, fn)
     if type(frame[name]) == "function" then ns.Hook(frame, name, fn) end
 end
@@ -638,6 +658,9 @@ function M:EnableViewers()
         for key in pairs(viewers) do eachItem(key, updateKeybind) end
     end
     self:On("UPDATE_BINDINGS", rebind)
+    self:On("UNIT_SPELLCAST_SENT", function(_, _, unit, _, _, spellID)
+        if unit == "player" then M.PressLight(spellID) end
+    end)
     ns.Events:Listen("VUI_AURA_IDS", itemKey, function() M:ResetAuraGlows() end)
     self:On("ACTIONBAR_SLOT_CHANGED", rebind)
     self:On("PLAYER_LOGIN", rebind)

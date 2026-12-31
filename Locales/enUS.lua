@@ -683,7 +683,7 @@ ns.RegisterLocale("enUS", {
     CHANGELOG_BETTER = "Improved",
     WHATS_NEW_AUTO = "Show What's new after updates",
     WHATS_NEW_AUTO_DESC = "Opens the What's new window once after Vortex updates.",
-    WHATS_NEW_BODY = "- A death journal (/vortex deaths): every hit that led to each of your deaths, how much health you had left, and whether it could have been avoided. On WoW Forever, a thin line on your mana bar shows the five-second rule.\n- The Studio does action bars and cast bars now: click the key on a button, a spell's icon or the timer, and change only that part. Vcursive and the reminders show a sample while you set them up.\n- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.\n- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.\n- Layout mode moves several frames at once: Shift+click them, line them up and space them evenly. Your frames answer with short moments when a cast is done or cut off, or a cooldown is back. And new helpers: potion ready, distance to your target, restocking at merchants, loot rolls in one stack.", -- (written for 2.15.0)
+    WHATS_NEW_BODY = "- The Cooldown Manager answers your keys: the icon of a spell lights up as you press it. The Data Bar counts your supplies, from arrows to reagents. New reminders say when supplies run low and, on WoW Forever, when your pet wants food or your class trainer has new spells.\n- A death journal (/vortex deaths): every hit that led to each of your deaths, how much health you had left, and whether it could have been avoided. On WoW Forever, a thin line on your mana bar shows the five-second rule.\n- The Studio does action bars and cast bars now: click the key on a button, a spell's icon or the timer, and change only that part. Vcursive and the reminders show a sample while you set them up.\n- Samples you can shape by hand: in Unit Frames and Group Frames, drag the leader's crown, the role icon, the raid marker or the portrait to where you want it, and turn the wheel over a part to size it. Under each action bar's sample, a line says when that bar hides.\n- Reports that explain themselves: an error remembers what happened just before it, and the Bugs page says what was sent, what waits and what a newer version has fixed. With the Vortex app, what makes your game stutter reaches the author too; the Bugs page has a switch for it.", -- (written for 2.16.0)
     MOVERS_COMBAT_LOCKED = "A fight started, so Layout mode closed. Your places are saved.",
 
     ---------------------------------------------------------------- Cooldown text
@@ -5161,6 +5161,18 @@ ns.RegisterLocale("enUS", {
     QUALITY_ALERT_WHISPER = "%s whispers",
     QUALITY_ALERT_REPAIR = "Repair soon: %d%%",
     QUALITY_ALERT_DIED = "%s died",
+    GEN_MOMENT_PRESS = "You use a spell",
+    GEN_MOMENT_PRESS_DESC = "Its icon in the cooldown rows lights up as you press the key.",
+    DT_SUPPLIES = "Supplies",
+    DT_SUPPLIES_DESC = "What is on your restock list (Automation, or Alt+click an item at a merchant), and your ammunition on WoW Forever, by icon and number. What runs low is red.",
+    TRACKER_R_SUPPLIES = "Supplies running low",
+    TRACKER_R_SUPPLIES_DESC = "Less than a quarter of what your restock list asks for, or fewer than 200 arrows or bullets. Everywhere, not only in dungeons and raids.",
+    TRACKER_R_PETHAPPY = "Feed your pet",
+    TRACKER_R_PETHAPPY_DESC = "When your pet needs food to do its full damage. Everywhere, not only in dungeons and raids.",
+    TRACKER_R_TRAINING = "New spells at the trainer",
+    TRACKER_R_TRAINING_DESC = "In cities and inns, when your class trainer has something for your level. Vortex knows once you have been there.",
+    SUPPLIES_NONE = "Nothing on your restock list yet.",
+    SUPPLIES_AMMO = "Ammunition",
     DEATHS = "Death journal",
     DEATHS_KEEP = "Keep your deaths",
     DEATHS_KEEP_DESC = "Notes every hit that led to your death: who did it, how much, how long before the end, and whether it could have been avoided. For all your characters.",

@@ -42,6 +42,10 @@ ns.FEATURES = {
     raidCooldowns = { retail = true },
     -- Swing timer: PLAYER_SWING and C_SwingTimer exist on WoW Forever only (Blizzard_SwingTimer).
     swingTimer = { forever = true },
+    -- Arrows and bullets in a slot of their own, a pet that wants to be fed, and class trainers: Forever's Azeroth only.
+    ammo = { forever = true },
+    petHappiness = { forever = true },
+    classTrainer = { forever = true },
     -- The five-second rule: a spell that costs mana stops the regeneration from spirit for a while, in Forever's Azeroth only.
     fiveSecond = { forever = true },
     -- Map reveal: the shipped overlay data is Forever's (Modules/Minimap/RevealData.lua, tools/mapreveal/build.py).

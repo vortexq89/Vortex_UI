@@ -2,6 +2,17 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.16.0 (31 Dec 2026)
+
+### New
+- **The Cooldown Manager answers your keys** (31 Dec): the icon of a spell lights up as you press it, in the game's rows and in your own bars. The switch is with the other short moments under General.
+- **Supplies in the Data Bar** (31 Dec): how many of the things on your restock list you still have, and on WoW Forever your arrows or bullets. What runs low turns red.
+- **Three new reminders** (31 Dec): supplies running low, and on WoW Forever a pet that wants food and new spells at your class trainer. They also work outside dungeons and raids.
+
+### Changed
+- **The training planner** (31 Dec, WoW Forever) counts the levels you gained since your last visit to the trainer.
+- **The five-second line** (31 Dec, WoW Forever) is white, easy to see on every class colour.
+
 ## 2.15.0 (31 Dec 2026)
 
 ### New

@@ -34,6 +34,8 @@ P:Register("datatexts", {
         return function(self)
             local db = m.db
             SAMPLE.durability = { 42, L.DT_DURABILITY_UNIT, m.DurabilityColor(42) }
+            SAMPLE.supplies = { m.SuppliesText({ { have = 140, low = true, tex = "Interface\\Icons\\INV_Misc_Bag_10" },
+                { have = 18, tex = "Interface\\Icons\\INV_Potion_76" } }), "" }
             SAMPLE.events = { db.eventsHolidays and 3 or 2, L.DT_EVENTS_UNIT, "accent.primary" }
             local values = {}
             for _, key in ipairs(m.ORDER) do

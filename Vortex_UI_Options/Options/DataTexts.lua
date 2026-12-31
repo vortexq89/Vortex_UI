@@ -8,7 +8,7 @@ local Opt = ns.Opt
 local LABEL = { fps = "DT_FPS", latency = "DT_LATENCY", speed = "DT_SPEED", durability = "DT_DURABILITY", gold = "DT_GOLD",
     clock = "DT_CLOCK", bugs = "DT_BUGS", bags = "DT_BAGS", itemlevel = "DT_ITEMLEVEL", friends = "DT_FRIENDS",
     guild = "DT_GUILD", mail = "DT_MAIL", spec = "DT_SPEC", keystone = "DT_KEYSTONE", coords = "DT_COORDS",
-    volume = "DT_VOLUME", currency = "DT_CURRENCY", events = "DT_EVENTS" }
+    volume = "DT_VOLUME", currency = "DT_CURRENCY", events = "DT_EVENTS", supplies = "DT_SUPPLIES" }
 
 -- Gold ledger: forget a character Vortex saw (a deleted or transferred one); the one logged in is never listed.
 local forgetPick
@@ -156,6 +156,8 @@ ns:RegisterOptions("DataTexts", {
       keywords = "event tracker world events holidays timers calendar" },
     { type = "toggle", key = "eventsHolidays", label = "DT_EVENTS_HOLIDAYS", desc = "DT_EVENTS_HOLIDAYS_DESC",
       keywords = "holiday festival calendar", disabled = function(m) return not m.db.events end },
+    { type = "toggle", key = "supplies", label = "DT_SUPPLIES", desc = "DT_SUPPLIES_DESC",
+      keywords = "ammo arrows bullets reagents restock soul shards count items" },
     { type = "toggle", key = "currency", label = "DT_CURRENCY", desc = "DT_CURRENCY_DESC",
       keywords = "currency currencies crests valorstones tokens picker" },
     { type = "select", key = "currency1", label = "DT_CURRENCY_1", values = currencyValues, disabled = noCurrency },

@@ -79,7 +79,8 @@ local M = ns:NewModule("Tracker", {
         auraGlows = "", -- "spellID=auraID, …": glow a cooldown while that aura is on you (Viewers.lua)
         reminders = {
             enabled = true, instancesOnly = true, flask = true, food = true, rune = false, oil = true, raidBuff = true,
-            pet = true, healthstone = true, readyMana = true, talents = true, manaPercent = 90, sound = "",
+            pet = true, healthstone = true, readyMana = true, talents = true, manaPercent = 90,
+            supplies = true, petHappy = true, training = true, sound = "",
             size = 36, point = "TOP", x = 0, y = -180,
             custom = "", groupBuffs = false, style = "icons",
             classBuff = true, click = true, dismiss = true, labels = true, glow = "button",

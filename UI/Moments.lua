@@ -3,6 +3,7 @@ local _, ns = ...
 --[[ ns.Moments — short answers of the game screen to something that has just happened: 0.2 to 0.4 seconds each, played once.
       cast     a cast of yours is done: light runs over its bar          stop    it was cut off: the bar shakes
       ready    a cooldown is back: a ring opens around its icon          point   a class point is gained: the same, small
+      press    you use a spell: its icon in the cooldown rows lights up
       target   a new target: light runs over its frame                   fight   a fight begins: a line opens on your frame
     Only art laid over a frame moves, and only by the game's own animations: no script of ours runs while one plays, a secure
     frame is never touched, and party, raid and nameplates have none. Nothing plays with Effects off or Reduce motion.
@@ -11,7 +12,7 @@ local _, ns = ...
 local Mo = {}
 ns.Moments = Mo
 local TEX, Theme = ns.Media.textures, ns.Theme
-Mo.KINDS = { "cast", "stop", "ready", "point", "target", "fight" }
+Mo.KINDS = { "cast", "stop", "ready", "point", "target", "fight", "press" }
 
 function Mo.Wants(kind) return not ns.Effects.Still() and Theme.settings.moments[kind] ~= false end
 
@@ -127,12 +128,28 @@ local function shake(frame)
     set.shake:Play()
 end
 
+-- All of the icon lights up and fades.
+local function flash(frame, r, g, b)
+    local set = layer(frame)
+    local t = set.flash
+    if not t then
+        t = set.over:CreateTexture(nil, "OVERLAY", nil, 6)
+        t:SetAllPoints()
+        t:SetTexture(TEX.WHITE)
+        t:SetBlendMode("ADD")
+        t.run = once(t, { { "Alpha", function(a) a:SetFromAlpha(0.55); a:SetToAlpha(0); a:SetDuration(0.24); a:SetSmoothing("OUT") end } })
+        set.flash = t
+    end
+    t:SetVertexColor(r, g, b, 1)
+    start(t, t.run)
+end
+
 local PLAY = {
-    cast = sweep, target = sweep, ready = ring, fight = open, stop = shake,
+    cast = sweep, target = sweep, ready = ring, fight = open, stop = shake, press = flash,
     point = function(frame, r, g, b) ring(frame, r, g, b, true) end,
 }
 local TOKEN = { cast = "text.primary", target = "accent.secondary", ready = "accent.primary", fight = "accent.primary",
-    point = "text.primary" }
+    point = "text.primary", press = "accent.primary" }
 
 function Mo:Play(kind, frame, r, g, b)
     if not (frame and Mo.Wants(kind) and frame:IsVisible()) then return false end

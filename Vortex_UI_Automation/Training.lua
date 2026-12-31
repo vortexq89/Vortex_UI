@@ -41,11 +41,13 @@ function M.TrainingRead(count, info, levelOf, costOf, skillOf)
     return out
 end
 
--- Now (learnable at your level) with its cost, later (by level). Learned ones ("used") are left out.
-function M.TrainingPlan(list, myLevel)
+-- Now (learnable at your level) with its cost, later (by level). Learned ones ("used") are left out. seen: your level when the
+-- list was read; what was too high for you then may be right now.
+function M.TrainingPlan(list, myLevel, seen)
     local now, later, cost = {}, {}, 0
     for _, s in ipairs(list or {}) do
-        if s.state == "available" and (s.level or 0) <= myLevel then
+        local level = s.level or 0
+        if s.state ~= "used" and level <= myLevel and (s.state == "available" or seen and level > seen) then
             now[#now + 1] = s
             cost = cost + (s.cost or 0)
         elseif s.state ~= "used" then
@@ -73,7 +75,7 @@ local function scan()
         store("recipes")[skill] = list
     else
         local s = store("class")
-        s.list, s.at = list, time()
+        s.list, s.at, s.level = list, time(), UnitLevel("player")
     end
     if win and win:IsShown() then M:LayoutTraining() end
 end
@@ -123,13 +125,19 @@ end
 
 -- The rows: what you can learn now (accent), then later by level; recipes of one profession when kind is a skill.
 function M:TrainingLines(kind)
-    local list
-    if kind then list = store("recipes")[kind] else list = store("class").list end
-    local now, later, cost = M.TrainingPlan(list, tonumber((UnitLevel("player"))) or 1)
+    local list, seen
+    if kind then list = store("recipes")[kind] else list, seen = store("class").list, store("class").level end
+    local now, later, cost = M.TrainingPlan(list, tonumber((UnitLevel("player"))) or 1, seen)
     local lines = {}
     for _, s in ipairs(now) do lines[#lines + 1] = { s = s, now = true } end
     for _, s in ipairs(later) do lines[#lines + 1] = { s = s } end
     return lines, cost, list ~= nil and #list > 0
+end
+
+-- How many spells your class trainer has for you now (0 before the first visit).
+function M:TrainingReady()
+    local s = store("class")
+    return #M.TrainingPlan(s.list, tonumber((UnitLevel("player"))) or 1, s.level)
 end
 
 function M:LayoutTraining()
