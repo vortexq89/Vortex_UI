@@ -7895,7 +7895,7 @@ try("full bags: the cheapest grey stack, and only on a click", function()
     bag = { item(1, "a", grey, 1), item(2, "b", grey, 20), item(3, "c", grey, 2), item(4, "d", grey, 1), item(5, "e", 1, 1),
         item(6, "e", grey, 1, { isLocked = true }), item(7, "e", grey, 1), item(8, "e", grey, 1, { hasNoValue = true }) }
     local world = { InCombatLockdown = function() return fight end, GetTime = function() return now end, ERR_INV_FULL = "full",
-        ClearCursor = function() cursor = nil end, GetCursorInfo = function() if cursor then return "item", bag[cursor].itemID end end,
+        MerchantFrame = false, ClearCursor = function() cursor = nil end, GetCursorInfo = function() if cursor then return "item", bag[cursor].itemID end end,
         DeleteCursorItem = function() gone[#gone + 1] = bag[cursor].itemID; bag[cursor] = nil; cursor = nil end,
         C_Item = setmetatable({ GetItemInfo = function(l) return l, l, 0, 0, 0, "", "", 1, "", 1, price[l] end }, { __index = env.C_Item }),
         C_Container = setmetatable({ GetContainerNumSlots = function(b) return b == 0 and 8 or 0 end,
@@ -7908,6 +7908,9 @@ try("full bags: the cheapest grey stack, and only on a click", function()
     local ok, err = pcall(function()
         assert(A.RoomItem().itemID == 3, "the stack worth least: no kept, locked, white or unpriced item")
         fire("UI_ERROR_MESSAGE", 1, "something else")
+        rawset(env, "MerchantFrame", { IsShown = function() return true end }); fire("UI_ERROR_MESSAGE", 1, "full")
+        assert(not A:RoomWindow(), "at a merchant, who buys it")
+        rawset(env, "MerchantFrame", false)
         assert(not (A:RoomWindow() and A:RoomWindow():IsShown()), "another message")
         fight = true; fire("UI_ERROR_MESSAGE", 1, "full")
         assert(not (A:RoomWindow() and A:RoomWindow():IsShown()), "in a fight")
