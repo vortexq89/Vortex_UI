@@ -20,8 +20,8 @@ local KINDS = {
     { module = "UnitFrames", preview = "unitframe", pair = { "player", "target" } },
     { module = "NamePlates", preview = "nameplate", sections = true },
     { module = "GroupFrames", preview = "groupframe", sections = true },
-    { module = "CastBars", preview = "castbar", sections = true },
-    -- (the look and the texts of the buttons are the same on every bar, so their sections count too)
+    -- (all: what is the same on every one counts too, like the look of the buttons or the marks of your own cast bar)
+    { module = "CastBars", preview = "castbar", sections = true, all = true, skip = { GENERAL = true } },
     { module = "ActionBars", preview = "actionbar", sections = true, all = true, skip = { GENERAL = true, AB_TAB_EXTRA = true } },
 }
 

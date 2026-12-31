@@ -199,7 +199,7 @@ end
 local function drawSquares(stage, m, holder)
     holder:SetSize(m.Vcursive.DrawSample(holder))
     holder:SetScale(P.ClampScale(ns.Util.SafeScale(m.db.vcursive.scale)))
-    holder:SetAlpha(m.db.vcursive.enabled and 1 or P.OFF)
+    holder:SetAlpha(m.db.vcursive.enabled and 1 or 0.6) -- (P.OFF would leave nothing of the empty ones)
     P.Hot(stage, holder, "vcursive.size", L.VCURSIVE,
         { "vcursive.look", "vcursive.size", "vcursive.spacing", "vcursive.perRow", "vcursive.idle" })
 end
