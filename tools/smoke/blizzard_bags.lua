@@ -89,7 +89,7 @@ return function(B, ctx, U)
                 end
                 return out
             end,
-            FetchNextPurchasableBankTabData = function() return { tabCost = 25000000, canAfford = true } end, ShouldUsePlayerBagsInBank = function() return forever end,
+            FetchNextPurchasableBankTabData = function() return { tabCost = 25000000, canAfford = true } end,
             DoesBankTypeSupportMoneyTransfer = function(kind) return kind ~= 0 end, DoesBankTypeSupportAutoDeposit = function() return true end,
             CanDepositMoney = function() return true end, CanWithdrawMoney = function() return true end, FetchDepositedMoney = function() return 5e7 end })
         env.Enum.BankType = { Character = 0, Guild = 1, Account = 2 }

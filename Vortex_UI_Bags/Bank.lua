@@ -42,7 +42,7 @@ end
 
 -- WoW Forever: from the second on, a tab is a bag of yours in a slot of the bank. The "bag" those slots are numbered in; nil elsewhere.
 local function bagHolder()
-    if not C_Bank.ShouldUsePlayerBagsInBank() then return nil end
+    if not ns:Supports("bankBags") then return nil end
     return kind == Enum.BankType.Account and Enum.BagIndex.Accountbanktab or Enum.BagIndex.Characterbanktab
 end
 local EMPTY_BAG = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Bag"

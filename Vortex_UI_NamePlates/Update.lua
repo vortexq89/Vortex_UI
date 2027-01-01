@@ -49,17 +49,8 @@ end
 local executeCurve, executeAt
 local function executeAlphaCurve(threshold)
     if executeAt == threshold then return executeCurve or nil end
-    executeAt, executeCurve = threshold, false
-    if C_CurveUtil and C_CurveUtil.CreateCurve and Enum.LuaCurveType then
-        local ok, c = pcall(function()
-            local curve = C_CurveUtil.CreateCurve()
-            curve:SetType(Enum.LuaCurveType.Step)
-            curve:AddPoint(0, 1)
-            curve:AddPoint(math.max(0.001, threshold / 100), 0)
-            return curve
-        end)
-        if ok and c then executeCurve = c end
-    end
+    executeAt = threshold
+    executeCurve = ns.Secret.NewAlpha({ { 0, 1 }, { math.max(0.001, threshold / 100), 0 } }) or false
     return executeCurve or nil
 end
 
@@ -71,9 +62,7 @@ local function updateExecute(p, src)
         return
     end
     local curve = executeAlphaCurve(ex.threshold)
-    if not curve then p.Execute:SetAlpha(0); return end
-    local ok, a = pcall(UnitHealthPercent, p.unit, true, curve)
-    p.Execute:SetAlpha(ok and a or 0)
+    if not (curve and ns.Secret.SetAlpha(p.Execute, curve, ns.Secret.HealthShare, p.unit)) then p.Execute:SetAlpha(0) end
 end
 
 ---------------------------------------------------------------- health and colour

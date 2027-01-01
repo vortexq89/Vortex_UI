@@ -117,7 +117,7 @@ M.RelayoutTray = relayoutTray
 function M.OnDRItemState(item, state)
     local edge = immuneEdge[item]
     if not (edge and type(state) == "table") then return end
-    if M:Unit("arena").dr.immune then edge:SetAlphaFromBoolean(state.isImmune, 1, 0) else edge:SetAlpha(0) end
+    if M:Unit("arena").dr.immune then ns.Secret.ShowWhen(edge, state.isImmune) else edge:SetAlpha(0) end
 end
 
 local function hookItems(tray)

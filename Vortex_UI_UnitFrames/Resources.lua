@@ -136,17 +136,8 @@ M.ResourceVisState = visState
 local thresholdCurve, thresholdAt
 local function thresholdAlphaCurve(pct)
     if thresholdAt == pct then return thresholdCurve or nil end
-    thresholdAt, thresholdCurve = pct, false
-    if C_CurveUtil and C_CurveUtil.CreateCurve and Enum.LuaCurveType then
-        local ok, c = pcall(function()
-            local curve = C_CurveUtil.CreateCurve()
-            curve:SetType(Enum.LuaCurveType.Step)
-            curve:AddPoint(0, 0)
-            curve:AddPoint(math.min(1, math.max(0.001, pct / 100)), 1)
-            return curve
-        end)
-        if ok and c then thresholdCurve = c end
-    end
+    thresholdAt = pct
+    thresholdCurve = ns.Secret.NewAlpha({ { 0, 0 }, { math.min(1, math.max(0.001, pct / 100)), 1 } }) or false
     return thresholdCurve or nil
 end
 
@@ -462,9 +453,7 @@ local function drawThreshold(f, p, r, src, kind, max)
         return
     end
     local curve = thresholdAlphaCurve(th)
-    local ok, a = false, 0
-    if curve then ok, a = pcall(UnitPowerPercent, "player", kind, false, curve) end
-    p.over:SetAlpha(ok and a or 0)
+    if not (curve and ns.Secret.SetAlpha(p.over, curve, ns.Secret.PowerShare, "player", kind)) then p.over:SetAlpha(0) end
 end
 
 local function drawPower(f, p, r, src)

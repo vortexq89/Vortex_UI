@@ -44,6 +44,7 @@ ns.FEATURES = {
     swingTimer = { forever = true },
     -- Arrows and bullets in a slot of their own, a pet that wants to be fed, and class trainers: Forever's Azeroth only.
     ammo = { forever = true },
+    bankBags = { forever = true }, -- (the game had a question for it, gone in 12.2.0 and 1.60.2)
     petHappiness = { forever = true },
     classTrainer = { forever = true },
     -- The five-second rule: a spell that costs mana stops the regeneration from spirit for a while, in Forever's Azeroth only.

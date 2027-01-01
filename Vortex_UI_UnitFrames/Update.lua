@@ -202,9 +202,7 @@ end
 function Live:HealthColorFromCurve(f)
     local curve = M:HealthCurve()
     if not curve then return nil end
-    local ok, color = pcall(UnitHealthPercent, unitOf(f), true, curve)
-    if ok and type(color) == "table" and color.GetRGB then return color end
-    return nil
+    return ns.Secret.CurveColor(curve, ns.Secret.HealthShare, unitOf(f))
 end
 function Live:HealthFraction() return nil end
 function Live:Leader(f) return yes(UnitIsGroupLeader(unitOf(f))) end
@@ -587,8 +585,7 @@ function M:UpdateTexts(f, src)
         if u.hideFull and f.sample then
             f.HealthText:SetAlpha(src:HealthFraction(f) >= 1 and 0 or 1)
         elseif curve and not f.sample then
-            local ok, a = pcall(UnitHealthPercent, unitOf(f), true, curve)
-            if ok then f.HealthText:SetAlpha(a) end
+            if not ns.Secret.SetAlpha(f.HealthText, curve, ns.Secret.HealthShare, unitOf(f)) then f.HealthText:SetAlpha(1) end
         else
             f.HealthText:SetAlpha(1)
         end

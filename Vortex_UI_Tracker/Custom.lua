@@ -184,11 +184,26 @@ end
 
 ---------------------------------------------------------------- secret-safe updates
 -- `known` says whether `zero` was read at all: zero itself may be secret, so it is never compared or tested here.
-local function applyReady(key, f, zero, known)
+-- From 12.2.0 on, a secret yes or no cannot grey an icon; what the duration (d) itself gives for a number curve can.
+local greyCurve
+local function grey(d)
+    if not greyCurve then
+        greyCurve = C_CurveUtil.CreateCurve()
+        greyCurve:SetType(Enum.LuaCurveType.Step)
+        greyCurve:AddPoint(0, 0)
+        greyCurve:AddPoint(0.0001, 1)
+    end
+    return d:EvaluateRemainingPercent(greyCurve)
+end
+
+local function applyReady(key, f, zero, known, running)
     local v = M:Viewer(key)
     if not known then return end
     local curve = C_CurveUtil and C_CurveUtil.EvaluateColorValueFromBoolean
-    if v.desaturate and curve then
+    if v.desaturate and running and Secret.Capped() and Secret.IsSecret(zero) then
+        local ok, amount = pcall(grey, running)
+        if ok then pcall(f.Icon.SetDesaturation, f.Icon, amount) end
+    elseif v.desaturate and curve then
         local ok, d = pcall(curve, zero, 0, 1)
         if ok then f.Icon:SetDesaturation(d) end
     else
@@ -214,7 +229,7 @@ end
 
 local function updateSpell(key, f, id)
     local v = M:Viewer(key)
-    local zero, known = nil, false
+    local zero, known, running = nil, false, nil
     if v.hideGCD and onGCD(id) then
         f.Cooldown:Clear()
         zero, known = true, true
@@ -228,7 +243,7 @@ local function updateSpell(key, f, id)
             pcall(f.Cooldown.SetCooldownFromDurationObject, f.Cooldown, d)
             fillBar(f, d)
             local okZ, z = pcall(d.IsZero, d)
-            if okZ then zero, known = z, true end
+            if okZ then zero, known, running = z, true, d end
         end
     end
     if v.charges and C_Spell.GetSpellChargeDuration then
@@ -240,7 +255,7 @@ local function updateSpell(key, f, id)
         f.Charge:Clear()
         f.Count:SetText("")
     end
-    applyReady(key, f, zero, known)
+    applyReady(key, f, zero, known, running)
     local okO, lit = pcall(C_SpellActivationOverlay.IsSpellOverlayed, id)
     M:CustomProc(key, f, okO and not Secret.IsSecret(lit) and lit == true)
 end

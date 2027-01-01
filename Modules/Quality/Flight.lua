@@ -241,10 +241,14 @@ function M:SetupFlight()
     ns.Hook("TakeTaxiNode", M.FlightPicked)
     ns.Hook("TaxiRequestEarlyLanding", function() if flight then flight.early = true end end)
     -- the classic taxi window: gone from retail in 12.1.7 (the flight map below serves it), still in Forever
+    local function overNode(button)
+        if button and button.GetID and TaxiNodeGetType(button:GetID()) == "REACHABLE" then ns.SafeCall(tipTime, button:GetID()) end
+    end
+    local node = rawget(_G, "TaxiButtonMixin") -- (from 1.60.2 on)
     if type(rawget(_G, "TaxiNodeOnButtonEnter")) == "function" then
-        ns.Hook("TaxiNodeOnButtonEnter", function(button)
-            if button and button.GetID and TaxiNodeGetType(button:GetID()) == "REACHABLE" then ns.SafeCall(tipTime, button:GetID()) end
-        end)
+        ns.Hook("TaxiNodeOnButtonEnter", overNode)
+    elseif type(node) == "table" and node.OnEnter then
+        ns.Hook(node, "OnEnter", overNode)
     end
     local function hookMap()
         if M.flightMapHooked or type(FlightMap_FlightPointPinMixin) ~= "table" then return end

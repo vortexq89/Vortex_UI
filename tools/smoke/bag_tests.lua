@@ -103,7 +103,7 @@ return function(T)
                     if kind == 0 then return { { ID = 6, name = "One", icon = 1, depositFlags = 0 }, { ID = 7, name = "Two", icon = 2, depositFlags = 0 } } end
                     return { { ID = 13, name = "Ours", icon = 3, depositFlags = 0 } }
                 end,
-                FetchNextPurchasableBankTabData = function() return { tabCost = 5 } end, ShouldUsePlayerBagsInBank = function() return FOREVER end,
+                FetchNextPurchasableBankTabData = function() return { tabCost = 5 } end,
                 DoesBankTypeSupportMoneyTransfer = function(kind) return kind == 2 end, DoesBankTypeSupportAutoDeposit = function() return true end,
                 CanDepositMoney = function() return true end, CanWithdrawMoney = function() return true end, FetchDepositedMoney = function() return 777 end,
                 AutoDepositItemsIntoBank = note("deposit"), CloseBankFrame = note("close"), DepositMoney = note("gold in"), WithdrawMoney = note("gold out"),

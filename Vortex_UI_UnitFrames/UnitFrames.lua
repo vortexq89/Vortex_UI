@@ -449,17 +449,7 @@ end
 local fullCurve
 function M.FullCurve()
     if fullCurve ~= nil then return fullCurve or nil end
-    fullCurve = false
-    if C_CurveUtil and C_CurveUtil.CreateCurve then
-        local ok, c = pcall(function()
-            local curve = C_CurveUtil.CreateCurve()
-            curve:SetType(Enum.LuaCurveType.Step)
-            curve:AddPoint(0, 1)
-            curve:AddPoint(0.9999, 0)
-            return curve
-        end)
-        if ok and c then fullCurve = c end
-    end
+    fullCurve = ns.Secret.NewAlpha({ { 0, 1 }, { 0.9999, 0 } }) or false
     return fullCurve or nil
 end
 

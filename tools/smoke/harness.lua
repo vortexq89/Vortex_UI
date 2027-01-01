@@ -12723,6 +12723,72 @@ try("training planner (NaowhForever)", function()
     A:TrainingWindow():Hide()
 end)
 
+try("12.2.0: a secret goes only where its permission says", function()
+    --[[ A small copy of both clients' rules. A secret is a table with what it may be used for; before 12.2.0 (caps = false) any
+         sink takes it, and a colour curve takes none from an addon. ]]
+    local S, had, caps = ns.Secret, {}, false
+    local function secret(v, ...) local t = { v = v, may = {} } for _, k in ipairs({ ... }) do t.may[k] = true end return t end
+    local function need(x, kind)
+        if type(x) ~= "table" then return x end
+        assert(not caps or x.may[kind], "no permission: " .. kind)
+        return x.v
+    end
+    local function step(points, x) local out = points[1][2] for _, p in ipairs(points) do if x >= p[1] then out = p[2] end end return out end
+    local function curve(color)
+        local c = { points = {} }
+        function c:SetType() end
+        function c:AddPoint(x, y) self.points[#self.points + 1] = { x, y } end
+        function c:Evaluate(x)
+            assert(not color or caps or type(x) ~= "table", "before 12.2.0 a colour curve takes no secret from an addon")
+            local y = step(self.points, need(x, "Scalar"))
+            if not color then return secret(y, "Scalar", "Format") end
+            return { GetRGB = function() return secret(y.r, "Color"), secret(y.g, "Color"), secret(y.b, "Color") end, a = y.a }
+        end
+        function c:EvaluateUnpacked(x) local o = self:Evaluate(x); local r, g, b = o:GetRGB(); return r, g, b, secret(o.a, "Color") end
+        return c
+    end
+    local health = 0.15
+    local function share(c)
+        if not c then return secret(health, "Scalar", "Format") end
+        local y = step(c.points, health)
+        if type(y) == "table" then assert(not caps, "its result may only be a number"); return { GetRGB = function() return y.r, y.g, y.b end } end
+        return secret(y, "Scalar", "Format")
+    end
+    local world = { Enum = setmetatable({ LuaCurveType = { Step = 1, Linear = 2 } }, { __index = function(_, k)
+            return k ~= "SecretCapability" and env.Enum[k] or nil end }),
+        C_CurveUtil = { CreateCurve = function() return curve(false) end, CreateColorCurve = function() return curve(true) end },
+        CreateColor = function(r, g, b, a) return { r = r, g = g, b = b, a = a } end,
+        UnitHealthPercent = function(_, _, c) return share(c) end, UnitPowerPercent = function(_, _, _, c) return share(c) end }
+    local enum = env.Enum
+    setmetatable(world.Enum, { __index = function(_, k) return k ~= "SecretCapability" and enum[k] or nil end })
+    for k, v in pairs(world) do had[k] = { rawget(env, k) }; rawset(env, k, v) end
+    local ok, err = pcall(function()
+        for _, new in ipairs({ false, true }) do
+            caps = new
+            world.Enum.SecretCapability = new and { Scalar = 2 } or nil
+            assert(S.Capped() == new, "which client")
+            local shown
+            local region = { SetAlpha = function(_, a) shown = need(a, "Color") end }
+            local execute = S.NewAlpha({ { 0, 1 }, { 0.2, 0 } })
+            health = 0.15; assert(S.SetAlpha(region, execute, S.HealthShare, "target") and shown == 1, "low health")
+            health = 0.55; assert(S.SetAlpha(region, execute, S.HealthShare, "target") and shown == 0, "enough health")
+            assert(S.SetAlpha(region, execute, S.PowerShare, "player", 0) and shown == 0, "power")
+            local cc = env.C_CurveUtil.CreateColorCurve()
+            cc:AddPoint(0, env.CreateColor(1, 0, 0, 1)); cc:AddPoint(0.5, env.CreateColor(0, 1, 0, 1))
+            local color = S.CurveColor(cc, S.HealthShare, "target")
+            local _, g = color:GetRGB()
+            assert(need(g, "Color") == 1, "the colour of the health")
+            assert(not S.SetAlpha(region, execute, function() error("closed") end), "no answer")
+            region.SetAlphaFromBoolean = function(_, yes, a, b) shown = need(yes, "Toggle") and a or b end
+            assert(S.ShowWhen(region, secret(true, "Toggle")) and shown == 1, "a yes with permission")
+            assert(S.ShowWhen(region, secret(true)) == not new and shown == (new and 0 or 1), "and one without")
+            assert(S.CurveColor(cc, function() error("closed") end) == nil, "no colour")
+        end
+    end)
+    for k in pairs(world) do rawset(env, k, had[k][1]) end
+    assert(ok, err)
+end)
+
 try("the key press lights up the icons of that spell", function()
     local T, Mo = ns.modules.Tracker, ns.Moments
     local play, bars, wants, played = Mo.Play, T.customBars, Mo.Wants, {}

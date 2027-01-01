@@ -224,7 +224,7 @@ local function showGlow(f, b, spellID)
     end
     if b.targeted and PlayerIsSpellTarget then
         local ok, yes = pcall(PlayerIsSpellTarget, f.unit)
-        if ok then g.targeted:SetAlphaFromBoolean(flag(yes), 1, 0) else g.targeted:Hide() end
+        if ok then ns.Secret.ShowWhen(g.targeted, flag(yes)) else g.targeted:Hide() end
     end
 end
 

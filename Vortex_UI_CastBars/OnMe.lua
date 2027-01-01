@@ -33,7 +33,7 @@ local function aimAtMe(f, unit)
     if M:Bar(KEY).all then f:SetAlpha(1); return end
     if not PlayerIsSpellTarget then f:SetAlpha(1); return end
     local ok, yes = pcall(PlayerIsSpellTarget, unit)
-    if ok then f:SetAlphaFromBoolean(yes, 1, 0) else f:SetAlpha(0) end
+    if ok then ns.Secret.ShowWhen(f, yes) else f:SetAlpha(0) end
 end
 
 local function onEvent(_, event, unit, ...)

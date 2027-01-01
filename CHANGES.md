@@ -2,6 +2,11 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.1 (1 Jan 2027)
+
+### Changed
+- **Prepared for the next patches** (1 Jan): adapted to the public code of the test versions of Retail 12.2.0 and WoW Forever 1.60.2: the bank, the execute mark on nameplates, health text that hides at full health, the colour of health, the power threshold, grey icons on your own cooldown bars, and flight times in the flight window. Nothing changes in today's game.
+
 ## 2.17.0 (31 Dec 2026)
 
 ### New
