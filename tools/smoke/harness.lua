@@ -263,6 +263,15 @@ frameMethods.GetParent = function(self)
     if p or owned[self] or self == env.UIParent then return p end
     return env.UIParent
 end
+-- (everybody else still hears of no children: the stand-ins for Blizzard's windows have their own, tools/smoke/blizzard.lua)
+for method, wanted in pairs({ GetChildren = false, GetRegions = true }) do
+    frameMethods[method] = function(self)
+        if not debug.getinfo(2, "S").source:find("Core/Skin.lua", 1, true) then return end
+        local out = {}
+        for _, o in ipairs(Geo.Children(self)) do if (regions[o] or false) == wanted then out[#out + 1] = o end end
+        return unpack(out)
+    end
+end
 local function band(a, b)
     local r, bit = 0, 1
     while a > 0 and b > 0 do

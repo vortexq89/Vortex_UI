@@ -57,9 +57,9 @@ local function reapplyAll()
     ns.SafeCall(refit)
     ns.SeenFirst(registry, repaint)
 end
--- What is painted on root and visible now (hidden: or not), as { object, painter } pairs. tree(object) says whether an object is
+-- What is painted on root and visible now, as { object, painter } pairs. tree(object) says whether an object is
 -- inside root; the answers for the frames on the way up are kept, so thousands of objects cost one short walk each.
-function Sk.Tree(root, hidden)
+function Sk.Tree(root)
     local known = { [root] = true }
     local function inside(f, depth)
         if f == nil or depth > 40 then return false end
@@ -72,31 +72,40 @@ function Sk.Tree(root, hidden)
     end
     return function(obj)
         if not inside(obj, 0) then return false end
-        if hidden then return true end
         local seen = obj:IsVisible()
         return not ns.Secret.IsSecret(seen) and seen or false
     end
 end
-function Sk:Within(root, hidden, tree)
-    local out = {}
-    tree = tree or Sk.Tree(root, hidden)
+function Sk:Within(root)
+    local tree, out = Sk.Tree(root), {}
     for obj, fn in pairs(registry) do
         if tree(obj) then out[#out + 1] = { obj, fn } end
     end
     return out
 end
+-- What is in root, from the top down: { [object] = true }. For one window this is a short walk, where asking everything we
+-- ever painted whether it is in there took 15 to 30 ms (the performance log, 2.12 to 2.16).
+local function gather(into, obj)
+    if into[obj] or obj.IsForbidden and obj:IsForbidden() then return end
+    into[obj] = true
+    if not obj.GetChildren then return end
+    for _, region in ipairs({ obj:GetRegions() }) do gather(into, region) end
+    for _, child in ipairs({ obj:GetChildren() }) do gather(into, child) end
+end
 -- Re-measure every skinned object on the next frame (after a frame's own SetScale: borders are converted from
 -- screen pixels at that frame's effective scale, so a stale one is 0 or 2 pixels thick). root: only what is in that frame.
--- Several calls in one frame run once.
+-- Several calls in one frame run once, and so does what is in two of the frames.
 local waiting -- { [root] = true }, all = true: everything
 local function runReapply()
     local roots = waiting
     waiting = nil
     if roots.all then reapplyAll(); return end
-    for root in pairs(roots) do
-        local tree = Sk.Tree(root, true)
-        ns.SafeCall(refit, tree)
-        for _, painted in ipairs(Sk:Within(root, true, tree)) do ns.SafeCall(painted[2], painted[1]) end
+    local inside = {}
+    for root in pairs(roots) do gather(inside, root) end
+    ns.SafeCall(refit, inside)
+    for obj in pairs(inside) do
+        local fn = registry[obj]
+        if fn then ns.SafeCall(fn, obj) end
     end
 end
 function Sk:Reapply(root)
@@ -395,7 +404,7 @@ function Sk.Reachable(frame)
 end
 
 -- Everything again in whole pixels, after a scale change; a frame whose pixel did not change is left alone.
--- tree (Sk.Tree): only what is in there, for a frame that got a scale of its own.
+-- inside (gather): only that, for a frame that got a scale of its own.
 local function refitFrame(frame)
     local s, one = state[frame], Sk.Reachable(frame) and px(frame)
     if not (s and one) or s.pixel == one then return end
@@ -406,17 +415,17 @@ local function refitFrame(frame)
     for _, slot in ipairs(HALOS) do if s[slot] then fitHalo(frame, s[slot]) end end
 end
 local FITTED = { { measured, refitFrame }, { discs, fitDisc }, { hairs, fitHair } }
-refit = function(tree)
-    if not tree then closed = nil end
+refit = function(inside)
+    if not inside then closed = nil end
     for _, set in ipairs(FITTED) do
         local map, fit = set[1], set[2]
-        if tree then
-            for obj in pairs(map) do if tree(obj) then fit(obj) end end
+        if inside then
+            for obj in pairs(inside) do if map[obj] then fit(obj) end end
         else
             ns.SeenFirst(map, fit)
         end
     end
-    if Sk.RefitCorners then Sk.RefitCorners(tree) end
+    if Sk.RefitCorners then Sk.RefitCorners(inside) end
 end
 ns.Events:Listen("VUI_COMBAT_END", Sk, function() if closed then refit() end end)
 

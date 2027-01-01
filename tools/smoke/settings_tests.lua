@@ -56,8 +56,11 @@ return function(T)
         env.C_Timer.After = function(_, fn) waiting[#waiting + 1] = fn end
         ns.Skin:Reapply(root); ns.Skin:Reapply(within)
         assert(#waiting == 1, "asked twice in a frame")
+        local asked, parent = 0, other.GetParent
+        rawset(other, "GetParent", function(self) asked = asked + 1; return parent(self) end)
         waiting[1]()
-        assert(inside >= 2 and outside == 1, ("painted %d and %d times"):format(inside, outside))
+        assert(inside == 2 and outside == 1, ("painted %d and %d times"):format(inside, outside))
+        assert(asked == 0, "went through frames that are not in there")
         waiting = {}
         ns.Skin:Reapply()
         waiting[1]()

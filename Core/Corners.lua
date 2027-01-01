@@ -276,9 +276,12 @@ function Skin.ForgetCorners() for _, sh in pairs(shapes) do sh.pixel = nil end e
 local function refitShape(frame, sh)
     if sh.radius and sh.radius > 0 and Skin.Reachable(frame) and sh.pixel ~= Skin.Pixels(frame, 1) then apply(frame, sh) end
 end
-function Skin.RefitCorners(tree) -- (tree: only what is in there)
-    if not tree then return ns.SeenFirst(shapes, refitShape) end
-    for frame, sh in pairs(shapes) do if tree(frame) then refitShape(frame, sh) end end
+function Skin.RefitCorners(inside) -- ({ [frame] = true }: only those)
+    if not inside then return ns.SeenFirst(shapes, refitShape) end
+    for frame in pairs(inside) do
+        local sh = shapes[frame]
+        if sh then refitShape(frame, sh) end
+    end
 end
 
 -- After giving a shaped picture new art: it waits without its mask while the game reads the art.

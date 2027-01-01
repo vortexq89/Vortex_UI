@@ -456,6 +456,24 @@ return function(T)
             w.merchant = false
         end)
     end)
+    try("bags: a slot gets its lock, coin and arrow only when it needs them", function()
+        world(BAGS, SIZE, function(w)
+            local win = openBags(w)
+            local button = win.grid.buttons[0][1]
+            B._Deco[button] = nil; B:Refresh() -- (the window is an old one: this slot was used before)
+            local d = B._Deco[button]
+            assert(not (d.lock or d.plate), "parts nobody sees")
+            Marks:Set(101, "keep"); B:Layout()
+            assert(d.lock and d.lock:IsShown() and d.plate:IsShown(), "a kept item without its lock")
+            Marks:Set(101, nil); B:Layout()
+            assert(not d.lock:IsShown() and not d.plate:IsShown(), "the lock stayed")
+            local tea = B._Deco[win.grid.buttons[0][5]]
+            Marks:Set(106, "junk"); B:Layout()
+            assert(not B.db.junk or tea.coin and tea.coin:IsShown(), "junk without its coin")
+            Marks:Set(106, nil); B:Layout()
+            assert(not tea.coin or not tea.coin:IsShown(), "the coin stayed")
+        end)
+    end)
     try("bags: the settings know the marked items", function()
         world(BAGS, SIZE, function()
             local rows = {}

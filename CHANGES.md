@@ -2,6 +2,12 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.2 (1 Jan 2027)
+
+### Changed
+- **Opening the settings is smoother** (1 Jan): when the window or its sample gets its size, only that window is measured, no longer everything Vortex ever drew.
+- **Full bags open faster the first time** (1 Jan): a slot gets its lock, coin, arrow or glow when it needs one, not in advance.
+
 ## 2.17.1 (1 Jan 2027)
 
 ### Changed

@@ -79,37 +79,63 @@ end
 local QUALITY_MIN = Enum.ItemQuality.Uncommon
 local QUEST_YELLOW = NORMAL_FONT_COLOR -- (the game's own yellow, as on its quests)
 
+-- What only some slots ever show is made the first time one does: with all of it at once, the first look into full bags held
+-- the game for 187 ms (the performance log, 2.12.1).
+local PARTS = {
+    arrow = function(d)
+        local t = ns.Icons:Create(d.over, "arrow-up", 14, "state.success")
+        t:SetPoint("TOPLEFT", 1, -1)
+        return t
+    end,
+    coin = function(d)
+        local t = ns.Icons:Create(d.over, "gold", 12, "state.warning")
+        t:SetPoint("TOPLEFT", 2, -2)
+        return t
+    end,
+    plate = function(d) -- (a thin lock is lost on a busy icon)
+        local t = W.Texture(d.over, "ARTWORK", 1)
+        t:SetPoint("BOTTOMLEFT", 1, 1)
+        Skin:Disc(t, 17)
+        return t
+    end,
+    lock = function(d)
+        local t = ns.Icons:Create(d.over, "lock", 11, "accent.primary", "OVERLAY")
+        t:SetPoint("CENTER", d.plate, "CENTER", 0, 0)
+        return t
+    end,
+    quest = function(d) -- the game's "!": this item starts a quest
+        local t = d.over:CreateTexture(nil, "OVERLAY")
+        t:SetAtlas("QuestNormal")
+        t:SetSize(14, 14)
+        t:SetPoint("TOPLEFT", 1, -1)
+        return t
+    end,
+    glow = function(d)
+        local f = CreateFrame("Frame", nil, d.button)
+        f:SetAllPoints()
+        f:SetFrameLevel(d.button:GetFrameLevel() + 2)
+        return f
+    end,
+}
+-- Shows or hides a part. -> the part, or nil while the slot never needed it
+local function part(d, key, on)
+    if on and not d[key] then d[key] = PARTS[key](d) end
+    if d[key] then d[key]:SetShown(on and true or false) end
+    return d[key]
+end
+
 local function decoFor(button)
     local d = deco[button]
     if d then return d end
-    d = {}
+    d = { button = button }
     d.bg = button:CreateTexture(nil, "BACKGROUND", nil, -8)
     d.bg:SetTexture(ns.Media.textures.WHITE)
     d.bg:SetAllPoints()
     d.over = CreateFrame("Frame", nil, button)
     d.over:SetAllPoints()
     d.over:SetFrameLevel(button:GetFrameLevel() + 3)
-    d.arrow = ns.Icons:Create(d.over, "arrow-up", 14, "state.success")
-    d.arrow:SetPoint("TOPLEFT", 1, -1)
-    d.arrow:Hide()
-    d.coin = ns.Icons:Create(d.over, "gold", 12, "state.warning")
-    d.coin:SetPoint("TOPLEFT", 2, -2)
-    d.coin:Hide()
     d.bind = d.over:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     d.bind:SetPoint("BOTTOMLEFT", 2, 2)
-    d.plate = W.Texture(d.over, "ARTWORK", 1) -- (a thin lock is lost on a busy icon)
-    d.plate:SetPoint("BOTTOMLEFT", 1, 1)
-    d.lock = ns.Icons:Create(d.over, "lock", 11, "accent.primary", "OVERLAY")
-    d.lock:SetPoint("CENTER", Skin:Disc(d.plate, 17), "CENTER", 0, 0)
-    d.quest = d.over:CreateTexture(nil, "OVERLAY") -- the game's "!": this item starts a quest
-    d.quest:SetAtlas("QuestNormal")
-    d.quest:SetSize(14, 14)
-    d.quest:SetPoint("TOPLEFT", 1, -1)
-    d.quest:Hide()
-    d.glow = CreateFrame("Frame", nil, button)
-    d.glow:SetAllPoints()
-    d.glow:SetFrameLevel(button:GetFrameLevel() + 2)
-    d.glow:Hide()
     ns.HookScript(button, "OnClick", function(self, mouse) if mouse == "LeftButton" and IsAltKeyDown() then M.ToggleKeep(self) end end)
     deco[button] = d
     return d
@@ -184,11 +210,10 @@ M.SlotInfo = slotInfo
 -- Junk coin and dimming, new-item glow, bind label and (own buttons) cooldown visibility.
 local function marks(button, d, s, own)
     local db = M.db
-    d.coin:SetShown(db.junk and s.junk or false)
-    d.lock:SetShown(s.keep or false)
-    d.plate:SetShown(s.keep or false)
-    W.Color(d.plate, "bg.sunken", 0.85)
-    d.quest:SetShown(db.skin and s.starts or false)
+    part(d, "coin", db.junk and s.junk)
+    if part(d, "plate", s.keep) then W.Color(d.plate, "bg.sunken", 0.85) end
+    part(d, "lock", s.keep)
+    part(d, "quest", db.skin and s.starts)
     if db.skin then Skin:HideRegion(button.IconQuestTexture) else Skin:Restore(button.IconQuestTexture) end
     shield(button, d, s.keep)
     if button.icon and db.junkDim and s.junk then button.icon:SetDesaturated(true) end
@@ -198,8 +223,8 @@ local function marks(button, d, s, own)
         Skin:HideRegion(button.NewItemTexture)
         Skin:HideRegion(button.flash)
     end
+    part(d, "glow", vortexNew)
     if vortexNew then Skin:BorderSpec(d.glow, { style = "ember", size = 1, round = db.slotBorder.round }) end
-    d.glow:SetShown(vortexNew or false)
     Skin:Text(d.bind, "small", "text.secondary", 9, "OUTLINE")
     d.bind:SetText(db.bind and own ~= "line" and s.bind or "") -- (a line has room for it)
     d.bind:SetPoint("BOTTOMLEFT", s.keep and 19 or 2, 2)
@@ -266,9 +291,11 @@ local function styleButton(button, location, own)
     end
     marks(button, d, s, own)
     local up, simmed = upgradeOf(location, exists)
-    if up then ns.Icons:Tint(d.arrow, simmed and "accent.primary" or "state.success") end
-    d.arrow:SetShown(up)
-    if up then d.coin:Hide() end
+    part(d, "arrow", up)
+    if up then
+        ns.Icons:Tint(d.arrow, simmed and "accent.primary" or "state.success")
+        part(d, "coin", false)
+    end
 end
 M.StyleButton = styleButton
 
@@ -343,7 +370,8 @@ end
 
 function M:OnDisable()
     for _, d in pairs(deco) do
-        for _, r in ipairs({ d.arrow, d.bg, d.coin, d.lock, d.plate, d.quest, d.glow }) do r:Hide() end
+        d.bg:Hide()
+        for key in pairs(PARTS) do part(d, key, false) end
         if d.shield then d.shield:Hide() end
         d.bind:SetText("")
     end
