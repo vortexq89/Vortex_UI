@@ -661,6 +661,9 @@ rawset(env, "UnitAffectingCombat", boot.fighting)
 local seenFirst, inTurn = ns.SeenFirst, ns.InTurn
 function ns.SeenFirst(...) seenFirst(...); ns.SpreadAll() end
 function ns.InTurn(what, fn, ...) return ns.Perf.Call(nil, what, fn, ...) end
+-- The first opening of the settings takes three frames in the game (UI/Launcher.lua). The tests and the pictures ask for a page and look at it in
+-- the same breath, so here it is all done at once; "load on demand" goes through the frames.
+if ns.Launcher then ns.Launcher.staged = false end
 if Shot then
     Shot.Run({ errors = errors, World = World, Blizzard = Blizzard, fire = fire, frameMethods = frameMethods, regionMethods = regionMethods, ns = ns, Geo = Geo, frames = frames, regions = regions, scripts = scripts, env = env, slashes = slashes, out = SHOT })
     local said = {}
@@ -676,9 +679,6 @@ if Journey then
 end
 
 -- Core alone (no plugin folders): every plugin is a placeholder, and every page and the plugin manager still open.
--- The first opening of the settings takes three frames in the game (UI/Launcher.lua). The tests ask for a page and look at it in
--- the same breath, so here it is all done at once; "load on demand" goes through the frames.
-if ns.Launcher then ns.Launcher.staged = false end
 if NOPLUGINS then
     local function chk(label, fn, ...)
         local ok, e = pcall(fn, ...)
