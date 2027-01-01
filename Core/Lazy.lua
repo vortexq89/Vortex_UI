@@ -20,7 +20,7 @@ local _, ns = ...
 
     The setup, the window of a shared code and the boss list are units too (Vortex_UI_Options/Config/OnDemand.lua): Together,
     Behind and Method below are what lets several files be one unit, and what lets others reach a unit by what it defines. ]]
-local Lazy = { text = {}, args = {}, sets = {} }
+local Lazy = { text = {}, args = {}, sets = {}, doors = {} }
 ns.Lazy = Lazy
 
 function Lazy:Text(unit, text, ...)
@@ -44,9 +44,25 @@ end
 -- goes to the error handler, once. -> whether something ran now
 function Lazy:Need(unit)
     local set = self.sets[unit]
-    if not set then return need(unit) end
+    local doors = self.doors[set or unit]
+    local was = {}
+    for i, door in ipairs(doors or was) do -- (a unit is about to define these methods: see Lazy:Method)
+        was[i] = rawget(door.owner, door.name)
+        door.owner[door.name] = nil
+    end
     local ran = false
-    for _, one in ipairs(set) do ran = need(one) or ran end
+    for _, one in ipairs(set or { unit }) do ran = need(one) or ran end
+    for i, door in ipairs(doors or was) do
+        local made = rawget(door.owner, door.name)
+        if made == nil then -- nothing to run (from git the file ran long ago): what stood there is the method
+            door.owner[door.name] = was[i]
+            if was[i] ~= door.first then door.real = was[i] end
+        else
+            door.real = made
+            if was[i] ~= door.first then door.owner[door.name] = was[i] end
+        end
+    end
+    self.doors[set or unit] = nil
     return ran
 end
 
@@ -74,21 +90,18 @@ function Lazy:Behind(owner, unit, ...)
 end
 
 --[[ A method that lazy units define (Config:ShowSetup): until then owner[name] is a stand-in that runs the unit at the
-    first call and hands over. Whoever put a method of their own in its place meanwhile keeps it there. ]]
+    first call and hands over. Whoever put a method of their own in its place meanwhile keeps it there, and the stand-in
+    goes on working for whoever kept it (the front door of UI/Launcher.lua does). Call this after Lazy:Together. ]]
 function Lazy:Method(owner, name, unit)
-    local real
-    local function first(...)
-        if not real then
-            local now = rawget(owner, name)
-            owner[name] = nil
-            Lazy:Need(unit)
-            real = rawget(owner, name)
-            if not real or now ~= first then owner[name] = now end
-            if not real then return end
-        end
-        return real(...)
+    local door = { owner = owner, name = name }
+    function door.first(...)
+        Lazy:Need(unit)
+        if door.real then return door.real(...) end
     end
-    owner[name] = first
+    local key = self.sets[unit] or unit
+    self.doors[key] = self.doors[key] or {}
+    table.insert(self.doors[key], door)
+    owner[name] = door.first
 end
 
 -- How many units are still waiting.

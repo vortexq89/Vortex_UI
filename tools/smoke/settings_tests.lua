@@ -51,6 +51,52 @@ return function(T)
         assert(faults[1]:find("Vortex_UI_Options/Options/LazyBroken.lua:1:", 1, true), "the error does not name the file: " .. faults[1])
     end)
 
+    try("lazy units that belong together", function()
+        -- the setup is four files, reached by the method that opens it and by the tables it leaves (Config/OnDemand.lua)
+        local Lazy, owner, order = ns.Lazy, {}, {}
+        local a, b = "Vortex_UI_Options/Config/LazyA.lua", "Vortex_UI_Options/Config/LazyB.lua"
+        Lazy:Text(a, [[ local owner, order = ...; order[#order + 1] = "a"; owner.Table = { "from a" } ]], owner, order)
+        Lazy:Text(b, [[
+            local owner, order = ...
+            order[#order + 1] = "b"
+            local first = owner.Table[1] -- (what the file before it left)
+            function owner:Open(x) return first, x end
+        ]], owner, order)
+        local both = Lazy:Together({ a, b })
+        Lazy:Method(owner, "Open", both[1])
+        Lazy:Behind(owner, both[1], "Table")
+        local standIn, waiting = owner.Open, Lazy:Waiting()
+        assert(type(standIn) == "function" and rawget(owner, "Table") == nil and #order == 0, "something ran before it was asked for")
+        assert(owner.Other == nil and #order == 0, "a key that is nobody's compiled the units")
+        -- somebody wraps the method before its first call (the tests of the share window do): the wrapper stays in place
+        local calls = 0
+        function owner:Open(...) calls = calls + 1; return standIn(self, ...) end
+        local wrapper = owner.Open
+        local first, x = owner:Open(7)
+        assert(first == "from a" and x == 7 and table.concat(order) == "ab", "the first call did not run both files in their order")
+        assert(owner.Open == wrapper and calls == 1 and Lazy:Waiting() == waiting - 2, "the wrapper was lost, or a unit is left")
+        assert(select(2, standIn(owner, 8)) == 8 and #order == 2, "the stand-in does not hand over after the first call")
+        -- asked for by what they leave, the second file first: still both, still in their order
+        local owner2, order2 = {}, {}
+        Lazy:Text(a, [[ local owner, order = ...; order[#order + 1] = "a"; owner.Table = {} ]], owner2, order2)
+        Lazy:Text(b, [[ local owner, order = ...; order[#order + 1] = "b"; function owner:Open() return owner.Table end ]], owner2, order2)
+        Lazy:Method(owner2, "Open", b)
+        Lazy:Behind(owner2, b, "Table")
+        assert(type(owner2.Table) == "table" and table.concat(order2) == "ab", "asking for the table: " .. table.concat(order2))
+        assert(owner2:Open() == owner2.Table and #order2 == 2, "the method the units defined is not in place")
+        -- and a stand-in somebody kept from before (the front door puts it back after the units ran) opens the real thing
+        local owner3 = {}
+        Lazy:Text(a, [[ local owner = ...; owner.Table = {} ]], owner3)
+        Lazy:Text(b, [[ local owner = ...; function owner:Open() return "real" end ]], owner3)
+        Lazy:Method(owner3, "Open", a)
+        Lazy:Behind(owner3, a, "Table")
+        local kept = owner3.Open
+        assert(owner3.Table and owner3.Open ~= kept, "the units did not define the method")
+        owner3.Open = kept
+        assert(owner3:Open() == "real", "a stand-in put back after the units ran opens nothing")
+        Lazy.sets[a], Lazy.sets[b] = nil, nil
+    end)
+
     try("a glow is measured again at another scale", function()
         local frame, scale = env.CreateFrame("Frame", nil, env.UIParent), 1
         local made, keep = {}, frame.CreateTexture
