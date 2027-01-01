@@ -264,7 +264,7 @@ frameMethods.GetParent = function(self)
     return env.UIParent
 end
 -- (everybody else still hears of no children: the stand-ins for Blizzard's windows have their own, tools/smoke/blizzard.lua)
-for method, wanted in pairs({ GetChildren = false, GetRegions = true }) do
+for method, wanted in pairs(Shot and {} or { GetChildren = false, GetRegions = true }) do -- (tools/smoke/shot.lua has its own)
     frameMethods[method] = function(self)
         if not debug.getinfo(2, "S").source:find("Core/Skin.lua", 1, true) then return end
         local out = {}
