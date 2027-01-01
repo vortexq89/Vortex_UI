@@ -18,12 +18,12 @@ ns.Previews = P
 function P:Register(kind, def) self.kinds[kind] = def end
 
 -- The file each kind is in. They are lazy units (Core/Lazy.lua): a sample's code is compiled when its kind is first asked for,
--- so a kind has to be named here (tools/check_lazy.py compares the two).
+-- so a kind has to be named here (tools/check_lazy.py compares the two). A file that defines something for other samples is
+-- not lazy (Tooltip.lua draws the tooltip of the Market sample too): the TOC lists those before the lazy ones.
 local FILES = {
     actionbar = "ActionBars", auras = "Auras", castbar = "CastBars", combattext = "Combat", cooldowntext = "Combat",
     damagemeter = "DamageMeter", datatexts = "DataTexts", encounters = "Encounters", groupframe = "GroupFrames", helpers = "Quality",
-    market = "Market", mplustimer = "MythicPlus", nameplate = "NamePlates", tooltip = "Tooltip", tracker = "Tracker",
-    unitframe = "UnitFrames",
+    market = "Market", mplustimer = "MythicPlus", nameplate = "NamePlates", tracker = "Tracker", unitframe = "UnitFrames",
 }
 setmetatable(P.kinds, { __index = function(kinds, kind)
     local file = FILES[kind]

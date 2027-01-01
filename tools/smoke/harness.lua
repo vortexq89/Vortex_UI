@@ -768,6 +768,46 @@ if lazyShow and not Shot then
         return page
     end
 end
+-- VUI_ALONE=forward | reverse: every lazy unit is compiled and used before the next one is compiled, in the order of the TOC or against
+-- it, and nothing else runs. A unit that needs what another one defines when it loads works for a player only if that other page
+-- happened to be opened first; between the two orders every such pair meets the wrong way round once (tools/test.py runs both).
+local ALONE = os.getenv("VUI_ALONE")
+if ALONE and ALONE ~= "" then
+    local P, used = ns.Previews, 0
+    local function sample(kind)
+        local m = ns.modules[P.kinds[kind].module or ""]
+        if not m or m.placeholder then return end
+        local stage = P:Create(kind, env.CreateFrame("Frame"), m, { scope = { unit = "target" } })
+        stage:Redraw()
+        for _, st in ipairs(P:States(kind) or {}) do stage.states[st.key] = true end
+        stage:Redraw()
+    end
+    for i = 1, #lazyUnits do
+        local unit = lazyUnits[ALONE == "reverse" and #lazyUnits - i + 1 or i]
+        local folder, name = unit:match("/(%a+)/(%w+)%.lua$")
+        local before, ok, problem = #errors, true, nil
+        if folder == "Options" then
+            -- as a player reaches it: the page is shown, which compiles its settings and the sample on it
+            if ns.Config:EntryExists(name) then
+                ok, problem = pcall(ns.Config.Show, ns.Config, name)
+                used = used + 1
+            end
+        else
+            local had, new = {}, {}
+            for kind in next, P.kinds do had[kind] = true end
+            if ns.Lazy:Need(unit) then
+                used = used + 1
+                for kind in next, P.kinds do if not had[kind] then new[#new + 1] = kind end end
+                for _, kind in ipairs(new) do if ok then ok, problem = pcall(sample, kind) end end
+            end
+        end
+        if not ok then errors[#errors + 1] = tostring(problem) end
+        if #errors > before then errors[#errors + 1] = "  (" .. unit .. ", before the units after it were compiled)" end
+    end
+    print(("lazy alone (%s): %d units, %d used, %d errors"):format(ALONE, #lazyUnits, used, #errors))
+    for _, e in ipairs(errors) do print("  " .. e) end
+    os.exit(#errors == 0 and 0 or 1)
+end
 if ns.Config then
     try("Config:Toggle", ns.Config.Toggle, ns.Config)
     for _, key in ipairs({ "home", "profiles", "about", "plugins" }) do try("page " .. key, ns.Config.Show, ns.Config, key) end

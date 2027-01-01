@@ -20,6 +20,7 @@ Previews\Previews.lua
 Previews\ExtraBars.lua
 Previews\Reminders.lua
 Previews\Sim.lua
+Previews\Tooltip.lua
 # The samples of the pages, each compiled when its kind is first asked for (FILES in Previews\Previews.lua names the file of a kind).
 # lazy
 Previews\NamePlates.lua
@@ -30,7 +31,6 @@ Previews\ActionBars.lua
 Previews\Auras.lua
 Previews\DataTexts.lua
 Previews\Quality.lua
-Previews\Tooltip.lua
 Previews\MythicPlus.lua
 Previews\Combat.lua
 Previews\DamageMeter.lua

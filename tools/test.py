@@ -71,6 +71,8 @@ def jobs(games, only, quick):
         short.append(("smoke core only", "retail", lua, {"VUI_NOPLUGINS": "1"}))
         # (the lazy files run as they load, as they do for somebody who cloned the repository in place of a package)
         short += [("smoke as cloned", g, [*lua, g], {"VUI_PART": "layout", "VUI_EAGER": "1"}) for g in games]
+        # (each lazy unit used before the next is compiled, in the order of the TOC and against it: none may need another)
+        short += [(f"smoke alone {way}", g, [*lua, g], {"VUI_ALONE": way}) for g in games for way in ("forward", "reverse")]
     if "journey" in only and not quick:
         smoke += [("journey", g, [py, "tools/journey.py", g], {}) for g in games]
     if "windows" in only and not quick:  # (skips itself without the reference checkouts)
