@@ -51,10 +51,15 @@ FORBIDDEN = [
     (re.compile(r"(?:On|OnUnit|RegisterEvent|RegisterUnitEvent)\(\s*\"COMBAT_LOG_EVENT"),
      "combat-log events are unavailable to addons in 12.x"),
     (re.compile(r"CombatLogGetCurrentEventInfo"), "combat log API is unavailable in 12.x"),
-    (re.compile(r"\b(loadstring|RunScript|setfenv|getfenv)\s*\("), "no dynamic code execution"),
+    (re.compile(r"\b(RunScript|setfenv|getfenv)\s*\("), "no dynamic code execution"),
     (re.compile(r"SetPropagateKeyboardInput"), "restricted in combat; causes ADDON_ACTION_BLOCKED"),
     (re.compile(r"\b_G\s*\[[^\]]+\]\s*=(?!=)"), "no global writes"),
 ]
+
+# Text becomes code in one place, and only text that came with the addon's own files (Core/Lazy.lua). Nothing a player
+# typed, imported or was sent is ever compiled.
+LOADSTRING = re.compile(r"\bloadstring\s*\(")
+COMPILERS = {"Core/Lazy.lua"}
 
 # The game reads a font file when it is first asked for, and until then SetFont answers "no" and the text keeps its face
 # (the game, 29 Dec 2026). A face goes on through Skin.SetFont, Skin:Text or Skin:TextSpec, which ask again; these files set
@@ -152,6 +157,9 @@ for path in sources:
     for m in UNTIMED.finditer(code):
         if name not in TIMERS:
             report(path, text, m.start(), f"{m[0]} is not timed: use ns.After, ns.Ticker, ns.Hook, ns.HookScript, ns.Script or ns.OnUpdate")
+    for m in LOADSTRING.finditer(code):
+        if name not in COMPILERS:
+            report(path, code, m.start(), "forbidden: loadstring (no dynamic code execution; lazy units go through ns.Lazy)")
     for m in BARE_FONT.finditer(code):
         if name not in FONT_SETTERS:
             report(path, code, m.start(), "SetFont past Skin.SetFont: the game refuses a font file it has not read yet")

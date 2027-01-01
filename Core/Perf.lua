@@ -43,7 +43,7 @@ local usual, loadedAt = nil, 0
 ---------------------------------------------------------------- names, only looked up for slow steps
 -- "Skins/Dress.lua:246" of the code that called in, past the helpers every step goes through.
 local HELPERS = { ["Core/Perf.lua"] = true, ["Core/Namespace.lua"] = true, ["Core/Events.lua"] = true, ["Core/Combat.lua"] = true,
-    ["Core/Spread.lua"] = true }
+    ["Core/Spread.lua"] = true, ["Core/Lazy.lua"] = true }
 local function site()
     local stack = debugstack(3, 8, 0)
     if type(stack) ~= "string" then return nil end

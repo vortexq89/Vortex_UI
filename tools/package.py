@@ -5,6 +5,9 @@
 
 What stays out and which folder stands next to Vortex_UI is read from .pkgmeta, as CurseForge's packager does. A folder without a
 <name>_Forever.toc is not for WoW Forever and is left out of its zip. The same commit always gives the same zip.
+
+The files a TOC lists between "# lazy" and "# lazy end" go in as text: their code as one long string that Core/Lazy.lua compiles when
+it is first needed (tools/check_lazy.py reads every one of them back).
 """
 import argparse
 import hashlib
@@ -34,6 +37,44 @@ def rules(ref):
     return dict(moved), set(ignored) | {".pkgmeta"}
 
 
+def lazy_units(files, beside):
+    """{file: unit} of the files between "# lazy" and "# lazy end" of the TOCs; a unit is the file's path from the AddOns folder."""
+    lazy, plain = {}, set()
+    for toc, data in files.items():
+        if not toc.endswith(".toc"):
+            continue
+        folder, inside = toc.rpartition("/")[0], False
+        for line in data.decode("utf-8").splitlines():
+            line = line.strip()
+            if line in ("# lazy", "# lazy end"):
+                if inside == (line == "# lazy"):
+                    sys.exit(f"package: {toc}: '{line}' where the other one was expected")
+                inside = line == "# lazy"
+            elif line and not line.startswith("#"):
+                name = (folder + "/" if folder else "") + line.replace("\\", "/")
+                if inside:
+                    lazy[name] = name if name.split("/")[0] in beside else f"{MAIN}/{name}"
+                else:
+                    plain.add(name)
+        if inside:
+            sys.exit(f"package: {toc}: '# lazy' without '# lazy end'")
+    both = plain & set(lazy)
+    if both:
+        sys.exit("package: lazy in one TOC and not in another: " + ", ".join(sorted(both)))
+    return lazy
+
+
+def as_text(unit, source):
+    """A lazy unit's file as players get it: the code as one long string for Lazy:Text, which gets the file's own arguments too."""
+    code = source.decode("utf-8").replace("\r\n", "\n")
+    if code.startswith("\ufeff") or "\r" in code or "\0" in code:
+        sys.exit(f"package: {unit}: a byte order mark, a lone carriage return or a zero byte, which a long string does not keep")
+    level = 1  # (never [[ ]]: code is full of both)
+    while "]" + "=" * level + "]" in code:
+        level += 1
+    return f'local _, ns = ...\nns.Lazy:Text("{unit}", [{"=" * level}[\n{code}]{"=" * level}], ...)\n'.encode("utf-8")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", required=True, type=pathlib.Path)
@@ -49,6 +90,8 @@ def main():
     beside = {name.split("/")[0] for name in files if re.match(r"(Vortex_UI_\w+|Phoenix_UI)/", name)}
     if beside != set(moved):
         sys.exit("package: .pkgmeta does not name the same folders as the repository: " + ", ".join(sorted(beside ^ set(moved))))
+    for name, unit in lazy_units(files, set(moved)).items():
+        files[name] = as_text(unit, files[name])
     for game in ("Retail", "Forever"):
         path = out / f"{MAIN}-{versions.copy().pop()}-{game}.zip"
         count = 0

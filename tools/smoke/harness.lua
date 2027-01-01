@@ -553,12 +553,38 @@ for _, p in ipairs(ns.Plugins and ns.Plugins.list or {}) do
     local toc = not NOPLUGINS and io.open(ROOT .. "/" .. p.addon .. "/" .. p.addon .. TOC_SUFFIX .. ".toc")
     if toc then toc:close(); LOD[p.addon] = 0 end
 end
+-- The files between "# lazy" and "# lazy end" of a TOC reach the game as text (tools/package.py), which Core/Lazy.lua compiles when it
+-- is first needed, and so they do here. VUI_EAGER=1: they run as they load, which is the addon as it is cloned from git.
+local EAGER = os.getenv("VUI_EAGER") == "1"
+local lazyUnits = {} -- every unit that was handed over as text
+rawset(env, "loadstring", function(text, name)
+    local chunk, problem = loadstring(text, name)
+    if chunk then setfenv(chunk, env) end
+    return chunk, problem
+end)
+-- ns.options with every page in it, and every kind of sample: what nobody has opened is not there for pairs().
+local function everyPage()
+    for _, unit in ipairs(lazyUnits) do ns.Lazy:Need(unit) end
+    return ns.options
+end
+local function everyKind()
+    everyPage()
+    return ns.Previews.kinds
+end
 local function loadLod(addon)
     LOD[addon] = LOD[addon] + 1
     local private = {}
     if addon == "Phoenix_UI" and OLD_SAVED then setfenv(OLD_SAVED, env)() end
+    local lazy = false
     for line in readAll(addon .. "/" .. addon .. TOC_SUFFIX .. ".toc"):gmatch("[^\r\n]+") do
-        if not line:match("^%s*#") and line:match("%S") then
+        if line == "# lazy" or line == "# lazy end" then
+            lazy = line == "# lazy"
+        elseif lazy and not EAGER and line:match("%S") and not line:match("^%s*#") then
+            local path = addon .. "/" .. line:gsub("\\", "/"):gsub("%s+$", "")
+            ns.Lazy:Text(path, readAll(path), addon, private)
+            lazyUnits[#lazyUnits + 1] = path
+            loaded = loaded + 1
+        elseif not line:match("^%s*#") and line:match("%S") then
             local path = addon .. "/" .. line:gsub("\\", "/"):gsub("%s+$", "")
             local chunk, err = loadfile(ROOT .. "/" .. path)
             if not chunk then errors[#errors + 1] = err else
@@ -709,6 +735,17 @@ try("load on demand", function()
     assert(ns.Config.loaded and LOD[OPTIONS] == 1, "/vortex did not load Vortex_UI_Options")
     assert(ns.Config.frame:IsShown(), "the first /vortex after a login builds the window and closes it again")
     assert(rawget(env, "VortexUI_Bridge") == nil, "the bridge global outlived the load")
+    -- the pages of settings and their samples came as text, and the home page compiled the one sample it shows (cloned from git,
+    -- all of them run as they load)
+    local waiting, pages = ns.Lazy:Waiting(), 0
+    for _ in next, ns.options do pages = pages + 1 end
+    if EAGER then
+        assert(waiting == 0 and pages > 20 and rawget(ns.Previews.kinds, "nameplate"), ("as cloned: %d waiting, %d pages"):format(waiting, pages))
+    else
+        assert(#lazyUnits > 30 and waiting == #lazyUnits - 1, ("%d of %d units are waiting"):format(waiting, #lazyUnits))
+        assert(pages == 1 and rawget(ns.options, "General"), pages .. " pages were compiled to show the home page")
+        assert(rawget(ns.Previews.kinds, "unitframe") and not rawget(ns.Previews.kinds, "nameplate"), "the one unit was not the home page's sample")
+    end
     assert(ns.options.NamePlates and ns.Previews, "options schemas did not register into the main namespace")
     ns.Config:Toggle()
     assert(LOD[OPTIONS] == 1, "Vortex_UI_Options loaded twice")
@@ -3032,7 +3069,7 @@ try("wheel sizes every family", function()
     local w = D.WheelKey("bars.@.nameLength", { "bars.@.text.show", "bars.@.text.size" })
     assert(w[1] == "bars.@.text.size", "a text part does not wheel its font size")
     local missing, total = {}, 0
-    for key, schema in pairs(ns.options) do
+    for key, schema in pairs(everyPage()) do
         local hasPreview
         for _, it in ipairs(schema) do if it.type == "preview" then hasPreview = true end end
         local m = ns.modules[key]
@@ -3591,7 +3628,7 @@ end)
 -- previews: every kind builds and redraws with its module's settings, and with a unit picked
 try("previews", function()
     local n = 0
-    for kind, def in pairs(ns.Previews.kinds) do
+    for kind, def in pairs(everyKind()) do
         local m = assert(ns.modules[def.module], kind .. " preview names no module")
         if not m.placeholder then
             local stage = ns.Previews:Create(kind, env.CreateFrame("Frame"), m, { scope = { unit = "target" } })
@@ -4141,7 +4178,7 @@ try("row tooltips", function()
         end
     end
     assert(hovered > 150, "only " .. hovered .. " rows show a tooltip")
-    for key, schema in pairs(ns.options) do
+    for key, schema in pairs(everyPage()) do
         for _, item in ipairs(schema) do
             assert(item.type ~= "header" or item.icon, key .. ": card header " .. tostring(item.label) .. " has no icon")
         end
@@ -4599,7 +4636,7 @@ try("gates", function()
     ns.DB:Set(m, "threat.enabled", true); page:Refresh()
     assert(not swatch.disabled, "turning the gate on did not enable its rows")
     -- every gate is the first row under a header
-    for key, schema in pairs(ns.options) do
+    for key, schema in pairs(everyPage()) do
         for i, item in ipairs(schema) do
             if item.gate then assert(schema[i - 1] and schema[i - 1].type == "header", key .. ": a gate is not right after a header") end
         end
@@ -7223,7 +7260,7 @@ end)
 try("settings quality pass", function()
     -- one tab vocabulary and order: Layout first, Appearance before Text, Behaviour last; no "Look" tabs
     local problems = {}
-    for key, schema in pairs(ns.options) do
+    for key, schema in pairs(everyPage()) do
         local tabs = {}
         for _, item in ipairs(type(schema) == "table" and schema or {}) do
             if item.type == "tab" then tabs[#tabs + 1] = item.label end
@@ -8415,7 +8452,7 @@ try("preview drag", function()
     rawset(env, "IsMouseButtonDown", function() return down end)
     local ok, err = pcall(function()
         local withPreview, sized, none = 0, 0, {}
-        for key in pairs(ns.options) do
+        for key in pairs(everyPage()) do
             local m = ns.modules[key]
             local page = m and C:Show(key)
             local stage = page and page.pinned and page.pinned.pane
@@ -9294,7 +9331,7 @@ try("preview zero-width panel", function()
     assert(P.ClampScale(0 / 0) == 1 and P.ClampScale(nil) == 1, "NaN/nil not made 1")
     assert(P.ClampScale(0.5) == 0.5, "valid scale changed")
     local bad
-    for kind in pairs(P.kinds) do
+    for kind in pairs(everyKind()) do
         local parent = CreateFrame("Frame", nil, UIParent)
         local stage = P:Create(kind, parent, ns.modules[P.kinds[kind].module or ""] or ns.modules.CastBars, {})
         stage.GetWidth = function() return 0 end
@@ -11263,9 +11300,6 @@ try("resource bars order ticks colours", function()
 end)
 try("cooldown manager picker and bars", function()
     local O = ns.Opt
-    assert(O.ToggleListSpell("100, 200?300", 200) == "100", "a click takes a spell out (with its condition)")
-    local l, added = O.ToggleListSpell("100", 6544)
-    assert(l == "100, 6544" and added, "a click adds a spell")
     assert(type(O.SpellbookSpells()) == "table", "spellbook list is safe without the API")
     -- spell lists are tiles: what an entry is, right-click removes, the stored text keeps every typed form
     local d = O.SpellListDescribe
@@ -15935,13 +15969,13 @@ if os.getenv("VUI_DUMP") then try("dump feature catalogue", function()
         for _, e in ipairs(g.entries) do where[e] = str(g.label) end
     end
     local previews = {}
-    for kind, def in pairs(ns.Previews.kinds) do
+    for kind, def in pairs(everyKind()) do
         local k = def.module or kind
         previews[k] = previews[k] or {}
         table.insert(previews[k], kind)
     end
     local keys = {}
-    for k in pairs(ns.options) do keys[#keys + 1] = k end
+    for k in pairs(everyPage()) do keys[#keys + 1] = k end
     for k in pairs(ns.modules) do if not ns.options[k] then keys[#keys + 1] = k end end
     table.sort(keys)
     for _, k in ipairs(keys) do

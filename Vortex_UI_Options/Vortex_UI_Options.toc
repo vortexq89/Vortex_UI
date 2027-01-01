@@ -3,7 +3,7 @@
 ## Notes: The Vortex UI settings window. Loads only when you open it (/vortex).
 ## Author: VortexQ8
 #@debug@
-## Version: 2.17.2
+## Version: 2.17.3
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@
@@ -17,12 +17,15 @@
 
 Bridge.lua
 Previews\Previews.lua
+Previews\ExtraBars.lua
+Previews\Reminders.lua
+Previews\Sim.lua
+# The samples of the pages, each compiled when its kind is first asked for (FILES in Previews\Previews.lua names the file of a kind).
+# lazy
 Previews\NamePlates.lua
 Previews\UnitFrames.lua
 Previews\GroupFrames.lua
 Previews\CastBars.lua
-Previews\ExtraBars.lua
-Previews\Reminders.lua
 Previews\ActionBars.lua
 Previews\Auras.lua
 Previews\DataTexts.lua
@@ -33,8 +36,8 @@ Previews\Combat.lua
 Previews\DamageMeter.lua
 Previews\Tracker.lua
 Previews\Encounters.lua
-Previews\Sim.lua
 Previews\Market.lua
+# lazy end
 Config\Window.lua
 Config\Fade.lua
 Config\Groups.lua
@@ -66,6 +69,9 @@ Config\Setup.lua
 Config\About.lua
 Config\Plugins.lua
 Options\General.lua
+# From here to "# lazy end": a page's settings, compiled when they are first asked for (Core/Lazy.lua). In the packages
+# these files hold their code as text (tools/package.py); from git they run like the others.
+# lazy
 Options\Bugs.lua
 Options\Skins.lua
 Options\ActionBars.lua
@@ -96,3 +102,4 @@ Options\Automation.lua
 Options\MythicPlus.lua
 Options\Quests.lua
 Options\GroupFinder.lua
+# lazy end

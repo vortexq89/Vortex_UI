@@ -26,6 +26,31 @@ return function(T)
         assert(fs.color() == 0.5, "its owner's next colour was written over")
     end)
 
+    try("a lazy unit is compiled once, when it is first asked for", function()
+        local Lazy, unit = ns.Lazy, "Vortex_UI_Options/Options/LazyTest.lua"
+        Lazy:Text(unit, [[
+            local name, private, third = ...
+            private.lazyTest = { name, third, (private.lazyTest and private.lazyTest[3] or 0) + 1 }
+            private:RegisterOptions("LazyTest", { { type = "toggle", key = "x", label = "ENABLE" } })
+        ]], "Vortex_UI_Options", ns, "third")
+        local waiting = Lazy:Waiting()
+        assert(rawget(ns.options, "LazyTest") == nil and ns.lazyTest == nil, "it ran before anybody asked")
+        local rows = ns.options.LazyTest
+        assert(type(rows) == "table" and rows[1].key == "x", "asking for the page's settings did not compile it")
+        assert(ns.lazyTest[1] == "Vortex_UI_Options" and ns.lazyTest[2] == "third", "the file's own arguments did not arrive")
+        assert(Lazy:Waiting() == waiting - 1 and not Lazy:Need(unit) and ns.options.LazyTest == rows and ns.lazyTest[3] == 1, "it ran twice")
+        assert(ns.options.NoSuchPage == nil and not Lazy:Need("Vortex_UI_Options/Options/NoSuchPage.lua"), "a page nobody wrote")
+        ns.options.LazyTest, ns.lazyTest = nil, nil
+        -- what does not compile is said once, and is not tried again
+        local faults, handler = {}, env.geterrorhandler
+        rawset(env, "geterrorhandler", function() return function(e) faults[#faults + 1] = tostring(e) end end)
+        Lazy:Text("Vortex_UI_Options/Options/LazyBroken.lua", "local function (")
+        local none, again = ns.options.LazyBroken, ns.options.LazyBroken
+        rawset(env, "geterrorhandler", handler)
+        assert(none == nil and again == nil and #faults == 1, #faults .. " errors for one broken unit")
+        assert(faults[1]:find("Vortex_UI_Options/Options/LazyBroken.lua:1:", 1, true), "the error does not name the file: " .. faults[1])
+    end)
+
     try("a glow is measured again at another scale", function()
         local frame, scale = env.CreateFrame("Frame", nil, env.UIParent), 1
         local made, keep = {}, frame.CreateTexture

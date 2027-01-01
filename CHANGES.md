@@ -2,6 +2,11 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.3 (1 Jan 2027)
+
+### Changed
+- **The settings open faster the first time** (1 Jan): a page's settings and its live sample are prepared when you open that page. Before, all thirty pages were prepared at once when the window first opened.
+
 ## 2.17.2 (1 Jan 2027)
 
 ### Changed

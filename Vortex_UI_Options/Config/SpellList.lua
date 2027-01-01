@@ -160,6 +160,33 @@ local function badgeOf(kind, extra)
     return extra
 end
 
+-- Your spellbook's active spells, each once (what the pickers offer when a row names no list of its own).
+function ns.Opt.SpellbookSpells()
+    local out, book = {}, C_SpellBook
+    if not (book and book.GetNumSpellBookSkillLines and book.GetSpellBookSkillLineInfo and book.GetSpellBookItemInfo) then return out end
+    local bank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
+    local seen = {}
+    local okN, lines = pcall(book.GetNumSpellBookSkillLines)
+    for line = 1, okN and tonumber(lines) or 0 do
+        local info = book.GetSpellBookSkillLineInfo(line)
+        local isT = type(info) == "table"
+        local first = isT and tonumber(info.itemIndexOffset)
+        local count = isT and tonumber(info.numSpellBookItems)
+        if first and count and not info.shouldHide then
+            for i = first + 1, first + count do
+                local s = book.GetSpellBookItemInfo(i, bank)
+                s = type(s) == "table" and s or nil
+                local id = s and s.spellID
+                if id and not s.isPassive and not s.isOffSpec and not seen[id] and type(s.name) == "string" then
+                    seen[id] = true
+                    out[#out + 1] = { id = id, name = s.name, icon = s.iconID }
+                end
+            end
+        end
+    end
+    return out
+end
+
 -- Your talents (spells behind the nodes of the active loadout), each once; empty where the game has none.
 function ns.Opt.TalentSpells()
     local out, seen = {}, {}

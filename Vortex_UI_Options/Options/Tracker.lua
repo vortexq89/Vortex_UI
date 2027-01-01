@@ -26,46 +26,6 @@ local function customOff(m, key) return isCustom(m, key) and not v(m, key).enabl
 local function notCustomBars(m, key) return notCustom(m, key) or v(m, key).display ~= "bars" end
 local DISPLAY = { { value = "icons", label = "TRACKER_DISPLAY_ICONS" }, { value = "bars", label = "TRACKER_DISPLAY_BARS" } }
 
---[[ Spell picker: your spellbook's active spells as icons, filtered by a search box; a click
-    adds the spell to the custom bar's list or takes it out. Talent conditions ("?ID" / "!ID") typed in the list stay. ]]
-function ns.Opt.SpellbookSpells()
-    local out, api = {}, C_SpellBook
-    if not (api and api.GetNumSpellBookSkillLines and api.GetSpellBookSkillLineInfo and api.GetSpellBookItemInfo) then return out end
-    local bank = Enum.SpellBookSpellBank and Enum.SpellBookSpellBank.Player or 0
-    local seen = {}
-    local okN, lines = pcall(api.GetNumSpellBookSkillLines)
-    for line = 1, okN and tonumber(lines) or 0 do
-        local info = api.GetSpellBookSkillLineInfo(line)
-        local isT = type(info) == "table"
-        local first = isT and tonumber(info.itemIndexOffset)
-        local count = isT and tonumber(info.numSpellBookItems)
-        if first and count and not info.shouldHide then
-            for i = first + 1, first + count do
-                local s = api.GetSpellBookItemInfo(i, bank)
-                s = type(s) == "table" and s or nil
-                local id = s and s.spellID
-                if id and not s.isPassive and not s.isOffSpec and not seen[id] and type(s.name) == "string" then
-                    seen[id] = true
-                    out[#out + 1] = { id = id, name = s.name, icon = s.iconID }
-                end
-            end
-        end
-    end
-    return out
-end
-
--- the list without / with one spell id (other entries and their talent conditions are kept as typed)
-function ns.Opt.ToggleListSpell(list, id)
-    local parts, found = {}, false
-    for part in tostring(list or ""):gmatch("[^,;\n]+") do
-        local p = part:gsub("^%s+", ""):gsub("%s+$", "")
-        local pid = tonumber(p:match("^(%d+)"))
-        if pid == id then found = true elseif p ~= "" then parts[#parts + 1] = p end
-    end
-    if not found then parts[#parts + 1] = tostring(id) end
-    return table.concat(parts, ", "), not found
-end
-
 local SCOPE = {
     { value = "essential", label = "TRACKER_ESSENTIAL" }, { value = "utility", label = "TRACKER_UTILITY" },
     { value = "buffs", label = "TRACKER_BUFFS" }, { value = "bars", label = "TRACKER_BARS" },

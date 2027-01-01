@@ -4,8 +4,8 @@
   python3 tools/test.py            everything, both games (before a push or an install)
   python3 tools/test.py --quick    the same without the long write-every-setting loop (while working)
   python3 tools/test.py retail     one game only (retail | forever)
-  python3 tools/test.py --only luacheck,api     some checks only: syntax luacheck api ids locales comments boxes whatsnew stores simc
-                                                screen pages samples windows smoke journey
+  python3 tools/test.py --only luacheck,api     some checks only: syntax luacheck api ids locales comments boxes whatsnew stores lazy
+                                                simc screen pages samples windows smoke journey
 
   python3 tools/test.py --fresh    everything again, also what has passed on this very commit
 
@@ -29,8 +29,8 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 STD = {"retail": "lua51+wow", "forever": "lua51+wowf"}
-CHECKS = ("syntax", "luacheck", "api", "ids", "locales", "comments", "boxes", "whatsnew", "stores", "simc", "screen", "pages", "samples",
-          "windows", "smoke", "journey")
+CHECKS = ("syntax", "luacheck", "api", "ids", "locales", "comments", "boxes", "whatsnew", "stores", "lazy", "simc", "screen", "pages",
+          "samples", "windows", "smoke", "journey")
 PARTS = ("sets", "rest", "layout")
 
 
@@ -69,6 +69,8 @@ def jobs(games, only, quick):
                 continue
             smoke += [(f"smoke {part}", g, [*lua, g], {"VUI_PART": part}) for g in games]
         short.append(("smoke core only", "retail", lua, {"VUI_NOPLUGINS": "1"}))
+        # (the lazy files run as they load, as they do for somebody who cloned the repository in place of a package)
+        short += [("smoke as cloned", g, [*lua, g], {"VUI_PART": "layout", "VUI_EAGER": "1"}) for g in games]
     if "journey" in only and not quick:
         smoke += [("journey", g, [py, "tools/journey.py", g], {}) for g in games]
     if "windows" in only and not quick:  # (skips itself without the reference checkouts)
@@ -97,6 +99,8 @@ def jobs(games, only, quick):
         short.append(("whatsnew", "both", [py, "tools/gen_changelog.py", "--check"], {}))
     if "stores" in only:  # (the uploader for CurseForge and Wago, without a network)
         short.append(("stores", "both", [py, "tools/stores_test.py"], {}))
+    if "lazy" in only:  # (what the packages hold as text is the code of the files, and compiles)
+        short.append(("lazy", "both", [py, "tools/check_lazy.py"], {}))
     if "simc" in only:  # (the Sim export against the SimulationCraft addon's own code, in one made-up game)
         short.append(("simc data", "retail", [py, "tools/sync/simc_export.py", "--check"], {}))
         short.append(("simc parity", "retail", ["lua5.1", "tools/sync/simc_parity.lua", "."], {}))
