@@ -2,6 +2,11 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.5 (2 Jan 2027)
+
+### Changed
+- **The settings load a fifth less code when they first open** (2 Jan): the setup, the window of a shared code and the boss list are read when they are opened, like the pages before them.
+
 ## 2.17.4 (2 Jan 2027)
 
 ### Changed

@@ -15,7 +15,8 @@ local KEY = {}
 
 -- The window to paint: the setup while it is open, else the settings window.
 local function root()
-    local setup = Config.Setup and Config.Setup.window
+    local setup = rawget(Config, "Setup") -- (rawget: a fade is no reason to compile the setup, Config/OnDemand.lua)
+    setup = setup and setup.window
     if setup and setup:IsVisible() then return setup end
     local f = Config.frame
     return f and f:IsVisible() and f or nil

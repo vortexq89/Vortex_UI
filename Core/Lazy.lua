@@ -16,8 +16,11 @@ local _, ns = ...
     ns.options[key] asks for "Vortex_UI_Options/Options/<key>.lua" by itself, so nobody who reads a page's settings has to
     know of this; the search reads the pages one by one after the window opened (Config/Search.lua), which compiles the rest
     a few milliseconds at a time. loadstring is called here and nowhere else (tools/check_api.py), and only on text that
-    came with the addon's own files. ]]
-local Lazy = { text = {}, args = {} }
+    came with the addon's own files.
+
+    The setup, the window of a shared code and the boss list are units too (Vortex_UI_Options/Config/OnDemand.lua): Together,
+    Behind and Method below are what lets several files be one unit, and what lets others reach a unit by what it defines. ]]
+local Lazy = { text = {}, args = {}, sets = {} }
 ns.Lazy = Lazy
 
 function Lazy:Text(unit, text, ...)
@@ -30,12 +33,62 @@ local function run(unit, text, args)
     chunk(unpack(args, 1, args.n))
 end
 
--- Runs a unit that is still waiting; an error in it goes to the error handler, once. -> whether it ran now
-function Lazy:Need(unit)
-    local text, args = self.text[unit], self.args[unit]
+local function need(unit)
+    local text, args = Lazy.text[unit], Lazy.args[unit]
     if not text then return false end
-    self.text[unit], self.args[unit] = nil, nil
+    Lazy.text[unit], Lazy.args[unit] = nil, nil
     return (ns.Perf.Call(nil, "compile " .. unit:gsub("^[^/]+/", ""), run, unit, text, args))
+end
+
+-- Runs a unit that is still waiting, and with it the units it belongs to (Lazy:Together), in their order; an error in one
+-- goes to the error handler, once. -> whether something ran now
+function Lazy:Need(unit)
+    local set = self.sets[unit]
+    if not set then return need(unit) end
+    local ran = false
+    for _, one in ipairs(set) do ran = need(one) or ran end
+    return ran
+end
+
+--[[ Units that are one piece of work in several files (the setup: four of them, each building on the one before).
+    Asking for any of them runs them all, in the order given here, which is their order in the TOC. ]]
+function Lazy:Together(units)
+    for _, unit in ipairs(units) do self.sets[unit] = units end
+    return units
+end
+
+--[[ What lazy units leave on a table others read (Config.Setup, Opt.BossBrowser): the first time one of these keys is
+    asked of the owner and is not there, the unit is run. rawget(owner, key) asks without running anything. ]]
+local behind = setmetatable({}, { __mode = "k" })
+function Lazy:Behind(owner, unit, ...)
+    local keys = behind[owner]
+    if not keys then
+        keys = {}
+        behind[owner] = keys
+        setmetatable(owner, { __index = function(t, key)
+            local from = keys[key]
+            if from and Lazy:Need(from) then return rawget(t, key) end
+        end })
+    end
+    for i = 1, select("#", ...) do keys[(select(i, ...))] = unit end
+end
+
+--[[ A method that lazy units define (Config:ShowSetup): until then owner[name] is a stand-in that runs the unit at the
+    first call and hands over. Whoever put a method of their own in its place meanwhile keeps it there. ]]
+function Lazy:Method(owner, name, unit)
+    local real
+    local function first(...)
+        if not real then
+            local now = rawget(owner, name)
+            owner[name] = nil
+            Lazy:Need(unit)
+            real = rawget(owner, name)
+            if not real or now ~= first then owner[name] = now end
+            if not real then return end
+        end
+        return real(...)
+    end
+    owner[name] = first
 end
 
 -- How many units are still waiting.

@@ -761,6 +761,14 @@ try("load on demand", function()
         assert(#lazyUnits > 30 and waiting == #lazyUnits - 1, ("%d of %d units are waiting"):format(waiting, #lazyUnits))
         assert(pages == 1 and rawget(ns.options, "General"), pages .. " pages were compiled to show the home page")
         assert(rawget(ns.Previews.kinds, "unitframe") and not rawget(ns.Previews.kinds, "nameplate"), "the one unit was not the home page's sample")
+        -- the setup, the window of a shared code and the boss list wait as well (Config/OnDemand.lua): the setup's four files come
+        -- together with the method that opens it, the boss list with the function the Boss Mods page names
+        assert(not rawget(ns.Config, "Setup") and not rawget(ns.Opt, "BossBrowser"), "the setup or the boss list was compiled with the window")
+        local setup = ns.Config:ShowSetup(1)
+        assert(setup and setup:IsShown() and rawget(ns.Config, "Setup").window == setup, "ShowSetup did not compile the setup and open it")
+        assert(rawget(ns.Previews.kinds, "setup-chat") and waiting - ns.Lazy:Waiting() == 4, "the setup is four units, compiled together")
+        setup:Hide()
+        assert(type(ns.Opt.BossBrowser) == "function" and waiting - ns.Lazy:Waiting() == 5, "asking for the boss list compiles it")
     end
     assert(ns.options.NamePlates and ns.Previews, "options schemas did not register into the main namespace")
     ns.Config:Toggle()
