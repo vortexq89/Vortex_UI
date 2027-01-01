@@ -11566,9 +11566,9 @@ end)
 
 try("what's new: full changelog and auto toggle", function()
     local log = ns.CHANGELOG
-    assert(#log > 0 and #(log[1].new or {}) + #(log[1].fixed or {}) > 0, "the newest version has nothing to say")
+    assert(#log > 0 and #(log[1].new or {}) + #(log[1].better or {}) + #(log[1].fixed or {}) > 0, "the newest version has nothing to say")
     for _, v in ipairs(log) do
-        for _, list in ipairs({ v.new or {}, v.fixed or {} }) do
+        for _, list in ipairs({ v.new or {}, v.better or {}, v.fixed or {} }) do
             for _, e in ipairs(list) do
                 assert(#e == 3 and #e[2] > 0 and not e[3]:find("…$") and not (e[2] .. e[3]):find("[`*]"), "a cut or raw line: " .. e[2])
             end
