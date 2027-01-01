@@ -3,7 +3,7 @@
 ## Notes: Vortex UI plugin: GroupFinder. Turn it on or off in /vortex > Plugins.
 ## Author: VortexQ8
 #@debug@
-## Version: 2.17.3
+## Version: 2.17.4
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@

@@ -36,7 +36,7 @@ end
 -- Bar 4), or the row it is about. Returns the page.
 function M.OpenSettings(e)
     local key = M.SettingsPageOf(e)
-    if not (key and ns.Config and ns.Config.Show) then return false end
+    if not (key and ns.Config and ns.Config.Show and ns.Launcher:Now()) then return false end -- (the page is needed here and now)
     local page = ns.Config:Show(key)
     if not page then return false end
     local element = e.key:match("^[%a]+%.([%w]+)$")

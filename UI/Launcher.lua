@@ -38,13 +38,55 @@ function Launcher:Load()
     return false
 end
 
--- Front-door methods; Vortex_UI_Options' Window.lua replaces them on the same table.
-for _, name in ipairs({ "Toggle", "Show", "ResetPosition", "ShowSetup", "ShowShare", "ShowImport", "Find" }) do
-    local front
-    front = function(self, ...)
+--[[ Front-door methods; Vortex_UI_Options' Window.lua replaces them on the same table.
+
+    The first opening takes three frames, so that none of them is long (one frame of 100 ms before; the performance log, 2.17.3):
+    the code is loaded in the frame of the click, the window is built in the next, and what was asked for (a page, the setup)
+    is done in the third. For those two frames the door stays in front of the real methods and keeps what is asked in its order.
+    Find and ResetPosition answer at once, and so does everything after Launcher:Now(), for a caller that needs what Show returns. ]]
+local DOOR = { "Toggle", "Show", "ShowSetup", "ShowShare", "ShowImport", "Find", "ResetPosition" }
+local WAITS = { Toggle = true, Show = true, ShowSetup = true, ShowShare = true, ShowImport = true }
+local fronts = {}
+local held, asked -- the real methods while the door is in front of them, and the calls that wait
+Launcher.staged = true -- (false: everything in the frame of the click, as the tests of the window ask for it)
+
+local function open()
+    local calls = asked
+    for name, real in pairs(held) do Config[name] = real end
+    held, asked = nil, nil
+    for _, c in ipairs(calls) do ns.SafeCall(Config[c.name], Config, unpack(c, 1, c.n)) end
+end
+local function build()
+    if not asked then return end
+    ns.SafeCall(Config.Build, Config)
+    ns.After(0, function() if asked then open() end end)
+end
+
+-- Loads the settings and finishes an opening that is under way. -> whether the real methods are in place
+function Launcher:Now()
+    if not self:Load() then return false end
+    if asked then open() end
+    return true
+end
+
+for _, name in ipairs(DOOR) do
+    local function front(self, ...)
+        if asked then
+            if WAITS[name] then
+                asked[#asked + 1] = { name = name, n = select("#", ...), ... }
+                return
+            end
+            open()
+            return Config[name](self, ...)
+        end
         if not Launcher:Load() or Config[name] == front then return end
-        return Config[name](self, ...)
+        if not (Launcher.staged and WAITS[name]) then return Config[name](self, ...) end
+        held = {}
+        for _, other in ipairs(DOOR) do held[other], Config[other] = Config[other], fronts[other] end
+        asked = { { name = name, n = select("#", ...), ... } }
+        ns.After(0, build)
     end
+    fronts[name] = front
     Config[name] = front
 end
 

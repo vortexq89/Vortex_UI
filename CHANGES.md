@@ -2,6 +2,11 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.4 (2 Jan 2027)
+
+### Changed
+- **The first opening of the settings no longer holds the game up** (2 Jan): it is done in three short steps, one frame after the other, in place of one long one.
+
 ## 2.17.3 (1 Jan 2027)
 
 ### Changed

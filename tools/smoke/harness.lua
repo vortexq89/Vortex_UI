@@ -676,6 +676,9 @@ if Journey then
 end
 
 -- Core alone (no plugin folders): every plugin is a placeholder, and every page and the plugin manager still open.
+-- The first opening of the settings takes three frames in the game (UI/Launcher.lua). The tests ask for a page and look at it in
+-- the same breath, so here it is all done at once; "load on demand" goes through the frames.
+if ns.Launcher then ns.Launcher.staged = false end
 if NOPLUGINS then
     local function chk(label, fn, ...)
         local ok, e = pcall(fn, ...)
@@ -731,8 +734,21 @@ end
 try("load on demand", function()
     assert(ns.Config and not ns.Config.loaded and LOD[OPTIONS] == 0, "Vortex_UI_Options loaded before it was asked for")
     assert(not ns.Previews and not next(ns.options), "option schemas or previews are in the main addon")
+    local frames, after = {}, env.C_Timer.After
+    env.C_Timer.After = function(_, fn) frames[#frames + 1] = fn end
+    ns.Launcher.staged = true
     slashes.vui("")
+    ns.Launcher.staged = false
     assert(ns.Config.loaded and LOD[OPTIONS] == 1, "/vortex did not load Vortex_UI_Options")
+    -- the frame of the click loaded the code, the next one builds the window, the third does what was asked, in its order
+    assert(not ns.Config.frame and #frames == 1, "the window was built in the frame that loaded its code")
+    assert(ns.Config:Show("about") == nil and not ns.Config.frame, "a page asked for meanwhile did not wait its turn")
+    table.remove(frames, 1)()
+    assert(ns.Config.frame and not ns.Config.frame:IsShown() and not ns.Config.current, "the second frame builds the window, no more")
+    assert(ns.Launcher:Now() and ns.Config.frame:IsShown() and ns.Config.current == "about", "Now() did not finish the opening")
+    for _, fn in ipairs(frames) do fn() end -- (the third frame finds nothing left to do)
+    env.C_Timer.After = after
+    assert(ns.Config.current == "about" and ns.Config:Show("home"), "after the opening a page is shown at once")
     assert(ns.Config.frame:IsShown(), "the first /vortex after a login builds the window and closes it again")
     assert(rawget(env, "VortexUI_Bridge") == nil, "the bridge global outlived the load")
     -- the pages of settings and their samples came as text, and the home page compiled the one sample it shows (cloned from git,
