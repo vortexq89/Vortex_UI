@@ -11,6 +11,8 @@ ns.CHANGELOG = {
             { "2 Jan", "/vortex <page> opens as smoothly as /vortex", "Also as the first thing you type after a login" },
         },
         fixed = {
+            { "2 Jan", "A shared look opens again", "Clicking a look somebody linked in chat gave an error when you had not been on the Appearance page before" },
+            { "2 Jan", "The setup's last helpers no longer lie on \"Cancel setup\"", "" },
         },
     },
     { version = "2.17.8",

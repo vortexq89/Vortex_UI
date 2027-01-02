@@ -292,15 +292,16 @@ step({ key = "play", group = L.INST_GROUP_YOU, icon = "play", label = "INST_PLAY
     text(body, "heading", "text.primary", 0, -404, WIDTH, L.INST_HELPERS, 17)
     text(body, "desc", "text.secondary", 0, -428, WIDTH, L.INST_HELPERS_DESC)
     body.rows = {}
-    for _, h in ipairs(I.HELPERS) do
-        if I:Offers(h) or h.key == "meters" or h.personal then
-            local n = #body.rows
-            local r = switchCard(body, w, 38, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
-            W.AttachTooltip(r, L[h.label], L[h.desc])
-            r:SetPoint("TOPLEFT", n % 3 * (w + GAP), -454 - math.floor(n / 3) * 43)
-            r.helper = h
-            body.rows[n + 1] = r
-        end
+    local shown = {}
+    for _, h in ipairs(I.HELPERS) do if I:Offers(h) or h.key == "meters" or h.personal then shown[#shown + 1] = h end end
+    local pitch = math.min(43, math.floor((CANVAS_H - TOP - 84 - 454) / math.ceil(#shown / 3))) -- (above the buttons)
+    for n, h in ipairs(shown) do
+        n = n - 1
+        local r = switchCard(body, w, pitch - 5, h.icon, L[h.label], nil, function(v) I:UseHelper(h, v) end)
+        W.AttachTooltip(r, L[h.label], L[h.desc])
+        r:SetPoint("TOPLEFT", n % 3 * (w + GAP), -454 - math.floor(n / 3) * pitch)
+        r.helper = h
+        body.rows[n + 1] = r
     end
     return function()
         local st = I:State()

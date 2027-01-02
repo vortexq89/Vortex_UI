@@ -12,6 +12,10 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 - **Closing the setup without a change no longer holds the game up** (2 Jan): only the parts you changed are put back.
 - **`/vortex <page>` opens as smoothly as `/vortex`** (2 Jan), also as the first thing you type after a login.
 
+### Fixed
+- **A shared look opens again** (2 Jan): clicking a look somebody linked in chat gave an error when you had not been on the Appearance page before. The styles' "follow the theme" part did nothing in the same case.
+- **The setup's last helpers no longer lie on "Cancel setup"** (2 Jan).
+
 ## 2.17.8 (2 Jan 2027)
 
 ### Changed

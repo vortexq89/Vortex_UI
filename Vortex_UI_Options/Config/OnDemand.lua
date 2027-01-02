@@ -32,7 +32,7 @@ for _, unit in ipairs({
 end
 Lazy:Method(Config, "ShowImport", HERE .. "Profiles.lua")
 Lazy:Behind(Config, HERE .. "Profiles.lua", "Import")
-Lazy:Behind(Config, HERE .. "Appearance.lua", "GlowRows")
+Lazy:Behind(Config, HERE .. "Appearance.lua", "GlowRows", "MirrorCollect", "MirrorApplyAll", "IsGlow")
 Lazy:Behind(Config, HERE .. "Diagnostics.lua", "DiagReport")
 Lazy:Behind(Config, HERE .. "About.lua", "TurnOffVortex")
 Lazy:Behind(Config, HERE .. "Plugins.lua", "placeholderSchema")

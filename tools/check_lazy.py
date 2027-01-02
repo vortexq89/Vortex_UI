@@ -43,6 +43,41 @@ end
 os.exit(bad == 0 and 0 or 1)
 """
 
+TABLES = {"Config": "Config", "Opt": "Opt", "ns.Opt": "Opt", "ns.Config": "Config"}
+NAME = r"(?:ns\.Config|ns\.Opt|Config|Opt)[.:]\w+"
+
+
+def unasked(units):
+    """What a lazy file leaves on Config or ns.Opt and another file uses has to be named in a Lazy:Behind or Lazy:Method:
+    whoever asks for it first would find nil (the shared look of 2.17.6, which needed Config.MirrorCollect)."""
+    def split(name):
+        table, key = re.split(r"[.:](?=\w+$)", name)
+        return TABLES[table], key
+
+    sources = {p.relative_to(ROOT).as_posix(): p.read_text(encoding="utf-8") for p in ROOT.glob("Vortex_UI_Options/**/*.lua")}
+    made, plain = {}, set()
+    for name, text in sources.items():
+        found = {split(n) for line in re.findall(rf"^({NAME}(?:, {NAME})*) = ", text, re.M) for n in line.split(", ")}
+        found |= {split(n) for n in re.findall(rf"^function ({NAME})", text, re.M)}
+        if name in units:
+            for key in found:
+                made[key] = name
+        else:
+            plain |= found
+    known = set()
+    for call in re.findall(r"Lazy:(?:Behind|Method)\(([^)]*)\)", sources["Vortex_UI_Options/Config/OnDemand.lua"]):
+        table = TABLES.get(call.split(",")[0].strip())
+        known |= {(table, key) for key in re.findall(r'"(\w+)"', call)}
+    out = []
+    for (table, key), home in sorted(made.items()):
+        if (table, key) in known or (table, key) in plain:
+            continue
+        users = [n for n, text in sources.items()
+                 if n != home and units.get(n) != units[home] and re.search(rf"\b{table}[.:]{key}\b", text)]
+        if users:
+            out.append(f"{home}: {table}.{key} is used in {users[0]}, and nothing in OnDemand.lua compiles the file for it")
+    return out
+
 
 def main():
     files = {p.relative_to(ROOT).as_posix(): p.read_bytes() for p in [*ROOT.glob("*.toc"), *ROOT.glob("*/*.toc")]}
@@ -65,6 +100,7 @@ def main():
     for kind in sorted(set(named) | set(found)):
         if named.get(kind) != found.get(kind):
             problems.append(f"sample {kind}: FILES says {named.get(kind)}, and it is registered in {found.get(kind)}")
+    problems += unasked(units)
     with tempfile.TemporaryDirectory() as tmp:
         tmp, rows = pathlib.Path(tmp), []
         for i, (name, unit) in enumerate(sorted(units.items())):

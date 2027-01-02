@@ -9224,6 +9224,9 @@ try("setup", function()
         assert(I.index == i and f:IsShown() and f.pages[i]:IsShown() and f.back:IsShown(), "page " .. i .. " did not show")
     end
     assert(Q.db.alerts.deaths and Q.db.cursorRing and Q.db.feed.enabled, "a healer's helpers are off")
+    local rows = f.pages[I:Index("play")].rows
+    local high = rows[1]:GetHeight()
+    assert(#rows > 12 and high >= 28 and 454 + math.ceil(#rows / 3) * (high + 5) <= f.page:GetHeight(), "the helpers lie on the buttons below them")
     assert((Q.db.raid.lust == true) == ns:Supports("raidCooldowns"), "raid cooldowns")
     local reloads, reload = 0, ns.ReloadModules
     ns.ReloadModules = function(...) reloads = reloads + 1; return reload(...) end
