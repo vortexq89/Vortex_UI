@@ -132,6 +132,75 @@ return function(T)
         C:Show("home")
     end)
 
+    try("slow things get a frame of their own", function()
+        -- the memory of the plugins (the game looks through every addon) and the two long texts of the diagnostics page come
+        -- in the frames after the page: the page itself is there at once
+        local C, frames, after = ns.Config, {}, env.C_Timer.After
+        local function frame() -- one frame: what was asked for before it
+            local now = frames
+            frames = {}
+            for _, fn in ipairs(now) do fn() end
+            return #now
+        end
+        local looked, update, usage = 0, rawget(env, "UpdateAddOnMemoryUsage"), rawget(env, "GetAddOnMemoryUsage")
+        rawset(env, "UpdateAddOnMemoryUsage", function() looked = looked + 1 end)
+        rawset(env, "GetAddOnMemoryUsage", function() return 512 end)
+        env.C_Timer.After = function(_, fn) frames[#frames + 1] = fn end
+        local ok, problem = pcall(function()
+            C.pages.plugins, C.pages.diagnostics = nil, nil
+            local page = C:Show("plugins")
+            local mems = {}
+            for _, row in ipairs(page.rows) do
+                for _, part in pairs(row) do
+                    if type(part) == "table" and part.mem and part.badge then mems[#mems + 1] = part end
+                end
+            end
+            assert(#mems > 10 and looked == 0, ("%d plugin rows, the memory asked for %d times while the page was built"):format(#mems, looked))
+            local loaded
+            for _, h in ipairs(mems) do
+                assert((h.mem:GetText() or "") == "", "a number before the game was asked: " .. tostring(h.mem:GetText()))
+            end
+            frame()
+            assert(looked == 1, "the memory was asked for " .. looked .. " times in the frame after the page")
+            for _, h in ipairs(mems) do loaded = loaded or h.mem:GetText() == "512 KB" end
+            assert(loaded, "no plugin shows its memory")
+            C:Show("home"); C:Show("plugins"); frame()
+            assert(looked <= 2, "a visit asks once: " .. looked)
+
+            local diag = C:Show("diagnostics")
+            local areas = {}
+            for _, row in ipairs(diag.rows) do
+                for _, part in pairs(row) do
+                    if type(part) == "table" and part.edit and part.SetValue then areas[#areas + 1] = part end
+                end
+            end
+            assert(#areas == 2, #areas .. " long texts on the diagnostics page")
+            local sets = 0
+            for _, area in ipairs(areas) do
+                local set = area.SetValue
+                area.SetValue = function(self, v) sets = sets + 1; self.text = v; return set(self, v) end
+            end
+            assert(sets == 0, "a long text was set with the page")
+            frame(); local first = sets
+            frame(); local second = sets
+            frame(); frame()
+            assert(first == 1 and second == 2 and sets == 2, ("the long texts: %d, %d, %d"):format(first, second, sets))
+            local report
+            for _, area in ipairs(areas) do report = report or (area.text or ""):find("Vortex UI", 1, true) end
+            assert(report, "the report never came")
+            -- shown again with nothing new: nothing is set again
+            C:Show("home"); C:Show("diagnostics")
+            for _ = 1, 4 do frame() end
+            assert(sets <= 3, "the same texts were set again: " .. sets) -- (the performance log may have a new line)
+        end)
+        env.C_Timer.After = after
+        rawset(env, "UpdateAddOnMemoryUsage", update)
+        rawset(env, "GetAddOnMemoryUsage", usage)
+        C.pages.plugins, C.pages.diagnostics = nil, nil
+        C:Show("home")
+        assert(ok, problem)
+    end)
+
     try("a glow is measured again at another scale", function()
         local frame, scale = env.CreateFrame("Frame", nil, env.UIParent), 1
         local made, keep = {}, frame.CreateTexture

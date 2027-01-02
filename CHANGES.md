@@ -2,6 +2,12 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.7 (2 Jan 2027)
+
+### Changed
+- **German: one word for one thing** (2 Jan): every bar is a Leiste (some were Balken), every sound a Ton (some were Klang or Sound), Layout mode is always Anordnen-Modus, and the setup is always the Einrichtung. Its cancel button says "Einrichtung abbrechen", as the texts beside it already called it.
+- **The Plugins and Diagnostics pages open without a hitch** (2 Jan): the memory of each plugin and the two long texts of the diagnostics arrive a frame after the page, in place of holding it back.
+
 ## 2.17.6 (2 Jan 2027)
 
 ### Changed

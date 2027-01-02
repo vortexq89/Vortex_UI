@@ -11,8 +11,27 @@ local updaters = {}
 
 local function last() local d = ns.DB.sv.global.diag; return type(d) == "table" and d or nil end
 
+--[[ The two long texts (the performance log, the report): an edit box needs 10 to 25 ms to take a text of that length, so
+    each gets a frame of its own after the rest of the page is up to date, and only a text that is another one is set. ]]
+local texts, waiting = {}, false
+local function longText(area, text)
+    texts[#texts + 1] = function()
+        local now = text()
+        if area.shown ~= now then area.shown = now; area:SetValue(now) end
+    end
+end
+local function nextText(i)
+    local fn = texts[i]
+    if not fn then waiting = false; return end
+    ns.SafeCall(fn)
+    ns.After(0, function() nextText(i + 1) end)
+end
+
 local function update()
     for _, fn in ipairs(updaters) do ns.SafeCall(fn) end
+    if waiting then return end
+    waiting = true
+    ns.After(0, function() nextText(1) end)
 end
 
 -- A read-only value on the right of a row; fn() -> text, token
@@ -121,7 +140,7 @@ local schema = {
     end) },
     { type = "custom", label = "DIAG_PERF_TEXT", fullWidth = true, height = 256, build = function(row)
         local area = W:TextArea(row, 400, 200)
-        updaters[#updaters + 1] = function() area:SetValue(table.concat(ns.Perf:Lines(), "\n")) end
+        longText(area, function() return table.concat(ns.Perf:Lines(), "\n") end)
         return area
     end },
     { type = "button", label = "DIAG_PERF_RESET", button = "DIAG_PERF_RESET_BUTTON", icon = "reset", func = function()
@@ -132,7 +151,7 @@ local schema = {
     { type = "description", text = "DIAG_REPORT_DESC" },
     { type = "custom", label = "DIAG_REPORT_TEXT", fullWidth = true, height = 196, build = function(row)
         local area = W:TextArea(row, 400, 140)
-        updaters[#updaters + 1] = function() area:SetValue(report()) end
+        longText(area, report)
         return area
     end },
 }

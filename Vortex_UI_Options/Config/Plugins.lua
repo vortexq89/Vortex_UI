@@ -29,6 +29,18 @@ local function setOn(p, on)
     if m and not m.locked and ns:Supports(p.feature) and (m.db.enabled ~= false) ~= on then ns:SetModuleEnabled(p.key, on) end
 end
 
+--[[ How much memory each plugin holds: the game looks through every addon for it, 30 ms and more. That is a frame of its own
+    after the page is there (the rows show their switch and state at once, the numbers a moment later), and not for the search,
+    which only reads the rows. ]]
+local measured, asked, rows = false, false, setmetatable({}, { __mode = "k" })
+local function measure()
+    asked = false
+    if not UpdateAddOnMemoryUsage or InCombatLockdown() then return end
+    UpdateAddOnMemoryUsage()
+    measured = true
+    for h in pairs(rows) do h:SetValue() end
+end
+
 local function pluginRow(row, p)
     local h = CreateFrame("Frame", nil, row)
     h:SetSize(W.CONTROL_WIDTH, 28)
@@ -42,13 +54,14 @@ local function pluginRow(row, p)
     function h:SetValue()
         local state = P:State(p)
         self.badge:Set(chip(state))
-        local kb = P:Memory(p)
+        local kb = measured and P:Memory(p)
         self.mem:SetText(type(kb) == "number" and ("%.0f KB"):format(kb) or "")
         local m = ns.modules[p.key]
         self.toggle:SetValue(m and m.db and m.db.enabled ~= false)
         W.SetEnabledState(self.toggle, not p.missing)
     end
     ns.Events:Listen("VUI_MODULE_STATE", h, function() h:SetValue() end)
+    rows[h] = true
     h:SetValue()
     return h
 end
@@ -88,9 +101,15 @@ local function schema()
 end
 
 Config:RegisterPage("plugins", function(parent)
-    -- it looks through every addon, 30 ms and more: for the page that shows it, not for the search that only reads the rows
-    if UpdateAddOnMemoryUsage and not InCombatLockdown() then UpdateAddOnMemoryUsage() end
-    return Config.BuildSchemaPage(parent, page, schema())
+    local p = Config.BuildSchemaPage(parent, page, schema())
+    local function soon()
+        if asked then return end
+        asked = true
+        ns.After(0, measure)
+    end
+    ns.HookScript(p, "OnShow", soon) -- (at every visit: plugins come and grow)
+    soon()
+    return p
 end, { label = page.label, icon = page.icon, object = page, schema = schema })
 
 -- A plugin that is not loaded has no option schema of its own here: its page says how to load it.
