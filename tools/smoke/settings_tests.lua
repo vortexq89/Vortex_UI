@@ -151,7 +151,20 @@ return function(T)
         rawset(env, "InCombatLockdown", function() return false end) -- (in a fight the game is not asked)
         rawset(env, "UpdateAddOnMemoryUsage", function() looked = looked + 1 end)
         rawset(env, "GetAddOnMemoryUsage", function() return 512 end)
-        env.C_Timer.After = function(_, fn) frames[#frames + 1] = fn end
+        -- only what these two pages ask for is done in a frame: every other timer stays unrun, as everywhere in the harness
+        -- (a timer of somebody else that ran here left the theme in a state three later tests fell over)
+        env.C_Timer.After = function(_, timer)
+            for i = 1, 4 do
+                local name, fn = debug.getupvalue(timer, i) -- (ns.After wraps what was asked for)
+                if name == "fn" then
+                    local source = debug.getinfo(fn, "S").source
+                    if source:find("Config/Plugins.lua", 1, true) or source:find("Config/Diagnostics.lua", 1, true) then
+                        frames[#frames + 1] = timer
+                    end
+                    return
+                end
+            end
+        end
         local ok, problem = pcall(function()
             C.pages.plugins, C.pages.diagnostics = nil, nil
             local page = C:Show("plugins")
