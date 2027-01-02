@@ -25,6 +25,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import threading
 import time
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -111,6 +112,36 @@ def jobs(games, only, quick):
     return short + smoke if quick else smoke + short
 
 
+def big(job):
+    """The part of the harness that needs more than 3 GB by its end: two of them side by side are more than an 8 GB machine has
+    (2 Jan 2027: the system ended one of them, and it looked like a failed test)."""
+    return job[0] == "smoke rest"
+
+
+def in_turn(todo):
+    """A function that runs the next job of the list and returns its result; a big one waits until no other big one runs."""
+    left, lock, busy = list(todo), threading.Condition(), [False]
+
+    def step():
+        with lock:
+            while True:
+                job = next((j for j in left if not (big(j) and busy[0])), None)
+                if job:
+                    break
+                lock.wait()
+            left.remove(job)
+            mine = big(job)
+            busy[0] = busy[0] or mine
+        try:
+            return run(job)
+        finally:
+            if mine:
+                with lock:
+                    busy[0] = False
+                    lock.notify_all()
+    return step
+
+
 def run(job):
     name, game, cmd, extra = job
     env = dict(os.environ, **extra)
@@ -122,6 +153,8 @@ def run(job):
     ok = r.returncode == 0
     if name.startswith(("smoke", "journey", "screen", "pages", "samples", "windows")):  # a harness that dies early must not count as a pass
         ok = ok and any(", 0 errors" in line for line in lines)
+    if r.returncode < 0:
+        lines.append(f"ended by the system (signal {-r.returncode}; 9: out of memory), not by a test")
     return name, game, ok, time.time() - start, lines
 
 
@@ -149,7 +182,8 @@ def main():
         todo = [j for j in todo if f"{j[1]} {j[0]}" not in done]
         print(f"going on with this commit: {len(done)} checks passed before, {len(todo)} to run", flush=True)
     with concurrent.futures.ThreadPoolExecutor(os.cpu_count() or 1) as pool:
-        for future in concurrent.futures.as_completed([pool.submit(run, j) for j in todo]):
+        step = in_turn(todo)
+        for future in concurrent.futures.as_completed([pool.submit(step) for _ in todo]):
             name, game, ok, took, lines = future.result()
             print(f"{'ok  ' if ok else 'FAIL'} {game:8} {name:16} {took:5.0f}s  {(lines or [''])[-1]}", flush=True)
             if not ok:  # every failure of the part, not only its last line (29 Dec: a second failing test stood unseen)
