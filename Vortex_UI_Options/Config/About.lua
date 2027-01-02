@@ -79,6 +79,8 @@ local tail = {
     { type = "toggle", label = "WHATS_NEW_AUTO", desc = "WHATS_NEW_AUTO_DESC",
       get = function() return not ns.DB.sv.global.whatsNewOff end,
       set = function(_, v) ns.DB.sv.global.whatsNewOff = not v or nil end },
+    { type = "button", label = "ABOUT_FEEDBACK", desc = "ABOUT_FEEDBACK_DESC", button = "ABOUT_OPEN", icon = "upload",
+      keywords = "feedback idea wish contact author", func = function() ns.modules.Bugs:OpenSend() end },
     { type = "button", label = "ABOUT_GAME_SETTINGS", desc = "ABOUT_GAME_SETTINGS_DESC", button = "ABOUT_OPEN", icon = "addon",
       func = function() Config:OpenBlizzardSettings() end },
     { type = "button", label = "ABOUT_DIAG", desc = "ABOUT_DIAG_DESC", button = "ABOUT_RUN", icon = "test",

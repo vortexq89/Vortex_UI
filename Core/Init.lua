@@ -81,6 +81,7 @@ local COMMANDS = {
         else ns.Config:Show("Quality") end
     end,
     testerror = function() ns.RaiseTestError() end,
+    send = function() ns.modules.Bugs:OpenSend() end, -- (Modules/Bugs/Link.lua)
     report = function(what) Init.Report(what:lower() == "full") end,
     perf = function(what) -- (Core/Perf.lua)
         if what:lower() == "reset" then ns.Perf:Reset(); ns:Print(L.SLASH_PERF_RESET) return end
@@ -105,10 +106,12 @@ local COMMANDS = {
         ns:Print(L.SLASH_HELP_REPORT)
         ns:Print(L.SLASH_HELP_REPORT_FULL)
         ns:Print(L.SLASH_HELP_PERF)
+        ns:Print(L.SLASH_HELP_SEND)
         ns:Print(L.SLASH_HELP_FIND)
     end,
 }
-for other, command in pairs({ [""] = "config", options = "config", move = "edit", layout = "edit", setup = "install", ["?"] = "help" }) do
+for other, command in pairs({ [""] = "config", options = "config", move = "edit", layout = "edit", setup = "install",
+    feedback = "send", ["?"] = "help" }) do
     COMMANDS[other] = COMMANDS[command]
 end
 

@@ -318,6 +318,8 @@ I.HELPERS = {
     { key = "perflog", icon = "fps", module = "Bugs", label = "BUGS_PERF", desc = "BUGS_PERF_DESC", personal = true,
       has = function() return ns.Errors:GetShare() end,
       get = function() return ns.Errors:GetSharePerf() end, set = function(on) ns.modules.Bugs:SetSharePerf(on) end },
+    { key = "asksend", icon = "question", module = "Bugs", path = "askSend", label = "BUGS_ASK", desc = "BUGS_ASK_DESC", personal = true,
+      has = function() return ns.Errors:GetShare() end },
 }
 
 -- The windows beyond what the screen has room for stay closed.

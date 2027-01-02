@@ -329,7 +329,7 @@ local api = {
             return ids[path]
         end
     end)(),
-    bit = { band = band, bor = bor },
+    bit = { band = band, bor = bor, bxor = function(a, b) return bor(a, b) - band(a, b) end },
     NUM_CONTAINER_FRAMES = 6, TIMEMANAGER_AM = "AM", TIMEMANAGER_PM = "PM",
     NUM_BAG_SLOTS = 4, NUM_TOTAL_EQUIPPED_BAG_SLOTS = 5, BACKPACK_CONTAINER = 0, INVSLOT_HEAD = 1, INVSLOT_LAST_EQUIPPED = 19,
     -- WoW's xpcall forwards extra arguments (Lua 5.1's does not).
@@ -1045,6 +1045,73 @@ try("bugs contract", function()
     ns.Events:Fire("VUI_BUG", db.reports[1], true)
     E:Clear("all")
     assert(#db.reports == 0, "clear all failed")
+end)
+-- sending without the app: the code is the standard's (checked against another encoder and two readers), the link holds
+-- Vortex's own errors only, and nobody is asked twice, in a fight or while the app sends
+try("bugs link and qr code", function()
+    local E, M, db = ns.Errors, ns.modules.Bugs, env.VortexUIBugsDB
+    local function print_(text)
+        local rows, size = M.QR(text)
+        local sum, dark = 0, 0
+        for y = 1, size do for x = 1, size do if rows[y][x] then dark = dark + 1; sum = (sum * 31 + y * 199 + x) % 1000003 end end end
+        local covered = 0
+        for _, b in ipairs(M.QRBoxes(rows, size)) do
+            covered = covered + b[3] * b[4]
+            for y = b[2] + 1, b[2] + b[4] do for x = b[1] + 1, b[1] + b[3] do assert(rows[y][x], "a box covers a light module") end end
+        end
+        assert(covered == dark, "the boxes miss a module")
+        return size .. ":" .. sum
+    end
+    local seen = {}
+    for _, n in ipairs({ 17, 78, 154, 271, 586 }) do seen[#seen + 1] = print_(("https://vq8s.com/phoenix/r#"):rep(22):sub(1, n)) end
+    assert(table.concat(seen, " ") == "21:119693 33:27828 45:550300 57:157038 81:644594", "the QR code changed: " .. table.concat(seen, " "))
+    assert(M.QR_MAX == 586 and not M.QR(("x"):rep(587)), "too long a text has no code")
+
+    E:Clear("all")
+    M:ResetAsk()
+    db.asked = nil
+    assert(M.SendLink(M.OwnReports(), { 3, 1000, 30, 2500, 1200 }):find("^https://vq8s%.com/phoenix/r#1\31" .. db.installId), "empty link")
+    E:Record("error", "Interface/AddOns/Foo/Foo.lua:12: not ours")
+    assert(#M.OwnReports() == 0 and not M:ToAsk(), "another addon's error is not sent here")
+    local r = E:Record("error", "Interface/AddOns/Vortex_UI/x.lua:1: ours \30 \31", "one\ntwo\nthree", "a = 1")
+    local link = M.SendLink(M.OwnReports(), { 3, 1000, 2, 2500, 1200 })
+    local _, records = link:gsub("\30", "")
+    assert(records == 1 and link:find(r.hash, 1, true) and link:find("one\ntwo", 1, true) and not link:find("three", 1, true), "link content")
+    assert(#M.SmallLink(M.OwnReports()) <= M.QR_MAX, "short link")
+
+    assert(M:ToAsk() == r, "an own error is worth asking")
+    local delivery = ns.Health.Delivery
+    ns.Health.Delivery = function() return { at = os.time(), sent = 1, app = "1", waiting = 0, fixed = {} } end
+    assert(not M:ToAsk(), "asked while the app sends")
+    ns.Health.Delivery = delivery
+    ns.DB:Set(M, "askSend", false)
+    assert(not M:ToAsk(), "asked although switched off")
+    ns.DB:Set(M, "askSend", true)
+    local fight = env.InCombatLockdown
+    env.InCombatLockdown = function() return true end
+    assert(not M:AskSend(), "asked in a fight")
+    env.InCombatLockdown = fight
+    local ask, asking, inside, asked = ns.Widgets.Ask, ns.Widgets.Asking, env.IsInInstance
+    ns.Widgets.Ask = function(o) asked = o end
+    ns.Widgets.Asking = function() return true end
+    env.IsInInstance = function() return false, "none" end
+    assert(not M:AskSend(), "asked over another question")
+    ns.Widgets.Asking = function() return false end
+    local done = M:AskSend()
+    ns.Widgets.Ask, ns.Widgets.Asking, env.IsInInstance = ask, asking, inside
+    assert(done and asked and not M:ToAsk(), "asked once")
+    M:ResetAsk()
+    assert(not M:AskSend(), "asked twice about one error")
+    asked.onOk()
+    local w = M:OpenSend()
+    w.Draw()
+    assert(#w.plate.parts > 50 and w.small:find(r.hash, 1, true), "the code is not drawn")
+    w:Hide()
+    slashes.vui("send")
+    M:OpenSend():Hide()
+    M:ResetAsk()
+    db.asked = nil
+    E:Clear("all")
 end)
 -- BugGrabber 12.x owns the handler and announces captures through EventRegistry; Vortex must import what it
 -- caught before we loaded, count every announcement once and keep kinds apart. (In game, the 2.0 build listened

@@ -15,6 +15,7 @@ local M = ns:NewModule("Bugs", {
         -- the list opens by itself (out of combat, at most once per popupGap s), mute in combat,
         -- sound on the Master channel, viewer font size, Alt+click on the indicator clears the session
         autoPopup = false, popupGap = 30, muteCombat = false, soundMaster = false, fontSize = 12, altWipe = false,
+        askSend = true, -- ask once whether an error of Vortex's own may be sent (Link.lua)
         soundGap = 10, -- seconds of quiet before the sound can play again (a burst of errors keeps it quiet)
     },
     globalDefaults = { maxReports = 500 },
@@ -226,10 +227,12 @@ function M:OnEnable()
     EventRegistry:RegisterCallback("SetItemRef", onLink, self)
     if Errors:TakeShareNotice() then ns:Print(L.BUGS_SHARE_NOTICE) end
     claimDisplay()
+    self:WatchAsk(true)
     self:Refresh()
 end
 
 function M:OnDisable()
+    self:WatchAsk(false)
     Errors:SetActive(false)
     Errors:SetListener(nil)
     EventRegistry:UnregisterCallback("SetItemRef", self)

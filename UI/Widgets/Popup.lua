@@ -41,6 +41,7 @@ end
 -- A question of Vortex's own (no StaticPopup, so nothing of Blizzard's is tainted). o = { title, text, ok and cancel (labels),
 -- icon, input (a text to edit, or nil for none), onOk(value), onCancel() }.
 local question
+function W.Asking() return question ~= nil and question:IsShown() end -- (there is one window for all questions)
 local function fit(b) b:SetWidth(math.max(120, math.ceil(b.label:GetUnboundedStringWidth()) + 24)) end
 function W.Ask(o)
     local q = question

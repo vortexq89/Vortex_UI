@@ -365,17 +365,9 @@ local function footer(f)
     end
     b.upload = W:Button(b, L.BUGS_UPLOAD, "ghost", "upload", 120)
     b.upload:SetPoint("RIGHT", b.copy, "LEFT", -8, 0)
-    -- say what happens: sending off (and where to switch it on), or how many reports wait for the uploader
+    -- the app sends by itself: say how many reports wait for it. Without the app: the link (Link.lua).
     b.upload.onClick = function()
-        if not Errors:GetShare() then
-            -- one click: ask once, then sharing is on and the reports are queued for the uploader
-            W.Ask({ title = L.BUGS_UPLOAD, text = L.BUGS_UPLOAD_ASK, ok = YES, icon = "bugs", onOk = function()
-                M:SetShare(true)
-                local t = L.BUGS_UPLOAD_QUEUED:format(#Errors:GetReports())
-                b.status:SetText(t); ns:Print(t)
-            end })
-            return
-        end
+        if not M.AppSends() then return M:OpenSend(view.list[view.index]) end
         local text = L.BUGS_UPLOAD_QUEUED:format(#Errors:GetReports())
         b.status:SetText(text)
         ns:Print(text)

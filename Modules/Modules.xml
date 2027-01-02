@@ -6,6 +6,8 @@
     <Script file="Bugs\Bugs.lua"/>
     <Script file="Bugs\Viewer.lua"/>
     <Script file="Bugs\Share.lua"/>
+    <Script file="Bugs\QR.lua"/>
+    <Script file="Bugs\Link.lua"/>
     <!-- interface -->
     <Script file="Movers\Movers.lua"/>
     <Script file="Movers\Links.lua"/>
