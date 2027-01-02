@@ -5,7 +5,7 @@ Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before
 ## 2.17.6 (2 Jan 2027)
 
 ### Changed
-- **The settings load less again when they first open** (2 Jan): Vortex Studio, Profiles, the six Appearance pages, Diagnostics, About, Plugins and Social are read when you open them. With the setup before them, that is two fifths of the window's code that a visit no longer waits for.
+- **The settings load less again when they first open** (2 Jan): Vortex Studio, Profiles, the six Appearance pages, Diagnostics, About, Plugins and Social are read when you open them. With the setup before them, that is more than a third of the window's code that a visit no longer waits for.
 - **The search reads the settings once** (2 Jan): it read all three thousand of them again at every opening of the window. Now it does so only when the list of pages has changed, and `/vortex <words>` answers at once from the second time on.
 
 ## 2.17.5 (2 Jan 2027)
