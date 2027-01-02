@@ -132,6 +132,87 @@ return function(T)
         C:Show("home")
     end)
 
+    try("the first drawing of a sample and the Studio's first part come a frame after the page", function()
+        local C, P, frames, after = ns.Config, ns.Previews, {}, env.C_Timer.After
+        local function frame() -- (only the timers of the two files: the others stay unrun, as everywhere in the harness)
+            local now = frames
+            frames = {}
+            for _, timer in ipairs(now) do timer() end
+            return #now
+        end
+        local keep = { UnitFrames = C.pages.UnitFrames, studio = C.pages.studio }
+        C:Show("home")
+        C.pages.UnitFrames, C.pages.studio = nil, nil
+        env.C_Timer.After = function(_, timer)
+            for i = 1, 4 do
+                local name, fn = debug.getupvalue(timer, i)
+                if name == "fn" then
+                    local source = debug.getinfo(fn, "S").source
+                    if source:find("Previews/Previews.lua", 1, true) or source:find("Config/Studio.lua", 1, true) then
+                        frames[#frames + 1] = timer
+                    end
+                    return
+                end
+            end
+        end
+        local drawn, kinds = 0, P.kinds
+        local def = kinds.unitframe
+        local build = def.build
+        def.build = function(...)
+            local draw = build(...)
+            return draw and function(...) drawn = drawn + 1; return draw(...) end
+        end
+        ns.Launcher.staged = true
+        local ok, problem = pcall(function()
+            local page = C:Show("UnitFrames")
+            local pane = page.preview
+            local function seen(frame, on) frame.IsVisible = function() return on:IsShown() end end -- (nothing is visible in the harness)
+            pane:SetSize(400, 200)
+            seen(pane, page)
+            pane:Redraw(); pane:Redraw() -- (whoever asks meanwhile)
+            assert(page:IsShown() and #page.rows > 0, "the page did not come at once")
+            assert(drawn == 0, "the sample was drawn in the frame of the page")
+            frame()
+            assert(drawn == 1, "the frame after the page drew the sample " .. drawn .. " times")
+            pane:Redraw()
+            assert(drawn == 2, "after the first drawing a change is not drawn at once")
+            -- left before its sample came: drawn when the page is seen again, not behind another one
+            C:Show("home"); C.pages.UnitFrames = nil
+            drawn = 0
+            page = C:Show("UnitFrames")
+            pane = page.preview
+            pane:SetSize(400, 200)
+            seen(pane, page)
+            pane:Redraw()
+            C:Show("home"); frame()
+            assert(drawn == 0, "the sample of a page that was left is drawn")
+            C:Show("UnitFrames"); pane:Redraw(); frame()
+            assert(drawn == 1, "the sample never came after the page was left and opened again: " .. drawn)
+
+            local studio = C:Show("studio")
+            seen(studio, studio)
+            studio.canvas:SetWidth(900)
+            studio:Layout(); studio:Layout()
+            assert(next(studio.set.stages) and not studio.set.current, "the samples are not there, or a part was opened with them")
+            frame()
+            assert(studio.set.current and next(studio.set.pages), "no part was opened in the frame after the samples")
+            -- another kind of frames: its first part waits a frame too; seen before, it is open at once
+            local first = studio.set
+            studio:Pick("CastBars")
+            assert(not studio.set.current, "the first part of the next kind came with its samples")
+            frame()
+            assert(studio.set.current, "no part of the next kind was opened")
+            studio:Pick(first.kind.module)
+            assert(studio.set == first and first.current, "the part that was open is lost")
+        end)
+        ns.Launcher.staged = false
+        def.build = build
+        env.C_Timer.After = after
+        C:Show("home")
+        C.pages.UnitFrames, C.pages.studio = keep.UnitFrames, keep.studio
+        assert(ok, problem)
+    end)
+
     try("slow things get a frame of their own", function()
         -- the memory of the plugins (the game looks through every addon) and the two long texts of the diagnostics page come
         -- in the frames after the page: the page itself is there at once

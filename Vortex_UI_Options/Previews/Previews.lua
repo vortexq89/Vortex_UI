@@ -237,7 +237,20 @@ function P:Create(kind, parent, m, page)
         end
     end
     local retry, tries = false, 0
+    -- page.sampleLater: the first drawing (14 ms for the unit frames) gets the frame after the page that carries the sample;
+    -- the page is still fading in then. Until it comes, whoever asks for a drawing is answered by that one.
+    local later, asked = page and page.sampleLater and ns.Launcher.staged, false
+    local function first()
+        asked = false
+        if not stage:IsVisible() then return end -- (its OnShow asks again)
+        later = false
+        stage:Redraw()
+    end
     function stage:Redraw()
+        if later then
+            if not asked and self:IsVisible() then asked = true; ns.After(0, first) end
+            return
+        end
         -- not laid out yet (0 width or height): try again on the next frames, then wait for a size (OnSizeChanged)
         local w, h = tonumber((self:GetWidth())) or 0, tonumber((self:GetHeight())) or 0
         if not (w > 0 and h > 0) then

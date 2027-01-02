@@ -423,7 +423,19 @@ function Methods:Layout()
         if p and p:IsShown() then p:Layout() end
         return
     end
-    -- the first part is open from the start: an empty half of a page says nothing
+    -- the first part is open from the start: an empty half of a page says nothing. Its settings are a page of their own, as
+    -- long to build as the samples: the first time they come a frame after them.
+    if ns.Launcher.staged and not set.opened then
+        if not self.opening then
+            self.opening = true
+            ns.After(0, function()
+                self.opening = nil
+                self.set.opened = true
+                if self:IsVisible() then self:Layout() end -- (closed meanwhile: OnShow lays it out)
+            end)
+        end
+        return
+    end
     for _, part in ipairs(parts) do
         if part.id then return Studio.Select(self, part.unit, part.id, part.hot) end
     end

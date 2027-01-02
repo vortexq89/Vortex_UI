@@ -2,6 +2,11 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.17.8 (2 Jan 2027)
+
+### Changed
+- **Pages with a live sample open more smoothly** (2 Jan): the first drawing of the sample gets a frame of its own, right after the page. In Vortex Studio the settings of the first part come a frame after the samples.
+
 ## 2.17.7 (2 Jan 2027)
 
 ### Changed
