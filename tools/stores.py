@@ -32,6 +32,7 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 import sys
 import urllib.error
@@ -131,9 +132,25 @@ def github_repo():
 
 
 def fetch(url, path, timeout=120):
-    req = urllib.request.Request(url, headers={"User-Agent": AGENT, "Accept": "application/octet-stream"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
-        path.write_bytes(r.read())
+    """Into <path>.part until it is whole: a run that is cut off leaves what it has, and the next one goes on from there."""
+    part = path.with_name(path.name + ".part")
+    have = part.stat().st_size if part.exists() else 0
+    headers = {"User-Agent": AGENT, "Accept": "application/octet-stream"}
+    if have:
+        headers["Range"] = "bytes=%d-" % have
+    try:
+        r = urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=timeout)
+    except urllib.error.HTTPError as e:
+        if e.code != 416:  # (nothing left to send: the part is whole, or not of this file; its contents are compared later)
+            raise
+        part.replace(path)
+        return
+    with r, open(part, "ab" if r.status == 206 else "wb") as f:
+        shutil.copyfileobj(r, f, 1 << 16)
+        whole = r.headers.get("Content-Length")
+    if whole and part.stat().st_size != int(whole) + (have if r.status == 206 else 0):
+        raise OSError("the download was cut off")
+    part.replace(path)
 
 
 def released(tag, zips):
