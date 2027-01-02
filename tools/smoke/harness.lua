@@ -737,7 +737,7 @@ try("load on demand", function()
     local frames, after = {}, env.C_Timer.After
     env.C_Timer.After = function(_, fn) frames[#frames + 1] = fn end
     ns.Launcher.staged = true
-    slashes.vui("")
+    slashes.vui("about") -- (a page by its name waits like any other opening)
     ns.Launcher.staged = false
     assert(ns.Config.loaded and LOD[OPTIONS] == 1, "/vortex did not load Vortex_UI_Options")
     -- the frame of the click loaded the code, the next one builds the window, the third does what was asked, in its order
@@ -9225,7 +9225,16 @@ try("setup", function()
     end
     assert(Q.db.alerts.deaths and Q.db.cursorRing and Q.db.feed.enabled, "a healer's helpers are off")
     assert((Q.db.raid.lust == true) == ns:Supports("raidCooldowns"), "raid cooldowns")
+    local reloads, reload = 0, ns.ReloadModules
+    ns.ReloadModules = function(...) reloads = reloads + 1; return reload(...) end
     I:Cancel()
+    assert(reloads > 0, "Cancel put nothing back")
+    ui.setup, ui.setupDone = nil, true
+    C:ShowSetup()
+    reloads = 0
+    I:Cancel()
+    ns.ReloadModules = reload
+    assert(reloads == 0, "Cancel reloads every module although nothing was changed")
     ns.Widgets:AskReload():Hide()
     -- (a first install keeps the layout of the role, and nothing else)
     assert(G.db.layoutSet == "heal" and G.db.fitAuto and UF.db.units.player.x < -300, "Cancel left a first install without a layout")

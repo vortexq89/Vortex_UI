@@ -403,15 +403,19 @@ function Config:Search(query)
     swap(true)
 end
 
+-- The key of the page of that name (the names alone: reading every setting takes far longer).
+function Config:PageNamed(text)
+    text = text:lower()
+    for _, src in ipairs(sources()) do
+        if src.key:lower() == text or (L[src.object.label] or src.object.label):lower() == text then return src.key end
+    end
+end
+
 -- "/vortex appearance", "/vortex raid health": the page of that name, or else the settings that match. False: there is nothing.
 function Config:Find(text)
     text = text:lower()
-    for _, src in ipairs(sources()) do -- (the names alone: reading every setting takes far longer)
-        if src.key:lower() == text or (L[src.object.label] or src.object.label):lower() == text then
-            self:Show(src.key)
-            return true
-        end
-    end
+    local page = self:PageNamed(text)
+    if page then self:Show(page) return true end
     if #text < 2 then return false end
     local was = self.frame and self.frame:IsShown()
     self:Show()

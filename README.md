@@ -103,14 +103,16 @@ Open the settings with `/vortex`, from the Esc menu or from the minimap button.
 | `/vortex install` | run the setup again |
 | `/vortex <words>` | find a page or a setting, for example `/vortex raid health` |
 | `/vortex profile <name>` | switch the profile |
+| `/vortex send` | an error or an idea to the author, by phone or browser |
 | `/vortex bugs`, `/vortex perf` | errors, and what made the game stutter |
 | `/vortex help` | every command |
 
 ## 🐞 Something wrong?
 
-Vortex writes errors down by itself: the **Bugs** page shows them, ready to copy. With the
-[Vortex app](https://vq8s.com/vortex-ui) for Windows they can be sent to the author; names, realms and chat are removed first, and
-one switch turns it off. [What is sent, and what never is](https://vq8s.com/vortex-ui/sentinel).
+Vortex writes errors down by itself: the **Bugs** page shows them, ready to copy. Type
+**`/vortex send`**, scan the code with your phone, and the page sends an error or an idea to the author when you press Send. The
+[Vortex app](https://vq8s.com/vortex-ui) for Windows does it by itself. Names, realms and chat are removed first, and one switch
+turns it off. [What is sent, and what never is](https://vq8s.com/vortex-ui/sentinel).
 
 Questions, ideas and bugs are welcome under [Issues](https://github.com/vortexq89/Vortex_UI/issues).
 

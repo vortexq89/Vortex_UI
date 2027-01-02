@@ -54,15 +54,18 @@ function I:Begin()
     }
 end
 
--- The settings, places and scale from before, live.
+-- The settings, places and scale from before, live. Only what is different now: reloading every module for a look around
+-- that changed nothing took 0.2 s.
 local function restore(st)
     if st.profile ~= ns.DB:GetProfileName() then return end
-    local map = {}
-    for key in pairs(ns.DB:SnapshotProfile().modules or {}) do map[key] = st.modules[key] or {} end
-    for key, v in pairs(st.modules) do map[key] = v end
-    ns.DB:ReplaceModules(map)
-    ns.DB.sv.global.layouts = CopyTable(st.layouts or {})
-    ns.EditMode:ApplyPlaces()
+    local now, map = ns.DB:SnapshotProfile().modules or {}, {}
+    for key, v in pairs(now) do if not U.Equal(v, st.modules[key] or {}) then map[key] = st.modules[key] or {} end end
+    for key, v in pairs(st.modules) do if now[key] == nil and next(v) ~= nil then map[key] = v end end
+    if next(map) then ns.DB:ReplaceModules(map) end
+    if not U.Equal(ns.DB.sv.global.layouts or {}, st.layouts or {}) then
+        ns.DB.sv.global.layouts = CopyTable(st.layouts or {})
+        ns.EditMode:ApplyPlaces()
+    end
     for _, name in ipairs({ "useUiScale", "uiScale" }) do
         if st[name] and C_CVar.GetCVar(name) ~= st[name] then C_CVar.SetCVar(name, st[name]) end
     end

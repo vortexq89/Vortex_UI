@@ -2,6 +2,16 @@
 
 Until 26 December 2026 this addon was called **Phoenix UI**. Entries from before then use the new name too.
 
+## 2.18.0 (2 Jan 2027)
+
+### New
+- **Send an error or an idea without the app** (2 Jan): `/vortex send` shows a code for your phone and a link for your browser. The page behind it shows everything first, takes a few words of yours, and sends only when you press Send. There is a button for it on the Bugs page, in the list of errors and under About.
+- **A question after an error of Vortex UI** (2 Jan): it asks once whether you want to send it, never in a fight, a dungeon or a raid, and never while the Vortex app sends by itself. The setup and the Bugs page have the switch.
+
+### Changed
+- **Closing the setup without a change no longer holds the game up** (2 Jan): only the parts you changed are put back.
+- **`/vortex <page>` opens as smoothly as `/vortex`** (2 Jan), also as the first thing you type after a login.
+
 ## 2.17.8 (2 Jan 2027)
 
 ### Changed

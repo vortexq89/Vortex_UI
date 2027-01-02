@@ -43,7 +43,8 @@ end
     The first opening takes three frames, so that none of them is long (one frame of 100 ms before; the performance log, 2.17.3):
     the code is loaded in the frame of the click, the window is built in the next, and what was asked for (a page, the setup)
     is done in the third. For those two frames the door stays in front of the real methods and keeps what is asked in its order.
-    Find and ResetPosition answer at once, and so does everything after Launcher:Now(), for a caller that needs what Show returns. ]]
+    Find (of a setting, not of a page) and ResetPosition answer at once, and so does everything after Launcher:Now(),
+    for a caller that needs what Show returns. ]]
 local DOOR = { "Toggle", "Show", "ShowSetup", "ShowShare", "ShowImport", "Find", "ResetPosition" }
 local WAITS = { Toggle = true, Show = true, ShowSetup = true, ShowShare = true, ShowImport = true }
 local fronts = {}
@@ -80,11 +81,15 @@ for _, name in ipairs(DOOR) do
             return Config[name](self, ...)
         end
         if not Launcher:Load() or Config[name] == front then return end
-        if not (Launcher.staged and WAITS[name]) then return Config[name](self, ...) end
+        local call = { name = name, n = select("#", ...), ... }
+        local page = name == "Find" and Config:PageNamed((...)) -- ("/vortex plugins": there is such a page, and it may wait)
+        if page then call = { name = "Show", n = 1, page } end
+        if not (Launcher.staged and WAITS[call.name]) then return Config[name](self, ...) end
         held = {}
         for _, other in ipairs(DOOR) do held[other], Config[other] = Config[other], fronts[other] end
-        asked = { { name = name, n = select("#", ...), ... } }
+        asked = { call }
         ns.After(0, build)
+        if page then return true end
     end
     fronts[name] = front
     Config[name] = front
