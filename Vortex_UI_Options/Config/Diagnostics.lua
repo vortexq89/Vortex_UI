@@ -157,6 +157,7 @@ local schema = {
 }
 
 Config:RegisterPage("diagnostics", function(parent)
+    wipe(updaters); wipe(texts) -- (built anew, after another scale or look: the rows of the page before are gone)
     local p = Config.BuildSchemaPage(parent, page, schema)
     ns.HookScript(p, "OnShow", update)
     ns.Events:Listen("VUI_DIAG_DONE", p, function() if p:IsShown() then update(); p:Refresh() end end)
