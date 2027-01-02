@@ -136,10 +136,12 @@ return function(T)
         -- the memory of the plugins (the game looks through every addon) and the two long texts of the diagnostics page come
         -- in the frames after the page: the page itself is there at once
         local C, frames, after = ns.Config, {}, env.C_Timer.After
-        local clock, time = rawget(env, "GetTime"), 5000 -- (a frame has its own time: what is asked twice in one is done once)
+        -- a frame has its own time (what is asked twice in one is done once); it starts at the clock's own and moves by next to
+        -- nothing, since whatever notes the time here would wait for a clock that was put back to catch up
+        local clock, time = rawget(env, "GetTime"), env.GetTime()
         local function frame() -- one frame: what was asked for before it
             local now = frames
-            frames, time = {}, time + 0.02
+            frames, time = {}, time + 0.0001
             for _, fn in ipairs(now) do fn() end
             return #now
         end
