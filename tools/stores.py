@@ -147,16 +147,20 @@ def released(tag, zips):
         if not repo:
             raise OSError("origin is not on GitHub")
         _, release = call("https://api.github.com/repos/%s/releases/tags/%s" % (repo, tag), {}, timeout=40)
-        assets = {a["name"]: a["browser_download_url"] for a in release.get("assets", [])} if isinstance(release, dict) else {}
+        assets = {a["name"]: (a["browser_download_url"], a.get("size")) for a in release.get("assets", [])} \
+            if isinstance(release, dict) else {}
     except Exception as e:
         return {game: "packed here; the GitHub release could not be asked (%s)" % why(e) for game in zips}
     for game, z in zips.items():
-        url = assets.get(z["path"].name)
+        url, size = assets.get(z["path"].name) or (None, None)
         if not url:
             raise Stop("the GitHub release %s has no %s" % (tag, z["path"].name))
         theirs = z["path"].with_name("github-" + z["path"].name)
         try:
-            fetch(url, theirs)
+            # a copy an earlier run fetched whole is used again (2 Jan 2027: GitHub handed the files out at 100 KB/s, three
+            # minutes each, and a run that is cut off began anew); what it holds is compared below like a fresh one
+            if not (size and theirs.exists() and theirs.stat().st_size == size):
+                fetch(url, theirs)
         except Exception as e:
             notes[game] = "packed here; GitHub's copy could not be fetched (%s)" % why(e)
             continue
