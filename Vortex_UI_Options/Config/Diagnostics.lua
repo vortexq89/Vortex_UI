@@ -13,7 +13,7 @@ local function last() local d = ns.DB.sv.global.diag; return type(d) == "table" 
 
 --[[ The two long texts (the performance log, the report): an edit box needs 10 to 25 ms to take a text of that length, so
     each gets a frame of its own after the rest of the page is up to date, and only a text that is another one is set. ]]
-local texts, waiting = {}, false
+local texts, asked = {}, nil
 local function longText(area, text)
     texts[#texts + 1] = function()
         local now = text()
@@ -22,15 +22,15 @@ local function longText(area, text)
 end
 local function nextText(i)
     local fn = texts[i]
-    if not fn then waiting = false; return end
+    if not fn then return end
     ns.SafeCall(fn)
     ns.After(0, function() nextText(i + 1) end)
 end
 
 local function update()
     for _, fn in ipairs(updaters) do ns.SafeCall(fn) end
-    if waiting then return end
-    waiting = true
+    if asked == GetTime() then return end -- (built and shown in one frame: once)
+    asked = GetTime()
     ns.After(0, function() nextText(1) end)
 end
 

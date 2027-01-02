@@ -32,10 +32,10 @@ end
 --[[ How much memory each plugin holds: the game looks through every addon for it, 30 ms and more. That is a frame of its own
     after the page is there (the rows show their switch and state at once, the numbers a moment later), and not for the search,
     which only reads the rows. ]]
-local measured, asked, rows = false, false, setmetatable({}, { __mode = "k" })
+local measured, at, rows = false, nil, setmetatable({}, { __mode = "k" })
 local function measure()
-    asked = false
-    if not UpdateAddOnMemoryUsage or InCombatLockdown() then return end
+    if not UpdateAddOnMemoryUsage or InCombatLockdown() or at == GetTime() then return end -- (asked twice for one frame: once)
+    at = GetTime()
     UpdateAddOnMemoryUsage()
     measured = true
     for h in pairs(rows) do h:SetValue() end
@@ -102,13 +102,8 @@ end
 
 Config:RegisterPage("plugins", function(parent)
     local p = Config.BuildSchemaPage(parent, page, schema())
-    local function soon()
-        if asked then return end
-        asked = true
-        ns.After(0, measure)
-    end
-    ns.HookScript(p, "OnShow", soon) -- (at every visit: plugins come and grow)
-    soon()
+    ns.HookScript(p, "OnShow", function() ns.After(0, measure) end) -- (at every visit: plugins come and grow)
+    ns.After(0, measure)
     return p
 end, { label = page.label, icon = page.icon, object = page, schema = schema })
 

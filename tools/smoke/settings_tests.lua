@@ -136,13 +136,17 @@ return function(T)
         -- the memory of the plugins (the game looks through every addon) and the two long texts of the diagnostics page come
         -- in the frames after the page: the page itself is there at once
         local C, frames, after = ns.Config, {}, env.C_Timer.After
+        local clock, time = rawget(env, "GetTime"), 5000 -- (a frame has its own time: what is asked twice in one is done once)
         local function frame() -- one frame: what was asked for before it
             local now = frames
-            frames = {}
+            frames, time = {}, time + 0.02
             for _, fn in ipairs(now) do fn() end
             return #now
         end
         local looked, update, usage = 0, rawget(env, "UpdateAddOnMemoryUsage"), rawget(env, "GetAddOnMemoryUsage")
+        rawset(env, "GetTime", function() return time end)
+        local fight = rawget(env, "InCombatLockdown")
+        rawset(env, "InCombatLockdown", function() return false end) -- (in a fight the game is not asked)
         rawset(env, "UpdateAddOnMemoryUsage", function() looked = looked + 1 end)
         rawset(env, "GetAddOnMemoryUsage", function() return 512 end)
         env.C_Timer.After = function(_, fn) frames[#frames + 1] = fn end
@@ -165,7 +169,7 @@ return function(T)
             for _, h in ipairs(mems) do loaded = loaded or h.mem:GetText() == "512 KB" end
             assert(loaded, "no plugin shows its memory")
             C:Show("home"); C:Show("plugins"); frame()
-            assert(looked <= 2, "a visit asks once: " .. looked)
+            assert(looked <= 2, "a visit asks once: " .. looked) -- (the harness shows a page without its OnShow)
 
             local diag = C:Show("diagnostics")
             local areas = {}
@@ -194,6 +198,8 @@ return function(T)
             assert(sets <= 3, "the same texts were set again: " .. sets) -- (the performance log may have a new line)
         end)
         env.C_Timer.After = after
+        rawset(env, "GetTime", clock)
+        rawset(env, "InCombatLockdown", fight)
         rawset(env, "UpdateAddOnMemoryUsage", update)
         rawset(env, "GetAddOnMemoryUsage", usage)
         C.pages.plugins, C.pages.diagnostics = nil, nil
