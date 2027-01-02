@@ -3,7 +3,7 @@
 ## Notes: The Vortex UI settings window. Loads only when you open it (/vortex).
 ## Author: VortexQ8
 #@debug@
-## Version: 2.17.5
+## Version: 2.17.6
 #@end-debug@
 #@non-debug@
 # ## Version: @project-version@
@@ -51,14 +51,16 @@ Config\Sections.lua
 Config\Renderer.lua
 Config\Search.lua
 Config\Home.lua
+Config\OnDemand.lua
+# lazy
 Config\Studio.lua
 Config\Profiles.lua
 Config\Appearance.lua
 Config\Social.lua
 Config\Diagnostics.lua
+# lazy end
 Config\Presets.lua
 Config\Look.lua
-Config\OnDemand.lua
 # lazy
 Config\ShareWindow.lua
 # lazy end
@@ -72,9 +74,9 @@ Config\SetupScreen.lua
 Config\SetupChoices.lua
 Config\SetupParts.lua
 Config\Setup.lua
-# lazy end
 Config\About.lua
 Config\Plugins.lua
+# lazy end
 Options\General.lua
 # From here to "# lazy end": a page's settings, compiled when they are first asked for (Core/Lazy.lua). In the packages
 # these files hold their code as text (tools/package.py); from git they run like the others.

@@ -41,6 +41,26 @@ function Config:RegisterPage(key, builder, info)
     if info then self.pageInfo[key] = info end
 end
 
+--[[ A built-in page whose file is a lazy unit (Config/OnDemand.lua). The list of pages needs its name and icon at once; its
+    builder, its page table and its rows are asked of the unit, which calls RegisterPage when it runs. Whoever kept what
+    stands here until then (the search keeps the info of every page) is answered by the real ones all the same. ]]
+Config.laterPages = {}
+function Config:LaterPage(key, unit, label, icon)
+    local info
+    local function builder(parent)
+        ns.Lazy:Need(unit)
+        local real = self.builders[key]
+        if real ~= builder then return real(parent) end
+    end
+    info = setmetatable({ label = label, icon = icon }, { __index = function(_, k)
+        ns.Lazy:Need(unit)
+        local real = self.pageInfo[key]
+        if real ~= info then return real[k] end
+    end })
+    self.laterPages[key] = { unit = unit, label = label, icon = icon }
+    self.builders[key], self.pageInfo[key] = builder, info
+end
+
 ---------------------------------------------------------------- frame
 local function uiStore() return ns.DB.sv.global.ui end
 

@@ -97,6 +97,41 @@ return function(T)
         Lazy.sets[a], Lazy.sets[b] = nil, nil
     end)
 
+    try("pages that wait", function()
+        -- a built-in page in a lazy unit is listed by a name and an icon written in Config/OnDemand.lua: the same ones its file gives
+        local C, n = ns.Config, 0
+        for key, later in pairs(C.laterPages) do
+            n = n + 1
+            local info = C.pageInfo[key]
+            local _ = info.desc
+            assert(getmetatable(C.pageInfo[key]) == nil, key .. ": asking for what the list does not need did not bring the page")
+            assert((info.object or info).key == key or key == "studio", key .. ": the page table of another page")
+            assert(info.label == later.label and info.icon == later.icon,
+                ("%s is listed as %s / %s, its file says %s / %s"):format(key, later.label, later.icon, tostring(info.label), tostring(info.icon)))
+            assert(C:EntryInfo(key) == (ns.L[later.label] or later.label), key .. ": the name in the list")
+            local page = C:Show(key)
+            assert(page and C.current == key and C.pages[key] == page, key .. " does not open")
+        end
+        assert(n == 12, n .. " pages wait")
+        -- the button to the Studio is put on a page without asking the Studio
+        for key in pairs(ns.modules) do
+            assert(C.HasStudio(key) == C.Studio.Has(key), key .. ": HasStudio and Studio.Has say different things")
+        end
+        -- what stood in for a page before its file ran still answers whoever kept it (the search does)
+        local unit = "Vortex_UI_Options/Config/LazyPage.lua"
+        ns.Lazy:Text(unit, [[
+            local C = ...
+            C:RegisterPage("lazypage", function() return "built" end, { label = "ABOUT", icon = "about", object = { key = "lazypage" } })
+        ]], C)
+        C:LaterPage("lazypage", unit, "ABOUT", "about")
+        local info, builder = C.pageInfo.lazypage, C.builders.lazypage
+        assert(rawget(info, "object") == nil and info.icon == "about" and ns.Lazy.text[unit], "the name and icon compiled the page")
+        assert(builder() == "built" and not ns.Lazy.text[unit] and C.builders.lazypage ~= builder, "the builder did not run the unit")
+        assert(info.object.key == "lazypage" and builder() == "built", "what was kept from before answers no more")
+        C.builders.lazypage, C.pageInfo.lazypage, C.laterPages.lazypage = nil, nil, nil
+        C:Show("home")
+    end)
+
     try("a glow is measured again at another scale", function()
         local frame, scale = env.CreateFrame("Frame", nil, env.UIParent), 1
         local made, keep = {}, frame.CreateTexture

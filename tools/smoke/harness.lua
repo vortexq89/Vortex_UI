@@ -758,7 +758,11 @@ try("load on demand", function()
     if EAGER then
         assert(waiting == 0 and pages > 20 and rawget(ns.Previews.kinds, "nameplate"), ("as cloned: %d waiting, %d pages"):format(waiting, pages))
     else
-        assert(#lazyUnits > 30 and waiting == #lazyUnits - 1, ("%d of %d units are waiting"):format(waiting, #lazyUnits))
+        -- (two units: the home page's sample, and the About page this test asked for on the way)
+        local ran = {}
+        for _, unit in ipairs(lazyUnits) do if not ns.Lazy.text[unit] then ran[#ran + 1] = unit:match("[^/]+/[^/]+$") end end
+        table.sort(ran)
+        assert(#lazyUnits > 50 and table.concat(ran, " ") == "Config/About.lua Previews/UnitFrames.lua", "compiled by opening: " .. table.concat(ran, " "))
         assert(pages == 1 and rawget(ns.options, "General"), pages .. " pages were compiled to show the home page")
         assert(rawget(ns.Previews.kinds, "unitframe") and not rawget(ns.Previews.kinds, "nameplate"), "the one unit was not the home page's sample")
         -- the setup, the window of a shared code and the boss list wait as well (Config/OnDemand.lua; "lazy units that belong
@@ -1924,17 +1928,17 @@ try("the search is read in pieces", function()
             end
         end
     end
-    C:InvalidateSearch()
+    C:InvalidateSearch(true)
     rawset(env, "GetTimePreciseSec", function() fakeClock.precise = fakeClock.precise + 0.0002; return fakeClock.precise end)
     while driver:IsShown() and frames < 5000 do scripts[driver].OnUpdate(driver, 0.01); frames = frames + 1 end
     assert(frames > 40 and frames < 5000, "the pages were not read in pieces: " .. frames)
     local whole = size()
-    C:InvalidateSearch()
+    C:InvalidateSearch(true)
     for _ = 1, 20 do scripts[driver].OnUpdate(driver, 0.01) end
     C:Search("health")
     assert(size() == whole, "typing early gave another list")
     for _ = 1, 20 do scripts[driver].OnUpdate(driver, 0.01) end
-    C:InvalidateSearch() -- (opened anew in the middle of it)
+    C:InvalidateSearch(true) -- (opened anew in the middle of it)
     ns.SpreadAll()
     rawset(env, "GetTimePreciseSec", clock)
     assert(size() == whole, ("rows twice or missing: %d of %d"):format(size(), whole))
@@ -9705,16 +9709,35 @@ end)
 -- search: the placeholder counts the settings it reaches
 try("search count", function()
     local C = ns.Config
-    C:InvalidateSearch()
+    C:InvalidateSearch(true)
     local n = C:SearchCount()
     assert(n > 300, "search reaches only " .. n .. " settings")
     local text = C.frame.header.search.placeholder
     text:SetText("")
     ns.SpreadAll()
-    C:InvalidateSearch()
+    C:InvalidateSearch(true)
     assert((text:GetText() or "") == "", "opening the window reads every setting at once: " .. tostring(text:GetText()))
     ns.SpreadAll()
     assert(text:GetText() == ns.L.SEARCH_PLACEHOLDER_N:format(n), "the number of settings never came: " .. tostring(text:GetText()))
+    -- opened again (the window's OnShow asks just this) with the same pages in the list: what was read is kept, down to the table
+    local function index()
+        for i = 1, 20 do
+            local name, value = debug.getupvalue(C.InvalidateSearch, i)
+            if name == "index" then return value end
+        end
+    end
+    local read = index()
+    C:InvalidateSearch(); ns.SpreadAll()
+    assert(read and index() == read and C:SearchCount() == n, "the settings were read again at the next opening")
+    -- a page that is gone from the list (a plugin switched off is only a placeholder) has it read anew
+    local m = ns.modules.Tooltip
+    m.placeholder = true
+    C:InvalidateSearch()
+    m.placeholder = nil
+    assert(index() ~= read, "the list of pages changed and the old words were kept")
+    ns.SpreadAll()
+    C:InvalidateSearch(); ns.SpreadAll()
+    assert(C:SearchCount() == n, "read anew: " .. C:SearchCount() .. " settings, " .. n .. " before")
 end)
 -- profiles: export chosen modules, preview an import's changes, merge into the active profile
 try("profiles v2", function()

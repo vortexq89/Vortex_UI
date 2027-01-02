@@ -53,14 +53,14 @@ local function sources()
             if m then
                 out[#out + 1] = { key = key, object = m, group = g }
             elseif info then
-                out[#out + 1] = { key = key, object = info.object or info, group = g, own = true }
+                out[#out + 1] = { key = key, object = info, group = g, own = true } -- (its page table: when it is read)
             end
         end
     end
     return out
 end
 
--- Rebuilt on the first query after the window opens, so pages and modules added later are found too.
+-- Read after the window opens, and again at a later opening when the list of pages is another one (Config:InvalidateSearch).
 -- The words of three thousand settings take a while: they are read a page at a time after the window opened, and at once
 -- when somebody types before that is done.
 local unread -- the pages that are not in the index yet
@@ -87,6 +87,7 @@ end
 -- A page of many settings is left in the middle (ns.Pause), so what it gives is put into the index only once it is whole.
 local function readPage(src)
     local m, out = src.object, {}
+    if src.own then m = m.object or m end -- (this compiles a page that waits: Config:LaterPage)
     local mLabel = L[m.label] or m.label
     local rail = L[src.group.label] or ""
     local root = (src.group.entries[2] and rail ~= mLabel) and (rail .. "  ›  " .. mLabel) or mLabel
@@ -142,8 +143,19 @@ local function buildIndex()
     end
 end
 
-function Config:InvalidateSearch()
-    index = nil
+-- The window was opened: pages and plugins that came or went since the index was read are in the list by now. An index that is
+-- whole and was read from the same pages is kept (reading three thousand settings again at every opening was a second of small
+-- steps for nothing, and "/vortex <words>" had to read them all in one frame each time).
+local readFrom
+local function pagesNow()
+    local keys = {}
+    for i, src in ipairs(sources()) do keys[i] = src.key .. (not src.own and src.object.placeholder and "-" or "") end
+    return table.concat(keys, " ")
+end
+function Config:InvalidateSearch(anew) -- (anew: read it again whatever there is)
+    local now = pagesNow()
+    if not anew and index and unread and not unread[1] and readFrom == now then return end
+    index, readFrom = nil, now
     ns.Spread(buildIndex)
 end
 
